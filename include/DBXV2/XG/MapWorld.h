@@ -40,7 +40,11 @@ struct MapWorldEntry {
     }
 
     unsigned int m_name_offset;  // +0x00, of the material; from the start of the entry
-    unsigned char m_unknown04[0x14];
+    int m_type;                  // +0x04
+    float m_dynamic_friction;    // +0x08
+    float m_static_friction;     // +0x0c
+    float m_restitution;         // +0x10
+    float m_unknown14;           // +0x14
 };
 static_assert(sizeof(MapWorldEntry) == 0x18, "MapWorldEntry");
 
@@ -51,13 +55,20 @@ struct MapWorldMotion {
     }
 
     unsigned int m_name_offset;  // +0x00, from the start of the record
-    unsigned char m_unknown04[0x18];
+    float m_unknown04;           // GUESS: factor of gravity
+    float m_unknown08;           // GUESS: factor of time
+    float m_unknown0c;
+    float m_unknown10;
+    float m_unknown14;           // GUESS: damping
+    float m_unknown18;           // GUESS: damping of turns
 };
 static_assert(sizeof(MapWorldMotion) == 0x1c, "MapWorldMotion");
 
 // The light and the fog of a map. GUESS: the names, from the place of the values.
 struct MapWorldSettings {
-    unsigned char m_unknown00[0x1c];
+    float m_half_size[3];     // +0x00, half the size and the center of the physics world
+    float m_center[3];        // +0x0c
+    float m_gravity;          // +0x18
     unsigned int m_flags;     // +0x1c
     float m_direction[3];     // +0x20
     float m_color2c[3];
@@ -163,6 +174,8 @@ struct MapWorldData {
 
 // Counts up to a limit, or down past zero with a negative speed.
 struct MapTimer {
+    MapTimer() : value(0.0f), speed(1.0f), limit(0.0f) {}  // 0x1403425b0
+    ~MapTimer() {}
     void Set(float value_, float speed_, float limit_) {
         value = value_;
         speed = speed_;
@@ -245,7 +258,8 @@ struct MapDrawPass {
 
 class MapWorld {
 public:
-    ~MapWorld();  // 0x1403426d0, called only
+    MapWorld(int index, const MapWorldData* data, const char* directory, MapFile* file);  // 0x140342150
+    ~MapWorld();  // 0x1403426d0
 
     static void Initialize(int count);           // 0x140346390
     static void DestroyAll(int deferred);        // 0x1403482f0
@@ -257,8 +271,20 @@ public:
     int AttachPhysics(MapPhysicsWorld* physics, int arg, unsigned __int64 flags);  // 0x140344bc0
     void ReleasePhysics(int deferred);    // 0x140348590
     void OnReleasePhysics(void* world);   // 0x1403486f0
-    void ReleaseShapes();                 // 0x140344e00, called only
-    void ReleaseBodies();                 // 0x140344c00, called only
+    void AddMaterials();                  // 0x140344020, tells the physics world the materials of the map
+    void AddMotionProperties();           // 0x1403442b0
+    void RemoveMaterials();               // 0x140344c00
+    void RemoveMotionProperties();        // 0x140344e00
+    void SetCollisionFilter(MapPhysicsWorld* physics) const;  // 0x140342ea0, which layers touch each other
+    void SetGravity(MapPhysicsWorld* physics) const;          // 0x140342fc0
+
+    // The bits of the materials' custom flags that mean something to the maps. GUESS: the kinds.
+    static int GetMaterialFlag(int kind);             // 0x140342b10
+    static void SetMaterialFlag(int kind, int flag);  // 0x140342c00
+    int HasMaterialFlag(Eva::EmMaterialContainer* materials, int kind) const;  // 0x140342b30
+    void ReleaseBuffer(Eva::EmDrawContext* context, GE::VertexBuffer* buffer);  // 0x140342be0, once it is not drawn
+
+    void ClearJobs();                     // 0x140342aa0
 
     int AddToShadow(MapShadow* shadow);  // 0x140343b40
     void ForwardToObjects3b40(void* arg1, int arg2, void* arg3);  // 0x140345000
@@ -309,7 +335,9 @@ public:
     void UpdateTimers(float dt, int arg);                            // 0x14034aac0
     void QueueUpdate(MapJobQueue* queue, float dt, int wait);        // 0x14034af90
 
-    void Update35c0(int arg);  // 0x1403435c0, called only
+    // Spread the objects over the jobs so that each gets about the same work; `reserved` jobs are left to others.
+    void SortUpdateJobs(int reserved);  // 0x1403435c0
+    void SortDrawJobs(int reserved);    // 0x140343020
     int Restart();             // 0x140348840
     void Sort(int pass);       // 0x1403498a0
     void DeleteRemoved(int deferred);  // 0x14034b210
@@ -326,8 +354,8 @@ public:
 
     typedef std::map<MapDrawKey, std::vector<MapObject*> > DrawLists;
     struct ObjectSlot {
-        void* m_unknown0;
-        MapObject* m_object;  // +0x8
+        int m_load;           // +0x0
+        MapObject* m_object;  // +0x8, the last one of the job; the others are linked to it
     };
 
     unsigned char m_unknown000[0x18];
@@ -337,7 +365,7 @@ public:
     MapFile* m_file;                         // +0x040
     const MapWorldData* m_data;              // +0x048
     const MapWorldSettings* m_settings;      // +0x050
-    const char* m_unknown058;                // +0x058
+    const char* m_unknown058;                // +0x058, a bit for each pair of the 64 collision layers
     const char* m_unknown060;                // +0x060, what follows it in newer files
     MapObjectList* m_lists;                  // +0x068
     MapPhysicsWorld* m_physics;              // +0x070
@@ -349,9 +377,14 @@ public:
     float m_animation_rate;                  // +0x090
     int m_unknown094;                        // +0x094
     int m_unknown098;                        // +0x098
-    unsigned char m_unknown09c[0xc];
+    int m_unknown09c;
+    void* m_unknown0a0;
     void* m_unknown0a8;                      // +0x0a8
-    unsigned char m_unknown0b0[0x18];
+    float m_unknown0b0;
+    int m_unknown0b4;
+    int m_unknown0b8;
+    int m_unknown0bc;
+    void* m_unknown0c0;
     std::vector<MapDrawPass> m_passes;       // +0x0c8
     std::vector<ObjectSlot> m_update_slots;  // +0x0e0
     std::vector<ObjectSlot> m_animation_slots;  // +0x0f8
@@ -413,6 +446,8 @@ public:
         }
         return result;
     }
+
+    struct MapGroupFilter* CreateFilter() const;
 
     // The item of a list, null for an index outside.
     template <class T>

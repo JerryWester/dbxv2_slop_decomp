@@ -4,17 +4,21 @@
 
 #include <string.h>
 #include <algorithm>
+#include <list>
 
 #include "Game/Battle/FpfMath.h"
 #include "Game/Common/Chara.h"
 #include "Job/Functor.h"
 #include "XG/Heap.h"
+#include "XG/MapBodyInfo.h"
 #include "XG/MapFileEva.h"
 #include "XG/MapHelper.h"
 #include "XG/Monitor.h"
 
 // Last: a Windows macro in them breaks Job/Helper.h.
 #include "Eva/EmDrawContext.h"
+#include "Eva/EmMaterial.h"
+#include "Eva/EmMaterialContainer.h"
 #include "Game/Common/GameRenderPass.h"
 #undef GetObject
 
@@ -29,8 +33,8 @@ using Eva::EmMatrix;
 
 // The addresses next to the list of loaded maps.
 extern int g_141495200;
-extern __int64 g_141587a30;
-extern int g_141587a38;
+extern int g_141587a30[3];  // the bits of three material flags, see GetMaterialFlag
+extern int g_141587a2c;
 
 // Bodies that are not part of this unit; the names carry the address.
 void* sub_1403030c0(MapPhysicsWorld* world, int kind);
@@ -55,16 +59,14 @@ MapObject* sub_1403322e0(MapObject* source, const char* name, int arg);      // 
 int sub_140336cd0(MapObject* object, int node);
 int sub_1403372a0(MapObject* object, int node);
 void sub_140337650(MapObject* object, int arg2, int arg3, int arg4);
-void sub_140343c60(std::vector<std::string>* list);  // clears it
-void sub_140343020(MapWorld* world, int arg);
 MapObject* sub_1403328b0(MapWorld* world, const MapWorldData* data, int index);  // makes one from its record
 void sub_14030f080(const MapWorldData* data);  // prepares the file; GUESS: from its caller
 extern MapWorld* g_141587a20;  // whose textures are being loaded
 extern int g_141587a28;        // nodes of a collision file to load in one step, 0 for all
 extern int g_141587a3c;        // an option of the textures
-Job::HandlePrefix* sub_140341690(MapJobQueue* queue, MapObject* object, void (MapObject::*callback)(Job::HandlePrefix*),
-                                 void* owner);
-void sub_140341710(MapJobQueue* queue, MapObject* object, void (MapObject::*callback)(Job::HandlePrefix*), void* owner);
+Job::HandlePrefix* SubmitObjectJob(MapJobQueue* queue, MapObject* object,
+                                   void (MapObject::*callback)(Job::HandlePrefix*), void* owner);
+void PostObjectJob(MapJobQueue* queue, MapObject* object, void (MapObject::*callback)(Job::HandlePrefix*), void* owner);
 
 namespace {
 
@@ -75,39 +77,106 @@ inline MapWorld* GetWorld(int index) {
 
 }  // namespace
 
-// A counted reference to an object of the Havok world.
-struct MapPhysicsRef {
-    MapPhysicsRef() {}
-    ~MapPhysicsRef() {
-        if (object) sub_140ab7e60(object);
+// More of the physics library; the names carry the address, what the arguments mean is a GUESS.
+struct MapPhysicsBaseObject {
+    virtual ~MapPhysicsBaseObject();  // 0x140ab7dd0
+};
+struct MapPhysicsObject : MapPhysicsBaseObject {
+    virtual ~MapPhysicsObject() {}
+
+    unsigned int m_size_and_references;  // +0x08
+
+protected:
+    MapPhysicsObject() : m_size_and_references(0x1ffff) {}
+};
+struct MapHalf {
+    void Set(float v) {
+        union {
+            float f;
+            int i;
+        } bits;
+        bits.f = v;
+        value = static_cast<short>(bits.i >> 16);
     }
 
-    void* object;
+    short value;  // the upper half of a float
 };
+struct MapSmallFloat {
+    void sub_140acf4d0(const float& v);
 
-struct MapPhysicsArray {
-    MapPhysicsArray() {}
-    ~MapPhysicsArray();  // 0x140ab94f0
-
-    unsigned char m_unknown00[0x10];
+    unsigned char value;
 };
+struct MapMaterial : MapPhysicsObject {
+    MapMaterial();  // 0x140ca6ec0
 
-// What a new body of the Havok world is made from. Opaque but for the shape.
-struct MapBodyInfo {
-    MapBodyInfo();  // 0x140c7df50
+    MapPhysicsName m_name;       // +0x10
+    unsigned __int64 m_unknown18;
+    void SetType(int type) { m_type = static_cast<unsigned char>(type); }
 
-    MapShape* m_shape;  // +0x00
-    unsigned char m_unknown08[0x10];
-    MapPhysicsArray m_unknown18;  // +0x18
-    unsigned char m_unknown28;    // +0x28
-    unsigned char m_unknown29[0x4f];
-    MapPhysicsRef m_unknown78;  // +0x78
-    unsigned char m_unknown80[0x10];
-    MapPhysicsRef m_unknown90;  // +0x90
-    unsigned char m_unknown98[8];
+    unsigned char m_type;        // +0x20
+    MapSmallFloat m_unknown21;
+    MapHalf m_dynamic_friction;  // +0x22
+    MapHalf m_static_friction;   // +0x24
+    MapHalf m_restitution;       // +0x26
+    void* m_unknown28[7];
 };
-static_assert(sizeof(MapBodyInfo) == 0xa0, "MapBodyInfo");
-static_assert(offsetof(MapBodyInfo, m_unknown90) == 0x90, "MapBodyInfo::m_unknown90");
+static_assert(sizeof(MapMaterial) == 0x60, "MapMaterial");
+struct MapMotionProperties {
+    MapMotionProperties() : m_unknown00(0) { sub_140ca9a80(1, 9.81f, 1.0f); }
+    void sub_140ca9a80(int arg1, float gravity, float arg3);
+
+    int m_unknown00;
+    int m_unknown04;
+    float m_unknown08;
+    float m_unknown0c;
+    float m_unknown10;
+    float m_unknown14;
+    float m_unknown18;
+    float m_unknown1c;
+    void* m_unknown20[4];
+};
+struct MapMotionId {
+    MapMotionId() {}
+
+    unsigned short value;
+};
+struct MapNamedPhysics : MapPhysicsWorld {
+    MapMaterialId sub_140302c80(const char* name, const MapMaterial& material);
+    MapMotionId sub_140302ea0(const char* name, const MapMotionProperties& properties);
+    void sub_140308070(const char* name);
+    void sub_140308180(const char* name);
+};
+struct MapFilterBase : MapPhysicsObject {
+    MapFilterBase();  // 0x14013e6e0
+    virtual ~MapFilterBase();
+
+    unsigned char m_type;  // +0x10
+    unsigned char m_unknown11[0x17];
+    unsigned __int64 m_masks[64];  // +0x28, by layer: the layers it touches
+};
+struct MapGroupFilter : MapFilterBase {
+    static void* operator new(size_t, int size) { return AllocPhysics(size); }
+    MapGroupFilter() { m_type = 2; }
+    virtual ~MapGroupFilter();
+
+    void Enable(int a, int b) {
+        m_masks[a] |= 1ull << b;
+        m_masks[b] |= 1ull << a;
+    }
+    void Disable(int a, int b) {
+        m_masks[a] &= ~(1ull << b);
+        m_masks[b] &= ~(1ull << a);
+    }
+
+    unsigned __int64 m_unknown228;
+};
+static_assert(sizeof(MapGroupFilter) == 0x230, "allocation size");
+union MapPhysicsVector {
+    __m128 v;
+    float f[4];
+};
+void sub_140c7ff60(MapPhysicsWorld* physics, MapGroupFilter* filter);
+void sub_140c7ff40(MapPhysicsWorld* physics, const MapPhysicsVector& gravity);
 
 namespace {
 
@@ -294,8 +363,7 @@ void MapWorld::Initialize(int count) {
     DestroyAll(0);
     g_141587a58.reserve(count);
     g_141495200 = sub_140309f50(0);
-    g_141587a30 = -1;
-    g_141587a38 = -1;
+    for (int i = 0; i < 3; ++i) g_141587a30[i] = -1;
 }
 
 void MapWorld::Collect(void* arg1, void* arg2, int arg3, void* arg4) {
@@ -384,8 +452,8 @@ void MapWorld::ReleasePhysics(int deferred) {
         sub_140ab7e60(m_shape);
         m_shape = nullptr;
     }
-    ReleaseShapes();
-    ReleaseBodies();
+    RemoveMotionProperties();
+    RemoveMaterials();
     m_physics->m_monitor.Unlock();
     sub_140308290(m_physics);
     m_physics = nullptr;
@@ -414,8 +482,8 @@ void MapWorld::OnReleasePhysics(void* arg) {
         sub_140ab7e60(m_shape);
         m_shape = nullptr;
     }
-    ReleaseShapes();
-    ReleaseBodies();
+    RemoveMotionProperties();
+    RemoveMaterials();
     m_physics = nullptr;
 }
 
@@ -558,7 +626,7 @@ void MapWorld::UpdateTimers(float dt, int arg) {
 void MapWorld::QueueUpdate(MapJobQueue* queue, float dt, int wait) {
     m_dt = dt;
     if (m_flags & 0x40000000) {
-        Update35c0(0);
+        SortUpdateJobs(0);
         m_flags &= ~0x40000000;
     }
     m_timer_flags = 0;
@@ -637,7 +705,7 @@ void MapWorld::Collect5090(MapJobQueue* queue, Eva::EmDrawContext* context, int 
         m_passes[index + 1].color = &m_passes[index + 1].own_color;
     }
     if (m_flags & 0x80000000) {
-        sub_140343020(this, 0);
+        SortDrawJobs(0);
         m_flags &= 0x7fffffff;
     }
     if (Game::Common::GameRenderPass::IsRenderingEnable() && m_draw_num390 && (flags & 1)) {
@@ -651,10 +719,10 @@ void MapWorld::Collect5090(MapJobQueue* queue, Eva::EmDrawContext* context, int 
             if (list.size() != 0) {
                 MapObject* object = list[0];
                 if (object->m_flags & 0x40) {
-                    sub_140341710(queue, object, &MapObject::OnCollectListJob,
+                    PostObjectJob(queue, object, &MapObject::OnCollectListJob,
                                   reinterpret_cast<void*>((reinterpret_cast<size_t>(list[1]) << 24) | list_index));
                 } else {
-                    sub_140341710(queue, object, &MapObject::OnCollectListJob, reinterpret_cast<void*>(list_index));
+                    PostObjectJob(queue, object, &MapObject::OnCollectListJob, reinterpret_cast<void*>(list_index));
                 }
             }
         }
@@ -672,7 +740,7 @@ void MapWorld::Collect5090(MapJobQueue* queue, Eva::EmDrawContext* context, int 
             std::for_each(m_objects.begin(), m_objects.end(), [queue, owner](MapObject*& object) {
                 if (object && object->m_unknown020 && object->GetShownModel(object->m_shown_model) &&
                     !object->m_in_draw_list390 && !(object->m_flags & 0x48)) {
-                    sub_140341710(queue, object, &MapObject::OnCollectJob, owner);
+                    PostObjectJob(queue, object, &MapObject::OnCollectJob, owner);
                 }
             });
         }
@@ -759,7 +827,7 @@ int MapWorld::Restart() {
             if (m_body.IsValid()) sub_140303920(m_physics, m_body);
             MapBodyInfo info;
             info.m_shape = m_shape;
-            info.m_unknown28 = 0;
+            info.m_motion_type = 0;
             m_body = m_physics->AddBody(info, 2, 0);
             SetBodyOwner(m_physics, m_body, this, nullptr, 0);
         }
@@ -828,7 +896,7 @@ void MapWorld::QueueAnimation(MapJobQueue* queue, void* animation, void* arg3, f
                 MapObject* object = entry;
                 if (wait) {
                     if (!object->m_jobs.Has(4)) {
-                        Job::HandlePrefix* job = sub_140341690(queue, entry, &MapObject::OnFirstAnimationJob, nullptr);
+                        Job::HandlePrefix* job = SubmitObjectJob(queue, entry, &MapObject::OnFirstAnimationJob, nullptr);
                         entry->m_jobs.Set(4, job);
                     }
                 } else {
@@ -1019,7 +1087,7 @@ void MapWorld::Clear() {
         operator delete(const_cast<MapWorldData*>(m_data));
         m_data = nullptr;
     }
-    sub_140343c60(&m_unknown3b0);
+    m_unknown3b0.clear();
     ClearDrawLists();
 }
 
@@ -1394,6 +1462,343 @@ void MapWorld::SetData(const MapWorldData* data) {
             const char* path = data->Get<char>(offsets[i]);
             m_paths[4].push_back(path);
         }
+    }
+}
+
+Job::HandlePrefix* SubmitObjectJob(MapJobQueue* queue, MapObject* object,
+                                   void (MapObject::*callback)(Job::HandlePrefix*), void* owner) {
+    return queue->Submit(new (nullptr, -1, nullptr) Job::Functor<MapObject>(object, callback), owner);
+}
+
+void PostObjectJob(MapJobQueue* queue, MapObject* object, void (MapObject::*callback)(Job::HandlePrefix*), void* owner) {
+    queue->Post(new (nullptr, -1, nullptr) Job::Functor<MapObject>(object, callback), owner);
+}
+
+MapWorld::MapWorld(int index, const MapWorldData* data, const char* directory, MapFile* file)
+    : m_body(MapBodyId::NoInit()) {
+    m_index = -1;
+    m_file = nullptr;
+    m_physics = nullptr;
+    m_data = nullptr;
+    m_settings = nullptr;
+    m_unknown058 = nullptr;
+    m_unknown060 = nullptr;
+    m_lists = nullptr;
+    m_dt = 0.0f;
+    m_unknown07c = 1;
+    m_timer_flags = 0;
+    m_animation = nullptr;
+    m_animation_rate = 1.0f;
+    m_unknown094 = -1;
+    m_unknown098 = 1;
+    m_unknown09c = 1;
+    m_unknown0a0 = nullptr;
+    m_unknown0a8 = nullptr;
+    m_unknown0b0 = 1.0f;
+    m_unknown0b4 = -1;
+    m_unknown0b8 = 1;
+    m_unknown0bc = 1;
+    m_unknown0c0 = nullptr;
+    m_passes.reserve(32);
+    m_flags = 0;
+    m_value150 = 0.0f;
+    m_value154 = 1.0f;
+    m_value180 = 0.0f;
+    m_value184 = 1.0f;
+    m_value188 = 10.0f;
+    m_shadow_height = 10.0f;
+    m_value1a0 = 0.1f;
+    m_value1a4 = 1000.0f;
+    m_value1a8 = 0.785398f;
+    const EmMatrix& identity = EmMathConst::mIdentity;
+    m_matrix.Row(0) = identity.Row(0);
+    m_matrix.Row(1) = identity.Row(1);
+    m_matrix.Row(2) = identity.Row(2);
+    m_matrix.Row(3) = identity.Row(3);
+    m_unknown1f0 = 0;
+    m_light = new (nullptr, -1, nullptr) MapLight;
+    m_body = MapBodyId();
+    m_shape = nullptr;
+    m_load_step = 0;
+    m_load_index = 0;
+    m_load_node = 0;
+    m_unknown3b0.clear();
+    m_unknown3b0.reserve(30);
+    m_unknown384 = g_141587a2c;
+    m_draw_num390 = 1;
+    m_draw_num3a0 = 1;
+    m_index = index;
+    g_141587a58[index] = this;
+    m_name = "";
+    int tens = index / 10;
+    m_name += static_cast<char>('0' + tens);
+    m_name += static_cast<char>('0' + (index - tens * 10));
+    if (data) {
+        SetData(data);
+        if (directory) Load(directory, file);
+    }
+}
+
+MapWorld::~MapWorld() {
+    Clear();
+    if (m_light->Release()) m_light = nullptr;
+    if (m_index >= 0 && m_index < static_cast<int>(g_141587a58.size())) g_141587a58[m_index] = nullptr;
+}
+
+void MapWorld::ClearJobs() {
+    std::for_each(m_objects.begin(), m_objects.end(), [](MapObject* object) {
+        if (object) object->m_jobs.Clear();
+    });
+}
+
+int MapWorld::GetMaterialFlag(int kind) {
+    if (static_cast<unsigned int>(kind) <= 2) return g_141587a30[kind];
+    return -1;
+}
+
+void MapWorld::SetMaterialFlag(int kind, int flag) {
+    if (static_cast<unsigned int>(kind) <= 2) g_141587a30[kind] = flag;
+}
+
+// Whether one of the materials has the flag.
+int MapWorld::HasMaterialFlag(Eva::EmMaterialContainer* materials, int kind) const {
+    if (materials && static_cast<unsigned int>(kind) <= 2 && g_141587a30[kind] != -1) {
+        for (int i = 0; i < materials->GetSize(); ++i) {
+            Eva::EmMaterial* material = materials->GetMaterial(i);
+            if (!material) continue;
+            Eva::EmContextParameter* parameter = material->GetContextParameter();
+            if (parameter && parameter->IsCustomFlag(g_141587a30[kind])) return 1;
+        }
+    }
+    return 0;
+}
+
+void MapWorld::ReleaseBuffer(Eva::EmDrawContext* context, GE::VertexBuffer* buffer) {
+    Game::Common::GameRenderPass* render_pass = Game::Common::GameRenderPass::GetInstancePtr();
+    if (render_pass) render_pass->DisposableBufferMgr().RegisterAsDisposableBuffer(context, buffer);
+}
+
+void MapWorld::AddMaterials() {
+    const MapWorldEntry* entry = m_data->GetEntries();
+    int num = m_data->m_entry_num;
+    for (int i = 0; i < num; ++i, ++entry) {
+        std::string name = m_name + ":" + entry->GetName();
+        MapMaterial material;
+        material.m_unknown18 = 1;
+        material.SetType(entry->m_type);
+        material.m_dynamic_friction.Set(entry->m_dynamic_friction);
+        material.m_static_friction.Set(entry->m_static_friction);
+        material.m_restitution.Set(entry->m_restitution);
+        material.m_unknown21.sub_140acf4d0(entry->m_unknown14);
+        static_cast<MapNamedPhysics*>(m_physics)->sub_140302c80(name.c_str(), material);
+    }
+}
+
+void MapWorld::AddMotionProperties() {
+    const MapWorldMotion* motion = m_data->GetMotions();
+    int num = m_data->m_motion_num;
+    for (int i = 0; i < num; ++i, ++motion) {
+        std::string name = m_name + ":" + motion->GetName();
+        MapMotionProperties properties;
+        properties.m_unknown00 = 1;
+        properties.m_unknown04 = 0;
+        properties.m_unknown08 = motion->m_unknown04;
+        properties.m_unknown0c = motion->m_unknown08;
+        properties.m_unknown10 = motion->m_unknown0c;
+        properties.m_unknown14 = motion->m_unknown10;
+        properties.m_unknown18 = motion->m_unknown14;
+        properties.m_unknown1c = motion->m_unknown18;
+        static_cast<MapNamedPhysics*>(m_physics)->sub_140302ea0(name.c_str(), properties);
+    }
+}
+
+void MapWorld::RemoveMaterials() {
+    const MapWorldEntry* entry = m_data->GetEntries();
+    int num = m_data->m_entry_num;
+    for (int i = 0; i < num; ++i, ++entry) {
+        std::string name = m_name + ":" + entry->GetName();
+        static_cast<MapNamedPhysics*>(m_physics)->sub_140308070(name.c_str());
+    }
+}
+
+void MapWorld::RemoveMotionProperties() {
+    const MapWorldMotion* motion = m_data->GetMotions();
+    int num = m_data->m_motion_num;
+    for (int i = 0; i < num; ++i, ++motion) {
+        std::string name = m_name + ":" + motion->GetName();
+        static_cast<MapNamedPhysics*>(m_physics)->sub_140308180(name.c_str());
+    }
+}
+
+// Reads the bits of the table, which has one for each pair of layers.
+inline MapGroupFilter* MapWorld::CreateFilter() const {
+    MapGroupFilter* filter = new (static_cast<int>(sizeof(MapGroupFilter))) MapGroupFilter;
+    const int* word = reinterpret_cast<const int*>(m_unknown058);
+    int bit = 1;
+    for (int i = 1; i < 64; ++i) {
+        for (int j = i; j < 64; ++j) {
+            if (*word & bit) {
+                filter->Enable(i, j);
+            } else {
+                filter->Disable(i, j);
+            }
+            bit <<= 1;
+            if (!bit) {
+                ++word;
+                bit = 1;
+            }
+        }
+    }
+    return filter;
+}
+
+void MapWorld::SetCollisionFilter(MapPhysicsWorld* physics) const {
+    if (m_unknown058) {
+        MapGroupFilter* filter = CreateFilter();
+        sub_140c7ff60(physics, filter);
+        sub_140ab7e60(filter);
+    }
+}
+
+void MapWorld::SetGravity(MapPhysicsWorld* physics) const {
+    if (m_settings) {
+        MapPhysicsVector gravity;
+        gravity.v = _mm_setr_ps(0.0f, m_settings->m_gravity, 0.0f, 0.0f);
+        sub_140c7ff40(physics, gravity);
+    }
+}
+
+namespace {
+
+// An object and the work it makes.
+struct MapObjectLoad {
+    int load;
+    MapObject* object;
+};
+
+}  // namespace
+
+void MapWorld::SortDrawJobs(int reserved) {
+    int num = g_141495200 - reserved;
+    if (num > 0 && (m_flags & 0x20000000)) {
+        std::list<int> order(num);          // the jobs, the one with the least work first
+        std::vector<MapObject*> last(num);  // the last object of each
+        order.clear();
+        last.clear();
+        m_animation_slots.resize(num);
+        for (int i = 0; i < num; ++i) {
+            m_animation_slots[i].m_load = 0;
+            m_animation_slots[i].m_object = nullptr;
+            last.push_back(nullptr);
+            order.push_back(i);
+        }
+        size_t count = m_objects.size();
+        if (count) {
+            std::list<MapObjectLoad> loads(count);  // the objects, the one with the most work first
+            const auto last_load = loads.end();
+            const auto last_object = m_objects.end();
+            loads.clear();
+            for (auto it = m_objects.begin(); it != last_object; ++it) {
+                MapObject* object = *it;
+                if (!object || !object->m_unknown020) continue;
+                MapObjectModel* model = object->GetShownModel(object->m_shown_model);
+                if (!model) continue;
+                MapObjectLoad entry;
+                entry.load = ((*it)->m_flags & 4) ? static_cast<int>(model->m_model_parts.size() + 1) : 1;
+                entry.object = *it;
+                auto at = loads.begin();
+                while (at != last_load && at->load >= entry.load) ++at;
+                loads.insert(at, entry);
+            }
+            const auto last_job = order.end();
+            for (auto it = loads.begin(); it != last_load; ++it) {
+                MapObject* object = it->object;
+                if (!object->GetShownModel(object->m_shown_model)) continue;
+                auto first = order.begin();
+                int index = *first;
+                int load = m_animation_slots[index].m_load;
+                m_animation_slots[index].m_load += it->load;
+                if (!m_animation_slots[index].m_object) m_animation_slots[index].m_object = object;
+                object->LinkDrawAfter(last[index]);
+                last[index] = object;
+                auto at = first;
+                ++at;
+                while (at != last_job && m_animation_slots[*at].m_load <= load) ++at;
+                order.erase(first);
+                if (at != last_job) {
+                    order.insert(at, index);
+                } else {
+                    order.push_back(index);
+                }
+            }
+        }
+    } else {
+        const auto end = m_objects.end();
+        std::for_each(m_objects.begin(), end, [](MapObject* object) {
+            if (object) object->LinkDrawAfter(nullptr);
+        });
+        m_animation_slots = std::vector<ObjectSlot>();
+    }
+}
+
+void MapWorld::SortUpdateJobs(int reserved) {
+    int num = g_141495200 - reserved;
+    if (num > 0 && (m_flags & 0x20000000)) {
+        std::list<int> order(num);          // the jobs, the one with the least work first
+        std::vector<MapObject*> last(num);  // the last object of each
+        order.clear();
+        last.clear();
+        m_update_slots.resize(num);
+        for (int i = 0; i < num; ++i) {
+            m_update_slots[i].m_load = 0;
+            m_update_slots[i].m_object = nullptr;
+            last.push_back(nullptr);
+            order.push_back(i);
+        }
+        size_t count = m_objects.size();
+        if (count) {
+            std::list<MapObjectLoad> loads(count);  // the objects, the one with the most work first
+            const auto last_load = loads.end();
+            const auto last_object = m_objects.end();
+            loads.clear();
+            for (auto it = m_objects.begin(); it != last_object; ++it) {
+                MapObject* object = *it;
+                if (!object || !object->m_unknown020) continue;
+                if (!object->m_part_num && !object->HasAnimation()) continue;
+                MapObjectLoad entry;
+                entry.load = (*it)->m_part_num + 1;
+                entry.object = *it;
+                auto at = loads.begin();
+                while (at != last_load && at->load >= entry.load) ++at;
+                loads.insert(at, entry);
+            }
+            const auto last_job = order.end();
+            for (auto it = loads.begin(); it != last_load; ++it) {
+                MapObject* object = it->object;
+                auto first = order.begin();
+                int index = *first;
+                int load = m_update_slots[index].m_load;
+                m_update_slots[index].m_load += it->load;
+                if (!m_update_slots[index].m_object) m_update_slots[index].m_object = object;
+                object->LinkUpdateAfter(last[index]);
+                last[index] = object;
+                auto at = first;
+                ++at;
+                while (at != last_job && m_update_slots[*at].m_load <= load) ++at;
+                order.erase(first);
+                if (at != last_job) {
+                    order.insert(at, index);
+                } else {
+                    order.push_back(index);
+                }
+            }
+        }
+    } else {
+        const auto end = m_objects.end();
+        std::for_each(m_objects.begin(), end, [](MapObject* object) {
+            if (object) object->LinkUpdateAfter(nullptr);
+        });
+        m_update_slots = std::vector<ObjectSlot>();
     }
 }
 
