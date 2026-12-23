@@ -13809,6 +13809,27 @@ discoveries = ["#1928: sprite loops of these HUD classes: a combined test (parts
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_39"
+band = 3
+reason = "Claim #1946: 7 functions, the largest with 654 and 387 bytes; a deque and an unordered_map."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1401c8600..0x1401c8c8e, member of HudCockpit at +0x235b0, size 0x90. The constructor 0x1401c8330 is left out and unread: two of its callees (0x140859510, 0x140857200) use the save-system global. 0x1401c82f0, 0x1401c84d0, 0x1401c85b0, 0x1401c8c90, 0x1401c8e30, 0x1401c8e50 and 0x1401c8f00 are members of the standard containers."
+scope_functions = ["0x1401c8600", "0x1401c8690", "0x1401c8760", "0x1401c87d0", "0x1401c8820", "0x1401c89b0", "0x1401c8a00"]
+class_recovery = "partial"
+recovery_notes = "Layout and seven methods are written; the constructor is only declared. All names are guesses."
+behavior = "Queue of sounds for the battle display. A request has a cue, a kind and a time. It is dropped if it waited too long or if it repeats the last cue of its kind too early; the others are played one after the other with a pause of 0.1 between them."
+discoveries = [
+  "The destructor is exact when the destructors of deque, list and vector and operator[] of the map are declared `extern template`; retail has each of them as a function of its own.",
+  "Skip and Update: retail has unordered_map::find expanded with the end of the list loaded first. A test with the lookup in an inline helper that takes the request by reference and copies it gave 93% for Skip and 65% for Update. The helpers are not in the source, because nothing in retail shows that they exist.",
+  "In Update the assignment to the map reads the original request, not the copy on the stack.",
+  "What that test left in Update: the pair returned by emplace shares the stack slot of the copied request in retail (0x10 bytes less frame), and the two tests of the sound handle compare in memory. In Skip: the order of two moves. Left in Push: the registers of the two arguments and the player.",
+  "The first cue is 110 in mode 1 of the battle and 157 in all others.",
+]
+deferred_reason = "Push (73%), Skip (22%) and Update (15%) are partial, see the discoveries; the constructor needs a decision about the save system."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/IAiBehavior"
 band = 3
 reason = "Claim #1927: 7 functions; the largest is Create (0x228), which expands three constructors."

@@ -6509,6 +6509,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HudSub_39"
+complete = false
+functions = [
+  "0x1401c8600", "0x1401c8690", "0x1401c8760", "0x1401c87d0",
+  "0x1401c8820", "0x1401c89b0", "0x1401c8a00",
+]
+
+[[unit]]
 name = "Game/Battle/HudModel"
 complete = false
 functions = [
