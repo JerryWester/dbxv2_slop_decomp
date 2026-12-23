@@ -6326,6 +6326,22 @@ discoveries = ["HasTag: inline_level 2 changes nothing, so the unit keeps the de
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Demo/Stage"
+band = 3
+reason = "#1971: life time, jobs and links of the map of a cutscene."
+deferred_reason = "0x140386b20 (loads an area) is not written: it expands the constructor of Battle::StageFile, which is private to Game/Battle/StageFile.cpp. The other partial functions differ in register choice and loop counters."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1971: RTTI name XG::Game::Demo::Stage. Claimed 0x140382500-0x1403874a0 without the drawing and job functions, which get a claim of their own. Layout from the constructor 0x140382690 (size 0xba0). 0x140385160 is folded and keeps its address name."
+scope_functions = ["0x140382500", "0x1403825a0", "0x140382620", "0x140382690", "0x140382870", "0x1403828b0", "0x140382a40", "0x140383220", "0x140383fc0", "0x140384030", "0x1403840a0", "0x140384150", "0x140384170", "0x140384300", "0x140384460", "0x140384490", "0x140384550", "0x1403845c0", "0x140384d20", "0x140384df0", "0x140385250", "0x140385340", "0x140387410", "0x1403874a0"]
+class_recovery = "partial"
+recovery_notes = "#1971: the size and most members of the class and its areas are known; the drawing, the creation of an area and the event dispatcher 0x140383b70 are only declared. All method and member names are guesses."
+behavior = "A cutscene draws the map that is already there or one of up to four maps of its own: loads and releases them, waits until they are ready, installs the map event handler and moves map objects that hang on a node of another object."
+elapsed_hours = 0.17
+discoveries = ["#1971: the 16-byte elements at +0x390 are 128, not 16 of 0x80 bytes: with that count the constructor matches.", "#1971: an accessor that returns null for an area index out of range keeps its check in the loops; retail has none, so the up-counting loops of Setup are still open.", "#1971: ReleaseImpl and GetStageImpl stand for bodies that retail has both as a function and expanded in a caller (destructor, Setup)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Demo/VfxOwner"
 band = 3
 reason = "#1847/C708-C714: borrowed-character VFX owner, seven owned roots1092B. Three exact207B (deleting wrapper70 and skeleton queries68/69); four clean partials. C714 per-unit inline_level2 makes the wrapper exact without losing either query. Nine Battle-folded overrides remain declaration-only; constructor/allocation open."
