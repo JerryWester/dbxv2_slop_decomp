@@ -1,10 +1,10 @@
 #pragma once
 
 #include <cstdint>
-#include <vector>
 
 #include "Eva/EmMath.h"
 #include "Game/Battle/Shot/IActor.h"
+#include "Game/Battle/Shot/ShotVfxOwner.h"
 #include "Job/Helper.h"
 
 namespace XG {
@@ -17,78 +17,6 @@ struct HitResultEntry;
 namespace Shot {
 
 class Resource;
-class Actor;
-
-// -----------------------------------------------------------------------------
-// Binary BSA (Battle Shot Action) structures parsed by Shot::Actor.
-// -----------------------------------------------------------------------------
-struct BsaConditionItem {
-    std::uint16_t m_condType00;   // 0x00 (5 = speed/metric trigger)
-    std::uint16_t m_condFlags02;  // 0x02 (bit 3 = match float +0x08, bit 4 = enabled)
-    std::uint32_t m_unk04;        // 0x04
-    float m_matchValue08;         // 0x08
-    float m_metricValue0c;        // 0x0c
-};
-static_assert(sizeof(BsaConditionItem) == 0x10, "BsaConditionItem size");
-
-struct BsaSectionHeader {
-    std::uint8_t m_sectionType00; // 0x00 (0 = conditions/expiration, 3 = hitbox, etc.)
-    std::uint8_t m_unk01[5];      // 0x01
-    std::uint16_t m_itemCount06;  // 0x06
-    std::uint32_t m_unk08;        // 0x08
-    std::uint32_t m_itemsOff0c;   // 0x0c (relative to this BsaSectionHeader)
-
-    const BsaConditionItem* GetConditionItem(std::uint32_t index) const {
-        if (index >= m_itemCount06 || m_itemsOff0c == 0) {
-            return nullptr;
-        }
-        const char* base = reinterpret_cast<const char*>(this) + m_itemsOff0c;
-        if (base == nullptr) {
-            return nullptr;
-        }
-        return reinterpret_cast<const BsaConditionItem*>(base) + index;
-    }
-};
-static_assert(sizeof(BsaSectionHeader) == 0x10, "BsaSectionHeader size");
-
-struct BsaEntryHeader {
-    std::uint8_t m_unk00[0x10];   // 0x00
-    std::uint32_t m_flags10;      // 0x10 (bit 8 = owner up-align, bit 10 = horizontal pitch lock)
-    std::uint8_t m_unk14[0x0e];   // 0x14
-    std::uint16_t m_sectionCount22; // 0x22
-    std::uint32_t m_sectionsOff24;  // 0x24 -> BsaSectionHeader[m_sectionCount22]
-    float m_initOffsetX28;        // 0x28
-    float m_initOffsetY2c;        // 0x2c
-    float m_initOffsetZ30;        // 0x30
-
-    const BsaSectionHeader* GetSections() const {
-        if (m_sectionsOff24 == 0) {
-            return nullptr;
-        }
-        return reinterpret_cast<const BsaSectionHeader*>(
-            reinterpret_cast<const char*>(this) + m_sectionsOff24);
-    }
-};
-
-struct BsaFileHeader {
-    std::uint8_t m_unk00[0x12];     // 0x00
-    std::uint16_t m_entryCount12;   // 0x12
-    std::uint32_t m_entryTableOff14;// 0x14 -> uint32_t[m_entryCount12] relative offsets
-
-    const BsaEntryHeader* GetEntry(std::uint32_t index) const {
-        if (m_entryTableOff14 == 0 || index >= m_entryCount12) {
-            return nullptr;
-        }
-        const std::uint32_t* table = reinterpret_cast<const std::uint32_t*>(
-            reinterpret_cast<const char*>(this) + m_entryTableOff14);
-        const std::uint32_t rel = table[index];
-        if (rel == 0) {
-            return nullptr;
-        }
-        return reinterpret_cast<const BsaEntryHeader*>(
-            reinterpret_cast<const char*>(this) + rel);
-    }
-};
 
 // -----------------------------------------------------------------------------
 // BAC Type-9 Projectile Spawn Descriptor (passed to Shot::Manager::SpawnNetShot
@@ -146,55 +74,6 @@ struct alignas(16) ShotSpawnParams {
 };
 static_assert(sizeof(ShotSpawnParams) == 0x50, "ShotSpawnParams size");
 
-// Per-attribute counter entry in ShotVfxOwner::m_attrEntriesD8 (8 bytes).
-struct ShotAttrEntry {
-    std::uint16_t m_current00;    // 0x00
-    std::uint16_t m_max02;        // 0x02
-    std::uint32_t m_unk04;        // 0x04
-};
-static_assert(sizeof(ShotAttrEntry) == 0x08, "ShotAttrEntry size");
-
-// Embedded BSA timeline & VFX owner subobject inside Shot::Actor (+0x0d0..+0x3bf, 0x2f0 bytes).
-// Full implementation lives in Shot/ShotVfxOwner (0x140254550..).
-class ShotVfxOwner {
-public:
-    ShotVfxOwner();                                                                 // 0x140254550
-    ~ShotVfxOwner();                                                                // 0x140254820
-
-    void Cancel(int arg);                                                           // 0x140254c80
-    void Deactivate();                                                              // 0x140254ee0
-    void OnEvent03();                                                               // 0x1402550d0
-    void CancelByOwner();                                                           // 0x1402551c0
-    void OnHitReaction(const void* pkt);                                            // 0x1402551e0
-    void SetTimeScale(float scale, float duration);                                 // 0x140255210
-    void StartEntry(const BsaEntryHeader* entry, const void* bdmData,
-                    int category, int id);                                          // 0x140255240
-    void SetAlpha(float alpha);                                                     // 0x1402553c0
-    void PostTick();                                                                // 0x140255460
-    void OnEvent36();                                                               // 0x140255980
-    void SetHavokWorld(void* havokWorld);                                           // 0x140255e60
-    void TransitionEntry(const BsaEntryHeader* entry);                              // 0x140255e90
-    void ApplyNetTime(float frame, std::uint64_t a2, std::uint64_t a3,
-                      std::uint16_t flags);                                         // 0x140255ed0
-    void Update();                                                                  // 0x140255f00
-    void OnForceDeactivate();                                                       // 0x1402563a0
-
-    std::uint8_t m_unk00[0x18];               // 0x000 (+0x0d0 in Actor)
-    std::uint32_t m_runnerFlags18;            // 0x018 (+0x0e8 in Actor)
-    std::uint8_t m_unk1c[0x0c];               // 0x01c
-    int m_currentTime28;                      // 0x028 (+0x0f8 in Actor)
-    std::uint8_t m_unk2c[0x24];               // 0x02c
-    Eva::EmVector m_redirectTarget50;         // 0x050 (+0x120 in Actor)
-    Eva::EmVector m_velocity60;               // 0x060 (+0x130 in Actor)
-    std::uint8_t m_unk70[0x68];               // 0x070
-    std::vector<ShotAttrEntry> m_attrD8;      // 0x0d8 (+0x1a8 in Actor)
-    Actor* m_actorBackPtrF0;                  // 0x0f0 (+0x1c0 in Actor)
-    std::uint64_t m_unkF8;                    // 0x0f8
-    Actor* m_actorBackPtr100;                 // 0x100 (+0x1d0 in Actor)
-    std::uint8_t m_unk108[0x1e8];             // 0x108..0x2ef
-};
-static_assert(sizeof(ShotVfxOwner) == 0x2f0, "ShotVfxOwner size");
-
 // Bitflags stored in Shot::Actor::m_actorFlags3e0.
 enum ShotActorFlags : std::uint32_t {
     SHOT_FLAG_FIRST_TICK_DONE      = 1u << 0,   // 0x0001
@@ -224,7 +103,7 @@ public:
     virtual void vf00() override;                                                   // 0x1402525c0
     virtual void vf01(Mob* owner, int arg) override;                                // 0x140251890
     virtual void vf02(Mob* owner, float scale, float duration) override;            // 0x140251f30
-    virtual void vf03() override;                                                   // 0x140251b50
+    virtual void vf03(int type, short node, int effect) override;                   // 0x140251b50
     virtual void vf04(Mob* owner) override;                                         // 0x140251b60
     virtual void vf05(void* havokWorld) override;                                   // 0x140252550
     virtual void vf06(int bsaEntryIndex) override;                                  // 0x1402518d0
@@ -273,6 +152,7 @@ public:
     void SetFlag(Mob* owner, int force);                                            // 0x140252010
     void InitPool(Resource* resource, int maxNodes, int maxModelGroups,
                   int maxMaterials, Job::HandlePrefix* job);                        // 0x140252030
+    Mob* GetOwner() const { return m_owner3c8; }
     int IsLocalControlled() const;                                                  // 0x1402520b0
     void SetAlpha(Mob* owner, float alpha);                                         // 0x140252110
     void ApplyAttrAttack(int bsaIndex, std::uint8_t slotIndex,
@@ -302,7 +182,7 @@ public:
     Eva::EmVector m_up70;               // 0x070
     Eva::EmMatrix m_worldMat80;         // 0x080..0x0bf
     Eva::EmVector m_spawnOffsetC0;      // 0x0c0
-    ShotVfxOwner m_vfxOwnerD0;          // 0x0d0..0x3bf (0x2f0 bytes)
+    BsaRunner m_vfxOwnerD0;             // 0x0d0..0x3bf (0x2f0 bytes)
     int m_bsaIndex3c0;                  // 0x3c0
     int m_pad3c4;                       // 0x3c4
     Mob* m_owner3c8;                    // 0x3c8

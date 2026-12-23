@@ -27,6 +27,7 @@ public:
     void Func963A60(IVfxOwner* owner);
     int Func963B00(IVfxOwner* owner, int type, int id, int fallback);
     int Func963B70(IVfxOwner* owner, int effect, int type, int id, int fallback);
+    void Func963C00(const MobVfxParam* param, int type, int id, int arg, short node);
     void Func963CF0(IVfxOwner* owner);
     void Stop(const MobVfxParam* param, int type, int id);
     void Func964270(IVfxOwner* owner);

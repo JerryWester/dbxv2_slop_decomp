@@ -18,7 +18,7 @@ namespace Shot {
 //   [0]  +0x000: vf00()                              - per-frame BSA tick (RunActorJob)
 //   [1]  +0x008: vf01(Mob* owner, int arg)           - cancel/end shot if owner matches
 //   [2]  +0x010: vf02(Mob* owner, float, float)      - SetTimeScale / SetSpeedScale
-//   [3]  +0x018: vf03()                              - forward to ShotVfxOwner
+//   [3]  +0x018: vf03(type, node, effect)            - shows an effect of the shot
 //   [4]  +0x020: vf04(Mob* owner)                    - CancelByOwner
 //   [5]  +0x028: vf05(void* havokWorld)              - attach Havok world to ShotVfxOwner
 //   [6]  +0x030: vf06(int bsaEntryIndex)             - transition to another BSA entry
@@ -61,7 +61,7 @@ public:
     virtual void vf00() = 0;
     virtual void vf01(Mob* owner, int arg) = 0;
     virtual void vf02(Mob* owner, float scale, float duration) = 0;
-    virtual void vf03() = 0;
+    virtual void vf03(int type, short node, int effect) = 0;
     virtual void vf04(Mob* owner) = 0;
     virtual void vf05(void* havokWorld) = 0;
     virtual void vf06(int bsaEntryIndex) = 0;

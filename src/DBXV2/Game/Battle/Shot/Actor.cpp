@@ -170,7 +170,7 @@ Actor::Actor()
       m_bsaPhaseCount408(0),
       m_updateJob410(nullptr) {
     m_vfxOwnerD0.m_actorBackPtrF0 = this;
-    m_vfxOwnerD0.m_actorBackPtr100 = this;
+    m_vfxOwnerD0.m_ownerF8.m_actor08 = this;
 }
 
 // 0x140251390
@@ -412,8 +412,8 @@ void Actor::vf25(const HitResultEntry* hit) {
 }
 
 // 0x140251b50
-void Actor::vf03() {
-    m_vfxOwnerD0.OnEvent03();
+void Actor::vf03(int type, short node, int effect) {
+    m_vfxOwnerD0.OnEvent03(type, node, effect);
 }
 
 // 0x140251b60

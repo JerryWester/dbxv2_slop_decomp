@@ -618,7 +618,10 @@ struct MobSub6430 {
     int m_awoken230;            // +0x230 (Mob +0x6660)
     int m_value234;             // +0x234 (Mob +0x6664)
     MobSkillCounter m_counter238;  // +0x238 (Mob +0x6668), status 0x18
-    unsigned char m_pad244[0x04];
+    union {
+        unsigned char m_pad244[0x04];
+        short m_value244;       // +0x244 (Mob +0x6674)
+    };
 
     // Reflecting skill, status 0x17 (level at +0x224).
     __forceinline int Reflects(int slot) const {
@@ -1370,6 +1373,11 @@ int IsIdleAction(int bacId, const class Mob* mob);  // 0x1400e2c80
 float SnapAngle(float angle);                 // 0x1400c6980, to a multiple of 2 pi / 65536
 void SetRotationFromAngles(Eva::EmMatrix* out, float pitch, float yaw, float roll);  // 0x1400d9ba0
 
+namespace Shot {
+class BsaRunner;
+class ShotVfxOwner;
+}
+
 class Mob : public MobBase {
 public:
     void PlayAction(int bacId);     // 0x1400c3be0; -1 keeps the action
@@ -1635,6 +1643,8 @@ private:
     friend class MobTarget;
     friend class MobSupportVfxOwner;
     friend class MobVfxOwner;
+    friend class Shot::BsaRunner;
+    friend class Shot::ShotVfxOwner;
     friend struct MobObj11A8;
     friend class PhysChar;
     friend class PhysVarChar;

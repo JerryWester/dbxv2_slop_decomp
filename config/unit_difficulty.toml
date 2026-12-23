@@ -2100,6 +2100,22 @@ deferred_reason = "complete=false:19earlier clean partials remain; all65owned no
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/Shot/ShotVfxOwner"
+band = 4
+reason = "Claim #2009, first item of Jerry's second list (0x140254550-0x14025d080): the first 26 functions, 23 exact."
+deferred_reason = "Cancel (98.6 %), Update (94 %) and StartEntry (98.8 %) have the right size or two bytes less and differ in the choice of registers only."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The class around the retail ShotVfxOwner up to 0x1402563b3, the destructors of ShotVfxOwner and the question whether a map holds a key (0x140253b70). Seven starts had no symbol or no size (0x140254910, 0x1402551c0, 0x1402551e0, 0x140255210, 0x1402553c0, 0x140255e60). Not listed: 0x1402547b0, 0x1402547e0, 0x140254920 and 0x1402563c0 are STL (list, unordered_map and its operator[]); 0x140254a90 and 0x140254b40 are lambdas of 0x140258fxx (calls at 0x14025959f to 0x1402596c3) and belong with it; 0x1402553d0 is called from 0x140257750 on an object that is not the shot. Open: 0x140256410 to 0x14025d080 and the virtual functions of ShotVfxOwner 0x1402607e0 to 0x140260b60."
+scope_functions = ["0x140253b70", "0x140254550", "0x140254820", "0x140254910", "0x140254c30", "0x140254c80", "0x140254ee0", "0x1402550d0", "0x1402551c0", "0x1402551e0", "0x140255210", "0x140255240", "0x1402553c0", "0x140255460", "0x140255480", "0x140255680", "0x1402556f0", "0x140255980", "0x1402559c0", "0x140255c30", "0x140255e60", "0x140255e90", "0x140255ed0", "0x140255f00", "0x140256250", "0x1402563a0"]
+class_recovery = "partial"
+recovery_notes = "The vtable 0x140f98af8 (RTTI ShotVfxOwner) is set at +0xf8 of the 0x2f0 bytes that Shot::Actor holds at +0xd0, and its deleting destructor calls ~IVfxOwner on the object itself: ShotVfxOwner is a part of 0x10 bytes with a pointer to the actor. The class around it has no RTTI; BsaRunner is a guessed name. Its layout comes from the constructor, the destructor and Deactivate. The keys of the four maps at +0x188 to +0x248 are not known, only their size."
+behavior = "Plays an entry of a BSA file for a shot: starts it, resets its hits, picks the entry that follows after a hit or an event, stops the effects whose time is over and ends the shot when nothing follows."
+elapsed_hours = 0.23
+discoveries = ["A template function that takes the key by value and returns int gives the calls of 0x140253b70; both kinds of map share it.", "A class can be a member at an offset while the class around it has no name: look at where the constructor stores the vtable before giving a class the RTTI name.", "A loop over a vector whose body calls a function (range-for) gives a count that goes up; std::for_each with a lambda gives the same loop with two registers exchanged.", "map[key] is expanded where the function has one call of it, and stays a call when that call is inside an inline function (StopItem)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlBattleAICombo"
 band = 3
 reason = "Claim #1272: untouched DBXV2 Battle TtlBattleAICombo TU immediately preceding TtlBattleCamera. 8/11 exact (283/2,315 bytes), 11/11 implemented with MSVC v141 (/Ob2)."
