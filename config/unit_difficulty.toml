@@ -7674,22 +7674,17 @@ blockers = ["Only local register/scheduling/block-order differences remain after
 module = "DBXV2"
 name = "Game/System/SysMsg"
 band = 2
-reason = "Claim #558: full 8-function TU (0x14086b440..0x14086b760, 1138 bytes) implementing XG::Game::System::SysMsg (deriving from XG::ao::ISysMsgExternal). 7/8 functions (883/1138 bytes, 24/24 relocations audited 1-to-1) match 100% exact on attempt 2, including full shrink-wrapped 0xf8-byte Update(); Open (0xff vs 0x111) is 100% instruction-identical except VS2017 15.9 STL inlining std::wstring::assign(const wchar_t*)."
+reason = "Claim #558: full 8-function TU (0x14086b440..0x14086b760, 1138 bytes) implementing XG::Game::System::SysMsg (deriving from XG::ao::ISysMsgExternal). 7/8 functions (883/1138 bytes, 24/24 relocations audited 1-to-1) match 100% exact on attempt 2, including full shrink-wrapped 0xf8-byte Update(); Open (0xff vs 0x111) is 100% instruction-identical except VS2017 15.9 STL inlining std::wstring::assign(const wchar_t*). #1998: Open is exact, 8/8."
 scope_reviewed = true
 layout_known = true
 scope_notes = "All 8 functions of Game/System/SysMsg (0x14086b440..0x14086b760; 0x14086b760 chains three .pdata shrink-wrap fragments through 0x14086b858). Virtual getters IsClosed/GetResult fold via ICF to 0x1402a44e0/0x1402a4550."
 scope_functions = ["0x14086b440", "0x14086b480", "0x14086b510", "0x14086b560", "0x14086b620", "0x14086b650", "0x14086b660", "0x14086b760"]
-blockers = [
-    "SysMsg::Open (0xff vs 0x111): VS2017 15.9 STL inlines std::wstring::operator=(const wchar_t*) into wcslen + assign(ptr, len), whereas DBXV2 calls out-of-line sub_140158980."
-]
-deferred_reason = "7/8 exact (883/1138 bytes); only Open differs due to VS2017 15.9 STL wstring assign inlining."
 class_recovery = "partial"
 recovery_notes = "Complete 0x40-byte Game::System::SysMsg layout recovered (ISysMsgExternal vptr, std::wstring m_text at +0x08, m_type at +0x28, m_result at +0x2c, m_is_closed at +0x30, Menu::CmnDialog* m_dialog at +0x38). Added ISysMsgExternal to ao/SysMsg.h and wide Open + SetInputTarget to Menu/CmnDialog.h without regressing ao/SysMsg."
 behavior = "Singleton Game::System::SysMsg registering itself as XG::ao::SysMsg's external dialog handler; creates/updates/closes Menu::CmnDialog with layer 0x17 and maps IsDone/IsOk + m_type to result codes 0..4."
-elapsed_hours = 0.08
-iterations = 2
-
-discoveries = ["#555 integration/reporting repair: unsupported class_recovery=complete from #558 replaced conservatively with partial. Preserve original full-layout/behavior notes and7/8 matching evidence; no new class/API review or game-code change performed by this reporting fix."]
+elapsed_hours = 0.06
+iterations = 5
+discoveries = ["#555 integration/reporting repair: unsupported class_recovery=complete from #558 replaced conservatively with partial. Preserve original full-layout/behavior notes and7/8 matching evidence; no new class/API review or game-code change performed by this reporting fix.", "#1998: earlier claims: 0.08 h, 2 iterations; the numbers above are those of #1998, the time shared by its three functions.", "#1998: Open calls assign(const wchar_t*) (0x140158980) when the file declares that member as extern template. A switch over the type keeps the branches of retail where if/else gives cmov, and m_is_closed is cleared before m_result is set."]
 
 [[unit]]
 module = "DBXV2"
@@ -13254,19 +13249,19 @@ discoveries = ["Claim #424 matched 2/2 functions (620/620 bytes) on attempt 1 wi
 module = "DBXV2"
 name = "Game/Menu/OptionForGallery"
 band = 3
-blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original inline or out-of-line these basic_string members (e.g. a matched function showing the retail form); see deferred_reason."]
-reason = "#952: exploration rank 376, band 2, effort 9.02; class expansion of the deleting-destructor-only group. 9/11 functions exact; the two partials need the shared inline expansion of basic_string::assign."
+reason = "#952: exploration rank 376, band 2, effort 9.02; class expansion of the deleting-destructor-only group. #1998: the constructor is exact, 10/11; only AddItem is left."
 scope_reviewed = true
 layout_known = true
 scope_notes = "RTTI: XG::Game::Menu::OptionForGallery : Menu::OggyBaseSe. Vtable dat_1410c1aa8: own slots are [0] ??_G 0x1405883b0 and [9] vf09 0x140588900. The run goes from the constructor 0x140588190 to the OptionForStandAlone constructor 0x140588a50; its members are called from LoadBGCustom and 0x1405561e0. Layout: eight movie function handles +0x1f0..+0x22f in the order vf09 looks them up, selected index +0x230, vector of wstring +0x238."
 scope_functions = ["0x140588190", "0x1405883b0", "0x140588400", "0x1405885a0", "0x1405885e0", "0x140588630", "0x140588680", "0x1405886f0", "0x140588760", "0x140588850", "0x140588900"]
 class_recovery = "partial"
-recovery_notes = "9/11 listed functions exact, with one-to-one relocations. End, IsEndComp, IsWait, SelectItem and SetSpinName are named after the movie functions they call; AddItem, SelectNext and SelectPrev are inferred. The start handle is looked up but not used inside this run."
+recovery_notes = "10/11 listed functions exact, with one-to-one relocations. End, IsEndComp, IsWait, SelectItem and SetSpinName are named after the movie functions they call; AddItem, SelectNext and SelectPrev are inferred. The start handle is looked up but not used inside this run."
 behavior = "Single-row spin control over the gallery screen: loads OPTION_FOR_GALLERY, keeps a list of texts, shows the selected one, steps forward and back with wrap-around, and reports whether the movie waits or has ended."
-elapsed_hours = 0.07
-iterations = 21
-discoveries = ["The destructor is implicit: ??_G has no vtable store, which a user-declared empty destructor adds.", "The UI result struct must not contain a char array, or /GS adds a cookie to IsWait and IsEndComp.", "CallText takes the member handle by reference: retail loads it only at the call.", "Constructor and AddItem: append, operator+=, a named wstring, emplace_back, extern template allocate and /Ob2 were tested; none expands the assign. A minimal TU (one std::string built from a pointer) does not expand it either, so project headers are not the cause.", "Observation, not a cause: in all eight known retail functions that expand assign (OptionForGallery, MenuPhotoSettingsHud, MenuTrainingHud, CmnGuideWindow, TtlShopPopup, TextureResource, RichPresenceServer) the current unit source has only that one call to the assign of that character type; the original TUs may hold more."]
-deferred_reason = "The constructor and AddItem differ only in the inline expansion of basic_string::assign(ptr, count), shared with MenuTrainingHud::MakeTextKey (#882). Next step: find what makes v141 expand an assign that its TU calls once (front-end or code generation options of these objects, proposed in a separate issue), not another spelling."
+elapsed_hours = 0.05
+iterations = 1
+discoveries = ["The destructor is implicit: ??_G has no vtable store, which a user-declared empty destructor adds.", "The UI result struct must not contain a char array, or /GS adds a cookie to IsWait and IsEndComp.", "CallText takes the member handle by reference: retail loads it only at the call.", "Constructor and AddItem: append, operator+=, a named wstring, emplace_back, extern template allocate and /Ob2 were tested; none expands the assign. A minimal TU (one std::string built from a pointer) does not expand it either, so project headers are not the cause.", "Observation, not a cause: in all eight known retail functions that expand assign (OptionForGallery, MenuPhotoSettingsHud, MenuTrainingHud, CmnGuideWindow, TtlShopPopup, TextureResource, RichPresenceServer) the current unit source has only that one call to the assign of that character type; the original TUs may hold more.", "#1998: earlier claims: 0.07 h, 21 iterations; the numbers above are those of #1998, the time shared by its three functions.", "#1998: the constructor is exact with path.assign(file, strlen(file)) on an empty string in the loop, as in OptionForStandAlone (#1991). cl expands the assign only for a direct call in a loop."]
+blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original expand basic_string::assign outside a loop; see deferred_reason."]
+deferred_reason = "AddItem differs only in the inline expansion of basic_string::assign(pointer, count) outside a loop, shared with MenuTrainingHud::MakeTextKey (#882). The form in a loop is solved (#1987, #1991). Next step: find what makes v141 expand the assign without a loop."
 
 [[unit]]
 module = "DBXV2"
@@ -17355,7 +17350,7 @@ recovery_notes = "Partial: the constructor 0x1405380d0 (0x27e instead of 0x2ab b
 behavior = "Large picture of the gallery and loading screen menus: loads its movie, looks up the functions of the movie, and forwards start, end, push in and push out, and the visible parts, mode, colour filter and favourite mark to it."
 elapsed_hours = 0.9
 iterations = 30
-discoveries = ["#1702: Menu::OggyBase is 16-byte aligned: Single<ImageFull> ends at 0x48 and OggyBaseSe starts at 0x50. With the alignment in the header no function is lost and two more match, TtlMenuTopMenu::vf15 and XV1Kokuzouko::vf09. The explicit tail padding of FlowBase's children, EditList and RecordMain is no longer needed.", "#1702: /Ob1 fits: Single<T>::Finish stays a call and the inline destructor is still emitted.", "#1780: slot 11 is written now (draws nothing while suspended or before the start request). Its compiled code equals DArtImageList::vf11 0x1404c2740 including the call targets, which confirms the folding; the address stays listed in DArtImageList.", "#1868: the destructor is defined inline in the source file only. Its deleting destructor expands it, while the viewer of the art book calls 0x140538390."]
+discoveries = ["#1702: Menu::OggyBase is 16-byte aligned: Single<ImageFull> ends at 0x48 and OggyBaseSe starts at 0x50. With the alignment in the header no function is lost and two more match, TtlMenuTopMenu::vf15 and XV1Kokuzouko::vf09. The explicit tail padding of FlowBase's children, EditList and RecordMain is no longer needed.", "#1702: /Ob1 fits: Single<T>::Finish stays a call and the inline destructor is still emitted.", "#1780: slot 11 is written now (draws nothing while suspended or before the start request). Its compiled code equals DArtImageList::vf11 0x1404c2740 including the call targets, which confirms the folding; the address stays listed in DArtImageList.", "#1868: the destructor is defined inline in the source file only. Its deleting destructor expands it, while the viewer of the art book calls 0x140538390.", "#1998: four more forms of the file name in the loop of the constructor (assign and append with a length on an empty string, assign without a length, construction with a length). The first two expand _Reallocate_for too, the others call assign with a length; none was kept."]
 deferred_reason = "Needs a way to have basic_string::assign inlined while _Reallocate_for stays a call."
 
 [[unit]]

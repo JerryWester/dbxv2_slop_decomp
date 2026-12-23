@@ -2,6 +2,11 @@
 #include "Game/Common/FrameTiming.h"
 #include "XG/Heap.h"
 
+// The game calls this member (0x140158980) instead of expanding it.
+namespace std {
+extern template basic_string<wchar_t>& basic_string<wchar_t>::assign(const wchar_t*);
+}
+
 namespace XG {
 namespace Game {
 namespace System {
@@ -61,8 +66,8 @@ SysMsg* SysMsg::GetInstance() {
 }
 
 void SysMsg::Open(const wchar_t* text, unsigned int type) {
-    m_result = 6;
     m_is_closed = 0;
+    m_result = 6;
     m_text = text;
     m_type = type;
     if (m_dialog != nullptr) {
@@ -72,13 +77,18 @@ void SysMsg::Open(const wchar_t* text, unsigned int type) {
     m_dialog = XG_NEW Menu::CmnDialog();
     int default_btn = 0;
     int mode;
-    if (m_type <= 1) {
+    switch (m_type) {
+    case 0:
+    case 1:
         mode = 1;
-    } else {
+        break;
+    case 4:
         mode = 2;
-        if (m_type == 4) {
-            default_btn = 1;
-        }
+        default_btn = 1;
+        break;
+    default:
+        mode = 2;
+        break;
     }
     m_dialog->Open(mode, m_text.c_str(), 0, nullptr, nullptr, default_btn, -1, -1);
     m_dialog->SetLayer(0x17, 0xfffff);

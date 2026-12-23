@@ -1,6 +1,7 @@
 #include "XG/Heap.h"
 #include "Game/Menu/OptionForGallery.h"
 #include <cstddef>
+#include <cstring>
 #include <cwchar>
 
 namespace XG { namespace Game { namespace Menu {
@@ -25,20 +26,22 @@ namespace {
 const char* s_files[2] = {"data/ui/iggy/OPTION_FOR_GALLERY.iggy", "data/ui/iggy/OPTION_FOR_GALLERY.iggytex"};
 }  // namespace
 
-// Not matching: retail inlines the whole string construction, including
-// basic_string::assign(const char*, size_t) and its reallocation, while v141
-// keeps that assign out of line at /Ob1 and /Ob2. AddItem has the same difference.
 OptionForGallery::OptionForGallery()
     : OggyBaseSe(2, 10), m_start1f0(0), m_is_wait1f8(0), m_end200(0), m_is_end_comp208(0), m_set_spin_name210(0),
       m_select_item218(0), m_select_item_prev220(0), m_select_item_next228(0), m_index(0) {
     for (int i = 0; i < 2; ++i) {
-        std::string path = s_files[i];
+        const char* file = s_files[i];
+        std::string path;
+        path.assign(file, std::strlen(file));
         sub_1402c8040(this, i, path.c_str(), 1, 0);
     }
     sub_1402c83e0(this, 0, 1);
     OggyBase::vf05();
 }
 
+// Not matching: retail expands basic_string::assign(const wchar_t*, size_t) and
+// its reallocation here. cl does that for a direct call in a loop, as in the
+// constructor, but not here.
 void OptionForGallery::AddItem(const wchar_t* text) {
     m_items.push_back(std::wstring(text));
 }
