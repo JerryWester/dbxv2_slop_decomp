@@ -16159,8 +16159,8 @@
 0x140339fe9 0x6d frag_140339fe9 kind=frag
 0x14033a056 0x30 frag_14033a056 kind=frag
 0x14033a090 0x16e ?OnUpdateJob@MapObject@XG@@QEAAXPEAUHandlePrefix@Job@2@@Z kind=func  # guess
-0x14033a200 0x162 sub_14033a200 kind=func
-0x14033a370 0x2c sub_14033a370 kind=leaf
+0x14033a200 0x162 ?OnFirstUpdateJob@MapObject@XG@@QEAAXPEAUHandlePrefix@Job@2@@Z kind=func  # guess
+0x14033a370 0x2c ?sub_14033a370@XG@@YAPEAVMapObject@1@PEAUMapObjectList@1@HPEAVMapWorld@1@@Z kind=leaf  # guess
 0x14033a3a0 0x78 ?IsOutsideView@XG@@YAHPEBUEmVector@Eva@1@H@Z kind=leaf  # guess
 0x14033a420 0x465 ?IsSideOutsideView@XG@@YAHPEBUEmVector@Eva@1@PEBEHM@Z kind=func  # guess
 0x14033a890 0xa1 ?IsHiddenByTest@XG@@YAHAEBUEmMatrix@Eva@1@PEBUEmVector@31@H1M@Z kind=func  # guess

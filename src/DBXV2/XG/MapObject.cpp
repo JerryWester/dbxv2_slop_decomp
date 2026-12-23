@@ -13,6 +13,7 @@
 #include "Eva/EmMaterial.h"
 #include "Eva/EmMaterialContainer.h"
 #include "GE/Resource.h"
+#undef GetObject
 
 namespace std {
 extern template basic_string<char>& basic_string<char>::assign(const char*);  // 0x1400bcc50
@@ -537,6 +538,42 @@ void MapObject::OnUpdateJob(Job::HandlePrefix* job) {
         object = object->m_next_update;
     } while (object);
     job->Detach();
+}
+
+// The same without detaching the job.
+void MapObject::OnFirstUpdateJob(Job::HandlePrefix*) {
+    MapObject* object = this;
+    do {
+        float dt = m_world->m_dt;
+        if (object->m_unknown020) {
+            int events = 0;
+            for (int i = 0; i < object->m_model_num; ++i) {
+                events |= sub_1403205e0(object->GetModel(i), object, dt, 1);
+                sub_140320c10(object->GetModel(i), dt, 1, 1);
+            }
+            if (events & 3) {
+                MapEventData* data = static_cast<MapEventData*>(object->m_unknown228);
+                if (data && (data->m_flags & 0x40000)) {
+                    sub_140326590(object->m_world, data, 0x40, object, nullptr, nullptr, -1);
+                }
+                if ((object->m_unknown250 & 0x40) && object->m_parts) object->m_parts->SendEventAll(0x40, nullptr);
+            }
+            if (events & 4) object->m_flags |= 0x100000;
+            if (object->m_update) object->m_update->Invoke(object, dt);
+        }
+        object = object->m_next_update;
+    } while (object);
+}
+
+// Object numbers of a list, by an offset from its start.
+static inline const short* GetObjectNumbers(const MapObjectList* list) {
+    const unsigned int offset = list->m_unknown08;
+    return offset ? reinterpret_cast<const short*>(reinterpret_cast<const char*>(list) + offset) : nullptr;
+}
+
+MapObject* sub_14033a370(MapObjectList* list, int index, MapWorld* world) {
+    if (index < 0 || index >= list->m_count) return nullptr;
+    return world->GetObject(GetObjectNumbers(list)[index]);
 }
 
 // Whether two matrices are the same.
