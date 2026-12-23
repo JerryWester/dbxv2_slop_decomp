@@ -1155,7 +1155,7 @@
 0x140056200 0x14a9 sub_140056200 kind=func
 0x1400576b0 0x97 sub_1400576b0 kind=func
 0x140057790 0x1d shared_vfunc_140057790 kind=func  # guess
-0x1400577f0 0x6a nt_multi_accessory_wigs_1400577F0 kind=func  # guess
+0x1400577f0 0x6a ?_Tidy@?$vector@HV?$allocator@H@std@@@std@@AEAAXXZ kind=func  # byte for byte, #2140; folded for all 4-byte elements
 0x140057860 0x2bc sub_140057860 kind=leaf
 0x140057b20 0x3a nt_stats_and_combined_supers_140057B20 kind=func  # guess
 0x140057b5a 0x8 frag_140057b5a kind=frag
@@ -1287,7 +1287,7 @@
 0x14005fedf 0x245 frag_14005fedf kind=frag
 0x140060130 0x85 sub_140060130 kind=leaf
 0x1400601c0 0x118 sub_1400601c0 kind=func
-0x1400602e0 0x6a sub_1400602e0 kind=func
+0x1400602e0 0x6a ??1?$vector@HV?$allocator@H@std@@@std@@QEAA@XZ kind=func  # byte for byte, #2140; folded for all 4-byte elements
 0x140060350 0x2380 sub_140060350 kind=func
 0x1400626d0 0x11 sub_1400626d0 kind=func
 0x1400626e1 0x87 frag_1400626e1 kind=frag

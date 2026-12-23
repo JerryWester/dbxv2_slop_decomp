@@ -34,6 +34,10 @@ __declspec(dllimport) void operator delete(void* p, const char* name, int line, 
 __declspec(dllimport) void* operator new[](unsigned __int64 size, const char* name, int line, const char* file);
 __declspec(dllimport) void operator delete[](void* p, const char* name, int line, const char* file);
 
+namespace std {
+extern template void vector<int>::_Tidy();  // 0x1400577f0
+}
+
 namespace XG {
 namespace Game {
 namespace Common {
