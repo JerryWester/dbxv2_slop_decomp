@@ -10,6 +10,7 @@
 #include "XG/MapResource.h"
 
 namespace XG {
+struct IMapDrawCallbackFunctor;
 
 class MapObject;
 class MapWorld;
@@ -53,7 +54,7 @@ struct MapModelGroup {
 };
 static_assert(sizeof(MapModelGroup) == 0x48, "MapModelGroup");
 
-// What the parts are tested against. Opaque but for one function. GUESS: names.
+// What the parts are tested against. The slots are those of MapShadow, which Demo::Stage passes.
 class MapModelTest {
 public:
     virtual void vf00();
@@ -62,8 +63,13 @@ public:
     virtual void vf03();
     virtual void vf04();
     virtual void vf05();
-    virtual void vf06();
+    virtual int vf06();
     virtual int IsVisible(const Eva::EmVector& center, const float& radius) = 0;  // [7]
+    virtual void vf08();
+    virtual const Eva::EmMatrix& GetViewMatrix() const;  // [9]
+    virtual void vf10();
+    virtual const Eva::EmVector& GetCenter() const;  // [11]
+    virtual float GetRadius() const;                 // [12]
 };
 
 // The record of a model in the map file. The indices are those of the lists of MapWorld.
@@ -350,8 +356,8 @@ public:
     MapObjectModel* GetShownModel(int index) const;  // 0x140335a60
     MapNode* sub_1403373b0(const char* name) const;  // finds a node
     MapNode* sub_140337380(int index) const;         // a node by its place
-    void sub_140337650(int arg1, int force, int deferred);
-    void sub_140337fd0(int motion, int arg2, float frame, float arg4, int arg5, float lerp_time);
+    void sub_140337650(int woken, int slept, int deferred);
+    void sub_140337fd0(int channel, int clip, float frame, float rate, int next_clip, float arg6);
     void* GetUnknown7490() const;  // 0x140337490
 
     void AttachModels(void* context, void* arg2, void* arg3, void* arg4);  // 0x140331bb0
@@ -382,6 +388,25 @@ public:
     void UpdateInstanceBuffer(void* context, GE::VertexBuffer** result, unsigned int count, const void* data,
                               int index);  // 0x140339440
 
+    static MapObject* Create(MapWorld* world, const MapData* map, int index);  // 0x1403328b0
+    MapObject* Clone(const char* name, int arg);                                    // 0x1403322e0
+    void DrawPass(Eva::EmDrawContext* context, int flags, const MapDrawColor* color, void* instances);  // 0x140334a20
+    int GetIndex() const;                               // 0x140337480, in the list of its map
+    void SetMatrix(const Eva::EmMatrix& matrix, int deferred);      // 0x140338ac0
+    void SetPosition(const Eva::EmVector& position, int deferred);  // 0x140339010
+    void MarkInstances(const MapDataCell* cell, std::vector<unsigned int>& bits, const Eva::EmVector& point,
+                       float radius);                                                 // 0x140336840
+    void FindInstances(std::vector<unsigned int>& bits, const Eva::EmVector& point, float radius);  // 0x140335ac0
+    void CollectShadowInstances(std::vector<std::vector<void*>>& draws, std::vector<unsigned int>& bits,
+                                MapModelTest* test);                                  // 0x140336f10
+    void CollectInstances(std::vector<std::vector<void*>>& draws, std::vector<unsigned int>& bits,
+                          Eva::EmCamera* camera, int lod, float rate);                // 0x140335cc0
+    void UpdateView(Eva::EmCamera* camera, float rate, int lod, int only_test, int clear);  // 0x140339090
+    void TestShadow(MapModelTest* test, float rate, int arg3, int arg4, int arg5);     // 0x140339550
+    void UpdateStep(float dt, unsigned int timer_flags, int moved, int arg4);          // 0x140339650
+    void OnStepJob(Job::HandlePrefix* job);             // 0x1403397a0
+    void UpdateSteps();                                 // 0x140339940
+    void UpdateModelMatrix();                           // 0x140339ae0
     void Wake(int force, int deferred);          // 0x140331c90
     void ReleasePhysics(int deferred);           // 0x140333950
     int GetDrawNum390(int node) const;           // 0x140336cd0
@@ -455,8 +480,8 @@ public:
     std::vector<Eva::EmMatrix> m_instances;  // +0x120, places of the same shape
     std::vector<std::vector<void*>> m_draws390;  // +0x138, by model node
     std::vector<std::vector<void*>> m_draws3a0;  // +0x150, by model node
-    std::vector<int> m_unknown168;  // +0x168. GUESS: the element types of both
-    std::vector<int> m_unknown180;  // +0x180
+    std::vector<unsigned int> m_unknown168;  // +0x168, one bit for each instance near the camera
+    std::vector<unsigned int> m_unknown180;  // +0x180, the same for the shadow map
     MapShapeId m_first_shape;         // +0x198, child of the first instance
     std::vector<void*> m_unknown1a0;  // +0x1a0, by child shape
     unsigned int m_unknown1b8;        // +0x1b8, child shapes for each instance
@@ -467,7 +492,7 @@ public:
     GE::VertexBuffer* m_unknown1d0[4];         // +0x1d0. GUESS: type
     GE::VertexBuffer* m_instance_buffers[4];  // +0x1f0
     IMapUpdateCallbackFunctor* m_update;  // +0x210
-    IMapUpdateCallbackFunctor* m_unknown218;  // +0x218. GUESS: type
+    IMapDrawCallbackFunctor* m_unknown218;  // +0x218, the draw callback; Demo/Stage.cpp sets it
     int m_has_unknown228;  // +0x220
     int m_unknown224;
     void* m_unknown228;                            // +0x228

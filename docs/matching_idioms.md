@@ -789,3 +789,22 @@ Five functions became exact (#2062) when the source was written plainly:
 - **The branch with the assignment first.** `if (!*p) p = name; else ++p;` gave the
   exact code of a name without its prefix; `*p ? p + 1 : name` gives a `cmov` or the
   branches the other way round (`BindNodes`, both forms exact).
+
+## Matrices, bit sets and STL helpers (DBXV2 `XG/MapObject`, #2281)
+
+- **A whole matrix copy, then the row.** `m_matrix = m_local; m_matrix.Row(3) = position;`
+  gives `movaps` loads and a `movdqa` store for the last row. One access through `r[]` or
+  `__m128` anywhere in the function turns all copies into `movups` (`SetPosition`, exact).
+- **A product helper that takes its first matrix by value** keeps the matrix built just
+  before in registers (`SetMatrix`, 4 to 97% by this change alone).
+- **Which STL helpers are expanded.** When the game calls `_Assign_range` or
+  `_Destroy_range` and cl expands them, declare exactly that instantiation as
+  `extern template` in the .cpp. The other way round, an `extern template` for
+  `basic_string::assign(const char*)` also stops the expansion of the constructor from a
+  literal (`Clone`, `UpdateView` and the two name tests, exact).
+- **The order of the additions at the end of a loop** is the order of the steps in the
+  source. If a record pointer is added before the element pointer, both are variables that
+  move: `++i, ++nodes, ++parts` (`Clone`); `++bounds, ++i` puts the pointer first
+  (`UpdateView`).
+- **A body looked up by value**: `HasBody(MapBodyId body)` in place of a reference, when
+  the id is loaded once before the index is masked (`ReleasePhysics`, exact).

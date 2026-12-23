@@ -10,6 +10,8 @@
 namespace XG {
 
 struct MapData;
+struct MapNodeData;
+struct MapModelData;
 
 // The part of a record that every record of the file has: its references.
 template <class Record>
@@ -30,7 +32,26 @@ struct MapRecord {
     }
 };
 
-// A cell of the tree over an object. A cell that is no leaf has eight below it.
+// Where one instance of an object lies in it. The angles are in radians.
+struct MapDataInstance {
+    float m_position[3];
+    float m_angles[3];  // +0x0c
+    float m_scale[3];   // +0x18
+};
+static_assert(sizeof(MapDataInstance) == 0x24, "MapDataInstance");
+
+// The sphere and the box around one instance.
+struct MapDataBound {
+    float m_x, m_y, m_z;
+    float m_radius;  // +0x0c
+    float m_min[3];  // +0x10
+    float m_max[3];  // +0x1c
+    int m_unknown28[2];
+};
+static_assert(sizeof(MapDataBound) == 0x30, "MapDataBound");
+
+// A cell of the tree over the instances of an object. A leaf has the numbers of
+// its instances, any other cell has eight below it.
 struct MapDataCell : MapRecord<MapDataCell> {
     enum { kFlag_Leaf = 1 };
 
@@ -42,23 +63,42 @@ struct MapDataCell : MapRecord<MapDataCell> {
         }
     }
 
-    unsigned int m_flags;
-    unsigned char m_unknown04[0xc];
-    unsigned int m_children[8];  // +0x10
+    const MapDataCell* GetChild(int index) const { return Get<MapDataCell>(m_children[index]); }
+
+    union {
+        unsigned int m_flags;
+        struct {
+            unsigned short m_type;  // the low half of the flags; bits 1 to 3: axes that are not divided
+            unsigned short m_num;   // +0x02, of the indices
+        };
+    };
+    union {
+        unsigned short m_indices[1];  // +0x04
+        struct {
+            float m_middle[3];           // +0x04
+            unsigned int m_children[8];  // +0x10
+        };
+    };
 };
 
+// The instances of an object and the cells to find them by place.
 struct MapDataTree : MapRecord<MapDataTree> {
     void Resolve(MapData* file) {
-        Relocate(m_offset08, file);
+        Relocate(m_bounds, file);
         Relocate(m_root, file);
-        Relocate(m_offset10, file);
+        Relocate(m_instances, file);
         if (m_root) Get<MapDataCell>(m_root)->Resolve(file);
     }
 
-    unsigned char m_unknown00[8];
-    unsigned int m_offset08;
-    unsigned int m_root;  // +0x0c
-    unsigned int m_offset10;
+    const MapDataInstance* GetInstances() const { return Get<MapDataInstance>(m_instances); }
+    const MapDataBound* GetBounds() const { return Get<MapDataBound>(m_bounds); }
+    const MapDataCell* GetRoot() const { return Get<MapDataCell>(m_root); }
+
+    int m_num;
+    int m_bound_num;           // +0x04
+    unsigned int m_bounds;     // +0x08
+    unsigned int m_root;       // +0x0c
+    unsigned int m_instances;  // +0x10
 };
 
 // Values with names, in groups with names.
@@ -143,29 +183,35 @@ struct MapDataModel : MapRecord<MapDataModel> {
     unsigned int m_offset30;
 };
 struct MapDataPart : MapRecord<MapDataPart> {
+    const MapModelData* GetModel() const { return Get<MapModelData>(m_model); }
+
     unsigned int m_model;
-    unsigned char m_unknown04[0x34];
+    int m_node_num;  // +0x04, for MapObjectModel::BindNodes
+    unsigned char m_unknown08[0x30];
 };
+static_assert(sizeof(MapDataPart) == 0x38, "MapDataPart");
 
 struct MapDataObject : MapRecord<MapDataObject> {
     enum { kFlag_Breakable = 0x10 };  // the record is also the second file of its shape group
 
     const void* GetProperties() const { return Get<void>(m_properties); }
+    const MapNodeData* GetBodies() const { return Get<MapNodeData>(m_bodies); }  // as XG/MapNode.h sees them
+    const MapDataPart* GetParts() const { return Get<MapDataPart>(m_parts); }
+    const MapDataTree* GetTree() const { return Get<MapDataTree>(m_tree); }
     void Resolve(MapData* file);  // 0x14030f400
 
     unsigned int m_name;
-    unsigned int m_unknown04;
+    short m_draw_kind;         // +0x04
+    short m_shown_model;       // +0x06
     short m_shape_group;       // +0x08, -1 for none
-    union {
-        short m_index0a;       // GUESS: -1 for an object without anything
-        unsigned char m_flags;  // +0x0a
-    };
+    short m_flags;             // +0x0a. GUESS: negative for an object without anything
     unsigned int m_bodies;     // +0x0c
     unsigned int m_properties;  // +0x10
     int m_part_num;            // +0x14
     unsigned int m_parts;      // +0x18
     unsigned int m_tree;       // +0x1c
-    unsigned char m_unknown20[0x34];
+    int m_unknown20;
+    float m_matrix[4][3];      // +0x24
 };
 static_assert(sizeof(MapDataObject) == 0x54, "MapDataObject");
 
@@ -285,6 +331,9 @@ struct MapData : MapRecord<MapData> {
         return Get<MapDataMotionProperties>(m_motion_properties);
     }
     MapObjectList* GetLists() const { return const_cast<MapObjectList*>(Get<MapObjectList>(m_lists)); }
+    const MapDataObject* GetObjectAt(int index) const {
+        return Get<MapDataObject>(static_cast<unsigned int>(m_objects + index * sizeof(MapDataObject)));
+    }
     const MapDataObject* GetObjects() const { return Get<MapDataObject>(m_objects); }
     const unsigned int* GetMotionOffsets() const { return Get<unsigned int>(m_motions); }
     // The motion that a model takes in place of a resource.

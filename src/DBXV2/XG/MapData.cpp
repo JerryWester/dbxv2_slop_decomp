@@ -124,7 +124,7 @@ void MapDataObject::Resolve(MapData* file) {
     Relocate(m_properties, file);
     Relocate(m_parts, file);
     Relocate(m_tree, file);
-    if (m_index0a >= 0) {
+    if (m_flags >= 0) {
         if (m_shape_group != -1) {
             const MapDataShapeGroup* group = &file->Get<MapDataShapeGroup>(file->m_shape_groups)[m_shape_group];
             MapDataBody* body = Get<MapDataBody>(m_bodies);
