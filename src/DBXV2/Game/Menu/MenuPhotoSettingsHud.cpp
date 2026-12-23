@@ -163,7 +163,7 @@ void MenuPhotoSettingsHud::vf09(float elapsed) {
 
 const wchar_t* MenuPhotoSettingsHud::MakeTextKey(unsigned int kind, int page, int row) {
     wchar_t digits[5];
-    m_key218 = reinterpret_cast<const unsigned short*>(g_photo_settings_key_templates[kind]);
+    m_key218 = g_photo_settings_key_templates[kind];
     sub_1402ab5d0(digits, 5, L"%02d", page);
     m_key218[8] = digits[0];
     m_key218[9] = digits[1];

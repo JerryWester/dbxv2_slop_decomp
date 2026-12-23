@@ -1,7 +1,6 @@
 #pragma once
-#include "Game/Common/Message/Utf16String.h"
 #include "Game/Menu/OggyBaseSe.h"
-#include <string>
+#include <stdexcept>  // std::wstring without <string>, see docs/matching_idioms.md
 
 namespace XG { namespace Game { namespace Menu {
 // GUESS: name. Eight photo options exchanged with the movie and MenuPhotoSettings.
@@ -46,7 +45,7 @@ private:
     unsigned char m_unknown200[0x10];
     int m_state210;                       // +0x210, 2 after vf15, 3 after vf13/vf14
     int m_unk214;                         // +0x214
-    Common::Message::Utf16String m_key218;                // +0x218
+    std::wstring m_key218;                // +0x218
     int m_row238;                         // +0x238
 };
 static_assert(sizeof(MenuPhotoSettingsHud) == 0x240, "observed owning allocation");
