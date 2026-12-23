@@ -1,29 +1,11 @@
 #pragma once
 #include "Game/Event/IPhase.h"
 #include "Game/Event/TtlBattleCommon.h"
+#include "Game/TtlEnergyCharge.h"
 
 namespace XG {
 namespace Game {
 namespace Event {
-
-// The numbers of the energy gauges of both players. GUESS: all names.
-class TtlEnergyCharge {
-public:
-    TtlEnergyCharge();  // 0x1409526f0
-
-    int GetRate(int team);              // 0x1409529a0, percent
-    float GetFrame();                   // 0x1409529f0
-    int GetValue(int team, int index);  // 0x140952a00
-    void Start(int unk0, unsigned int frames);  // 0x140952a50
-    int IsAllStopped();                 // 0x140952c50
-    int IsStopRequested(int team);      // 0x140952c80
-    int IsStopped(int team);            // 0x140952cf0
-    void Stop(int team, int unk1);      // 0x140952d20
-    void Update();                      // 0x140952dd0
-
-private:
-    int m_unk00[27];
-};
 
 // First minigame of the figure battles (vtables 0x1411283e0 and 0x141128418):
 // both players stop a moving energy gauge, and the better hit wins the

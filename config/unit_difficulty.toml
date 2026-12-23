@@ -7968,6 +7968,20 @@ discoveries = ["Claim #327 recovered the full 11-function TU of XG::Game::System
 
 [[unit]]
 module = "DBXV2"
+name = "Game/TtlEnergyCharge"
+band = 2
+reason = "Ten functions of one small class, the largest 251 bytes. Claim #2324."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The class has no RTTI; its borders come from the only caller, TtlBattleMinigame_1, and from the shared fields. 0x140952760 (network globals, by its call list) and Start 0x140952a50 (its fragment uses the account) are left out unread. 0x140952180, 0x1409521d0, 0x140952300 and 0x1409524d0 in front belong to the code that places figures for the other team (caller 0x14094f860), not to this class."
+scope_functions = ["0x1409526f0", "0x1409529a0", "0x1409529f0", "0x140952a00", "0x140952c50", "0x140952c80", "0x140952cf0", "0x140952d20", "0x140952dd0", "0x140952ed0"]
+class_recovery = "partial"
+recovery_notes = "All members are declared. All names are guesses. The table of percentages at 0x14112b830 is only declared. What sets kind, interval and first index is in the two functions left out."
+behavior = "Each team has a row of five places through which percentages from a table move. Every interval of frames the row moves on by one place; the fourth place is the hit window. Stopping a gauge gives the percentage in the window, and with an index the row is run from the start until that number is there, so that the other player sees the same result."
+discoveries = ["inline_level 2: IsAllStopped and IsStopped are called from the minigame and expanded inside this file.", "The index limits are unsigned constants, so an int index is tested for its sign first and then compared unsigned.", "The five places are filled by a range-for in the constructor; std::fill gives another base register."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/TtlMessageData"
 band = 3
 reason = "Claim #1895: six functions, one vtable (0x14112a848); the largest has 0x403 bytes and works with std::wstring and a vector of strings."

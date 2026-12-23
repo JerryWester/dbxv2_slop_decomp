@@ -2475,6 +2475,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/TtlEnergyCharge"
+complete = true
+inline_level = 2
+functions = [
+  "0x1409526f0", "0x1409529a0", "0x1409529f0", "0x140952a00",
+  "0x140952c50", "0x140952c80", "0x140952cf0", "0x140952d20",
+  "0x140952dd0", "0x140952ed0",
+]
+
+[[unit]]
 name = "Game/TtlMessageData"
 inline_level = 2
 functions = [
