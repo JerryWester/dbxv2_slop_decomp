@@ -4,10 +4,6 @@
 #include <cstring>
 #include <cwchar>
 
-namespace std {
-extern template basic_string<char>& basic_string<char>::assign(const char*);  // 0x1400bcc50
-}
-
 namespace XG { namespace Game { namespace Common {
 
 int sub_1402aaf50(wchar_t* dst, int count, const char* src, int size);  // UTF-8 to wide
