@@ -531,23 +531,90 @@ struct CharaDataFile {
     float unk44;                      // +0x44 (vf108)
 };
 
-struct CharaSub798 {
-    CharaSub798(void* animations, void* resource);  // sub_140290110
-    ~CharaSub798();  // sub_1402901d0
-    float Func0220();  // sub_140290220 (vf129)
-    int Func0230();                                  // sub_140290230 (vf02)
-    void Func0240(XG::Eva::AnimationSequencer* sequencer);  // sub_140290240 (vf124)
-    void Func0280(float frame);                      // sub_140290280 (vf124)
-    void Func0290(int id);                           // sub_140290290 (vf124)
-    void Func0340(float value);                      // sub_140290340 (vf124)
-    void Func0370(float value);                      // sub_140290370 (vf124)
-    void Func03A0(int kind);                         // sub_1402903a0 (vf124)
-    void Func03B0(float dt);                         // sub_1402903b0 (vf02)
-    XG::Eva::AnimationSequencer* GetSequencer();     // 0x140098f00 (returns +0x08)
-
-    int m_unk00;                                     // +0x00
-    unsigned char m_pad04[0x5c];
+// A file with the lip movements of the lines a character speaks. GUESS: names.
+struct CharaLipKey {
+    short frame;              // from here on, counted from 1
+    signed char mouth;        // +0x02, 0 to 5, 0: closed
+    signed char expression;   // +0x03
 };
+
+struct CharaLipFile;
+
+struct CharaLipLine {
+    const CharaLipKey* sub_1402c5490(const CharaLipFile* file) const;  // the keys of the line, only declared
+
+    int frame_num;  // +0x00
+    int key_num;    // +0x04
+    unsigned char m_unk08[0x08];
+};
+static_assert(sizeof(CharaLipLine) == 0x10, "0x1402903b0 indexes them");
+
+struct CharaLipFile {
+    const CharaLipLine* sub_1402c5470() const;  // the lines, only declared
+
+    unsigned char m_unk00[0x14];
+    int line_num;  // +0x14
+};
+
+// Moves the lips of a character: plays one line of a CharaLipFile and blends
+// from one shape of the face to the next. The animation of a shape is
+// mouth + 6 * expression. BattleEventMob_LipAnimation and _LipEndFacial use
+// it. GUESS: names of the fields.
+struct CharaSub798 {
+    enum {
+        MOUTH_NUM = 6,
+        FLAG_KEEP = 1,  // the last shape stays after the end of the line
+    };
+
+    CharaSub798(void* animations, void* resource);  // 0x140290110, an EAN_HEADER and a CharaLipFile
+    ~CharaSub798();                                 // 0x1402901d0
+    float Func0220();                               // 0x140290220 (vf129), the frame of the line, 0 without one
+    int Func0230();                                 // 0x140290230 (vf02), whether a line plays
+    void Func0240(XG::Eva::AnimationSequencer* sequencer);  // 0x140290240 (vf124), starts from this pose
+    void Func0280(float frame);                     // 0x140290280 (vf124), goes to a frame of the line
+    void Func0290(int id);                          // 0x140290290 (vf124), starts a line, stops with a negative one
+    // The animation that is shown after the end of the line, and how fast it
+    // comes; 0.15 when not positive.
+    void Func02E0(int animation, float speed);      // 0x1402902e0 (LipEndFacial)
+    void Func0340(float value);                     // 0x140290340 (vf124), speed of a blend, 0 to 1; 0.4 for 0
+    void Func0370(float value);                     // 0x140290370 (vf124), the same for a closed mouth; 0.15 for 0
+    void Func03A0(int kind);                        // 0x1402903a0 (vf124), the mouth to show instead of a closed one
+    void Func03B0(float dt);                        // 0x1402903b0 (vf02), in seconds
+    int Func0720(unsigned short id);                // 0x140290720, length of a line in frames
+    // The key that holds at a frame. Looks from the key hint on, or
+    // everywhere for -1.
+    int FindKey(const CharaLipLine* line, float frame, int hint);  // 0x140290760
+    XG::Eva::AnimationSequencer* GetSequencer();    // 0x140098f00 (returns +0x08)
+
+    void Reset();
+    int GetExpression(int id, float frame);
+    int GetMouth(int id, float frame);
+
+    int m_unk00;                                    // +0x00, FLAG_KEEP
+    XG::Eva::AnimationSequencer* m_current08;
+    XG::Eva::AnimationSequencer* m_previous10;      // the pose the blend starts from
+    float m_blend18;                                // 0 to 1
+    int m_unk1c;                                    // 2, not read here
+    const CharaLipFile* m_file20;
+    signed char m_lastExpression28;
+    signed char m_expression29;
+    signed char m_lastMouth2a;
+    signed char m_mouth2b;
+    int m_unk2c;                                    // -1, like the next three not read here
+    float m_unk30;
+    int m_unk34;
+    float m_unk38;
+    int m_shape3c;                                  // shown without a line: mouth + 6 * expression
+    int m_line40;                                   // -1: none
+    float m_frame44;
+    float m_speed48;                                // of a blend, per 1/30 second
+    int m_isOver4c;                                 // the line has ended, the last shape still blends
+    int m_closedMouth50;
+    float m_closedSpeed54;
+    int m_endAnimation58;                           // -1: none
+    float m_endSpeed5c;
+};
+static_assert(sizeof(CharaSub798) == 0x60, "Chara::vf123 allocation size");
 
 // The +0x7a8 block as vf128 indexes it (0x14-byte elements; the constructor
 // clears it as five pointers, so the real element type is unknown).

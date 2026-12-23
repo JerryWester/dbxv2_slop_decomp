@@ -535,6 +535,26 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CharaSub798"
+inline_level = 2
+functions = [
+    "0x140290110",
+    "0x1402901d0",
+    "0x140290220",
+    "0x140290230",
+    "0x140290240",
+    "0x140290280",
+    "0x140290290",
+    "0x1402902e0",
+    "0x140290340",
+    "0x140290370",
+    "0x1402903a0",
+    "0x1402903b0",
+    "0x140290720",
+    "0x140290760",
+]
+
+[[unit]]
 name = "Game/Common/CmnDemoRender"
 complete = false
 functions = [

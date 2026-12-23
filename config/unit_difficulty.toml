@@ -2384,6 +2384,20 @@ elapsed_hours = 0.1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CharaSub798"
+band = 3
+reason = "Claim #2120: the lip movements of a character, 12/14 exact. Found while sorting the functions between CharaAttach and CharaMaterialController."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All members of the class. The callers show that no function from 0x14028fea0 to 0x140290fb3 belongs to CharaAttach: 0x14028fea0 to 0x14029010a are free functions about bone names and character codes, and 0x1402908c0, 0x140290980, 0x1402909c0, 0x140290bd0 and 0x140290e20 are called only by CharaMaterialController, its table of techniques and themselves. By callers and callees these five look like generated bodies of STL containers (not read). 0x1402c5470 and 0x1402c5490 are not read either; that they give the lines of a file and the keys of a line follows from the uses. The map had cut 0x1402903b0 and 0x140290760 into fragments and did not know 0x140290220."
+scope_functions = ["0x140290110", "0x1402901d0", "0x140290220", "0x140290230", "0x140290240", "0x140290280", "0x140290290", "0x1402902e0", "0x140290340", "0x140290370", "0x1402903a0", "0x1402903b0", "0x140290720", "0x140290760"]
+class_recovery = "partial"
+recovery_notes = "0x60 bytes, no virtual functions, so the real name is unknown; the name is the place in Chara. The fields +0x1c and +0x2c to +0x38 are only set by the constructor and not read by any member."
+behavior = "Plays one line of a file with lip movements at 60 frames per second. A key names a mouth (0 to 5) and an expression from its frame on; the animation of a shape is mouth + 6 * expression. When the shape changes, the present pose is kept and blended out, by a share of the speed per 1/30 second: 0.4 while speaking, 0.15 to a closed mouth or after the end. At the end of a line it goes to the end animation, or to the closed mouth, and stops when the blend is done unless flag 1 keeps it. The key is found by halving the range, or step by step from a hint."
+deferred_reason = "Update 0x1402903b0 (20.83 %) and FindKey 0x140290760 (16.50 %) have all steps, constants and calls of the original in the same order. Update keeps the line and the number of keys in other registers and does not divide the constant 0 again; FindKey differs in the registers of the lookup and in the place of one branch. Tried without gain: one helper that returns the key, free functions instead of members for the lookups, a clamp at the end of the search. A reference to the element of the table made 0x140290720 exact."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/CmnDemoRender"
 band = 4
 reason = "constructor of 0x55b bytes with the whole post effect state, four jobs and the render pass (#2049)"
