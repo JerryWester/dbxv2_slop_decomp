@@ -739,10 +739,10 @@ int MapWorld::Restart() {
     m_matrix.Row(2) = identity.Row(2);
     m_matrix.Row(3) = identity.Row(3);
     m_unknown1f0 = 0;
-    std::vector<MapObject*>::iterator end = m_objects.end();
-    std::for_each(m_objects.begin(), end, [](MapObject* object) {
-        if (object) object->m_jobs.Clear();
-    });
+    const auto last = m_objects.end();
+    for (auto it = m_objects.begin(); it != last; ++it) {
+        if (*it) (*it)->m_jobs.Clear();
+    }
     int num = m_data->m_object_num;
     if (m_physics) {
         m_physics->m_monitor.Lock();
