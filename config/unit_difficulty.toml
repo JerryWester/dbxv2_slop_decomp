@@ -12453,18 +12453,17 @@ discoveries = ["#1726: std::string path(literal, 16) inlines the whole construct
 module = "DBXV2"
 name = "Game/Menu/BulletinBoardUI"
 band = 2
-reason = "#1825: 17 functions, the largest with 291 bytes; SetPage differs in the block order."
+reason = "#1825, #2237: 17 functions, the largest with 291 bytes. 17/17 exact."
 scope_reviewed = true
 layout_known = true
 scope_notes = "#1825: RTTI names OggyBaseSe as the direct base, vtable 0x1410ab420. The functions from the constructor 0x1404e2ca0 to SetTitle 0x1404e35b0 are listed. The slots 9 and 11 are folded with other menus and not listed. No function that calls Start or PageEnd of the movie was found in this range. The size 0x270 is the end of the members; the allocation is not checked."
 scope_functions = ["0x1404e2ca0", "0x1404e2d10", "0x1404e2d90", "0x1404e2e30", "0x1404e2e70", "0x1404e2e90", "0x1404e2f40", "0x1404e2fb0", "0x1404e3060", "0x1404e3110", "0x1404e31c0", "0x1404e3270", "0x1404e32b0", "0x1404e32f0", "0x1404e3390", "0x1404e3480", "0x1404e35b0"]
 class_recovery = "partial"
-recovery_notes = "#1825: 16/17 functions exact, SetPage is partial. The names of the movie functions come from the table at 0x1414bacc0, the other names are guesses. The meaning of the last argument of SetPage is open."
+recovery_notes = "#1825: 17/17 functions exact (SetPage since #2237). The names of the movie functions come from the table at 0x1414bacc0, the other names are guesses. The meaning of the last argument of SetPage is open."
 behavior = "Window of the bulletin board: loads its movie and texts, looks up 14 functions of the movie by name, sets the title, the content and the page number, and reports whether the window or the page has started or ended."
 elapsed_hours = 0.1
 iterations = 8
-discoveries = ["#1825: Open matches with the same lookup loop as DArtOptionUI::vf09, an int counter with *member++ = lookup(*name++).", "#1825: the query functions return 1 without a movie or when the call fails; in DArtOptionUI they return 0."]
-deferred_reason = "#1825: seven forms of the control flow in SetPage (nested if, early return, both orders, loop with break, switch, repeated condition) did not give the block order. Try again when a similar function with a local text buffer matches."
+discoveries = ["#1825: Open matches with the same lookup loop as DArtOptionUI::vf09, an int counter with *member++ = lookup(*name++).", "#1825: the query functions return 1 without a movie or when the call fails; in DArtOptionUI they return 0.", "#2237 (0.2 h, 5 compiles): SetPage also stores -1 as the page when there is no movie; the earlier source left the page as it was. Two separate stores, one in the branch without pages and one in the else of the movie test, are joined by cl and give the block order of retail; one shared store after the ifs or early returns do not."]
 
 [[unit]]
 module = "DBXV2"

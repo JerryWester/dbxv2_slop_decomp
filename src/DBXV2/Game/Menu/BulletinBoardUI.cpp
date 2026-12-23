@@ -186,12 +186,10 @@ void BulletinBoardUI::SetContentNone(const wchar_t* text) {
 
 void BulletinBoardUI::SetPage(int page, int count, int value) {
     if (m_ui40 != nullptr) {
-        do {
-            if (count == 0) {
-                m_ui40->interface->set_member(m_ui40, m_members1f8[kSetPageNone], nullptr, 0, nullptr);
-                m_page1f4 = -1;
-                break;
-            }
+        if (count == 0) {
+            m_ui40->interface->set_member(m_ui40, m_members1f8[kSetPageNone], nullptr, 0, nullptr);
+            m_page1f4 = -1;
+        } else {
             OggyDataValues values(2);
             wchar_t text[0x20];
             sub_1402ab5d0(text, 0x20, L"%d/%d", page, count);
@@ -200,7 +198,9 @@ void BulletinBoardUI::SetPage(int page, int count, int value) {
             auto* interface = m_ui40->interface;
             interface->set_member(m_ui40, m_members1f8[kSetPage], nullptr, values.GetCount(), values.GetData());
             m_page1f4 = page;
-        } while (false);
+        }
+    } else {
+        m_page1f4 = -1;
     }
 }
 }  // namespace Menu
