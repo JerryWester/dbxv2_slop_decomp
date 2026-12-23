@@ -87,6 +87,7 @@ struct CharaDataPartVariant;
 struct CharaColor;
 struct CharaUnk30;
 class ModelPartSet;
+struct CharaModelSpec;
 struct ToonFlags;
 class AttachResource;
 class CharaSub370;
@@ -326,7 +327,7 @@ struct CharaUnk30 {
     ModelPartSet* Func8150(int index);          // sub_140298150
     int Func7910(int index, CharaSub370** models);  // sub_140297910 (vf26)
     int Func79E0(int index, CharaSub370** models, int a, int b);  // sub_1402979e0 (vf27)
-    const void* FindModelSpec();                // 0x1402980b0 the row of the character in char_model_spec.cms
+    const CharaModelSpec* FindModelSpec();      // 0x1402980b0 the row of the character in char_model_spec.cms
     const void* GetAmkFile();                   // 0x1402980f0
     int GetSoundBank(int plain);                // 0x140298240
     int GetVoiceBank(int plain);                // 0x1402982a0

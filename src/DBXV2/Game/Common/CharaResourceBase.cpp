@@ -5,6 +5,7 @@
 #include "Game/Battle/MobCharacterFiles.h"
 #include "Game/Common/AvatarDataManager.h"
 #include "Game/Common/Chara.h"
+#include "Game/Common/CharaParamFiles.h"
 #include "Game/Common/FileSystemAccess.h"
 #include "Game/Common/ModelPartSet.h"
 #include "Game/Common/ModelResourceBase.h"
@@ -16,14 +17,6 @@
 // of the part sets, the skeletons, motions and sound banks. GUESS: all names;
 // the class is CharaResourceBase in the RTTI.
 
-// A row of char_model_spec.cms.
-struct CharaModelSpec {
-    int m_chara00;
-    char m_code04[4];
-    unsigned char m_unk08[0x12];
-    unsigned char m_body1a;  // body shape, 0: none
-};
-
 // A row of the table of the sounds of the costumes.
 struct CharaSoundRow {
     int m_unk00[2];
@@ -33,9 +26,6 @@ struct CharaSoundRow {
 };
 
 int sub_1402900c0(int chara);  // nonzero for created characters
-const CharaModelSpec* sub_1402c5560(const void* table, int chara);
-const char* sub_1402c55b0(const void* table, int chara, int kind, char* out);  // path of a file of a character
-void sub_1402c5460(const void* file);  // makes the offsets of an .amk pointers
 const CharaSoundRow* sub_14085ca20(const void* table, int chara, int costume);
 
 namespace XG {
@@ -81,6 +71,10 @@ inline void Delete(T*& object) {
         delete object;
         object = nullptr;
     }
+}
+
+inline const CharaModelSpecFile* GetModelSpecs() {
+    return reinterpret_cast<const CharaModelSpecFile*>(g_mob_files->GetFile(0));
 }
 
 // Chara.h and the model resources describe the entries of the .bcs each for
@@ -149,8 +143,8 @@ void CharaUnk30::Setup(const CharaResourceParam* param) {
     const int lod = GetLodOfQuality(param->m_unk08);
     char path[0x80];
     memset(path, 0, sizeof(path));
-    const void* table = g_mob_files->GetFile(0);
-    if (table == nullptr || sub_1402c55b0(table, param->m_chara00, 0, path) == nullptr) return;
+    const CharaModelSpecFile* table = GetModelSpecs();
+    if (table == nullptr || GetCharaFilePath(table, param->m_chara00, CharaModelSpec::FILE_BCS, path) == nullptr) return;
     Battle::SetCharacterFile(&m_files, FILE_BCS, path, 1, param->m_unk0c);
     {
         // The skeleton lies beside the .bcs: <name>_000<level>.esk
@@ -186,8 +180,8 @@ void CharaUnk30::vf01(int quality, int request) {
 
     char path[0x80];
     memset(path, 0, sizeof(path));
-    const void* table = g_mob_files->GetFile(0);
-    if (table == nullptr || sub_1402c55b0(table, m_param.m_chara00, 0, path) == nullptr) return;
+    const CharaModelSpecFile* table = GetModelSpecs();
+    if (table == nullptr || GetCharaFilePath(table, m_param.m_chara00, CharaModelSpec::FILE_BCS, path) == nullptr) return;
     {
         // The skeleton lies beside the .bcs: <name>_000<level>.esk
         std::string skeleton(path);
@@ -495,9 +489,9 @@ int CharaUnk30::CreateParts() {
     if (const AvatarLook* look = FindLook(m_unkc8)) {
         for (int i = 0; i < 0x20; ++i) m_colors120[i] = look->m_colors32[i];
     }
-    if (const void* table = g_mob_files->GetFile(0)) {
-        const CharaModelSpec* spec = sub_1402c5560(table, m_param.m_chara00);
-        if (spec != nullptr && spec->m_body1a != 0) m_costume = spec->m_body1a;
+    if (const CharaModelSpecFile* table = GetModelSpecs()) {
+        const CharaModelSpec* spec = FindCharaModelSpec(table, m_param.m_chara00);
+        if (spec != nullptr && spec->m_body_shape != 0) m_costume = spec->m_body_shape;
     }
     return 1;
 }
@@ -582,15 +576,15 @@ void* CharaUnk30::Func8090(int motion) {
     return nullptr;
 }
 
-const void* CharaUnk30::FindModelSpec() {
-    const void* table = g_mob_files->GetFile(0);
-    return table != nullptr ? sub_1402c5560(table, m_param.m_chara00) : nullptr;
+const CharaModelSpec* CharaUnk30::FindModelSpec() {
+    const CharaModelSpecFile* table = GetModelSpecs();
+    return table != nullptr ? FindCharaModelSpec(table, m_param.m_chara00) : nullptr;
 }
 
 const void* CharaUnk30::GetAmkFile() {
     const void* file = Battle::GetLoadedCharacterFile(&m_files, FILE_AMK);
     if (file != nullptr && *static_cast<const char*>(file) != '!') {
-        sub_1402c5460(Battle::GetLoadedCharacterFile(&m_files, FILE_AMK));
+        SetCharaLipFile(const_cast<void*>(Battle::GetLoadedCharacterFile(&m_files, FILE_AMK)));
     }
     return file;
 }

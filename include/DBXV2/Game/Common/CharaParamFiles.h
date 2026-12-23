@@ -34,7 +34,9 @@ struct CharaModelSpec {
 
     int m_chara;
     char m_code[4];                  // +0x04 also the folder of the files
-    unsigned char m_unk08[0x18];
+    unsigned char m_unk08[0x12];
+    unsigned char m_body_shape;      // +0x1a part set the character starts with, 0 for none
+    unsigned char m_unk1b[5];
     unsigned int m_files[FILE_NUM];  // +0x20 offsets of the names without extension, 0 for none
 };
 
