@@ -431,8 +431,9 @@ int MapModelNode::Update() {
 void MapModelNode::ClearDraws() {
     for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 2; ++j) {
-            for (DrawBuffer& entry : m_draws[i].m_lists[j]) entry.m_buffer->Release();
-            m_draws[i].m_lists[j] = std::vector<DrawBuffer>();
+            std::vector<DrawBuffer>& list = m_draws[i].m_lists[j];
+            for (auto end = list.end(), entry = list.begin(); entry != end; ++entry) entry->m_buffer->Release();
+            list = std::vector<DrawBuffer>();
         }
         m_draws[i].m_position = Draws::Position();
     }

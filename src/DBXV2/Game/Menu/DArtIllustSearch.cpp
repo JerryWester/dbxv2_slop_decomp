@@ -52,15 +52,17 @@ void DArtIllustSearch::vf14(int group) {
     if (it == Data()->m_groups.end()) {
         return;
     }
+    std::vector<int>::iterator first = it->second.begin();
+    std::vector<int>::iterator last = it->second.end();
     bool selected = false;
-    for (int id : it->second) {
-        selected = Data()->m_flags.test(id);
+    for (std::vector<int>::iterator entry = first; entry != last; ++entry) {
+        selected = Data()->m_flags.test(*entry);
         if (selected) {
             break;
         }
     }
-    for (int id : it->second) {
-        Data()->m_flags.set(id, !selected);
+    for (std::vector<int>::iterator entry = first; entry != last; ++entry) {
+        Data()->m_flags.set(*entry, !selected);
     }
 }
 
