@@ -1,5 +1,5 @@
 #pragma once
-#include <string>
+#include <stdexcept>  // std::string without <string>, see docs/matching_idioms.md
 
 namespace XG { namespace Game { namespace Common {
 
