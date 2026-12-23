@@ -30,17 +30,13 @@ extern BattleSetup* g_14157f2b8;
 const void* sub_140263180(int skill, unsigned int flags);
 
 namespace {
-// Members of Vfx::Manager that its header does not declare yet.
-struct ManagerLoading {
-    void sub_140964390();  // GUESS: goes on with loading
-    int sub_140964350();   // GUESS: whether everything is loaded
-    void sub_1409644b0(int kind, int index, int arg3, int arg4, int arg5);
-    void sub_1409646d0(int kind, const char* name, int arg3, int arg4, int arg5);
+// These two get the Vfx::Manager as well, but lie far from its code; whose
+// functions they are is not known.
+struct ManagerBattleFiles {
     void sub_14026fca0(int count);
-    void sub_1409648b0(int kind, int index, bool arg3);
-    void sub_1409648d0(int kind, const char* name);
     void sub_14026fdb0(int count);
 };
+inline ManagerBattleFiles* BattleFiles(Vfx::Manager* manager) { return reinterpret_cast<ManagerBattleFiles*>(manager); }
 
 enum {
     // Kinds of effect files. GUESS: names.
@@ -117,9 +113,9 @@ std::string Effects::GetName() {
 
 int Effects::IsReady() {
     if (m_loaded) {
-        if (ManagerLoading* manager = reinterpret_cast<ManagerLoading*>(Vfx::Manager::GetInstancePtr())) {
-            manager->sub_140964390();
-            if (!manager->sub_140964350()) return 0;
+        if (Vfx::Manager* manager = Vfx::Manager::GetInstancePtr()) {
+            manager->Update();
+            if (!manager->IsAllReady()) return 0;
         }
     }
     return 1;
@@ -133,7 +129,7 @@ void Effects::Load(const FileHeader* file) {
     const char* name = GetName30(record, texts);
     if (name != nullptr && strcmp(name, "-noload") == 0) return;
 
-    if (ManagerLoading* manager = reinterpret_cast<ManagerLoading*>(Vfx::Manager::GetInstancePtr())) {
+    if (Vfx::Manager* manager = Vfx::Manager::GetInstancePtr()) {
         if (const char* stage = GetName08(record, texts)) {
             for (int i = 0; i < kStageNum; ++i) {
                 if (strcmp(Common::g_140fa74b8[i].name, stage) == 0) {
@@ -155,35 +151,35 @@ void Effects::Load(const FileHeader* file) {
 
         const int packs = GetCommonPacks();
         for (int i = 0; i < kCommonNum; ++i) {
-            if (packs & (1 << i)) manager->sub_1409644b0(kKindCommon, i, 0, 1, 1);
+            if (packs & (1 << i)) manager->Request(kKindCommon, i, 0, 1, 1);
         }
-        if (sub_1403f7800() && m_stage == kStageLobby) manager->sub_1409644b0(kKindCommon, 5, 0, 1, 1);
-        manager->sub_14026fca0(11);
+        if (sub_1403f7800() && m_stage == kStageLobby) manager->Request(kKindCommon, 5, 0, 1, 1);
+        BattleFiles(manager)->sub_14026fca0(11);
         if (m_stage >= 0) {
-            manager->sub_1409644b0(kKindStage, m_stage, 0, 0, 1);
-            manager->sub_1409644b0(kKindStage2, m_stage, 0, 1, 1);
+            manager->Request(kKindStage, m_stage, 0, 0, 1);
+            manager->Request(kKindStage2, m_stage, 0, 1, 1);
         }
         for (int i = 0; i < kExtras; ++i) {
             const int stage = m_extras[i];
             if (stage >= 0) {
-                manager->sub_1409644b0(kKindStage, stage, 0, 0, 1);
-                manager->sub_1409644b0(kKindStage2, stage, 0, 1, 1);
+                manager->Request(kKindStage, stage, 0, 0, 1);
+                manager->Request(kKindStage2, stage, 0, 1, 1);
             }
         }
         if (g_1415681c0 != nullptr) {
             const BattleSetup* setup = g_14157f2b8;
             for (int i = 0; i < kPlayerNum; ++i) {
                 if (setup->m_session10.m_players64[i].m_chara00 < 0) continue;
-                manager->sub_1409644b0(kKindChara, setup->m_session10.m_players64[i].m_chara00, 0, 1, 1);
+                manager->Request(kKindChara, setup->m_session10.m_players64[i].m_chara00, 0, 1, 1);
                 for (int j = 0; j < kSkillNum; ++j) {
                     const int skill = setup->m_session10.m_players64[i].m_skills34[j];
-                    if (sub_140263180(skill, kSkillHasFile)) manager->sub_1409644b0(kKindSkill, skill, 0, 1, 1);
+                    if (sub_140263180(skill, kSkillHasFile)) manager->Request(kKindSkill, skill, 0, 1, 1);
                 }
             }
         }
-        manager->sub_1409644b0(kKindDemo, 0, 0, 1, 1);
+        manager->Request(kKindDemo, 0, 0, 1, 1);
         if (const char* demo = GetName30(record, texts)) {
-            manager->sub_1409646d0(kKindDemo, demo, 0, 1, 1);
+            manager->RequestByName(kKindDemo, demo, 0, 1, 1);
             m_name = demo;
         }
     }
@@ -192,37 +188,37 @@ void Effects::Load(const FileHeader* file) {
 
 void Effects::Release() {
     if (!m_loaded) return;
-    if (ManagerLoading* manager = reinterpret_cast<ManagerLoading*>(Vfx::Manager::GetInstancePtr())) {
+    if (Vfx::Manager* manager = Vfx::Manager::GetInstancePtr()) {
         const int packs = GetCommonPacks();
         for (int i = 0; i < kCommonNum; ++i) {
-            if (packs & (1 << i)) manager->sub_1409648b0(kKindCommon, i, true);
+            if (packs & (1 << i)) manager->Unload(kKindCommon, i, true);
         }
-        if (sub_1403f7800() && m_stage == kStageLobby) manager->sub_1409648b0(kKindCommon, 5, true);
-        manager->sub_14026fdb0(11);
+        if (sub_1403f7800() && m_stage == kStageLobby) manager->Unload(kKindCommon, 5, true);
+        BattleFiles(manager)->sub_14026fdb0(11);
         if (m_stage >= 0) {
-            manager->sub_1409648b0(kKindStage, m_stage, true);
-            manager->sub_1409648b0(kKindStage2, m_stage, true);
+            manager->Unload(kKindStage, m_stage, true);
+            manager->Unload(kKindStage2, m_stage, true);
         }
         for (int i = 0; i < kExtras; ++i) {
             const int stage = m_extras[i];
             if (stage >= 0) {
-                manager->sub_1409648b0(kKindStage, stage, true);
-                manager->sub_1409648b0(kKindStage2, stage, true);
+                manager->Unload(kKindStage, stage, true);
+                manager->Unload(kKindStage2, stage, true);
             }
         }
         const BattleSetup* setup = g_14157f2b8;
         if (g_1415681c0 != nullptr) {
             for (int i = 0; i < kPlayerNum; ++i) {
                 if (setup->m_session10.m_players64[i].m_chara00 < 0) continue;
-                manager->sub_1409648b0(kKindChara, setup->m_session10.m_players64[i].m_chara00, true);
+                manager->Unload(kKindChara, setup->m_session10.m_players64[i].m_chara00, true);
                 for (int j = 0; j < kSkillNum; ++j) {
                     const int skill = setup->m_session10.m_players64[i].m_skills34[j];
-                    if (sub_140263180(skill, kSkillHasFile)) manager->sub_1409648b0(kKindSkill, skill, false);
+                    if (sub_140263180(skill, kSkillHasFile)) manager->Unload(kKindSkill, skill, false);
                 }
             }
         }
-        manager->sub_1409648b0(kKindDemo, 0, true);
-        if (m_name.size() > 0) manager->sub_1409648d0(kKindDemo, m_name.c_str());
+        manager->Unload(kKindDemo, 0, true);
+        if (m_name.size() > 0) manager->UnloadByName(kKindDemo, m_name.c_str());
     }
     m_loaded = 0;
     m_name.clear();
