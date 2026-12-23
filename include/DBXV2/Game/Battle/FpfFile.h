@@ -39,7 +39,7 @@ struct FpfTransformList {
 };
 
 const FpfHeader* GetLoadedFpf(const BattleCharacterFiles* files);
-void NormalizeFpfMagic(FpfHeader* header);
+void NormalizeFpfMagic(FpfHeader* header, unsigned int size);
 char* FormatFpfPath(int character, int costume, int index, char* path, std::uint64_t capacity);
 
 const FpfTransformList* GetFpfPrimary(const FpfOffsets* offsets, const unsigned char* file, int index);

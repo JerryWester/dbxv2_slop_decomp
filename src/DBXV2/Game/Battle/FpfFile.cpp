@@ -26,7 +26,7 @@ const FpfHeader* GetLoadedFpf(const BattleCharacterFiles* files) {
     return nullptr;
 }
 
-void NormalizeFpfMagic(FpfHeader* header) {
+void NormalizeFpfMagic(FpfHeader* header, unsigned int /*size*/) {
     if (header->magic[0] != '!' && std::strncmp(header->magic + 1, "FPF", 3) == 0 &&
         0xfffe == header->byteOrder) {
         header->magic[0] = '!';

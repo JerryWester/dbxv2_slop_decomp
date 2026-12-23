@@ -9,6 +9,7 @@
 #include "Game/Battle/MobHitEffect.h"
 #include "Game/Battle/MobTarget.h"
 #include "Game/Lobby/CharaPet.h"
+#include "Game/Battle/MobCharacterFiles.h"
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
 
@@ -1335,22 +1336,6 @@ struct MobBcsFile {
     unsigned char m_pad10[0xc0];
     int m_modeld0;  // +0xd0
 };
-struct MobCharacterFiles {
-    void* Func113D20();  // sub_140113d20
-    void* Func113DB0();  // sub_140113db0
-    void* Func113D70();  // sub_140113d70
-    void* Func113D30();  // 0x140113d30
-    void* Func113D40(int index);  // 0x140113d40
-    const MobCommandTable* Func113D80(int index);  // 0x140113d80
-    void* Func113D90(int index);  // 0x140113d90
-    const Eva::EAN_HEADER* Func113D60(int index);  // 0x140113d60
-    void Func114CA0(int index);  // 0x140114ca0
-    void Func114C90(int index);  // 0x140114c90
-    void Func114CC0(int index);  // 0x140114cc0
-    void Func114CD0(int index);  // 0x140114cd0
-    void Func114CB0(int index);  // 0x140114cb0
-    MobBcsFile* m_bcs00;
-};
 
 int IsIdleAction(int bacId, const class Mob* mob);  // 0x1400e2c80
 float SnapAngle(float angle);                 // 0x1400c6980, to a multiple of 2 pi / 65536
@@ -1642,7 +1627,7 @@ private:
     class Command* GetCommand() const { return reinterpret_cast<class Command*>(m_state4e8); }
     // Puts on another part set of the character's file.
     void WearPartSet(int index) {
-        const MobBcsHeader* bcs = m_files4d0->m_bcs00->m_header08;
+        const MobBcsHeader* bcs = m_files4d0->GetBcs()->m_header08;
         if (bcs != nullptr && bcs->GetPartSet(index) != nullptr) {
             m_body4d8->SetPartSet(index);
             m_body4d8->vf01(0.0f, 0);
