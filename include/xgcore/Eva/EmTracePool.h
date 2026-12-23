@@ -53,7 +53,7 @@ public:
         m_block_index = 0;
         m_used = 0;
         m_peak = 0;
-        m_memory = xgHeapAlloc(capacity * static_cast<unsigned int>(sizeof(T) + sizeof(Block)), 16);
+        m_memory = XG_NEW_ALIGNED(16) char[capacity * static_cast<unsigned int>(sizeof(T) + sizeof(Block))];
         m_items = static_cast<T*>(m_memory);
         memset(m_memory, 0, m_capacity * static_cast<unsigned int>(sizeof(T) + sizeof(Block)));
         m_blocks = reinterpret_cast<Block*>(m_items + m_capacity);

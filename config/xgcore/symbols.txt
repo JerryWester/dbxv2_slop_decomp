@@ -3889,7 +3889,7 @@
 0x180092334 0x5 frag_180092334 kind=frag
 0x180092339 0xb frag_180092339 kind=frag
 0x180092350 0xcd ?Initialize@?$EmTracePool@VEmTrace@Eva@XG@@@Eva@XG@@QEAAXI@Z kind=func  # guess: trace engine (#1587)
-0x180092420 0x90 sub_180092420 kind=func
+0x180092420 0x90 ??_GEmTraceSamplers@Eva@XG@@QEAAPEAXI@Z kind=func  # guess: deleting destructor without its flag (#1770)
 0x1800924b0 0x5a sub_1800924b0 kind=leaf
 0x180092510 0x56 sub_180092510 kind=leaf
 0x180092570 0xfa sub_180092570 kind=func
