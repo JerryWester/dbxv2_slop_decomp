@@ -15514,8 +15514,8 @@
 0x14030b230 0x118 ?sub_14030b230@XG@@YAPEAUEmVector@Eva@1@AEBU231@AEAU231@AEBUEmMatrix@31@@Z kind=func  # guess
 0x14030b350 0x31 ??_GIkBoneLayoutFixer@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14030b390 0x7b ??_GikRigidBodyRayHitCollectorCCW@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14030b410 0xb50 sub_14030b410 kind=func
-0x14030bf60 0x617 ?ApplyTarget@IkBone@XG@@AEAAXPEAVSkeleton@Eva@2@AEBUEmMatrix@42@AEBUEmVector@42@@Z kind=func  # inferred ABI; #365
+0x14030b410 0xb50 ?Solve@IkBone@XG@@AEAAHAEBUEmMatrix@Eva@2@00AEBUEmVector@42@PEAU342@22@Z kind=func
+0x14030bf60 0x617 ?ApplyTarget@IkBone@XG@@AEAAHPEAVSkeleton@Eva@2@AEBUEmMatrix@42@AEBUEmVector@42@@Z kind=func  # inferred ABI; #365
 0x14030c580 0x1bb ?FixTarget@IkBone@XG@@AEAAXPEBVSkeleton@Eva@2@AEBUEmMatrix@42@AEAUEmVector@42@@Z kind=func  # inferred ABI; #364
 0x14030c750 0x2c4 ?BuildTarget@IkBone@XG@@AEAAXPEBVSkeleton@Eva@2@AEBUEmMatrix@42@AEAUEmVector@42@M@Z kind=func  # inferred ABI; #364
 0x14030ca20 0x70 ?ResolveHeight@IkBone@XG@@AEAAMPEAXIIIAEBUEmVector@Eva@2@PEAIPEBU342@M@Z kind=func  # inferred ABI; #364
@@ -15531,7 +15531,7 @@
 0x14030d0f5 0x92 frag_14030d0f5 kind=frag
 0x14030d190 0x249 ?CastRay@IkBone@XG@@AEAAHPEAXAEBUEmVector@Eva@2@1MIAEAU342@@Z kind=func  # inferred ABI; #364
 0x14030d4e0 0x3e sub_14030d4e0 kind=func
-0x14030d520 0x1b sub_14030d520 kind=func
+0x14030d520 0x1b ?SetNodeMatrix@IkBone@XG@@AEAAXPEAVSkeleton@Eva@2@HAEBUEmMatrix@42@H@Z kind=func
 0x14030d53b 0x90 frag_14030d53b kind=frag
 0x14030d5cb 0x11c frag_14030d5cb kind=frag
 0x14030d6e7 0x19 frag_14030d6e7 kind=frag

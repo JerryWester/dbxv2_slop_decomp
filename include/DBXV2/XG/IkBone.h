@@ -48,10 +48,16 @@ private:
     // Its body remains unresolved; this declaration records the observed call ABI.
     int CastRay(void* context, const Eva::EmVector& start, const Eva::EmVector& end,
                 float fraction, unsigned int mode, Eva::EmVector& hit);
-    // GUESS: name/constness, from the character's direct call at 0x14030db33.
-    // The game bone-application body at 0x14030bf60 remains outside this TU.
-    void ApplyTarget(Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix,
-                     const Eva::EmVector& target);
+    // Finds where the two bones have to be so that the end reaches the target. The first three are the
+    // matrices of the root, the middle and the end, the last three the results. 0 if there is no axis to
+    // turn around. GUESS: name.
+    int Solve(const Eva::EmMatrix& root, const Eva::EmMatrix& middle, const Eva::EmMatrix& end,
+              const Eva::EmVector& target, Eva::EmMatrix* new_root, Eva::EmMatrix* new_middle,
+              Eva::EmMatrix* new_end);  // 0x14030b410
+    // GUESS: name. Turns the nodes from `node` on; `child` is the next node of the bone or -1.
+    void SetNodeMatrix(Eva::Skeleton* skeleton, int node, const Eva::EmMatrix& matrix, int child);  // 0x14030d520
+    // GUESS: name. 1 if the nodes were moved.
+    int ApplyTarget(Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix, const Eva::EmVector& target);  // 0x14030bf60
 
     int m_kind;                       // +0x08
     int m_root_node;                  // +0x0c
