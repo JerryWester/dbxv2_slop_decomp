@@ -6542,6 +6542,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyFrame"
+complete = true
+functions = [
+  "0x1403f0010", "0x1403f0030", "0x1403f0070", "0x1403f00b0",
+  "0x1403f0350", "0x1403f0380", "0x1403f0390",
+]
+
+[[unit]]
 name = "Game/Lobby/CLobbyHologramChara"
 complete = true
 functions = [

@@ -13232,6 +13232,22 @@ scope_functions = ["0x140484e50", "0x140484e80", "0x140484f00", "0x140484f40", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyFrame"
+band = 3
+reason = "#2269: 7 functions, one of 662 bytes that draws, the others small."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2269: 0x1403f0010-0x1403f03f8, RTTI vtable 0x141088b28, base CSingleton<CLobbyFrame>. Left out and unread: 0x1403efe90 in front of the class, which CLobbyFlagMonitor calls, and 0x1403f0370, which the network search uses. GetInstance is 0x1403d2990 at its callers."
+scope_functions = ["0x1403f0010", "0x1403f0030", "0x1403f0070", "0x1403f00b0", "0x1403f0350", "0x1403f0380", "0x1403f0390"]
+class_recovery = "partial"
+recovery_notes = "#2269: 7/7 exact. Size 0x18 with a state, the time and the size; the only functions between the vtable users and the class are listed. All names are guesses."
+behavior = "Black bars above and below the picture of the lobby: they come in within one second, stay and leave again. Opened and closed by commands of the lobby script."
+elapsed_hours = 0.05
+iterations = 5
+discoveries = ["#2269: a member function that fills a vertex keeps the order of the stores; the same assignments written out move one store. The dead movdqa of a matrix row needs the rows copied as EmVector (docs), and the count that runs down needs a pointer beside the index."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CLobbyHologramChara"
 band = 3
 reason = "Issue #1805: the character shown as a hologram in the lobby. 8/8 exact."
