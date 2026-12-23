@@ -13900,6 +13900,22 @@ deferred_reason = "SetLine: retail expands std::string::assign(const char*, size
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_20"
+band = 2
+reason = "#1955: 15 functions, the largest with 511 bytes; loops over sprites and texts."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1955: member of HudCockpit, 0x250 bytes, no RTTI. All functions from 0x1401c9440 to 0x1401c9d5c. The update 0x1401c9d60 follows them and is not part of the unit: it reads the save global and stays unread."
+scope_functions = ["0x1401c9440", "0x1401c95c0", "0x1401c9640", "0x1401c9840", "0x1401c9860", "0x1401c9940", "0x1401c9950", "0x1401c9990", "0x1401c99a0", "0x1401c9a40", "0x1401c9bc0", "0x1401c9c60", "0x1401c9c80", "0x1401c9c90", "0x1401c9d50"]
+class_recovery = "partial"
+recovery_notes = "#1955: 15 of the 16 known functions are written. The real class name is unknown; the unit has the name of the placeholder. The members +0x240, +0x244 and +0x248 are not used by these functions; the names of the four phases are guesses from their frames."
+behavior = "Three texts (messages BHD_DKY_000_00 to _02), each with four sprites, one for each phase. Play stops all twelve, starts the sprite of the phase at its frame and shows the text except in the third phase; a phase is finished at frame 50, 181, 150 or 206."
+elapsed_hours = 0.06
+iterations = 5
+discoveries = ["#1955: Play and Stop hold the loop over the twelve sprites themselves; as an inline helper cl keeps it out of line even with inline_level 2.", "#1955: 0x140616c30 gets a text and a number and returns a wide string; SetupTexts replaces the result at once by the unchanged message. It is called by address, its body was not read."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_21"
 band = 2
 reason = "#1928: 8 functions, the largest with 323 bytes."
