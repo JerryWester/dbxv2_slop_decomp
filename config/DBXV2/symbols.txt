@@ -16674,10 +16674,10 @@
 0x140357600 0x34 sub_140357600 kind=func
 0x140357634 0x161 frag_140357634 kind=frag
 0x140357795 0x15 frag_140357795 kind=frag
-0x1403577b0 0x512 sub_1403577b0 kind=func
+0x1403577b0 0x512 ?CreateSpring@SecondaryAction@XG@@CAXPEAV12@PEAVSecondaryBody@2@1PEBUSecondaryActionParam@2@H@Z kind=func  # #1900
 0x140357cd0 0xad ??$QueueHavokCallback@VSecondaryAction@XG@@@XG@@YAXPEAUMapPhysicsWorld@0@HPEAVSecondaryAction@0@P820@EAAX0HPEAX@Z23@Z kind=func  # #1869
 0x140357d80 0xac ??$QueueHavokCallback@VSecondaryAction@XG@@@XG@@YAXPEAUMapPhysicsWorld@0@HPEAVSecondaryAction@0@P820@EAAX0HPEAX@Z2@Z kind=func  # #1869
-0x140357e30 0x187 ??0SecondaryAction@XG@@QEAA@PEAUMapPhysicsWorld@1@PEAX1PEBUSecondaryActionParam@1@H@Z kind=func  # #1869
+0x140357e30 0x187 ??0SecondaryAction@XG@@QEAA@PEAUMapPhysicsWorld@1@PEAVSecondaryBody@1@1PEBUSecondaryActionParam@1@H@Z kind=func  # #1869
 0x140357fc0 0x8f ??_GSecondaryAction@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140358050 0xf ?OnRemoved@SecondaryAction@XG@@UEAAXPEAX@Z kind=leaf  # #1869
 0x140358060 0x6f ?Add@SecondaryAction@XG@@QEAAXH@Z kind=func  # #1869

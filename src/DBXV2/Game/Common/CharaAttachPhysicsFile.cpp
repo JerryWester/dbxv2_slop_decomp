@@ -101,11 +101,11 @@ int CharaAttachPhysics::ReadForce0(const ScdChunk* chunk, int swap, int deferred
     param.kind = data.kind;
     if (param.kind != 0) return 0;
     if (nodes[0] == -1 || nodes[1] == -1) return 0;
-    for (int i = 0; i < 7; ++i) param.unknown04[i] = data.unknown14[i] * m_scale;
-    param.unknown20 = data.unknown30;
-    param.unknown24 = data.unknown34;
-    param.unknown28 = data.flags & 1;
-    param.unknown2c = data.flags & 2;
+    for (int i = 0; i < 7; ++i) param.lengths[i] = data.lengths[i] * m_scale;
+    param.strength = data.strength;
+    param.damping = data.damping;
+    param.on_compression = data.flags & 1;
+    param.on_extension = data.flags & 2;
     return AddAction(nodes[0], nodes[1], &param, deferred) != nullptr;
 }
 

@@ -83,6 +83,8 @@ public:
     void Create(const Eva::EmMatrix* matrix, const void* shape, const void* param, int deferred);  // 0x140358cb0
     void GetVelocities(Eva::EmVector* linear, Eva::EmVector* angular) const;                      // 0x1403599d0
     void GetLinearVelocity(Eva::EmVector* velocity) const;                                        // 0x140359a90
+    BodyHandle GetHandle() const { return m_id; }
+    float GetMassFactor() const { return m_unknown178; }
     void GetScale(float* scale) const;                       // 0x140359af0, the lengths of the rows of m_local
     float GetMass() const;                                   // 0x140359b80, 0 unless it moves freely
     int GetMotionType() const;                               // 0x140359c70, see MapPhysicsWorld

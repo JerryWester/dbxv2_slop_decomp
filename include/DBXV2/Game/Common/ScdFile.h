@@ -300,14 +300,14 @@ struct ScdJoint2 : ScdJoint {
 };
 static_assert(sizeof(ScdJoint2) == 0xa0, "ScdJoint2");
 
-// "ACT0", a force between two bodies.
+// "ACT0", a spring between two bodies. See SecondaryActionParam.
 struct ScdForce : ScdChunk {
     unsigned int name[2];  // +0x08; both are needed
     int kind;              // +0x10, only 0 exists
-    float unknown14[7];    // length
-    float unknown30;
-    float unknown34;
-    unsigned int flags;  // +0x38, two bits
+    float lengths[7];      // +0x14, a point of each body and the length without force
+    float strength;        // +0x30, GUESS: name
+    float damping;         // +0x34, GUESS: name
+    unsigned int flags;    // +0x38, bit 0: when shorter, bit 1: when longer (GUESS)
 };
 static_assert(sizeof(ScdForce) == 0x3c, "ScdForce");
 
