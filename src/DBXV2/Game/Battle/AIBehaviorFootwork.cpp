@@ -31,19 +31,18 @@ static inline Eva::EmVector Cross(const Eva::EmVector& a, const Eva::EmVector& b
 
 // Holds a set of buttons for the time of the order; returns 0 at its end.
 inline int AIBehaviorFootwork::Press(Fix16 seconds, BattleAIMemory& memory) {
-    int result = 0;
     Command* command = reinterpret_cast<Command*>(memory.m_owner->m_state4e8);
     if (command != nullptr) {
         command->vf38(GetButtons(memory.m_arg_int0));
         memory.NoteButtons(GetButtons(memory.m_arg_int0));
-        memory.m_elapsed = memory.m_elapsed + seconds;
+        memory.m_elapsed += seconds;
         if (memory.m_elapsed.ToFloat() < memory.m_arg_float0) {
-            result = 1;
-        } else {
-            memory.FinishOrder();
+            return 1;
         }
+        memory.FinishOrder();
+        return 0;
     }
-    return result;
+    return 0;
 }
 
 AIBehaviorFootwork::AIBehaviorFootwork() : m_unk08(0), m_way(WAY_NONE) {}
@@ -66,11 +65,10 @@ int AIBehaviorFootwork::Update(Fix16 seconds, BattleAIMemory& memory) {
 // The way is one of the first three at random unless the order names one.
 // Returns 5 when the time of the order is over.
 int AIBehaviorFootwork::Walk(Fix16 seconds, BattleAIMemory& memory) {
-    Mob* owner = memory.m_owner;
-    Command* command = reinterpret_cast<Command*>(owner->m_state4e8);
+    Command* command = reinterpret_cast<Command*>(memory.m_owner->m_state4e8);
     if (command == nullptr) return 0;
     Eva::EmVector way = memory.m_target_way;
-    m_way = owner->m_rand090.GetInt() % 3;
+    m_way = memory.m_owner->m_rand090.GetInt() % 3;
     if (memory.m_arg_int1 >= 0 && memory.m_arg_int1 <= WAY_BACK) m_way = memory.m_arg_int1;
     memory.m_arg_int1 = m_way;
     switch (m_way) {

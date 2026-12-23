@@ -26,6 +26,7 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/AIBehaviorFootwork"
+complete = true
 functions = [
   "0x140088ef0", "0x140088f20", "0x140089080",
 ]

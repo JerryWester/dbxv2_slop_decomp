@@ -625,7 +625,7 @@ discoveries = ["Two early returns in a small helper keep the comparisons with 0 
 module = "DBXV2"
 name = "Game/Battle/AIBehaviorFootwork"
 band = 3
-reason = "Claim #1933: 3 functions; the largest are Walk (0x4a0) and Update (0x159)."
+reason = "Claims #1933 and #1995: 3 functions; the largest are Walk (0x4a0) and Update (0x159)."
 scope_reviewed = true
 layout_known = true
 scope_notes = "0x140088ef0..0x14008951f, from the vtable 0x140f68120, the callers and the call lists; no guard hits within two levels. GetId, 0x140088f10, is folded with WaitInstall::GetNextPhase and stays in that unit."
@@ -634,8 +634,7 @@ class_recovery = "partial"
 recovery_notes = "Class name from the RTTI. Open: the member at +0x08 and the meaning of the orders 2, 27 and 103. The fields of BattleAIMemory are named after their use here."
 behavior = "Handles three orders of the battle AI. Order 2 tilts the stick so that the fighter goes right, left, towards or away from its target, by the order or at random, until the time is over. Order 103 holds one of eleven sets of buttons for a time. Order 27 sets a waiting time and ends."
 elapsed_hours = 0.1
-discoveries = ["Update of a behavior takes the time by value (through memory) and the memory of the AI.", "The buttons go through Command::vf38, the stick through vf40."]
-deferred_reason = "1/3 exact. Walk has the size of retail (0x4a0) and differs in the operands of one addition (the order of the elapsed time and the step). Update (0x159 against 0x153) has the same blocks, but retail keeps the fighter in rcx and moves this away. Tried without effect: a local for the fighter, a common result, the button case in place, as a member and with other parameters, copies of the time. Retry when Update of another behavior, which starts the same way, is exact."
+discoveries = ["Update of a behavior takes the time by value (through memory) and the memory of the AI.", "The buttons go through Command::vf38, the stick through vf40.", "elapsed_hours covers claim #1933 only.", "Claim #1995: a local variable for the fighter in Walk exchanged the operands of an addition at the other end of the function; reading memory.m_owner each time gives the code of retail.", "Claim #1995: Press, which cl expands in Update, returns from inside its branches. With one result variable cl kept the fighter and the memory in other registers from the first instruction on."]
 
 [[unit]]
 module = "DBXV2"
