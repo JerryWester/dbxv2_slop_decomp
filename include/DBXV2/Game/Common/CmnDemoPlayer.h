@@ -47,7 +47,7 @@ public:
     void sub_1402b0fd0();                                         // start
     void sub_1402b1060(unsigned int slot, int entry, float value);  // factory; forwarded return contract unrecovered
     void sub_1402b1180();                                         // stop
-    void sub_1402b1540();
+    void sub_1402b1540(float elapsed);                            // update
     int sub_1401d0e60();                                          // loaded; folded, unread
     int GetState() const { return m_state554; }
 

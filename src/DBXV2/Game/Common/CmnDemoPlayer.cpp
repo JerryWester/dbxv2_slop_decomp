@@ -451,7 +451,7 @@ void CmnDemoPlayer::DrawSubScene11(Eva::EmDrawContext* context) {
     if (CmnDemoStage* stage = dat_14157f588) stage->Func4BD0(context);
 }
 
-void CmnDemoPlayer::sub_1402b1540() {
+void CmnDemoPlayer::sub_1402b1540(float elapsed) {
     if (dat_14157f588 && dat_14157f588->sub_1402b53c0() && (m_flags558 & LOAD_CAMERA)) {
         dat_14157f588->sub_14001f580();
     }

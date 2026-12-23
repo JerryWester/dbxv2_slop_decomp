@@ -13617,7 +13617,7 @@
 0x1402b14a0 0x14 ?DrawSubScene10@CmnDemoPlayer@Common@Game@XG@@CAXPEAVEmDrawContext@Eva@4@@Z kind=leaf
 0x1402b14c0 0x56 ?DrawSubScene8@CmnDemoPlayer@Common@Game@XG@@CAXPEAVEmDrawContext@Eva@4@@Z kind=func
 0x1402b1520 0x14 ?DrawSubScene11@CmnDemoPlayer@Common@Game@XG@@CAXPEAVEmDrawContext@Eva@4@@Z kind=leaf
-0x1402b1540 0x3e ?sub_1402b1540@CmnDemoPlayer@Common@Game@XG@@QEAAXXZ kind=func
+0x1402b1540 0x3e ?sub_1402b1540@CmnDemoPlayer@Common@Game@XG@@QEAAXM@Z kind=func
 0x1402b1580 0x1b ?JobUpdateAfter@CmnDemoPlayer@Common@Game@XG@@AEAAXPEAUHandlePrefix@Job@4@@Z kind=func
 0x1402b159b 0x4 frag_1402b159b kind=frag
 0x1402b159f 0x125 frag_1402b159f kind=frag
@@ -17964,10 +17964,11 @@
 0x14039b2c0 0x3c sub_14039b2c0 kind=func
 0x14039b300 0xad sub_14039b300 kind=func
 0x14039b3b0 0x199 sub_14039b3b0 kind=func
-0x14039b550 0x2d5 XG::Game::Event::FreezaAttackDemo::FreezaAttackDemo_ctor_or_dtor_1 kind=func  # guess
+0x14039b550 0x2d5 ??0FreezaAttackDemo@Event@Game@XG@@QEAA@H@Z kind=func
 0x14039b830 0x76 ??_GFreezaAttackDemo@Event@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14039b8b0 0x46 sub_14039b8b0 kind=func
-0x14039b910 0x83 XG::Game::Event::FreezaAttackDemo::vf02 kind=func  # guess
+0x14039b8b0 0x46 ?Create@FreezaAttackDemo@Event@Game@XG@@SAPEAVIPhase@234@H@Z kind=func
+0x14039b900 0x9 ?IsFinished@FreezaAttackDemo@Event@Game@XG@@UEAAHXZ kind=leaf
+0x14039b910 0x83 ?Update@FreezaAttackDemo@Event@Game@XG@@UEAAXXZ kind=func
 0x14039b9c0 0x46 ??_G?$Single@VInviteMatchRoom@Event@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14039ba10 0xe6 ??_GInviteMatchRoom@Event@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14039bb00 0x163 XG::Game::Event::InviteMatchRoom::InviteMatchRoom_ctor_or_dtor_1 kind=func  # guess

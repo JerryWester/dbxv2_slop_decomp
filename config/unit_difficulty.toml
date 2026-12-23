@@ -13432,6 +13432,20 @@ discoveries = ["Claim #516: e000 matched once the message format lookup was stor
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/FreezaAttackDemo"
+band = 2
+reason = "Issue #2255: a phase of 0x18 bytes that plays a cutscene, assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All own functions behind the vtable 0x140fd9bd8, and Create in front of 0x14039b900. The slots Start, Finish and GetNextPhase are folded with other functions."
+class_recovery = "reviewed"
+recovery_notes = "5/5 exact, all six slots of the vtable and all 0x18 bytes are known. Member and enumerator names are guesses. 0x1402a8f00, called after the start of the loading, is only declared."
+behavior = "Loads one of the cutscenes D99_80 and D99_81, chosen by the low bit of a random number, starts it when it is loaded, updates it with the frame time, and asks for phase 12 when it has ended. With mode 1 it asks for phase 12 at once."
+discoveries = ["The concatenation of strings calls string::reserve at 0x1402aec60, as in XG/MapEvent and XG/MapCollision; the unit declares it as an extern template.", "CmnDemoPlayer 0x1402b1540 takes the frame time, which its body does not use."]
+scope_functions = ["0x14039b550", "0x14039b830", "0x14039b8b0", "0x14039b900", "0x14039b910"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/LobbyPhase"
 band = 1
 reason = "Claim #1757: five small functions of one phase; the largest is a jump table."

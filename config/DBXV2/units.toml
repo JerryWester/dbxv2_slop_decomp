@@ -6641,6 +6641,17 @@ complete = false
 functions = ["0x14057d910", "0x14057da40", "0x14057dbe0", "0x14057dc20", "0x14057dc70", "0x14057de30", "0x14057e000"]
 
 [[unit]]
+name = "Game/Event/FreezaAttackDemo"
+complete = true
+functions = [
+    "0x14039b550",
+    "0x14039b830",
+    "0x14039b8b0",
+    "0x14039b900",
+    "0x14039b910",
+]
+
+[[unit]]
 name = "Game/Event/LobbyPhase"
 complete = true
 functions = [
