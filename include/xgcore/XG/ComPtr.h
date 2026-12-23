@@ -13,6 +13,7 @@ public:
     T* Get() const { return m_ptr; }
     T* operator->() const { return m_ptr; }
     T* const* GetAddressOf() const { return &m_ptr; }
+    T** GetAddressOf() { return &m_ptr; }
     T** ReleaseAndGetAddressOf() throw() {
         InternalRelease();
         return &m_ptr;

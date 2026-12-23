@@ -1,41 +1,34 @@
+#include <d3d11.h>
+#include "Afx/IFramework.h"
+#include "GE/Device.h"
 #include "GE/Resource.h"
+#include "XG/ComPtr.h"
 #include "XG/Heap.h"
 
 namespace XG {
 namespace GE {
 
-struct PlatformSurface;
+// Same layout as RawSurface in CaptureUtil.h. A surface has one of the views.
+struct PlatformSurface {
+    ComPtr<ID3D11RenderTargetView> render_target;  // 0x00
+    ComPtr<ID3D11DepthStencilView> depth_stencil;  // 0x08
+    ComPtr<ID3D11Texture2D> texture;               // 0x10
+};
+static_assert(sizeof(PlatformSurface) == 0x18, "PlatformSurface size");
+
 void DestroyPlatformSurface(PlatformSurface* surface);  // sub_180102e60
 ErrorCode CreatePlatformSurface(const SurfaceCreationDesc& desc, PlatformSurface** out);  // sub_1801026b0
-
-struct DeviceConfig {
-    unsigned char unk00[0x18];
-    unsigned int width;     // 0x18
-    unsigned int height;    // 0x1c
-    unsigned char unk20[0x38];
-    SampleDesc msaa;  // 0x58
-};
-
-class Engine {
-public:
-    virtual void vf00();
-    virtual void vf08();
-    virtual void vf10();
-    virtual void vf18();
-    virtual void vf20();
-    virtual void vf28();
-    virtual void vf30();
-    virtual void vf38();
-    virtual void vf40();
-    virtual void vf48();
-    virtual void vf50();
-    virtual void vf58();
-    virtual const DeviceConfig* GetDeviceConfig();  // [12] +0x60
-
-    static Engine* s_instance;
-};
+extern const unsigned int kTextureFormatTable[];  // dat_18033ff90, DXGI formats
 
 struct SurfaceImpl {
+    SurfaceImpl() : platform(nullptr), owner(nullptr), mip_level(0), array_slice(0) {
+        desc.width = 0;
+        desc.height = 0;
+        desc.screen_scale = 0.0f;
+        desc.msaa.count = 1;
+        desc.msaa.quality = 0;
+    }
+
     SurfaceCreationDesc desc;   // 0x00..0x1b
     PlatformSurface* platform;  // 0x20
     Resource* owner;            // 0x28
@@ -47,22 +40,8 @@ static_assert(sizeof(SurfaceCreationDesc) == 0x1c, "SurfaceCreationDesc size");
 static_assert(sizeof(SurfaceImpl) == 0x38, "SurfaceImpl size");
 static_assert(sizeof(Surface) == 0x30, "Surface size");
 
-Surface::Surface() : Resource(3), m_impl(nullptr) {
-    SurfaceImpl* impl = XG_NEW_ALIGNED(16) SurfaceImpl;
-    if (impl) {
-        impl->desc.width = 0;
-        impl->desc.height = 0;
-        impl->desc.format.m_raw.dxgi_format = 0;
-        impl->desc.format.m_raw.unk04 = 0;
-        impl->desc.screen_scale = 0.0f;
-        impl->desc.msaa.count = 1;
-        impl->desc.msaa.quality = 0;
-        impl->platform = nullptr;
-        impl->owner = nullptr;
-        impl->mip_level = 0;
-        impl->array_slice = 0;
-    }
-    m_impl = impl;
+Surface::Surface() : Resource(3) {
+    m_impl = XG_NEW_ALIGNED(16) SurfaceImpl();
 }
 
 Surface::~Surface() {
@@ -80,9 +59,9 @@ ErrorCode Surface::Create(const SurfaceCreationDesc& desc) {
     SurfaceCreationDesc local_desc = desc;
     if (desc.screen_scale > 0.0f) {
         Engine* engine = Engine::s_instance;
-        unsigned int w = engine->GetDeviceConfig()->width;
-        unsigned int h = engine->GetDeviceConfig()->height;
-        local_desc.msaa = engine->GetDeviceConfig()->msaa;
+        unsigned int w = engine->GetDisplayDesc()->windows[0].width;
+        unsigned int h = engine->GetDisplayDesc()->windows[0].height;
+        local_desc.msaa = *reinterpret_cast<const SampleDesc*>(&engine->GetDisplayDesc()->multisample_count);
         local_desc.width = static_cast<unsigned int>(static_cast<float>(w) * desc.screen_scale);
         local_desc.height = static_cast<unsigned int>(static_cast<float>(h) * desc.screen_scale);
     }
@@ -92,6 +71,69 @@ ErrorCode Surface::Create(const SurfaceCreationDesc& desc) {
         m_impl->desc = local_desc;
     }
     return err;
+}
+
+// Makes the view of a texture that was created as a render target or a depth
+// buffer. The views always use mip level 0 and no array slice; the parameters
+// are only stored.
+ErrorCode Surface::Create(Resource* resource, int mip_level, int array_slice) {
+    if (!resource) return kErrorCode_InvalidArg;
+    ID3D11Device* device = Engine::GetInstance()->GetContext()->device;
+    if (!device) return kErrorCode_InvalidArg;
+
+    ReleaseResource();
+    m_impl->platform = nullptr;
+    m_impl->owner = nullptr;
+    m_impl->mip_level = 0;
+    m_impl->array_slice = 0;
+    m_impl->platform = XG_NEW_ALIGNED(16) PlatformSurface();
+    if (!m_impl->platform) return kErrorCode_Failed;
+
+    HRESULT hr = DXGI_ERROR_INVALID_CALL;
+    {
+        const Texture2DDesc* desc = static_cast<Texture2D*>(resource)->m_desc;
+        ComPtr<ID3D11Resource> texture;
+        ID3D11ShaderResourceView* view = static_cast<ID3D11ShaderResourceView*>(resource->GetResource());
+        if (!view) {
+            if (m_impl->platform) {
+                DestroyPlatformSurface(m_impl->platform);
+                m_impl->platform = nullptr;
+            }
+            return kErrorCode_Error;
+        }
+        view->GetResource(texture.GetAddressOf());
+        if (desc->flags & 2) {
+            D3D11_RENDER_TARGET_VIEW_DESC view_desc;
+            view_desc.Format = static_cast<DXGI_FORMAT>(kTextureFormatTable[static_cast<unsigned char>(desc->format)]);
+            view_desc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
+            view_desc.Texture2D.MipSlice = 0;
+            ID3D11RenderTargetView** out = m_impl->platform->render_target.ReleaseAndGetAddressOf();
+            hr = device->CreateRenderTargetView(texture.Get(), &view_desc, out);
+        } else if (desc->flags & 4) {
+            D3D11_DEPTH_STENCIL_VIEW_DESC view_desc;
+            view_desc.Format = static_cast<DXGI_FORMAT>(kTextureFormatTable[static_cast<unsigned char>(desc->format)]);
+            view_desc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
+            view_desc.Flags = 0;
+            view_desc.Texture2D.MipSlice = 0;
+            ID3D11DepthStencilView** out = m_impl->platform->depth_stencil.ReleaseAndGetAddressOf();
+            hr = device->CreateDepthStencilView(texture.Get(), &view_desc, out);
+        }
+        texture.As(&m_impl->platform->texture);
+    }
+    if (FAILED(hr)) {
+        m_impl->platform->render_target.Reset();
+        m_impl->platform->depth_stencil.Reset();
+        m_impl->platform->texture.Reset();
+        if (m_impl->platform) {
+            DestroyPlatformSurface(m_impl->platform);
+            m_impl->platform = nullptr;
+        }
+        return hr == E_INVALIDARG ? kErrorCode_InvalidName : kErrorCode_Error;
+    }
+    m_impl->owner = resource;
+    m_impl->mip_level = mip_level;
+    m_impl->array_slice = array_slice;
+    return kErrorCode_Success;
 }
 
 void* Surface::GetResource() {
