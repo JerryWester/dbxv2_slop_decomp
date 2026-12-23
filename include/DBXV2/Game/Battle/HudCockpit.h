@@ -30,6 +30,7 @@
 #include "Game/Battle/TtlBtlHudPursuitTimer.h"
 #include "Game/Battle/TtlBtlHudSkill.h"
 #include "Game/Battle/TtlHudAnnounce.h"
+#include "Game/Battle/TtlHudCommand.h"
 #include "Game/Battle/TtlHudCutIn.h"
 #include "Game/Battle/TtlHudDamage.h"
 #include "Game/Battle/TtlHudEmotion.h"
@@ -177,7 +178,8 @@ struct HudSub_37 { HudSub_37(); ~HudSub_37(); unsigned char m_data[0x4d0]; };  /
 struct HudSub_38 { HudSub_38(); ~HudSub_38(); unsigned char m_data[0x7f0]; };  // XG::Game::Battle::QTEBtlHud::QTEBtlHud_ctor_or_dtor_2
 typedef TtlHudAnnounce HudSub_40;
 static_assert(sizeof(HudSub_40) == 0x90, "member size");
-struct HudSub_41 { HudSub_41(); ~HudSub_41(); unsigned char m_data[0x20]; };  // XG::Game::Battle::TtlHudCommand::TtlHudCommand_ctor_or_dtor_2
+typedef TtlHudCommand HudSub_41;
+static_assert(sizeof(HudSub_41) == 0x20, "member size");
 struct HudSub_42 { HudSub_42(); ~HudSub_42(); unsigned char m_data[0x160]; };  // XG::Game::Battle::TtlHudCommandSkip::TtlHudCommandSkip_ctor_or_dtor_2
 typedef TtlHudCutIn HudSub_43;
 static_assert(sizeof(HudSub_43) == 0x40, "member size");

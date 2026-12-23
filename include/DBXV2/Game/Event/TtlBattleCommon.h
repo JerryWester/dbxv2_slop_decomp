@@ -4,8 +4,10 @@
 #include "Game/Battle/INetworkEvent.h"
 #include "Game/Battle/TtlBtlHudMiniGame.h"
 #include "Game/Battle/TtlBtlHudProjection.h"
+#include "Game/Battle/TtlBtlHudPursuit.h"
 #include "Game/Battle/TtlBtlHudSkill.h"
 #include "Game/Battle/TtlHudAnnounce.h"
+#include "Game/Battle/TtlHudCommand.h"
 #include "Game/Battle/TtlHudCommandSkip.h"
 #include "Game/Battle/TtlHudCutIn.h"
 #include "Game/Battle/TtlHudDamage.h"
@@ -92,16 +94,6 @@ private:
     void* m_unk00[1];
 };
 
-// The help on the buttons.
-class TtlHudButtonGuide {
-public:
-    void Clear();         // 0x140874da0
-    void Set(int guide);  // 0x140874e60
-
-private:
-    void* m_unk00[1];
-};
-
 class TtlHudBlocker {
 public:
     int IsBusy();           // 0x1408789a0
@@ -174,25 +166,7 @@ private:
     void* m_unk00[1];
 };
 
-// The buttons that have to be pressed for a pursuit, and the time for them.
-class TtlHudCommand {
-public:
-    int IsClosed();                       // 0x14088ca90
-    int IsEnded();                        // 0x14088caa0
-    int IsSucceeded();                    // 0x14088cab0
-    int IsResultShown();                  // 0x14088cae0
-    int IsOpen();                         // 0x14088cb10
-    void Func88CB20();                    // 0x14088cb20
-    void Close(int unk0);                 // 0x14088cc00
-    void Select(int index);               // 0x14088cea0
-    void SetResult(int index, int hit);   // 0x14088cee0
-    void Open(const int* buttons);        // 0x14088d170
-    void ShowSuccess();                   // 0x14088d350
-
-private:
-    void* m_unk00[1];
-};
-
+// The time for the buttons of a pursuit.
 class TtlHudCommandTimer {
 public:
     void Stop();             // folded: 0x1407799b0
@@ -747,8 +721,7 @@ struct TtlBattleScene {
 
     unsigned char m_unk00000[0x23a60];
     Battle::TtlHudAnnounce m_announce;              // +0x23a60
-    Battle::TtlHudButtonGuide m_guide;              // +0x23af0
-    unsigned char m_unk23af8[0x18];
+    Battle::TtlHudCommand m_guide;                  // +0x23af0
     Battle::TtlHudCommandSkip m_skip_guide;         // +0x23b10
     Battle::TtlHudCutIn m_cut_in;                   // +0x23c70
     Battle::TtlHudDamage m_damage;                  // +0x23cb0
@@ -776,8 +749,7 @@ struct TtlBattleScene {
     unsigned char m_unk27238[0x528];
     Battle::TtlBtlHudLoadVs m_load;                 // +0x27760
     unsigned char m_unk27768[0x8];
-    Battle::TtlHudCommand m_command;                // +0x27770
-    unsigned char m_unk27778[0x258];
+    Battle::TtlBtlHudPursuit m_command;             // +0x27770
     Battle::TtlBtlHudSkill m_action_card;           // +0x279d0
     Battle::TtlHudCommandTimer m_command_timer;     // +0x27a28
     unsigned char m_unk27a30[0x80];

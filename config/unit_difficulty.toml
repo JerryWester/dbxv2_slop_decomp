@@ -13710,6 +13710,20 @@ discoveries = ["Claim #432 read-only triage (0 compiles): confirmed XG::HavokWor
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlHudCommand"
+band = 2
+reason = "Claim #2091: 8 functions, vtable 0x14111cae8; the largest has 0x7c bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x140874c40..0x140874ea2, from the vtable, the callers and the call lists two levels deep."
+scope_functions = ["0x140874c40", "0x140874cc0", "0x140874d00", "0x140874d60", "0x140874da0", "0x140874dd0", "0x140874e10", "0x140874e60"]
+class_recovery = "partial"
+recovery_notes = "8/8 exact. Class name from the RTTI; the size 0x20 agrees with the member of HudCockpit. All other names are guesses. Open: +0x18, which no function here touches."
+behavior = "The help on the buttons during a figure battle. A table turns five situations into the guides 1, 189, 193, 192 and 78 of Menu::ButtonGuide. Clear empties the line but keeps the situation, so that Show can bring it back after the emotions are closed."
+elapsed_hours = 0.2
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlHudCommandSkip"
 band = 3
 reason = "Claim #1908: 14 functions, one vtable (0x14111cbc8); the largest have 0x293, 0x232 and 0x1e4 bytes."

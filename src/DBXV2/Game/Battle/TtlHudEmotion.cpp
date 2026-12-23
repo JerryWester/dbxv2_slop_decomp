@@ -20,7 +20,7 @@ namespace Battle {
 // The parts of the battle system that this unit uses.
 struct EmotionHud {
     unsigned char m_unknown00000[0x23af0];
-    int m_command23af0;  // a TtlHudCommand
+    TtlHudCommand m_command23af0;
 };
 struct EmotionBattleSystem {
     unsigned char m_unknown0000[0x4a58];
@@ -31,8 +31,6 @@ extern Common::InputMgr* g_141568158;
 extern NeTTLEmotion* g_1415819b0;
 extern int g_14158f224;  // GUESS: the player whose emotion it is
 
-void sub_140874da0(void* command);
-void sub_140874e10(void* command);
 int sub_1402ed9c0(unsigned int key);  // whether a key is held
 int sub_1402ed9e0(unsigned int key);  // whether a key was pressed
 void Func14089ea50(int kind, int emotion, int received);
@@ -201,7 +199,7 @@ void TtlHudEmotion::Hide() {
     if (m_state18 == STATE_OPEN || m_state18 == STATE_SHOWN) {
         ChangeState(STATE_CLOSE);
         if (m_input14 != INPUT_OFF) {
-            if (EmotionHud* hud = g_1415681c0->m_hud4a58) sub_140874e10(&hud->m_command23af0);
+            if (EmotionHud* hud = g_1415681c0->m_hud4a58) hud->m_command23af0.Show();
         }
         Log::OutputString("[TTL]", "TtlHudEmotion::Stop()\n");
     }
@@ -259,9 +257,9 @@ void TtlHudEmotion::UpdateInput() {
     switch (m_input14) {
         case INPUT_CLOSED:
             if (Common::Pad::IsHeld(BUTTON_MENU) || sub_1402ed9c0(KEY_PAGE_DOWN)) {
-                int* command = &g_1415681c0->m_hud4a58->m_command23af0;
+                TtlHudCommand* command = &g_1415681c0->m_hud4a58->m_command23af0;
                 if (m_state18 >= STATE_CLOSE) {
-                    sub_140874da0(command);
+                    command->Clear();
                     if (m_state18 >= STATE_CLOSE) {
                         SetState(STATE_OPEN);
                         Common::PlaySoundCue(0, 0);

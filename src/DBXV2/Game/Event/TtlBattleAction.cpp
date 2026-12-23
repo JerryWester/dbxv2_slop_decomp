@@ -1117,9 +1117,9 @@ static const unsigned int s_buttons[3][5] = {
 
 void TtlBattleAction::StateOpenCommand() {
     if (m_scene == nullptr) return;
-    int buttons[kButtonCount];
+    unsigned int buttons[kButtonCount];
     for (unsigned int i = 0; i < kButtonCount; ++i) buttons[i] = s_buttons[m_attacker.m_pursuit_kind][i];
-    m_scene->m_command.Open(buttons);
+    m_scene->m_command.Show(&buttons);
     float rate = 1.0f;
     if (const PursuitTable* table = GetPursuitTable()) rate = table->m_time_rate;
     m_scene->m_command_timer.Open(rate);
@@ -1128,9 +1128,9 @@ void TtlBattleAction::StateOpenCommand() {
 
 void TtlBattleAction::StateWaitCommand() {
     if (m_scene == nullptr) return;
-    Battle::TtlHudCommand* command = &m_scene->m_command;
-    if (!command->IsOpen()) return;
-    command->Select(m_attacker.m_pursuit_count);
+    Battle::TtlBtlHudPursuit* command = &m_scene->m_command;
+    if (!command->IsShown()) return;
+    command->SetCurrent(m_attacker.m_pursuit_count);
     m_scene->m_command_timer.Start();
     Next(&TtlBattleAction::StateCommand);
 }
@@ -1160,14 +1160,14 @@ void TtlBattleAction::StateCommand() {
         }
     }
     if (any) {
-        m_scene->m_command.SetResult(m_attacker.m_pursuit_count, hit);
+        m_scene->m_command.Judge(m_attacker.m_pursuit_count, hit);
         if (hit) {
             ++m_attacker.m_pursuit_count;
             if (static_cast<unsigned int>(m_attacker.m_pursuit_count) >= kButtonCount) {
                 m_attacker.m_pursuit = PURSUIT_DONE;
                 finished = 1;
             } else {
-                m_scene->m_command.Select(m_attacker.m_pursuit_count);
+                m_scene->m_command.SetCurrent(m_attacker.m_pursuit_count);
             }
         } else {
             m_attacker.m_pursuit = m_attacker.m_pursuit_count > 0 ? PURSUIT_DONE : PURSUIT_FAILED;
@@ -1177,7 +1177,7 @@ void TtlBattleAction::StateCommand() {
     int over = m_scene->m_command_timer.IsOver();
     if (!finished) {
         if (!over) return;
-        m_scene->m_command.SetResult(m_attacker.m_pursuit_count, 0);
+        m_scene->m_command.Judge(m_attacker.m_pursuit_count, 0);
         m_attacker.m_pursuit = m_attacker.m_pursuit_count > 0 ? PURSUIT_DONE : PURSUIT_FAILED;
     }
     m_scene->m_command_timer.Stop();
@@ -1185,32 +1185,32 @@ void TtlBattleAction::StateCommand() {
 }
 
 void TtlBattleAction::StateCommandResult() {
-    if (m_scene == nullptr || !m_scene->m_command.IsResultShown()) return;
-    m_scene->m_command.Func88CB20();
+    if (m_scene == nullptr || !m_scene->m_command.IsCurrentJudged()) return;
+    m_scene->m_command.Finish();
     Next(&TtlBattleAction::StateCloseCommand);
 }
 
 void TtlBattleAction::StateCloseCommand() {
-    if (m_scene == nullptr || !m_scene->m_command.IsClosed()) return;
+    if (m_scene == nullptr || !m_scene->m_command.IsNotFinishing()) return;
     if (static_cast<unsigned int>(m_attacker.m_pursuit_count) >= kButtonCount) {
-        m_scene->m_command.ShowSuccess();
+        m_scene->m_command.StartCount();
         Next(&TtlBattleAction::StateCommandSuccess);
     } else {
-        m_scene->m_command.Close(0);
+        m_scene->m_command.Hide(0);
         m_scene->m_command_timer.Close(0);
         Next(&TtlBattleAction::StateSendPursuit);
     }
 }
 
 void TtlBattleAction::StateCommandSuccess() {
-    if (m_scene == nullptr || !m_scene->m_command.IsSucceeded()) return;
-    m_scene->m_command.Close(0);
+    if (m_scene == nullptr || !m_scene->m_command.IsCountOver()) return;
+    m_scene->m_command.Hide(0);
     m_scene->m_command_timer.Close(0);
     Next(&TtlBattleAction::StateSendPursuit);
 }
 
 void TtlBattleAction::StateSendPursuit() {
-    if (m_scene == nullptr || !m_scene->m_command.IsEnded()) return;
+    if (m_scene == nullptr || !m_scene->m_command.IsHidden()) return;
     SendPursuit(m_attacker.m_pursuit, m_attacker.m_pursuit_count);
     if (m_connected) m_scene->m_window.Open(6, 1);
     Next(&TtlBattleAction::StateWaitSent);
