@@ -37,11 +37,12 @@ struct EMB_HEADER {
         return reinterpret_cast<const char*>(entry) + entry->offset;
     }
     const char* GetName(int index) const {
-        if (index < 0 || index >= count) return nullptr;
-        const unsigned int* names =
-            reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(this) + names_offset);
-        if (!names) return nullptr;
-        return reinterpret_cast<const char*>(this) + names[index];
+        if (index >= 0 && index < count) {
+            const unsigned int* names =
+                reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(this) + names_offset);
+            if (names) return reinterpret_cast<const char*>(this) + names[index];
+        }
+        return nullptr;
     }
     unsigned int GetSize(int index) const {
         const EMB_ENTRY* entries = GetEntries();

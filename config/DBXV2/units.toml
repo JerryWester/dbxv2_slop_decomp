@@ -9411,8 +9411,13 @@ functions = [
 
 [[unit]]
 name = "Game/Menu/FesReceptionState"
-complete = true
-functions = ["0x14068c7d0", "0x14068c720", "0x14068f040"]
+complete = false
+inline_level = 2
+functions = [
+  "0x14068c720", "0x14068c7d0", "0x14068c960", "0x14068cee0",
+  "0x14068d1c0", "0x14068d490", "0x14068d560", "0x14068e650",
+  "0x14068ef60", "0x14068f040",
+]
 
 [[unit]]
 name = "Game/Menu/FesTVHUD"

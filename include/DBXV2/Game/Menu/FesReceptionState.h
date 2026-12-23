@@ -6,39 +6,51 @@
 #include <unordered_map>
 #undef interface  // a macro of the Windows headers, a member name below
 
-namespace XG { namespace Game { namespace Menu {
-// GUESS: names. Only these owned references' release dispatch is observed;
-// this is a borrowed interface prefix, not a complete middleware definition.
-struct FesTextureHandlePrefix {
-    struct Interface { void (*release)(FesTextureHandlePrefix* self); };
-    const Interface* interface;
-};
-
-// Observed vector stride is 0x28; its external element cleanup destroys the
-// leading wide string. The remaining eight bytes and original type are unknown.
+namespace XG {
+namespace Eva {
+class EmTextureContainer;
+}
+namespace Game { namespace Menu {
+// How often a picture with the same name was loaded: each new one gets the
+// next number, so that the movies see it as another texture. GUESS: names.
 struct FesTextureRecord {
-    ~FesTextureRecord();
+    FesTextureRecord() : text(L""), count(0) {}
     std::wstring text;
-    unsigned char opaque20[8];
+    int count;  // +0x20
 };
+static_assert(sizeof(FesTextureRecord) == 0x28, "stride of the vector");
 
 // GUESS: original nominal identity is unknown. This shared menu texture state
 // was first exposed through FesGeneralReception. The required 0xa0-byte view
 // covers the reviewed methods, not a complete original allocation/API claim.
 class FesReceptionState {
 public:
-    FesReceptionState();
-    ~FesReceptionState();
-    void RequestTextures(int kind, int first, int second);
+    FesReceptionState();   // 0x14068c720
+    ~FesReceptionState();  // 0x14068c7d0
+
+    // `kind` picks up to two files; it is also the number of the texture set of
+    // the movies that gets their pictures.
+    void RequestTextures(int kind, int first, int second);  // 0x14068f040
+    void RequestTextures(int kind, int id);                 // 0x14068ef60, kinds 12, 13 and 34
+    // Makes the textures and gives them to the movies under their names.
+    void Register(int kind, const wchar_t* format);  // 0x14068e650
+    void AddTextures(int kind);                      // 0x14068c960, those that came later
+    void ReplaceFigure(int kind);                    // 0x14068d1c0
+    Eva::EmTextureContainer* GetTextures(int kind, unsigned int index);  // 0x14068d490
+    void Release();                                                      // 0x14068cee0
+    // The name under which a movie finds a picture; `name_kind` is the number
+    // of its file, not `kind`. The use of the other arguments depends on it.
+    void GetTextureName(std::wstring* name, int name_kind, int id, const wchar_t* text, int number,
+                        const wchar_t* format);  // 0x14068d560
 
 private:
     Battle::CharacterFileTable m_files00;
     int m_registered20;
-    int m_service_id24;
+    int m_texture_set24;
     int m_kind28;
-    FesTextureHandlePrefix* m_handles30[2];
+    Eva::EmTextureContainer* m_textures30[2];
     std::vector<FesTextureRecord> m_records40;
-    int m_value58;
+    int m_count58;  // pictures of the last file
     // Observed node key is four bytes, followed by two resource pointers.
     // Key meaning and original hash/equality types remain unknown; listed
     // methods only initialize, iterate and clear this working container view.
