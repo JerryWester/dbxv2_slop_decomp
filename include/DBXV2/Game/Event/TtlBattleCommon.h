@@ -13,6 +13,7 @@ namespace XG {
 namespace Game {
 namespace Common {
 class CmnCharaResource;
+class CharaAnimation;
 }
 
 namespace Battle {
@@ -236,6 +237,44 @@ private:
 };
 static_assert(sizeof(NdSyncUnitTTLGenkiDama) == 0x70, "unit layout");
 
+// View of the body of a figure. GUESS: names.
+class TtlMobBody {
+public:
+    virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
+    virtual void vf04(); virtual void vf05(); virtual void vf06(); virtual void vf07();
+    virtual void vf08(); virtual void vf09(); virtual void vf10(); virtual void vf11();
+    virtual void vf12(); virtual void vf13(); virtual void vf14(); virtual void vf15();
+    virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19();
+    virtual void vf20(); virtual void vf21(); virtual void vf22(); virtual void vf23();
+    virtual void vf24(); virtual void vf25(); virtual void vf26(); virtual void vf27();
+    virtual void vf28(); virtual void vf29();
+    virtual int GetKind();
+    virtual void vf31(); virtual void vf32(); virtual void vf33(); virtual void vf34();
+    virtual void vf35(); virtual void vf36(); virtual void vf37(); virtual void vf38();
+    virtual void vf39(); virtual void vf40(); virtual void vf41(); virtual void vf42();
+    virtual void vf43(); virtual void vf44(); virtual void vf45(); virtual void vf46();
+    virtual void vf47(); virtual void vf48(); virtual void vf49(); virtual void vf50();
+    virtual void vf51(); virtual void vf52(); virtual void vf53(); virtual void vf54();
+    virtual void vf55(); virtual void vf56(); virtual void vf57(); virtual void vf58();
+    virtual void vf59(); virtual void vf60(); virtual void vf61(); virtual void vf62();
+    virtual void vf63(); virtual void vf64(); virtual void vf65(); virtual void vf66();
+    virtual void vf67(); virtual void vf68(); virtual void vf69(); virtual void vf70();
+    virtual void vf71(); virtual void vf72(); virtual void vf73(); virtual void vf74();
+    virtual void vf75(); virtual void vf76(); virtual void vf77(); virtual void vf78();
+    virtual void vf79();
+    virtual void vf80(int unk0);
+    virtual void vf81(); virtual void vf82(); virtual void vf83(); virtual void vf84();
+    virtual void vf85(); virtual void vf86(); virtual void vf87(); virtual void vf88();
+    virtual void vf89(); virtual void vf90(); virtual void vf91(); virtual void vf92();
+    virtual void vf93(); virtual void vf94(); virtual void vf95(); virtual void vf96();
+    virtual void vf97(); virtual void vf98(); virtual void vf99(); virtual void vf100();
+    virtual void vf101();
+    virtual void vf102(int unk0);
+    virtual void vf103();
+    virtual Common::CharaAnimation* GetAnimation(int index);
+};
+
+int Func2900C0(int kind);                        // 0x1402900c0
 void PlayFigureAction(Mob* mob, int action);     // 0x1408a25e0
 int IsFigureActionFinished(Mob* mob, int unk1);  // 0x1408a2600
 
@@ -243,9 +282,15 @@ int IsFigureActionFinished(Mob* mob, int unk1);  // 0x1408a2600
 
 namespace Event {
 
-Eva::EmVector GetTeamPosition(int team);         // 0x14089db20
+// Places 0 and 12 belong to the figures of the two teams.
+const Eva::EmVector& Func89DB10();               // 0x14089db10
+Eva::EmVector GetPlacePosition(int place);       // 0x14089db20
+void PlaceMob(int mob, int place, int unk2, const Eva::EmVector* position, int unk4);  // 0x14089eea0
+int IsSkipRequested(int unk0);                   // 0x14089e900
 void ShowActions(int show, int unk1);            // 0x14089fd30
 int IsWaitOver(unsigned int updates, int unk1);  // 0x14089fd90
+void Func8A2B10(float unk0, float unk1, float unk2);  // 0x1408a2b10
+void Func8A4340(int unk0);                       // 0x1408a4340
 
 // An action of a figure that takes place between the parts of a turn.
 struct TtlEventAction {
@@ -301,14 +346,18 @@ struct TtlTeam {
 
 struct TtlFigure {
     float Func909D00();        // 0x140909d00, percent
-    int GetTeam();             // folded: 0x140043140
+    int GetVfx();              // 0x140909ac0, the index of its effect less 1
+    int GetPlace();            // folded: 0x140043140
+    int Func90A360();          // 0x14090a360
+    int Func90A410();          // 0x14090a410
     int HasSkill(int skill);  // 0x14090a220
 };
 
 // Rules and state of the figure battle.
 struct TtlBattleLogic {
     void CollectActions(int timing, std::deque<TtlEventAction>* actions);  // 0x140917bf0
-    int IsDecided();                 // 0x140917fc0
+    int IsFirstTurn();               // 0x140917fc0
+    std::deque<int>* GetFigures(int team);  // 0x1409181b0
     TtlFigure* GetFigure(int mob);     // 0x1409181d0
     int Func9183F0();                // 0x1409183f0
     int Func918420();                // 0x140918420
@@ -324,6 +373,7 @@ struct TtlBattleLogic {
     void SetWinner(int team);        // 0x140919d60
     void Func91A5D0();               // 0x14091a5d0
     void Func91AD20();               // 0x14091ad20
+    void Func91B1C0();               // 0x14091b1c0
     void CollectDamages(int team, std::vector<TtlDamage>* damages);  // 0x14091bcf0
     int GetSide();                   // folded: 0x140043140
 };
@@ -356,6 +406,7 @@ struct TtlBattleSystem {
     void SetupMob(int index);      // 0x140169910
     void ActivateMob(int index);   // 0x140153e60
     int IsWaiting();               // 0x140169cd0
+    void Func1580E0(int unk0);     // 0x1401580e0
 
     Battle::Mob* GetMob(int index) {
         if (static_cast<unsigned int>(index) >= kMobCount) return nullptr;
@@ -374,6 +425,20 @@ struct TtlBattleSystem {
     TtlBattleScene* m_scene;         // +0x4a58
 };
 extern TtlBattleSystem* g_1415681c0;
+
+// Calls function(position in the team, system, index of the fighter, figure) for
+// the figures of a team. GUESS: the helper itself; every place where retail
+// expands it looks up the figure, even if only the fighter is needed.
+template <class Function>
+static inline void ForEachFigure(int team, const Function& function) {
+    TtlBattleLogic* logic = g_141581440;
+    TtlBattleSystem* system = g_1415681c0;
+    std::deque<int>* figures = logic->GetFigures(team);
+    for (__int64 i = 0, count = figures->size(); i < count; ++i) {
+        int index = figures->at(i);
+        function(i, system, index, logic->GetFigure(index));
+    }
+}
 
 }  // namespace Event
 }  // namespace Game

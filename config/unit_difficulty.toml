@@ -12005,6 +12005,21 @@ deferred_reason = "32/36 exact. StateBegin and StateGrow: the target multiplies 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/TtlBattleStart"
+band = 3
+reason = "Claim #1808: eleven functions, a state machine with two vtables (0x141128b38, 0x141128b70); the largest have 0x43d, 0x3ad and 0x2ef bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408fc800..0x1408fd9df. 0x1408fd6f0 has 0x2ef bytes with its two fragments, one of which carries the name of TtlBattleTurnBeginning in the generated map. 0x1408fd4e0, the state used when connected, works with the net service directly and was left out unread. No other call reaches the save system, items or sessions within two levels."
+scope_functions = ["0x1408fc800", "0x1408fc850", "0x1408fc8b0", "0x1408fc9d0", "0x1408fcaa0", "0x1408fcee0", "0x1408fd070", "0x1408fd130", "0x1408fd5e0", "0x1408fd6b0", "0x1408fd6f0"]
+class_recovery = "partial"
+recovery_notes = "Class name and bases from the RTTI, all other names are guesses. Open: what 0x1408fd4e0 waits for and the meaning of several helpers."
+behavior = "In the first turn the figures of the team that begins take their places, the first one poses in front of the camera and the others appear and pose after 110 updates; a button skips it from the tenth update on. While the phase runs, every new effect passes a callback that moves the effects of these figures to their places and suppresses one of them except for the character STN. Then the screen fades to white and the figures and the camera go back to the battle."
+discoveries = ["The loops over the figures of a team are one inline helper with a lambda (ForEachFigure in TtlBattleCommon.h): it looks up the figure even where only the fighter is used, and std::deque::at is expanded in OnVfx only in this form.", "The list of placed figures holds unsigned int, which gives the temporary at each push_back; its search is std::any_of, std::find leaves an extra jump."]
+deferred_reason = "9/11 exact. StateOpening: rax and rdx are swapped in the deque index of the second loop. OnVfx: r14 and r15 are swapped between the parameter and the number of figures. Sizes and relocations agree; about fifteen forms of the helper, its captures and its arguments were tried. Retry when another TtlBattle phase uses the helper in an exact function."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlPhaseMain"
 band = 2
 reason = "Claim #1768: four methods of the main phase of the figure battles, the largest 0x1c1 bytes."

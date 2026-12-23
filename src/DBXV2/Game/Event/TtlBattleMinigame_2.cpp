@@ -33,9 +33,7 @@ int Func2EF180();                       // 0x1402ef180
 void Func89B180();                      // 0x14089b180
 void Func89B1A0();                      // 0x14089b1a0
 void Func89E520(int mob);               // 0x14089e520
-int IsSkipRequested(int unk0);          // 0x14089e900
 void Func89F560(int mob);               // 0x14089f560
-void Func8A4340(int unk0);              // 0x1408a4340
 int GetOtherTeam(int team);             // 0x14090a450
 int Func90A4F0(int mob);                // 0x14090a4f0
 void Func926AC0(int mob);               // 0x140926ac0
@@ -120,7 +118,7 @@ void TtlBattleMinigame_2::Finish() {
 }
 
 int TtlBattleMinigame_2::GetNextPhase() {
-    return g_141581440->IsDecided() ? 15 : 14;
+    return g_141581440->IsFirstTurn() ? 15 : 14;
 }
 
 // The teams that have an energy ball, the one that goes first in front.
@@ -209,7 +207,7 @@ void TtlBattleMinigame_2::StateBegin() {
                     manager->SetSubject(mob);
                     if (Battle::CameraMotion* camera = static_cast<Battle::CameraMotion*>(manager->GetSlot(2))) {
                         Eva::EmVector center;
-                        center = GetTeamPosition(logic->GetFigure(index)->GetTeam());
+                        center = GetPlacePosition(logic->GetFigure(index)->GetPlace());
                         camera->SetMatrix(nullptr);
                         camera->SetCenter(&center);
                     }
@@ -223,7 +221,7 @@ void TtlBattleMinigame_2::StateBegin() {
                 float to = logic->GetTeam(team)->GetSize();
                 float size = (to - from) * s_first_size + from;
                 Eva::EmVector position;
-                position = GetTeamPosition(logic->GetFigure(TtlBattleLogic::GetMobIndex(team))->GetTeam());
+                position = GetPlacePosition(logic->GetFigure(TtlBattleLogic::GetMobIndex(team))->GetPlace());
                 position.v = _mm_add_ps(position.v, s_ball_offset.v);
                 Vfx::TtlVfxUtil* vfx = Vfx::g_14158f3a8;
                 int index = team + VFX_BALL;
@@ -521,7 +519,7 @@ void TtlBattleMinigame_2::StateAttack() {
             mob->ChangeState(0);
             if (Battle::CameraMotion* camera = static_cast<Battle::CameraMotion*>(manager->GetSlot(2))) {
                 Eva::EmVector center;
-                center = GetTeamPosition(logic->GetFigure(index)->GetTeam());
+                center = GetPlacePosition(logic->GetFigure(index)->GetPlace());
                 camera->SetMatrix(nullptr);
                 camera->SetCenter(&center);
             }
