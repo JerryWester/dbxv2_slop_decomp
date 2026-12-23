@@ -9,6 +9,7 @@
 #include "Game/Common/Message/TextDraw.h"
 #include "Game/Lobby/CLobbyObjectManager.h"
 #include "Game/Lobby/CMapAdaptor.h"
+#include "Game/Lobby/CPhysicsManager.h"
 
 namespace std {
 extern template wstring& wstring::assign(const wchar_t*);  // 0x140158980
@@ -55,17 +56,6 @@ private:
     unsigned char m_pad08[0x4060];
 };
 static_assert(sizeof(CLobbyObjNameView) == 0x4068, "CLobbyObjNameView size");
-
-// XG::Game::Lobby::CPhysicsManager.
-class CPhysicsManager : public CSingleton<CPhysicsManager> {
-public:
-    CPhysicsManager();                    // 0x1404afeb0
-    void sub_140499720(unsigned int id);  // 0x140499720 (folded) removes a body
-
-private:
-    unsigned char m_pad08[0x20];
-};
-static_assert(sizeof(CPhysicsManager) == 0x28, "CPhysicsManager size");
 
 // XG::Game::Lobby::CIconNotifyEvent.
 class CIconNotifyEvent : public CSingleton<CIconNotifyEvent> {

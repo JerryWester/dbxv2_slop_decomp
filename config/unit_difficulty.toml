@@ -11979,6 +11979,22 @@ scope_functions = ["0x1404b17a0", "0x1404b1b60", "0x1404b1bb0", "0x1404b2230", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CPhysicsManager"
+band = 3
+reason = "Issue #1830: the manager that numbers the bodies of the lobby objects. All five functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Every member of the class that is not folded with another one. Remove (0x140499720) is folded with that of ILobbyCharaManager and only declared. The callers of Initialize, 0x1403f35c0 and 0x140456750, were not read."
+class_recovery = "partial"
+recovery_notes = "The whole layout to 0x28 is typed; the elements are CPhysics, which stays opaque."
+behavior = "Keeps up to a given number of bodies in a table of ids and pointers. Release drops the table, Initialize makes room again."
+elapsed_hours = 0.1
+iterations = 3
+discoveries = ["The constructor calls Release after the table has cleared its members, as in CLobbyObjectManager: this gives the order of the stores in both constructors."]
+scope_functions = ["0x1404afeb0", "0x1404afee0", "0x1404aff60", "0x1404affa0", "0x1404b0060"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TrainingEvent"
 band = 3
 reason = "Issue #421: DBXV2 prospective exploration rank 1192 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TrainingEvent 557B, ??_GTrainingEvent 60B; 617/617 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."

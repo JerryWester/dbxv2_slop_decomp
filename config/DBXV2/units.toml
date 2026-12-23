@@ -5131,6 +5131,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CPhysicsManager"
+complete = true
+functions = [
+    "0x1404afeb0",
+    "0x1404afee0",
+    "0x1404aff60",
+    "0x1404affa0",
+    "0x1404b0060",
+]
+
+[[unit]]
 name = "Game/Agent/Client/InformationListenerContainer"
 functions = [
   "0x1406ab850", "0x1406ab900", "0x1406abc30", "0x1406abd00",

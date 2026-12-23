@@ -22567,11 +22567,11 @@
 0x1404afa00 0x49 sub_1404afa00 kind=leaf
 0x1404afa50 0x24 sub_1404afa50 kind=leaf
 0x1404afa80 0x429 sub_1404afa80 kind=func
-0x1404afeb0 0x27 sub_1404afeb0 kind=leaf
+0x1404afeb0 0x27 ??0CPhysicsManager@Lobby@Game@XG@@QEAA@XZ kind=leaf
 0x1404afee0 0x79 ??_G?$CDataManager@VCPhysics@Lobby@Game@XG@@@Utility@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404aff60 0x31 ??_G?$CSingleton@VCPhysicsManager@Lobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404affa0 0xba ??_GCPhysicsManager@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1404b0060 0x102 sub_1404b0060 kind=func
+0x1404b0060 0x102 ?Initialize@CPhysicsManager@Lobby@Game@XG@@QEAAXI@Z kind=func
 0x1404b0170 0xd7 XG::Job::Functor<class_XG::Game::Lobby::CLobbyPlayer>::CLobbyPlayer>_ctor_or_dtor_1 kind=func  # guess
 0x1404b0250 0x3e XG::Game::Lobby::CLobbyPlayer::CLobbyPlayer_ctor_or_dtor_1 kind=func  # guess
 0x1404b02a0 0x31 ??_G?$CSingleton@VCLobbyPlayer@Lobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
