@@ -61,6 +61,12 @@ found with scratch files and holds at `/Ob1` and `/Ob2`, for `char` and
 - One function can hold both forms: `Menu/PopupUlt::Open` (#1987, exact) clears
   each text with the first form and sets it with the third in the same loop.
 
+A loop is not always enough: conditions in front of the call count against it.
+In `SpecParamSystem::FinishFiles` (#2022, partial) cl expands the assignment behind
+a search loop, but calls it when `if (kind != 9 || chara == -1) continue;` stands
+before the search. If retail expands and ours calls, look at the tests around the
+call before trying other forms of the call.
+
 Some retail functions have the expanded form without a loop, for example
 `MenuTrainingHud::MakeTextKey` and `OptionForStandAlone::AddItem`. What causes
 it there is still open; do not add a loop that the logic does not need.

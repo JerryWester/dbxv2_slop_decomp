@@ -241,7 +241,7 @@ struct MainSystemPlayer {
     short m_strikePoints2a;
     short m_kiBlastPoints2c;
     short m_staminaPoints2e;
-    unsigned char m_pad30[0x04];
+    int m_bodyPartSet30;       // picks the base values with chara and costume
     union {
         short m_skills34[9];   // by skill slot
         struct {
@@ -253,7 +253,7 @@ struct MainSystemPlayer {
     int m_values58[9];
     int m_values7c[9];
     int m_valuesa0[5];
-    int m_valueb4;            // -1: from the files (GUESS)
+    int m_valueb4;            // super soul, -1: from the files (GUESS)
     int m_valueb8;
     unsigned char m_padbc[0x04];
     int m_valuec0;

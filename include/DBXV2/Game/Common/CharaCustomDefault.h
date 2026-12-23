@@ -133,7 +133,7 @@ struct PscSpec {
     float shareAc;              // 0xac, and puts these into the partner's boosts
     float shareB0;              // 0xb0
     float shareB4;              // 0xb4
-    int valueb8;                // 0xb8, +0x2f0, -1 for none
+    int valueb8;                // 0xb8, +0x2f0, its super soul, -1 for none
     int valuebc;                // 0xbc
     int valuec0;                // 0xc0
     float valuec4;              // 0xc4, +0x2fc, seconds
