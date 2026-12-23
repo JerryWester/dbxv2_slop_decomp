@@ -6381,7 +6381,7 @@
 0x140158de0 0x8b ?ChangeBody@MainSystem@Core@Battle@Game@XG@@QEAAXHH@Z kind=func
 0x140158e6b 0xe62 frag_140158e6b kind=frag
 0x140159ccd 0x20 frag_140159ccd kind=frag
-0x140159cf0 0xdc3 OnBattleCreateChar kind=func  # medium
+0x140159cf0 0xdc3 ?OnBattleCreateChar@MainSystem@Core@Battle@Game@XG@@QEAAXPEBUMainSystemMobParam@2345@H@Z kind=func
 0x14015aac0 0x1f ?JobStageStart@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
 0x14015aadf 0x60 frag_14015aadf kind=frag
 0x14015ab3f 0xb frag_14015ab3f kind=frag
@@ -6566,7 +6566,7 @@
 0x140167f40 0x1b0 ?JobInitWait@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
 0x1401680f0 0x303 ?Job1680F0@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
 0x140168400 0x1b0 ?Job168400@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
-0x1401685b0 0x3e5 sub_1401685b0 kind=func
+0x1401685b0 0x3e5 ?Job1685B0@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
 0x1401689a0 0x315 sub_1401689a0 kind=func
 0x140168cc0 0x313 sub_140168cc0 kind=func
 0x140168fe0 0x13e sub_140168fe0 kind=func

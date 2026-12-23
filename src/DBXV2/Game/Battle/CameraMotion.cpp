@@ -506,7 +506,7 @@ int CameraMotion::IsNearSubject(const Eva::EmVector* position) {
 
 void CameraMotion::StopAtStage() {
     CameraBattleSystem* battle = g_1415681c0;
-    if (battle && (reinterpret_cast<CameraBattle*>(battle)->IsDemo() || (battle->m_flags24 & 0x8000))) return;
+    if (battle && (reinterpret_cast<CameraBattle*>(battle)->IsDemo() || !(battle->m_flags24 & 0x8000))) return;
     MobAction* action = m_action3f0;
     if (!action && m_subject3c0) action = GetMobAction(m_subject3c0);
     const float frame = FixedToFloat(action->m_frameD0);

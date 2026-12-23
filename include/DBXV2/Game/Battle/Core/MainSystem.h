@@ -243,11 +243,18 @@ struct MainSystemPlayer {
     unsigned char m_pad46[0x12];
     int m_values58[9];
     int m_values7c[9];
-    unsigned char m_pada0[0x18];
+    int m_valuesa0[5];
+    int m_valueb4;            // -1: from the files (GUESS)
     int m_valueb8;
-    unsigned char m_padbc[0x30];
+    unsigned char m_padbc[0x04];
+    int m_valuec0;
+    unsigned char m_padc4[0x04];
+    int m_valuec8;
+    int m_skincc;
+    unsigned char m_padd0[0x1c];
     int m_valueec;             // given to the files while time can stand still
-    unsigned char m_padf0[0x08];
+    int m_valuef0;
+    unsigned char m_padf4[0x04];
     int m_valuesf8[2][14];
     int m_values168[2][14];
     short m_preset1d8;
@@ -286,7 +293,9 @@ struct MainSystemSession {
     int m_mode04;             // 1: versus with places on the stage (GUESS)
     float m_time08;
     int m_kind0c;
-    unsigned char m_pad10[0x1c];
+    unsigned char m_pad10[0x04];
+    int m_value14;
+    unsigned char m_pad18[0x14];
     int m_split2c;            // two players on one screen
     int m_online30;
     int m_value34;
@@ -297,7 +306,9 @@ struct MainSystemSession {
     int m_value48;
     int m_value4c;
     int m_value50;
-    unsigned char m_pad54[0x10];
+    unsigned char m_pad54[0x04];
+    int m_value58;
+    unsigned char m_pad5c[0x08];
     MainSystemPlayer m_players64[14];
     int m_local1b84;          // player of this machine (GUESS)
     unsigned char m_pad1b88[0x14];
@@ -431,7 +442,6 @@ public:
     void RemoveMob(int index);                // 0x140153e60
     void Release();                           // 0x140154140
     int GetPlayerLevel(int player);           // 0x1401549c0
-    void OnBattleCreateChar(const int* slot, int arg);// 0x140159cf0
     void FadeOutBgm(int time);                // 0x140158580
     int DrawPortraits();                      // 0x1401585e0
     static void OnReset();                    // 0x140158920
@@ -511,6 +521,7 @@ public:
     void StartBattle();                       // 0x14015b110
     void OnBattleCreateChar(const MainSystemMobParam* param, int arg);  // 0x140159cf0
     void Job1685B0(Job::HandlePrefix* job);   // 0x1401685b0
+    void Job1689A0(Job::HandlePrefix* job);   // 0x1401689a0
     MobCharacterFiles* GetFiles(unsigned int index, int kind);
     void CreateMob(const MainSystemMobParam& param);
     void GetFightingPlayers(int& left, int& right);
