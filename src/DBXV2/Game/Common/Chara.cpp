@@ -16,6 +16,7 @@
 #include "DynToon/DynToonMCbFunctors.h"
 #include "Game/Common/CharaAttachPhysics.h"
 #include "Game/Common/LightingInterface.h"
+#include "Game/Common/ModelResourceBase.h"
 #include "Game/Common/Scene.h"
 #include "Game/Common/SceneDynToonLightManager.h"
 #include "Eva/EmMaterialContainer.h"

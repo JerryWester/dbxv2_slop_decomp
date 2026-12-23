@@ -6,7 +6,6 @@
 #include <vector>
 #include "Game/Common/CharaAnimation.h"
 #include "Game/Common/CharaAttach.h"
-#include "Game/Common/ModelResourceBase.h"
 #include "XG/Api.h"
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
