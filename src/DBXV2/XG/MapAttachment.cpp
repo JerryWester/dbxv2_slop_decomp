@@ -1,5 +1,6 @@
 // What hangs on the nodes of a map object: a shape with its layer and material.
 #include "XG/MapBodyInfo.h"
+#include "XG/MapCollision.h"
 #include "XG/MapNode.h"
 #include "XG/MapObject.h"
 #include "XG/MapWorld.h"
@@ -217,13 +218,6 @@ struct MapPointList {
 struct MapEntryCounts : std::vector<MapEntryCount> {
     MapEntryCounts() { reserve(8); }
 };
-// The node resource with the shapes made for its fragments so far.
-struct MapNodeShapes : MapNodeResource {
-    unsigned char m_unknown38[0x18];
-    std::vector<MapShape*> m_shapes;  // +0x50
-};
-static_assert(offsetof(MapNodeShapes, m_shapes) == 0x50, "MapNodeShapes::m_shapes");
-void sub_1403114a0(const MapNodeResource* resource, void* shape);  // GUESS: keeps the shape for the next node
 // A list of points for the library.
 struct MapPointView {
     MapPointView(const float* values, int num) {
@@ -517,8 +511,9 @@ MapShape* MapNode::PlaceBreakShape(MapPhysicsWorld* physics, int layer) {
     const unsigned short tag = MakeTag(group, material.value);
     const int flags = *reinterpret_cast<const int*>(reinterpret_cast<const char*>(names->m_data) + 8) & 0x30;
     MapEntryCounts counts;
-    const std::vector<MapShape*>& shapes = static_cast<const MapNodeShapes*>(GetResource())->m_shapes;
-    MapShape* ready = static_cast<int>(shapes.size()) > 0 ? shapes[0] : nullptr;
+    // The shapes made for the fragments so far.
+    const std::vector<void*>& shapes = GetResource()->m_objects;
+    MapShape* ready = static_cast<int>(shapes.size()) > 0 ? static_cast<MapShape*>(shapes[0]) : nullptr;
     if (ready) {
         MapShapePart part(ready);
         part.m_tag = tag;
@@ -542,7 +537,7 @@ MapShape* MapNode::PlaceBreakShape(MapPhysicsWorld* physics, int layer) {
                 }
             }
             shape->m_user_data = entry;
-            sub_1403114a0(GetResource(), shape);
+            const_cast<MapCollisionNode*>(GetResource())->sub_1403114a0(shape);
             MapShapePart part(shape);
             part.m_tag = tag;
             parts.InsertFirst(part);

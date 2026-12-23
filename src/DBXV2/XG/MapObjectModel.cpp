@@ -821,7 +821,7 @@ void MapObjectModel::TestView() {
 }
 
 // 0 if the model casts no shadow into the volume.
-int MapObjectModel::TestShadow(MapModelTest* test) {
+int MapObjectModel::TestShadow(MapShadow* shadow) {
     m_unknown1b8 &= ~0x200;
     if (m_object->m_flags & 0x8000) return 1;
     if (m_object->m_flags & 4) {
@@ -829,11 +829,11 @@ int MapObjectModel::TestShadow(MapModelTest* test) {
         for (auto p = m_model_parts.begin(); p != last; ++p) {
             MapModelPart& part = *p;
             if (part.m_flags & 0xfffa0000) continue;
-            if (!test->IsVisible(Eva::EmVector(part.m_x, part.m_y, part.m_z, 1.0f), part.m_radius)) {
+            if (!shadow->isCullingShadow(Eva::EmVector(part.m_x, part.m_y, part.m_z, 1.0f), part.m_radius)) {
                 part.m_flags &= ~0x40000;
             }
         }
-    } else if (test->IsVisible(m_center, m_radius)) {
+    } else if (shadow->isCullingShadow(m_center, m_radius)) {
         m_unknown1b8 |= 0x200;
     }
     if (~(m_unknown1b8 >> 9) & 1) m_unknown1b8 &= ~0xd00;

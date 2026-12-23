@@ -4,6 +4,7 @@
 #include "Game/Battle/FpfMath.h"
 #include "XG/Heap.h"
 #include "XG/MapBodyInfo.h"
+#include "XG/MapCollision.h"
 #include "XG/MapHelper.h"
 #include "XG/MapObject.h"
 #include "XG/MapWorld.h"
@@ -138,7 +139,6 @@ void sub_1403082d0(MapPhysicsWorld* physics, MapBodyId body, const MapVector4& p
                    float time);
 void sub_140c9d270(MapPhysicsWorld* physics, MapBodyId body, const MapVector4& position, const MapVector4& rotation,
                    float time);
-const MapNode::Attachment::Resource* sub_140311090(const MapNodeResource* resource, int index);
 MapEventData* sub_14033d830(const void* data);
 
 void SetMatrixFromPhysics(EmMatrix* matrix, const float (*transform)[4]);  // 0x14032f5f0
@@ -556,7 +556,7 @@ int MapNode::IsMoving() const {
     return m_flags & 0x100000;
 }
 
-void MapNode::Initialize(const MapNodeResource* resource, const MapNodeData* data, MapObject* object) {
+void MapNode::Initialize(const MapCollisionNode* resource, const MapNodeData* data, MapObject* object) {
     m_object = object;
     m_name = &resource->m_name;
     m_data = data;
@@ -586,7 +586,8 @@ void MapNode::Initialize(const MapNodeResource* resource, const MapNodeData* dat
         const MapNodeAttachmentData* attachment = m_data->GetAttachments();
         m_attachments = new (nullptr, -1, nullptr) Attachment[m_attachment_num];
         for (int i = 0; i < m_attachment_num; ++i, ++attachment) {
-            m_attachments[i].Initialize(sub_140311090(GetResource(), i), attachment, this);
+            m_attachments[i].Initialize(
+                reinterpret_cast<const Attachment::Resource*>(GetResource()->sub_140311090(i)), attachment, this);
         }
         const MapNodeMoveData* move = m_data->GetMove();
         if (move && move->m_type != 0) m_flags |= 0x100000;

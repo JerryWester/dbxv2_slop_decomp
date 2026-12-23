@@ -12,6 +12,7 @@
 #include "XG/Monitor.h"
 
 namespace XG {
+class MapCollisionNode;
 
 // A vector of the Havok world.
 struct MapVector4 {
@@ -209,16 +210,6 @@ struct MapNodeBreakData {
     int m_unknown08;  // +0x08, the default of a value the attachments get
 };
 
-// What the loader makes of a node of the map file: its name and its place among
-// the nodes of the object. -1 stands for no node.
-struct MapNodeResource {
-    std::string m_name;
-    unsigned char m_unknown20[0xc];
-    int m_parent;  // +0x2c
-    int m_child;   // +0x30
-    int m_next;    // +0x34
-};
-
 // Head of a node's record in the map file.
 struct MapNodeData {
     const void* GetBreakData() const {
@@ -338,7 +329,7 @@ public:
     void QueryAttachments(void* arg1, const Eva::EmMatrix* matrix, void* arg3, void* arg4, int arg5);  // 0x14032a5e0
     void CreateScaledAttachments(void* arg1, void* arg2, void* arg3, const Eva::EmMatrix* matrix,
                                  const Eva::EmVector* scale, void* arg6);  // 0x14032a990
-    void Initialize(const MapNodeResource* resource, const MapNodeData* data, MapObject* object);  // 0x14032c7a0
+    void Initialize(const MapCollisionNode* resource, const MapNodeData* data, MapObject* object);  // 0x14032c7a0
     // Moves the bodies there in `time`, or at once to the place of the node without one.
     void MoveBodies(const Eva::EmMatrix* matrix, float time, int deferred);  // 0x14032e880
     void SetMatrix(const Eva::EmMatrix* matrix, int deferred);               // 0x14032f050
@@ -437,7 +428,7 @@ public:
     void ClearFlags(unsigned int flags) { m_flags &= ~flags; }
 
     // The name is the first member of what the node was made from.
-    const MapNodeResource* GetResource() const { return reinterpret_cast<const MapNodeResource*>(m_name); }
+    const MapCollisionNode* GetResource() const { return reinterpret_cast<const MapCollisionNode*>(m_name); }
 
     int IsShown() const { return ~(m_flags >> 16) & 1; }
     // Not yet removed from the map.

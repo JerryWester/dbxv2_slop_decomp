@@ -15674,7 +15674,7 @@
 0x14031cee0 0x63 ?TestView@MapObjectModel@XG@@QEAAXXZ kind=func  # guess
 0x14031cf43 0x61 frag_14031cf43 kind=frag
 0x14031cfa4 0x2c frag_14031cfa4 kind=frag
-0x14031cfd0 0x38 ?TestShadow@MapObjectModel@XG@@QEAAHPEAVMapModelTest@2@@Z kind=func  # guess
+0x14031cfd0 0x38 ?TestShadow@MapObjectModel@XG@@QEAAHPEAVMapShadow@2@@Z kind=func  # guess
 0x14031d008 0x26 frag_14031d008 kind=frag
 0x14031d02e 0x63 frag_14031d02e kind=frag
 0x14031d091 0x40 frag_14031d091 kind=frag
@@ -15921,7 +15921,7 @@
 0x14032c710 0xb ?Forward7450@MapNode@XG@@QEAAXXZ kind=leaf  # guess
 0x14032c720 0x18 ?GetAttachment@MapNode@XG@@QEBAPEAUAttachment@12@H@Z kind=leaf  # guess
 0x14032c740 0x5a ?IsMoving@MapNode@XG@@QEBAHXZ kind=leaf  # guess
-0x14032c7a0 0x43d ?Initialize@MapNode@XG@@QEAAXPEBUMapNodeResource@2@PEBUMapNodeData@2@PEAVMapObject@2@@Z kind=func  # guess
+0x14032c7a0 0x43d ?Initialize@MapNode@XG@@QEAAXPEBVMapCollisionNode@2@PEBUMapNodeData@2@PEAVMapObject@2@@Z kind=func  # guess
 0x14032cbe0 0xb9 ?OnContact@MapNode@XG@@QEAAXAEBUMapPhysicsInput@2@AEBUMapContactEvent@2@@Z kind=func  # guess
 0x14032cc99 0x3f frag_14032cc99 kind=frag
 0x14032ccd8 0xb5 frag_14032ccd8 kind=frag
@@ -16055,7 +16055,7 @@
 0x140336e80 0x2c ?GetInstanceMatrix@MapObject@XG@@QEBAHHAEAUEmMatrix@Eva@2@@Z kind=func  # guess
 0x140336eac 0x4d frag_140336eac kind=frag
 0x140336ef9 0x8 frag_140336ef9 kind=frag
-0x140336f10 0x1e ?CollectShadowInstances@MapObject@XG@@QEAAXAEAV?$vector@V?$vector@PEAXV?$allocator@PEAX@std@@@std@@V?$allocator@V?$vector@PEAXV?$allocator@PEAX@std@@@std@@@2@@std@@AEAV?$vector@IV?$allocator@I@std@@@4@PEAVMapModelTest@2@@Z kind=func  # guess
+0x140336f10 0x1e ?CollectShadowInstances@MapObject@XG@@QEAAXAEAV?$vector@V?$vector@PEAXV?$allocator@PEAX@std@@@std@@V?$allocator@V?$vector@PEAXV?$allocator@PEAX@std@@@std@@@2@@std@@AEAV?$vector@IV?$allocator@I@std@@@4@PEAVMapShadow@2@@Z kind=func  # guess
 0x140336f2e 0xe2 frag_140336f2e kind=frag
 0x140337010 0x287 frag_140337010 kind=frag
 0x1403372a0 0x4d ?GetDrawNum3a0@MapObject@XG@@QEBAHH@Z kind=leaf  # guess
@@ -16137,7 +16137,7 @@
 0x1403392c0 0xbd ?OnAnimationJob@MapObject@XG@@QEAAXPEAUHandlePrefix@Job@2@@Z kind=func  # guess
 0x140339380 0xb6 ?OnFirstAnimationJob@MapObject@XG@@QEAAXPEAUHandlePrefix@Job@2@@Z kind=func  # guess
 0x140339440 0x103 ?UpdateInstanceBuffer@MapObject@XG@@QEAAXPEAXPEAPEAVVertexBuffer@GE@2@IPEBXH@Z kind=func  # guess
-0x140339550 0x53 ?TestShadow@MapObject@XG@@QEAAXPEAVMapModelTest@2@MHHH@Z kind=func  # guess
+0x140339550 0x53 ?TestShadow@MapObject@XG@@QEAAXPEAVMapShadow@2@MHHH@Z kind=func  # guess
 0x1403395a3 0x9c frag_1403395a3 kind=frag
 0x14033963f 0xe frag_14033963f kind=frag
 0x140339650 0x10 ?UpdateStep@MapObject@XG@@QEAAXMIHH@Z kind=func  # guess

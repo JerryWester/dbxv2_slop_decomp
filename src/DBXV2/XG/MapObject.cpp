@@ -910,7 +910,7 @@ void MapObject::OnAnimationJob(Job::HandlePrefix* job) {
     MapObject* object = this;
     do {
         object->UpdateView(static_cast<Eva::EmCamera*>(animation), rate, arg3, arg4, 1);
-        object->TestShadow(static_cast<MapModelTest*>(unknown0a8), rate, arg3, arg4, 1);
+        object->TestShadow(static_cast<MapShadow*>(unknown0a8), rate, arg3, arg4, 1);
         object = object->m_next_draw;
     } while (object);
     job->Detach();
@@ -926,7 +926,7 @@ void MapObject::OnFirstAnimationJob(Job::HandlePrefix* job) {
     MapObject* object = this;
     do {
         object->UpdateView(static_cast<Eva::EmCamera*>(animation), rate, arg3, arg4, 1);
-        object->TestShadow(static_cast<MapModelTest*>(unknown0a8), rate, arg3, arg4, 1);
+        object->TestShadow(static_cast<MapShadow*>(unknown0a8), rate, arg3, arg4, 1);
         object = object->m_next_draw;
     } while (object);
 }
@@ -1084,8 +1084,8 @@ void MapObject::SetPosition(const Eva::EmVector& position, int deferred) {
 }
 
 // Finds out whether the object is drawn into the shadow map.
-void MapObject::TestShadow(MapModelTest* test, float rate, int arg3, int arg4, int arg5) {
-    if (!test) return;
+void MapObject::TestShadow(MapShadow* shadow, float rate, int arg3, int arg4, int arg5) {
+    if (!shadow) return;
     Game::Common::System::RenderSettingDesc desc;
     Game::Common::System::RenderSettings::GetDesc(desc);
     if (desc.unk0c <= 0) return;
@@ -1093,15 +1093,15 @@ void MapObject::TestShadow(MapModelTest* test, float rate, int arg3, int arg4, i
     if (!model) return;
     if (!(m_flags & 2)) return;
     if (m_flags & 0x40) {
-        CollectShadowInstances(m_draws3a0, m_unknown180, test);
+        CollectShadowInstances(m_draws3a0, m_unknown180, shadow);
         m_flags |= 0x40000000;
-    } else if (test->vf06()) {
+    } else if (shadow->isCullingShadowEnable()) {
         m_flags &= ~0x40000000;
         if (!(m_flags & 2)) return;
         if (!HasShownModel()) return;
-        if (model->TestShadow(test)) m_flags |= 0x40000000;
+        if (model->TestShadow(shadow)) m_flags |= 0x40000000;
     } else {
-        model->TestShadow(test);
+        model->TestShadow(shadow);
     }
 }
 
@@ -1418,12 +1418,12 @@ void MapObject::FindInstances(std::vector<unsigned int>& bits, const Eva::EmVect
 
 // Lists the instances that are drawn into the shadow map.
 void MapObject::CollectShadowInstances(std::vector<std::vector<void*>>& draws, std::vector<unsigned int>& bits,
-                                       MapModelTest* test) {
+                                       MapShadow* shadow) {
     draws.resize(1);
     draws[0].clear();
-    Eva::EmVector center = test->GetCenter();
-    const float radius = test->GetRadius();
-    Eva::EmMatrix view = test->GetViewMatrix();
+    Eva::EmVector center = shadow->getFrustumCenter();
+    const float radius = shadow->getFrustumRadius();
+    Eva::EmMatrix view = shadow->getViewMatrix();
     Eva::EmMatrix inverse;
     sub_140309230(&inverse, &view);
     MovePoint(&center, center, inverse);
@@ -1442,7 +1442,7 @@ void MapObject::CollectShadowInstances(std::vector<std::vector<void*>>& draws, s
                     void* item = const_cast<MapDataBound*>(&bounds[index]);
                     const MapDataBound* bound = static_cast<const MapDataBound*>(item);
                     center.v = _mm_setr_ps(bound->m_x, bound->m_y, bound->m_z, 0.0f);
-                    if (!test->IsVisible(center, bound->m_radius)) {
+                    if (!shadow->isCullingShadow(center, bound->m_radius)) {
                         draws[0].push_back(item);
                     }
                 }
@@ -1461,7 +1461,7 @@ void MapObject::CollectShadowInstances(std::vector<std::vector<void*>>& draws, s
                     const MapDataBound* bound = static_cast<const MapDataBound*>(item);
                     center.v = _mm_setr_ps(bound->m_x, bound->m_y, bound->m_z, 0.0f);
                     MovePoint(&center, center, m_unknown0e0);
-                    if (!test->IsVisible(center, bound->m_radius)) {
+                    if (!shadow->isCullingShadow(center, bound->m_radius)) {
                         draws[0].push_back(item);
                     }
                 }
@@ -1672,7 +1672,7 @@ MapObject* MapObject::Clone(const char* name, int arg) {
             nodes = reinterpret_cast<const MapNodeData*>(reinterpret_cast<const char*>(data) + data->m_bodies);
         }
         for (int i = 0; i < static_cast<int>(num); ++i, ++nodes, ++parts) {
-            parts->Initialize(reinterpret_cast<const MapNodeResource*>(file->GetNode(i)), nodes, object);
+            parts->Initialize(file->GetNode(i), nodes, object);
             if (parts->m_event) object->m_unknown250 |= parts->m_event->m_flags & 0xff7f000;
             if (parts->m_flags & 0x100000) object->m_flags |= 0x40000;
         }
@@ -1806,7 +1806,7 @@ MapObject* MapObject::Create(MapWorld* world, const MapData* map, int index) {
             nodes = reinterpret_cast<const MapNodeData*>(reinterpret_cast<const char*>(data) + data->m_bodies);
         }
         for (int i = 0; i < static_cast<int>(num); ++i, ++nodes, ++parts) {
-            parts->Initialize(reinterpret_cast<const MapNodeResource*>(file->GetNode(i)), nodes, object);
+            parts->Initialize(file->GetNode(i), nodes, object);
             if (parts->m_event) object->m_unknown250 |= parts->m_event->m_flags & 0xff7f000;
             if (parts->m_flags & 0x100000) object->m_flags |= 0x40000;
         }

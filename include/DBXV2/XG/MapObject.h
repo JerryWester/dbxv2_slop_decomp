@@ -54,24 +54,6 @@ struct MapModelGroup {
 };
 static_assert(sizeof(MapModelGroup) == 0x48, "MapModelGroup");
 
-// What the parts are tested against. The slots are those of MapShadow, which Demo::Stage passes.
-class MapModelTest {
-public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual int vf06();
-    virtual int IsVisible(const Eva::EmVector& center, const float& radius) = 0;  // [7]
-    virtual void vf08();
-    virtual const Eva::EmMatrix& GetViewMatrix() const;  // [9]
-    virtual void vf10();
-    virtual const Eva::EmVector& GetCenter() const;  // [11]
-    virtual float GetRadius() const;                 // [12]
-};
-
 // The record of a model in the map file. The indices are those of the lists of MapWorld.
 struct MapModelData {
     const int* GetNodes() const {
@@ -203,7 +185,7 @@ public:
     void ClearPass(int arg);   // 0x14031b520
     void MoveMirrored(MapObject* object);                      // 0x14031b570
     void TestView();                                           // 0x14031cee0
-    int TestShadow(MapModelTest* test);                        // 0x14031cfd0
+    int TestShadow(MapShadow* shadow);                        // 0x14031cfd0
     void SelectParts(MapObject* object, int flags, int limit);  // 0x14031d100
     int SelectGroups(Eva::EmObject* object, int node);         // 0x14031d820
     int SelectGroups(Eva::Skeleton* skeleton, int node);       // 0x14031da00
@@ -419,11 +401,11 @@ public:
                        float radius);                                                 // 0x140336840
     void FindInstances(std::vector<unsigned int>& bits, const Eva::EmVector& point, float radius);  // 0x140335ac0
     void CollectShadowInstances(std::vector<std::vector<void*>>& draws, std::vector<unsigned int>& bits,
-                                MapModelTest* test);                                  // 0x140336f10
+                                MapShadow* shadow);                                  // 0x140336f10
     void CollectInstances(std::vector<std::vector<void*>>& draws, std::vector<unsigned int>& bits,
                           Eva::EmCamera* camera, int lod, float rate);                // 0x140335cc0
     void UpdateView(Eva::EmCamera* camera, float rate, int lod, int only_test, int clear);  // 0x140339090
-    void TestShadow(MapModelTest* test, float rate, int arg3, int arg4, int arg5);     // 0x140339550
+    void TestShadow(MapShadow* shadow, float rate, int arg3, int arg4, int arg5);     // 0x140339550
     void UpdateStep(float dt, unsigned int timer_flags, int moved, int arg4);          // 0x140339650
     void OnStepJob(Job::HandlePrefix* job);             // 0x1403397a0
     void UpdateSteps();                                 // 0x140339940
