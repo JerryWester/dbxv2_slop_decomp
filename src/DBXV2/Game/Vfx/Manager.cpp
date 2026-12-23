@@ -525,7 +525,7 @@ void Manager::RequestByName(int type, const char* name, int pool_count, int set_
     }
 }
 
-void Manager::RequestAlternate(const void* source, int type, int id) {
+void Manager::RequestAlternate(const AlternateSource* source, int type, int id) {
     if (!m_file || !m_file->IsLoaded()) return;
     MonitorLock lock(m_monitor);
     ResourceContainer* resource = FindContainer(type, id, 1);

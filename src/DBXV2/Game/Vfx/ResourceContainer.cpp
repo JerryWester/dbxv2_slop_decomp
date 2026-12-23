@@ -1,4 +1,6 @@
 #include "XG/Heap.h"
+#include "XG/HeapManager.h"
+#include "Game/Vfx/Effect.h"
 #include "Game/Vfx/ResourceContainer.h"
 #include "Eva/EmMaterialContainer.h"
 #include "Eva/EmTextureContainer.h"
@@ -23,33 +25,40 @@ struct PoolElement {
     unsigned char name_count;
     unsigned int kinds_offset;
     unsigned int names_offset;
-    int Kind(unsigned short index) const {
-        if (kinds_offset && index < name_count) {
-            return (reinterpret_cast<const signed char*>(this) + kinds_offset)[index];
-        }
-        return -1;
+    signed char Kind(unsigned short index) const {
+        if (!kinds_offset) return -1;
+        if (index >= name_count) return -1;
+        const signed char* kinds = reinterpret_cast<const signed char*>(this) + kinds_offset;
+        return kinds[index];
     }
     const char* Name(unsigned short index) const {
-        if (names_offset && index < name_count) {
-            const unsigned int* offsets = reinterpret_cast<const unsigned int*>(reinterpret_cast<const unsigned char*>(this) + names_offset);
-            unsigned int offset = offsets[index];
-            if (offset) return reinterpret_cast<const char*>(this) + offset;
-        }
+        if (!names_offset) return nullptr;
+        if (index >= name_count) return nullptr;
+        const unsigned int* offsets = reinterpret_cast<const unsigned int*>(reinterpret_cast<const unsigned char*>(this) + names_offset);
+        unsigned int offset = offsets[index];
+        if (offset) return reinterpret_cast<const char*>(this) + offset;
         return nullptr;
     }
 };
 static_assert(sizeof(PoolElement) == 12, "owned subrecord stride");
+
+struct LoadedArrayEntry {
+    unsigned int offset;  // from this entry, 0 for none
+    unsigned int unknown04;
+};
 
 struct LoadedArrayView {
     unsigned char unknown00[0x0c];
     int count;
     unsigned char unknown10[8];
     unsigned int entries_offset;
+    const LoadedArrayEntry* Entries() const {
+        return reinterpret_cast<const LoadedArrayEntry*>(reinterpret_cast<const unsigned char*>(this) + entries_offset);
+    }
     const void* Entry(int index) const {
         if (index >= 0 && index < count) {
-            const unsigned char* entry = reinterpret_cast<const unsigned char*>(this) + entries_offset + static_cast<std::size_t>(index) * 8;
-            unsigned int offset = *reinterpret_cast<const unsigned int*>(entry);
-            if (offset) return entry + offset;
+            const LoadedArrayEntry* entry = Entries() + index;
+            if (entry->offset) return reinterpret_cast<const unsigned char*>(entry) + entry->offset;
         }
         return nullptr;
     }
@@ -59,7 +68,8 @@ struct PathSourceView {
     unsigned char unknown00[0x0c];
     unsigned int path_offset;
     const char* Path() const {
-        return path_offset ? reinterpret_cast<const char*>(this) + path_offset : nullptr;
+        if (!path_offset) return nullptr;
+        return reinterpret_cast<const char*>(this) + path_offset;
     }
 };
 struct SkillPathView {
@@ -68,6 +78,17 @@ struct SkillPathView {
     unsigned int flags;
     unsigned char unknown10[0x0c];
     unsigned int path_offset;
+
+    // As in Vfx/Manager: the kind of the effect file of the skill.
+    unsigned int GetSubtype() const {
+        if (!(flags & 0xf00)) return 0;
+        return ((flags >> 8) & 0xf) - 1;
+    }
+    int GetVfxType() const {
+        unsigned int subtype = GetSubtype();
+        if (subtype == 5) return 12;
+        return subtype + 5;
+    }
 };
 struct CharacterFilesView {
     const void* GetData(int index);  // 0x140113d60; C695 opaque caller view
@@ -96,7 +117,8 @@ struct PoolRecord {
         return nullptr;
     }
     const char* Text(unsigned int offset) const {
-        return offset ? reinterpret_cast<const char*>(this) + offset : nullptr;
+        if (!offset) return nullptr;
+        return reinterpret_cast<const char*>(this) + offset;
     }
 };
 
@@ -107,6 +129,14 @@ struct PoolFilePrefix {
     unsigned int records_offset;  // 0x10; relative to the file data
     unsigned int entry_offsets;   // 0x14; offsets are relative to file data
 
+    const void* GetEntry(unsigned short index) const {
+        if (entry_offsets && index < entry_count) {
+            const unsigned int* offsets = reinterpret_cast<const unsigned int*>(reinterpret_cast<const unsigned char*>(this) + entry_offsets);
+            unsigned int offset = offsets[index];
+            if (offset) return reinterpret_cast<const unsigned char*>(this) + offset;
+        }
+        return nullptr;
+    }
     const PoolRecord* GetRecord(unsigned short index) const {
         if (records_offset && index < count) {
             unsigned int offset = records_offset + index * sizeof(PoolRecord);
@@ -179,19 +209,15 @@ void ResourceContainer::Release(int force, int preserve_alternate) {
     m_state = 0;
     if (!preserve_alternate) m_alternate = 0;
     if (m_buffer) {
-        HeapFree(m_buffer);
+        delete m_buffer;
         m_buffer = nullptr;
     }
 }
 
-const void* ResourceContainer::GetEntry(unsigned short index) {
+const void* ResourceContainer::GetEntry(int index) {
     if (m_file) {
         const PoolFilePrefix* data = static_cast<const PoolFilePrefix*>(m_file->GetData());
-        if (data && data->entry_offsets && index < data->entry_count) {
-            const unsigned int* offsets = reinterpret_cast<const unsigned int*>(reinterpret_cast<const unsigned char*>(data) + data->entry_offsets);
-            unsigned int offset = offsets[index];
-            if (offset) return reinterpret_cast<const unsigned char*>(data) + offset;
-        }
+        if (data) return data->GetEntry(index);
     }
     return nullptr;
 }
@@ -207,8 +233,61 @@ void ResourceContainer::Request(int type, int id, int pool_count, unsigned int l
     m_pool_count_b = pool_count;
 }
 
+void ResourceContainer::RequestAlternate(const AlternateSource* source, int type, int id) {
+    if (!source) return;
+    m_alternate = 1;
+    if (!m_buffer) {
+        SpawnEntry* entry = XG_NEW SpawnEntry;
+        m_buffer = entry;
+        std::memset(entry, 0, sizeof(SpawnEntry));
+        entry->m_motion_index = 0;
+        entry->m_pad02 = 0;
+        switch (source->m_kind00) {
+        case 0:
+            entry->m_attach_type = 0;
+            break;
+        case 1:
+            entry->m_attach_type = 2;
+            break;
+        default:
+            entry->m_attach_type = 0;
+            break;
+        }
+        entry->m_pad04 = 0;
+        entry->m_release_mode = 1;
+        entry->m_pad06[0] = 0;
+        entry->m_timer = 0;
+        entry->m_motion_id = 0;
+        entry->m_flags20 = 0;
+        entry->m_offset_scale = 0.0f;
+        entry->m_flags24 = 0;
+        if (source->m_flags04 & 1) entry->m_flags20 |= 1;
+        entry->m_scale28 = source->m_scale08;
+        entry->m_scale2c = source->m_scale0c;
+        entry->m_scale30 = source->m_scale10;
+        entry->m_rot_x_min = 0.0f;
+        entry->m_rot_x_max = 0.0f;
+        entry->m_rot_y_min = 0.0f;
+        entry->m_rot_y_max = 0.0f;
+        entry->m_rot_z_min = 0.0f;
+        entry->m_rot_z_max = 0.0f;
+        entry->m_scale_min = 1.0f;
+        entry->m_scale_max = 1.0f;
+        entry->m_fade_near = 0.0f;
+        entry->m_fade_far = 0.0f;
+        entry->m_loop_start = 0;
+        entry->m_loop_end = 0;
+        entry->m_bone_name_offset = 0;
+    }
+    ++m_pool_count_a;
+    m_state = 1;
+    m_type = type;
+    m_id = id;
+}
+
 void ResourceContainer::Update() {
-    if (m_state == 1) {
+    switch (m_state) {
+    case 1: {
         if (m_alternate) {
             m_state = 3;
             return;
@@ -227,7 +306,9 @@ void ResourceContainer::Update() {
         }
         Battle::RequestCharacterFiles(&m_files);
         m_state = 2;
-    } else if (m_state == 2) {
+        break;
+    }
+    case 2:
         for (auto it = m_objects.begin(); it != m_objects.end(); ++it) it->Update();
         m_texture_resource.Update();
         if (!Battle::AreCharacterFilesReady(&m_files)) return;
@@ -239,6 +320,7 @@ void ResourceContainer::Update() {
         for (auto it = m_color_fades.begin(); it != m_color_fades.end(); ++it) if (!it->IsReady()) return;
         ApplyLoadedFiles();
         m_state = 3;
+        break;
     }
 }
 
@@ -251,9 +333,10 @@ void ResourceContainer::ApplyLoadedFiles() {
         m_material->Create(static_cast<const Eva::EMM_HEADER*>(data), entry->path);
     }
     m_texture = m_texture_resource.m_texture;
-    for (int i = 0; static_cast<std::size_t>(i) < m_particles.size(); ++i) {
+    for (unsigned int i = 0; i < m_particles.size(); ++i) {
+        const void* record = nullptr;
         const LoadedArrayView* file = static_cast<const LoadedArrayView*>(Battle::GetLoadedCharacterFile(&m_files, 1));
-        const void* record = file ? file->Entry(i) : nullptr;
+        if (file) record = file->Entry(i);
         m_particles[i].Init(m_material, m_texture, record);
     }
     data = Battle::GetLoadedCharacterFile(&m_files, 5);
@@ -268,26 +351,29 @@ void ResourceContainer::ApplyLoadedFiles() {
         m_trace_texture->Create(data, 0, 0);
         Battle::ResetCharacterFile(&m_files, 6);
     }
-    for (int i = 0; static_cast<std::size_t>(i) < m_traces.size(); ++i) {
+    for (unsigned int i = 0; i < m_traces.size(); ++i) {
+        const void* record = nullptr;
         const LoadedArrayView* file = static_cast<const LoadedArrayView*>(Battle::GetLoadedCharacterFile(&m_files, 4));
-        const void* record = file ? file->Entry(i) : nullptr;
+        if (file) record = file->Entry(i);
         m_traces[i].Init(m_trace_material, m_trace_texture, record);
     }
-    for (int i = 0; static_cast<std::size_t>(i) < m_light_motions.size(); ++i) {
+    for (unsigned int i = 0; i < m_light_motions.size(); ++i) {
+        const void* record = nullptr;
         const LoadedArrayView* file = static_cast<const LoadedArrayView*>(Battle::GetLoadedCharacterFile(&m_files, 7));
-        const void* record = file ? file->Entry(i) : nullptr;
+        if (file) record = file->Entry(i);
         m_light_motions[i].Create(static_cast<const Eva::EMA_HEADER*>(record));
     }
-    for (int i = 0; static_cast<std::size_t>(i) < m_color_fades.size(); ++i) {
+    for (unsigned int i = 0; i < m_color_fades.size(); ++i) {
+        const void* record = nullptr;
         const LoadedArrayView* file = static_cast<const LoadedArrayView*>(Battle::GetLoadedCharacterFile(&m_files, 8));
-        const void* record = file ? file->Entry(i) : nullptr;
+        if (file) record = file->Entry(i);
         m_color_fades[i].Init(static_cast<const Eva::ColorFadeEffectDescription*>(record));
     }
 }
 
 void ResourceContainer::LoadColorFades(const void* raw) {
     const PoolRecord* record = static_cast<const PoolRecord*>(raw);
-    if (!m_color_fades.empty()) return;
+    if (m_color_fades.size() != 0) return;
     m_color_fades.resize(record->element_count);
     if (record->collection_file) {
         std::string path(m_path);
@@ -310,7 +396,7 @@ void ResourceContainer::LoadColorFades(const void* raw) {
 
 void ResourceContainer::LoadLightMotions(const void* raw) {
     const PoolRecord* record = static_cast<const PoolRecord*>(raw);
-    if (!m_light_motions.empty()) return;
+    if (m_light_motions.size() != 0) return;
     m_light_motions.resize(record->element_count);
     if (record->collection_file) {
         std::string path(m_path);
@@ -333,7 +419,7 @@ void ResourceContainer::LoadLightMotions(const void* raw) {
 
 void ResourceContainer::LoadObjects(const void* raw) {
     const PoolRecord* record = static_cast<const PoolRecord*>(raw);
-    if (!m_objects.empty()) return;
+    if (m_objects.size() != 0) return;
     m_objects.resize(record->element_count);
     for (unsigned short i = 0; i < record->element_count; ++i) {
         const PoolElement* element = record->GetElement(i);
@@ -350,7 +436,8 @@ void ResourceContainer::LoadObjects(const void* raw) {
                 case 2: index = 2; break;
                 case 3: index = next++; break;
                 }
-                if (index >= 0) m_objects[i].Request(path.c_str(), index);
+                if (index < 0) continue;
+                m_objects[i].Request(path.c_str(), index);
             }
         }
     }
@@ -358,7 +445,7 @@ void ResourceContainer::LoadObjects(const void* raw) {
 
 void ResourceContainer::LoadParticles(const void* raw) {
     const PoolRecord* record = static_cast<const PoolRecord*>(raw);
-    if (!m_particles.empty()) return;
+    if (m_particles.size() != 0) return;
     if (record->material_file) {
         std::string path(m_path);
         path += record->Text(record->material_file);
@@ -393,7 +480,7 @@ void ResourceContainer::LoadParticles(const void* raw) {
 
 void ResourceContainer::LoadTraces(const void* raw) {
     const PoolRecord* record = static_cast<const PoolRecord*>(raw);
-    if (!m_traces.empty()) return;
+    if (m_traces.size() != 0) return;
     if (record->material_file) {
         std::string path(m_path);
         path += record->Text(record->material_file);
@@ -453,21 +540,19 @@ int ResourceContainer::BuildPath(std::string& path, int type, int id) {
             path += name;
             path += ".eepk";
         }
-        unsigned int subtype = 0;
-        if (skill->flags & 0xf00) subtype = ((skill->flags >> 8) & 0xf) - 1;
-        type = subtype == 5 ? 12 : static_cast<int>(subtype + 5);
+        type = skill->GetVfxType();
         id = skill->skill_id;
     }
     m_type = type;
     m_id = id;
     m_path = path;
     m_name = path;
-    std::size_t slash = m_path.find_last_of("/");
+    std::size_t slash = m_path.rfind("/");
     if (slash != std::string::npos) {
         m_path.erase(slash + 1);
         m_name.erase(0, slash + 1);
     }
-    std::size_t dot = m_name.find_last_of(".");
+    std::size_t dot = m_name.rfind(".");
     if (dot != std::string::npos) m_name.erase(dot);
     return 1;
 }

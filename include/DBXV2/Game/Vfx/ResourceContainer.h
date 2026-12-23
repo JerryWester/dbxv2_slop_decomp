@@ -16,6 +16,8 @@ struct ColorFadeEffectDescription;
 namespace Game {
 namespace Vfx {
 
+struct SpawnEntry;
+
 struct ObjectResource {
     ObjectResource();
     ~ObjectResource();
@@ -87,6 +89,17 @@ struct ColorFadeResource {
     Battle::CharacterFileHandle* m_file;            // 0x08
 };
 
+// What ResourceContainer::RequestAlternate builds its spawn entry from.
+// GUESS: names.
+struct AlternateSource {
+    int m_kind00;             // 1 attaches the effect with type 2
+    unsigned char m_flags04;  // bit 0 sets bit 0 of SpawnEntry::m_flags20
+    unsigned char m_pad05[3];
+    float m_scale08;
+    float m_scale0c;
+    float m_scale10;
+};
+
 // Both owned allocation callers and the constructor establish size 0x178.
 class ResourceContainer {
 public:
@@ -95,10 +108,11 @@ public:
     void Update();
     void Request(int type, int id, int pool_count, unsigned int load_flags);
     void Release(int force, int preserve_alternate);
-    void RequestAlternate(const void* source, int type, int id);  // 0x140966b00, GUESS: name
+    // Has no file: the container gets one spawn entry that is made here.
+    void RequestAlternate(const AlternateSource* source, int type, int id);  // 0x140966b00, GUESS: name
     const ParticlePoolConfig* GetParticlePoolConfig(bool flag);
     unsigned int GetPoolSize(unsigned char type);
-    const void* GetEntry(unsigned short index);
+    const void* GetEntry(int index);
 
     std::string m_path;                                // 0x000 directory
     std::string m_name;                                // 0x020 base name
@@ -120,7 +134,7 @@ public:
     int m_state;                                       // 0x110
     const void* m_source;                              // 0x118 borrowed path source
     int m_alternate;                                   // 0x120
-    void* m_buffer;                                    // 0x128 owned optional allocation
+    SpawnEntry* m_buffer;                                   // 0x128 owned optional allocation
     Common::TextureResource m_texture_resource;        // 0x130
 
 private:

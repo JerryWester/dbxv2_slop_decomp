@@ -15,6 +15,7 @@ namespace Vfx {
 class Effect;
 class IVfxOwner;
 class ResourceContainer;
+struct AlternateSource;
 struct CreatedEffectRef;
 struct EffectSfix32;
 struct ManagerEntry;
@@ -48,7 +49,7 @@ public:
     int GetIdByName(unsigned int type, const char* name);                    // 0x140963df0
     void Request(int type, int id, int pool_count, int set_current, unsigned int load_flags);  // 0x1409644b0
     void RequestByName(int type, const char* name, int pool_count, int set_current, unsigned int load_flags);  // 0x1409646d0
-    void RequestAlternate(const void* source, int type, int id);             // 0x1409647b0
+    void RequestAlternate(const AlternateSource* source, int type, int id);            // 0x1409647b0
     void Unload(int type, int id, bool is_skill);                            // 0x1409648b0
     void UnloadByName(int type, const char* name);                           // 0x1409648d0
     void UnloadAlternate(int type, int id, bool is_skill);                   // 0x140964ce0
