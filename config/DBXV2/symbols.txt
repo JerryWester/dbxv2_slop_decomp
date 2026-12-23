@@ -13722,7 +13722,7 @@
 0x1402b0fd0 0x12 ?sub_1402b0fd0@CmnDemoPlayer@Common@Game@XG@@QEAAXXZ kind=func  # source alias, claim #1879
 0x1402b0fe2 0x75 frag_1402b0fe2 kind=frag
 0x1402b1057 0x6 frag_1402b1057 kind=frag
-0x1402b1060 0x9a sub_1402b1060 kind=func
+0x1402b1060 0x9a ?sub_1402b1060@CmnDemoPlayer@Common@Game@XG@@QEAAXIHM@Z kind=func  # source alias, claim #1894
 0x1402b1110 0x64 nt_revamp_on_1_26_1402B1110 kind=func  # guess
 0x1402b1180 0x12 ?sub_1402b1180@CmnDemoPlayer@Common@Game@XG@@QEAAXXZ kind=func  # source alias, claim #1879
 0x1402b1192 0x34 frag_1402b1192 kind=frag
