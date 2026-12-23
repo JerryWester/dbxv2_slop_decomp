@@ -174,20 +174,7 @@ void sub_14066d890(OggyBase* self, int first, int, int third) {
                 std::wstring prefix(static_cast<const wchar_t*>(name));
                 prefix.erase(position);
                 for (int j = 0; j < count; ++j) {
-                    const wchar_t* candidate = static_cast<const wchar_t*>(
-                        Common::Message::MsgData::GetName(data, j));
-                    if (prefix.size() != std::wcslen(candidate)) {
-                        continue;
-                    }
-                    const wchar_t* prefix_chars = prefix.c_str();
-                    bool equal = true;
-                    for (std::size_t k = 0; k < prefix.size(); ++k) {
-                        if (prefix_chars[k] != candidate[k]) {
-                            equal = false;
-                            break;
-                        }
-                    }
-                    if (equal) {
+                    if (prefix == static_cast<const wchar_t*>(Common::Message::MsgData::GetName(data, j))) {
                         mapped = j;
                         name = Common::Message::MsgData::GetName(data, j);
                         break;
