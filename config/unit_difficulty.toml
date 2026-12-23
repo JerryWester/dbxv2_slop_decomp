@@ -17580,3 +17580,20 @@ behavior = "One force of the secondary motion of a model. Creates, adds, removes
 elapsed_hours = 0.07
 iterations = 7
 discoveries = ["#1869: the last member of the functor (+0x18) is a second callback, called for the cleanup.", "#1869: the kind is checked as a signed range; a comparison with 0 folds the table access."]
+
+[[unit]]
+module = "DBXV2"
+name = "XG/SecondaryConstraint"
+band = 3
+reason = "#1871: 17 functions, the largest with 632 bytes, ownership through a command queue and handles of the physics library."
+deferred_reason = "OnEnable, OnDisable, OnCreate and OnBodyRemoved have the logic of retail with other registers or operand order; Create keeps the address of the joint data in a register and so loses a null check of retail; Release differs in registers. Typed and plain handles, a shared index, a local table and a setter for the joint data were tried."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1871: RTTI class on HavokConstraintCallback, vtable 0x140fd1780. The functions of the table 0x1414952b0 that make the joint of each kind belong to the code that sets the motion up. HavokConstraintCallback is only declared; its OnEvent 0x140305580 was not read."
+scope_functions = ["0x14035c0a0", "0x14035c150", "0x14035c200", "0x14035c2b0", "0x14035c310", "0x14035c3c0", "0x14035c430", "0x14035c470", "0x14035c560", "0x14035c7e0", "0x14035c8c0", "0x14035c900", "0x14035c970", "0x14035c9a0", "0x14035cae0", "0x14035cb60", "0x14035cc10"]
+class_recovery = "partial"
+recovery_notes = "#1871: 11/17 listed functions exact, all written. Layout complete (0x20 bytes). SecondaryBody is opaque but for the handle at +0x168. The types of the joint data repeat those in XG/MapConstraint.cpp."
+behavior = "One joint of the secondary motion of a model. Is made disabled, enabled, disabled and removed at once or through the command queue of the physics world, breaks above a limit, and forgets its handle when the world removes the joint or one of its bodies."
+elapsed_hours = 0.09
+iterations = 7
+discoveries = ["#1871: bit 4 of the flags at +0x16 of a joint is set while it is disabled; a disabled joint counts as valid without bodies.", "#1871: an inline function with several returns is not expanded or leaves a bool; one expression with && gives the retail jumps."]

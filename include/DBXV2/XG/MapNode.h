@@ -34,7 +34,9 @@ struct MapPhysicsBody {
     unsigned int m_flags;  // +0x44
     unsigned char m_unknown48[0x28];
     unsigned int m_id;  // +0x70
-    unsigned char m_unknown74[0x1c];
+    unsigned char m_unknown74[4];
+    int m_unknown78;  // +0x78, -1 while the body is not in the simulation (GUESS)
+    unsigned char m_unknown7c[0x14];
     void* m_user_data;  // +0x90
     unsigned char m_unknown98[0x18];
 };
@@ -72,13 +74,17 @@ struct MapConstraintId {
 
 // One joint of the Havok world, as far as it is used here.
 struct MapPhysicsConstraint {
-    unsigned char m_unknown00[0x30];
+    MapBodyId m_bodies[2];  // +0x00
+    unsigned char m_unknown08[0xe];
+    unsigned short m_flags;  // +0x16
+    unsigned char m_unknown18[0x18];
     void* m_owner;  // +0x30
 };
 static_assert(sizeof(MapPhysicsConstraint) == 0x38, "MapPhysicsConstraint");
 struct MapConstraintTable {
     unsigned char m_unknown00[8];
     MapPhysicsConstraint* m_constraints;  // +0x08
+    unsigned int m_num;                   // +0x10
 };
 
 struct MapActionTable;  // opaque

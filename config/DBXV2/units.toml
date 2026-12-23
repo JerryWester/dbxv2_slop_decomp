@@ -3700,6 +3700,17 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/SecondaryConstraint"
+complete = false
+functions = [
+  "0x14035c0a0", "0x14035c150", "0x14035c200", "0x14035c2b0",
+  "0x14035c310", "0x14035c3c0", "0x14035c430", "0x14035c470",
+  "0x14035c560", "0x14035c7e0", "0x14035c8c0", "0x14035c900",
+  "0x14035c970", "0x14035c9a0", "0x14035cae0", "0x14035cb60",
+  "0x14035cc10",
+]
+
+[[unit]]
 name = "XG/UserApp"
 functions = [
   "0x14003e010", "0x14003e0c0", "0x14003e220", "0x14003e2d0",
