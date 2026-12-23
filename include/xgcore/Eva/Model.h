@@ -33,6 +33,9 @@ public:
     void UnassignMaterial();
     void AssignTexture(EmTextureContainer* container, int owned);
     void UnassignTexture();
+#ifndef XGCORE_EXPORTS
+    MaterialManager* GetMaterialManager();  // DBXV2 imports it
+#endif
 
 private:
     friend class Skeleton;

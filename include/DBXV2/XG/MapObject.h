@@ -4,6 +4,7 @@
 #include <string>
 #include "Eva/EmMath.h"
 #include "XG/MapCallbackFunctor.h"
+#include "XG/MapMotion.h"
 #include "XG/MapNode.h"
 #include "XG/MapResource.h"
 
@@ -111,17 +112,6 @@ struct MapMaterialState {
 // One model of a map object with its two animations. GUESS: names.
 class MapObjectModel {
 public:
-    // The animations a channel can play.
-    struct Clips {
-        Clips();             // 0x140327600
-        ~Clips();            // 0x140327620
-        int GetNum() const;  // 0x140329320
-        void Clear();        // 0x140329b00
-        int IsUnknown9350() const;  // 0x140329350
-
-        unsigned char m_unknown00[0x28];
-    };
-
     struct Channel {
         void Reset() {
             flags = 0;
@@ -264,7 +254,7 @@ public:
     Eva::Skeleton* m_draw_skeleton;                // +0x0a0, drawn as a whole
     Eva::EmMatrix m_matrix;                        // +0x0b0
     Eva::EmMatrix m_inverse;                       // +0x0f0
-    Clips m_clips[2];  // +0x130
+    MapMotion m_clips[2];                          // +0x130, by channel
     Channel m_channels[2];  // +0x180
     unsigned int m_unknown1b8;      // +0x1b8, flags
     std::vector<std::vector<NodeBone>> m_node_bones;  // +0x1c0, by model node

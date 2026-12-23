@@ -9193,6 +9193,23 @@ deferred_reason = "The entry constructor needs string::assign(\"\", 0) inlined a
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapMotion"
+band = 4
+reason = "Claim #1911: 29 functions, the largest 0x70c bytes, with loops over nodes and matrix products written inline."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The functions from 0x140327160 to 0x140329b60 that work on one object of 0x28 bytes, which a map object model has twice at +0x130, and the two walks over a skeleton and its materials that only this unit calls. 0x140327400 (std::vector<short>::_Resize) lies between them and is library code."
+scope_functions = ["0x140327160", "0x1403271e0", "0x140327600", "0x140327620", "0x140327670", "0x1403276d0", "0x140327760", "0x140327b20", "0x140327de0", "0x1403284f0", "0x140328b10", "0x140328ca0", "0x140328e20", "0x140328f10", "0x1403290c0", "0x1403291f0", "0x140329320", "0x140329350", "0x140329390", "0x140329470", "0x140329580", "0x140329690", "0x140329820", "0x140329930", "0x140329a60", "0x140329ab0", "0x140329b00", "0x140329b40", "0x140329b60"]
+class_recovery = "partial"
+recovery_notes = "No RTTI; the names of the class, its data and its functions are guesses. All 0x28 bytes and the table of the map file are described as far as the code reads them. Not read: the update of the animations 0x1403205e0 and the loader 0x14031b9d0, which use the class."
+behavior = "Plays an engine motion or a simple table of keys from the map file on the nodes of an object or a skeleton, or an engine motion on the materials; finds the nodes by name without the prefix up to the first underscore; reads keys as steps, lines or smooth curves; mixes the last motion into the current one; moves the children of a node along when the table asks for it."
+elapsed_hours = 2.0
+iterations = 40
+discoveries = ["MapObjectModel::Clips was a stand-in of this class and is replaced by it.", "SetGlobal for a skeleton: the inverse comes from a helper that takes the matrix by value; with it the function is exact.", "cl uses one stack slot for a matrix that lives in an inner scope and one that lives after it.", "Calculate has the release of the last motion written out in both branches.", "The product of two matrices is written inline in Apply for objects and a call of PostMultiplyMatrix elsewhere; a row helper and plain inline give the expanded form.", "elapsed_hours is an estimate, the work was interrupted."]
+deferred_reason = "18 of 29 exact. GetKind (88.89%) and ApplyMaterial for an object (92.59%): the game keeps the table offset in the register of the index; four spellings tried. ApplyMaterial for a skeleton (1.69%) and WalkMaterials (not emitted): the game calls the walk, cl expands it at inline_level 2, and at /Ob1 other exact functions are lost. WalkAll (97.24%): two pairs of stores change places. BindNodes, both forms (27.03% and 20.91%): the loop count is held in another place and the name after the prefix is chosen by another select; four forms tried. Apply, all four forms (43.23%, 36.20%, 4.49%, 4.22%): the pointers of the lists and nodes are in other registers and the inline matrix product loads its rows in another order. Next step: the update 0x1403205e0, which calls these functions."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapResource"
 band = 4
 reason = "Claim #1890: the four functions left are 0xc6 to 0x5be bytes; the largest walks all bounds of a model with SSE code. Claim #1889 wrote the 10 constructors."
