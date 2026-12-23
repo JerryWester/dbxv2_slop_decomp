@@ -28,7 +28,7 @@ inline const QuestArg* GetArgs(const QuestScript* script, const EventContext* co
 enum QuestCondition {
     kCondNever = 0,
     kCondAlways1 = 1,          // no arguments; 29, 31 and 39 are the same
-    kCondMobsOut = 2,          // (chara code or -1): no mob of this character is left (IsActionDone)
+    kCondStageOut = 2,         // (stage or -1 for all): every opponent there is out
     kCondCastArrived = 3,      // (cast, spawned): the cast is ready; with spawned 1 also bit 7 of its flags
     kCondEventTime = 4,        // (float frames): time since the condition was first asked; one clock per event
     kCondDemoReady = 5,        // no arguments: a cutscene is loaded. Tells the gates to wait ten frames
@@ -37,7 +37,7 @@ enum QuestCondition {
     kCondBattleTime = 8,       // (below, float seconds): the clock of the battle
     kCondCastLife = 9,         // (below, cast, float percent)
     kCondHelper10 = 10,        // helper 0x1407f4af0 (not read): a cast and its numbers in the statistics; 13 is the same
-    kCondCastIsChara = 11,     // (cast, 0 for the own one; chara code; 1 also waits for the end of a demo)
+    kCondCastOnStage = 11,     // (cast, 0 for the own one; stage; 1 also waits for the end of a demo): it has arrived
     kCondChance = 12,          // (percent): drawn once when the script is loaded
     kCondHelper13 = 13,
     kCondEnemiesOut = 14,      // (count): at least so many casts of side 2 are out
@@ -49,7 +49,7 @@ enum QuestCondition {
     kCondFlag = 20,            // (flag 0-63, on): one of the flags of the quest
     kCondLocalRaceSex = 21,    // (race, 6 any; sex, 2 any): the local player. GUESS
     kCondOnlineCount = 22,     // (below, count): 0x140805db0 of the flow. GUESS: players in the room
-    kCondCharaCount = 23,      // (chara code, side or 0, count): exactly so many appeared and are not out
+    kCondStageCount = 23,      // (stage, side or 0, count): exactly so many casts are on the stage and not out
     kCondCastSkillRunning = 24,  // (cast, type 0-3 and index; type 4 is a transformation)
     kCondCastSkillUsed = 25,   // (cast, type, index): GUESS, then forgets it
     kCondCastUseSkill = 26,    // (cast, type, index): makes the cast use the skill and waits for the end. GUESS
@@ -99,6 +99,24 @@ enum QuestCondition {
     kCondBattleValue24 = 71,   // (number): state of the battle +0x24
     kCondHelper72 = 72,        // helper 0x1407f4770. GUESS: numbers of the statistics of several casts
     kCondValue = 73,           // (value 0-127, number): one of the numbers of the quest is this
+};
+
+// The actions of a quest script. GUESS marks names and arguments that are not
+// certain. "stage" is the number of a stage of the game; -1 is any stage where
+// that is said.
+enum QuestAction {
+    kActEndDemo = 9,        // (not used here; hidden; short show, short value): ends the cutscene and puts the battle
+                            // back. hidden: goes to vf29 of all casts of the players; show 1: the HUD again.
+                            // The last number goes to the setup of the stage
+    kActLockGates = 19,     // no arguments: locks all open gates of the quest
+    kActSetGate = 25,       // (stage, target stage, open, demo): opens (above 0) or closes a warp gate; with demo not 0
+                            // a cutscene shows it, and the action waits until that has begun. GUESS: the wait
+    kActTalk = 26,          // (conversation, priority, stage or -1): a line of dialogue, only if on this stage
+    kActChangeStage = 58,   // (stage, fade): 1 black, 2 no picture, 3 no fade, else white. Moves the player there and
+                            // waits until the stage has changed
+    kActTalkCast = 82,      // (conversation, priority, stage or -1, not used, cast): like 26 with the looks of the cast
+    kActStockLine = 100,    // (line): a stock line, "CAT_<character>_<number>"
+    // 34 (drops), 78, 79, 98, 137 and 142 (save data) are left out
 };
 
 }  // namespace Quest

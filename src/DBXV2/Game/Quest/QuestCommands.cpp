@@ -6,281 +6,12 @@
 // read and are not part of this project.
 #include "Game/Quest/QuestCommands.h"
 
-#include "Game/Battle/HudCockpit.h"
+#include "Game/Quest/QuestCommandViews.h"
 #include "Game/Battle/HudSub_34.h"
-#include "Game/Common/ScrFade.h"
-#include "Game/Demo/MainSystem.h"
-#include "Game/Menu/OggyBase.h"
-#include "Game/Quest/AreaChange.h"
-#include "Game/Quest/Cast/CastViews.h"
-#include "Game/Quest/Style/StyleShenronBattle.h"
-#include "XG/Monitor.h"
-
-int nt_training_qol_140092050(const void* local);  // 0x140092050: the slot of the local player
 
 namespace XG {
 namespace Game {
-namespace Common {
-float GetFrameDelta();
-int GetFirstSkillId(int category);
-extern ScrFade* g_141568230;
-}  // namespace Common
-namespace Demo {
-extern MainSystem* g_1415681e0;
-}  // namespace Demo
-
 namespace Quest {
-
-using Cast::EventCast;
-
-void xv2p_DprintfPatched2(const char* format, ...);  // debug print
-
-// Views of the services that the commands use, only with the members that
-// they touch. GUESS: all names.
-
-struct CommandMobBody {
-    virtual void vf00(), vf01(), vf02(), vf03(), vf04(), vf05(), vf06(), vf07();
-    virtual void vf08(), vf09(), vf10(), vf11(), vf12(), vf13(), vf14(), vf15();
-    virtual void vf16(), vf17(), vf18(), vf19(), vf20(), vf21(), vf22(), vf23();
-    virtual void vf24(), vf25(), vf26(), vf27(), vf28(), vf29(), vf30(), vf31();
-    virtual int GetRace();  // [32]
-};
-struct CommandBcs {
-    unsigned char m_unknown00[0x2d];
-    signed char m_sex2d;
-};
-
-// Battle::Mob. Its own header keeps most of these private.
-struct CommandMob {
-    const CommandBcs* GetBcs() const;  // 0x1400c8290
-    int GetSkillType() const;          // 0x1400c87a0
-    int GetRunningSkillIndex() const;  // 0x1400c87f0
-    int GetFormKind() const;           // 0x1400c8bb0
-    void SetControl(int enable);       // 0x1400d9990
-
-    // The one it aims at.
-    CommandMob* GetTarget() const { return m_targetKind2134 <= 1 ? m_target2020 : nullptr; }
-
-    unsigned char m_unknown0000[0x44];
-    int m_index44;
-    unsigned char m_unknown0048[0xb0 - 0x48];
-    unsigned int m_flagsb0;
-    unsigned char m_unknown00b4[0x4d8 - 0xb4];
-    CommandMobBody* m_body4d8;
-    unsigned char m_unknown04e0[0x2020 - 0x4e0];
-    CommandMob* m_target2020;
-    unsigned char m_unknown2028[0x2134 - 0x2028];
-    unsigned int m_targetKind2134;
-    unsigned char m_unknown2138[0x2300 - 0x2138];
-    int m_cast2300;
-};
-
-struct CommandBattleTime {
-    float GetLimit() const;    // 0x14017aa90
-    float GetElapsed() const;  // 0x14017aaa0
-    unsigned char m_unknown00[0x7c - 0x58];
-};
-struct CommandBall {
-    unsigned char m_unknown00[8];
-    int m_holder08;
-};
-struct CommandBalls {
-    CommandBall* Get(unsigned int index);  // 0x1401f3ba0
-};
-struct CommandBattleState {
-    int GetPhase();       // 0x140181ba0
-    int AreFilesReady();  // 0x140182590
-
-    unsigned char m_unknown00[0x24];
-    int m_value24;
-    unsigned char m_unknown28[0x34 - 0x28];
-    int m_value34;
-};
-struct CommandCrystals {
-    int GetValue(int item);  // 0x1401a1e80
-};
-struct CommandInput {
-    int GetKind(int which);                // 0x14007d6e0
-    int Test(int first, int second, int third);  // 0x140101360
-};
-
-// The battle system (dat_1415681c0).
-struct CommandBattle {
-    int IsGbb();                         // 0x140155f70
-    int IsSameSide(int first, int second);  // 0x140156480
-
-    CommandMob* GetPlayer(unsigned int index) { return index < 14 ? m_players3a58[index] : nullptr; }
-    CommandMob* GetLocalPlayer() { return GetPlayer(nt_training_qol_140092050(m_local7c)); }
-
-    unsigned char m_unknown0000[0x58];
-    CommandBattleTime m_time58;
-    unsigned char m_local7c[0x3a58 - 0x7c];
-    CommandMob* m_players3a58[14];
-    unsigned char m_unknown3ac8[0x3bb0 - 0x3ac8];
-    CommandInput* m_input3bb0;
-    unsigned char m_unknown3bb8[0x4a58 - 0x3bb8];
-    Battle::HudCockpit* m_hud4a58;
-    unsigned char m_unknown4a60[0x4a70 - 0x4a60];
-    CommandBalls* m_balls4a70;
-    unsigned char m_unknown4a78[0x4a80 - 0x4a78];
-    CommandBattleState* m_state4a80;
-    unsigned char m_unknown4a88[0xd5e0 - 0x4a88];
-    CommandCrystals m_crystalsd5e0;
-};
-extern CommandBattle* g_1415681c0;
-
-struct CommandFlow {
-    int GetCount();  // 0x140805db0
-};
-struct CommandTalk {
-    int IsFinished(int talk);      // 0x140803ca0
-    int IsChoiceMade(int talk);    // 0x140803db0
-    int IsVoiceFinished(int line);  // 0x140803e40
-};
-struct CommandObjects {
-    int GetCount();  // 0x1408010f0
-};
-struct CommandCasts : Cast::CastList {
-    EventCast* GetMob(unsigned int index);  // 0x1407e3000
-    unsigned int GetMobCount();             // 0x1407e3080
-};
-struct CommandGiant {
-    unsigned char m_unknown00[0x28];
-    float m_ownLife28;
-    float m_life2c;
-};
-struct CommandGiants {
-    CommandGiant* GetErode();  // 0x1402510f0
-    CommandGiant* GetRaid();   // 0x140361260
-};
-struct CommandLock {
-    explicit CommandLock(XG::Monitor& monitor) : m_monitor(monitor) { m_monitor.Lock(); }
-    ~CommandLock() { m_monitor.Unlock(); }
-    XG::Monitor& m_monitor;
-};
-struct CommandAsync : XG::Monitor {
-    unsigned char m_unknown28[0x30 - sizeof(XG::Monitor)];
-    bool m_isWaiting30;
-    bool m_isDone31;
-};
-struct CommandPair {
-    int m_type00;
-    int m_number04;
-};
-struct CommandLists {
-    int m_kind00;
-    int m_value04;
-    std::vector<CommandPair> m_first08;
-    std::vector<CommandPair> m_second20;
-};
-// Style::StyleShenronBattle with its private members.
-struct CommandShenron {
-    int GetErodeState();  // 0x140821330
-
-    unsigned char m_unknown00[0x10];
-    int m_mode10;
-    int m_count14;
-};
-
-// The quest system (dat_1415681b8).
-struct CommandQuest {
-    CommandAsync* GetAsync();                             // 0x14080dbe0
-    CommandLists* GetLists();                             // 0x14080e010
-    int Test42(int first, int second, int third);         // 0x14080eec0
-    int IsLeader();                                       // 0x14080ef20
-    void SetFlag(int flag, int on);                       // 0x140812590
-    void* FindNear(int id);                               // 0x140813f80
-    int IsDemoRunning();                                  // 0x140155da0
-
-    int GetCastCount() { return m_casts960 != nullptr ? m_casts960->GetCount() : 0; }
-    EventCast* GetCast(int index) {
-        if (m_casts960 != nullptr && index >= 0 && index < m_casts960->GetCount()) {
-            return m_casts960->Get(index);
-        }
-        return nullptr;
-    }
-    EventCast* GetHost() { return m_casts960 != nullptr ? m_casts960->GetHost() : nullptr; }
-    int GetHostIndex() {
-        EventCast* host = GetHost();
-        return host != nullptr ? host->GetPlayerIndex() : -1;
-    }
-    unsigned int GetMobCount() { return m_casts960 != nullptr ? m_casts960->GetMobCount() : 0; }
-    EventCast* GetMob(unsigned int index) { return m_casts960 != nullptr ? m_casts960->GetMob(index) : nullptr; }
-    int HasState(int bit) const { return static_cast<int>(m_flagsc8 >> bit) & 1; }
-    int GetFlag(int index) { return static_cast<unsigned int>(index) <= 63 ? m_flags0d8[index] : 0; }
-    int GetValue(int index) { return static_cast<unsigned int>(index) <= 127 ? m_values1d8[index] : 0; }
-    int IsShenronStyle() { return m_stylea00 != nullptr && m_stylea00->GetType() == 6; }
-    const CommandShenron* GetShenron() const { return m_shenrona18; }
-    int GetErodeState() { return m_shenrona18 != nullptr ? m_shenrona18->GetErodeState() : -1; }
-
-    unsigned char m_unknown000[0xac];
-    int m_partnerac;
-    unsigned char m_unknown0b0[0xc8 - 0xb0];
-    unsigned __int64 m_flagsc8;
-    unsigned char m_unknown0d0[0xd8 - 0xd0];
-    int m_flags0d8[64];
-    int m_values1d8[128];
-    unsigned char m_unknown3d8[0x908 - 0x3d8];
-    AreaChange* m_areaChange908;
-    unsigned char m_unknown910[0x918 - 0x910];
-    CommandObjects* m_objects918;
-    unsigned char m_unknown920[0x930 - 0x920];
-    CommandFlow* m_flow930;
-    CommandGiants* m_giants938;
-    CommandTalk* m_talk940;
-    unsigned char m_unknown948[0x960 - 0x948];
-    CommandCasts* m_casts960;
-    unsigned char m_unknown968[0xa00 - 0x968];
-    QuestStyleInterface* m_stylea00;
-    unsigned char m_unknowna08[0xa18 - 0xa08];
-    CommandShenron* m_shenrona18;
-};
-extern CommandQuest* g_1415681b8;
-
-struct CommandStatsEntry {
-    int m_value00;
-    int m_defeats04;
-};
-struct CommandStats {
-    CommandStatsEntry* GetEntry(int player);  // 0x1407f9d20
-};
-extern CommandStats* g_14157f958;
-
-// An entry of the two lists of the results that condition 36 looks through.
-struct CommandResultEntry {
-    int m_type00;
-    int m_id04;
-    int m_count08;
-    int m_unknown0c;
-    int m_unknown10;
-};
-struct CommandResult {
-    unsigned char m_unknown00[0xd0];
-    std::vector<CommandResultEntry> m_first0d0;
-    std::vector<CommandResultEntry> m_second0e8;
-};
-CommandResult* sub_14023fcd0();  // reaches the save data: not read
-
-// Declared only.
-void ScriptLog(QuestScript* script, int level, const char* format, ...);  // 0x1407efef0, empty in this version
-unsigned int GetRandom(EventCommandWork* work, int index);                // 0x1407e94d0
-int IsDialogOnline();                                                     // 0x140819690. GUESS
-void sub_1407efff0(QuestScript* script, int value);                       // reaches the save data: not read
-int IsTransformed(int chara, int form);                                   // 0x140816d60
-EventCast* FindTeamCast(CommandMob* mob);                                 // 0x1408147f0
-EventCast* GetPartner();                                                  // 0x140814720
-int IsPartnerQuest();                                                     // 0x140817080
-int IsPartner(int chara);                                                 // 0x1404c1840
-int IsErodeQuest();                                                       // 0x140818c30
-int IsRaidQuest();                                                        // 0x140818ca0
-int IsGiant(int cast);                                                    // 0x140818a20
-void HideMessage(Battle::HudCockpit* hud, int message);                   // 0x1401b4240
-int GetHudResult(Battle::HudCockpit* hud);                                // 0x1401b50d0
-int TestCastNumbers(QuestScript* script, EventContext* context);          // 0x1407f4af0
-int TestCondition28(QuestScript* script, EventContext* context);          // 0x1407f5340
-int TestCastOnScreen(QuestScript* script, EventContext* context);         // 0x1407f5090
-int TestCastStatus(QuestScript* script, EventContext* context);           // 0x1407f4c50
-int TestStatsNumbers(QuestScript* script, EventContext* context);         // 0x1407f4770
 
 extern const int g_141110230[3];  // the types that condition 65 can ask for
 
@@ -298,6 +29,9 @@ inline int Compare(int below, T value, const T& limit) {
 }
 
 inline CommandMob* GetMob(EventCast* cast) { return reinterpret_cast<CommandMob*>(cast->vf37()); }
+// EventCast calls it GetCharaCode, but action 58, the change of the stage,
+// sets this number to the new stage.
+inline int GetStage(EventCast* cast) { return cast->GetCharaCode(); }
 inline float GetLifePercent(const EventCast* cast) { return cast->m_life308 / cast->m_lifeMax314 * 100.0f; }
 
 // Whether a character is of this kind: `own` 0 one of the quest's list, 1 one
@@ -345,14 +79,14 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
         result = 1;
         break;
 
-    case kCondMobsOut: {
+    case kCondStageOut: {
         const QuestArg* args = GetArgs(script, context);
         CommandQuest* quest = g_1415681b8;
         int all = 1;
         unsigned int count = quest->GetMobCount();
         for (unsigned int i = 0; i < count; i++) {
             EventCast* cast = quest->GetMob(i);
-            if (cast != nullptr && (args[0].i == -1 || cast->GetCharaCode() == args[0].i) && !cast->IsActionDone()) {
+            if (cast != nullptr && (args[0].i == -1 || GetStage(cast) == args[0].i) && !cast->IsActionDone()) {
                 all = 0;
                 break;
             }
@@ -448,7 +182,7 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
         result = TestCastNumbers(script, context);
         break;
 
-    case kCondCastIsChara: {
+    case kCondCastOnStage: {
         const QuestArg* args = GetArgs(script, context);
         CommandQuest* quest = g_1415681b8;
         int index = args[0].i;
@@ -456,7 +190,7 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
             index = quest->GetHostIndex();
         }
         EventCast* cast = quest->GetCast(index);
-        if (cast != nullptr && (cast->m_flagWord2f8 & 0x2000) && cast->GetCharaCode() == args[1].i &&
+        if (cast != nullptr && (cast->m_flagWord2f8 & 0x2000) && GetStage(cast) == args[1].i &&
             QmlIdToEventCast(index) != nullptr) {
             switch (args[2].i) {
             case 0:
@@ -622,13 +356,13 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kCondCharaCount: {
+    case kCondStageCount: {
         const QuestArg* args = GetArgs(script, context);
         CommandQuest* quest = g_1415681b8;
         int count = 0;
         for (int i = 0; i < quest->GetCastCount(); i++) {
             EventCast* cast = quest->GetCast(i);
-            if (cast != nullptr && !cast->IsActionDone() && cast->GetCharaCode() == args[0].i &&
+            if (cast != nullptr && !cast->IsActionDone() && GetStage(cast) == args[0].i &&
                 (cast->m_flagWord2f8 & 4) && (args[1].i == 0 || cast->m_kind2dc == args[1].i)) {
                 count++;
             }
@@ -1238,6 +972,101 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
 
     case kCondHelper72:
         result = TestStatsNumbers(script, context);
+        break;
+    }
+    return result;
+}
+
+// The actions. Most of them are done at once; the others give 0 until they
+// have ended, and the event waits for them.
+int RunQuestAction(QuestScript* script, EventContext* context) {
+    int result = 1;
+    switch (context->m_type) {
+    case 0:
+    case 24:
+    case 77:
+    case 95:
+    case 123:
+        break;
+
+    case kActEndDemo:
+        result = EndDemo(script, context);
+        break;
+
+    case kActLockGates: {
+        CommandQuest* quest = g_1415681b8;
+        if (quest != nullptr) {
+            quest->SetFlag(0x200, 1);
+            if (quest->m_areaChange908 != nullptr) {
+                quest->m_areaChange908->LockGate(static_cast<short>(g_1415681c0->m_stage6f20), 0);
+                xv2p_DprintfPatched2("Area Gate Lock  eventExec_EventEnd stage [%d]", g_1415681c0->m_stage6f20);
+            }
+        }
+        break;
+    }
+
+    case kActSetGate: {
+        const QuestArg* args = GetArgs(script, context);
+        if (g_1415681b8 != nullptr) {
+            result = g_1415681b8->SetGate(args[0].i, args[1].i, args[2].i > 0, args[3].i != 0, 0);
+        }
+        ScriptLog(script, 0, "%d->%d,%s demo:%s:", args[0].i, args[1].i, args[2].i ? "TRUE" : "FALSE",
+                  args[3].i ? "TRUE" : "FALSE");
+        break;
+    }
+
+    case kActTalk: {
+        const QuestArg* args = GetArgs(script, context);
+        int talk = args[0].i;
+        int priority = args[1].i;
+        int stage = args[2].i;
+        if (talk >= 0 && (g_1415681c0->m_stage6f20 == stage || stage == -1)) {
+            RequestTalk(0xc, talk, priority, -1, -1, -1, 1, -1, -1, -1, 0);
+        }
+        break;
+    }
+
+    case kActChangeStage:
+        result = ChangeStage(script, context);
+        break;
+
+    case kActTalkCast: {
+        const QuestArg* args = GetArgs(script, context);
+        int stage = args[2].i;
+        if (g_1415681c0->m_stage6f20 != stage && stage != -1) {
+            break;
+        }
+        int talk = args[0].i;
+        if (talk >= 0) {
+            int chara = -1;
+            int costume = -1;
+            int face = -1;
+            int id = args[4].i;
+            EventCast* cast = QmlIdToEventCast(id);
+            if (cast != nullptr) {
+                chara = cast->m_spec40.GetChara();
+                costume = cast->m_spec40.GetCostume();
+                face = cast->m_value368;
+            }
+            RequestTalk(0xc, talk, args[1].i, chara, -1, -1, 1, costume, face, id, 0);
+        }
+        break;
+    }
+
+    case kActStockLine: {
+        CommandQuest* quest = g_1415681b8;
+        if (quest != nullptr && quest->m_talk940 != nullptr) {
+            quest->m_talk940->PlayStockLine(GetArgs(script, context)[0].i);
+        }
+        break;
+    }
+
+    case 34:   // left out: drops
+    case 78:   // left out: save data
+    case 79:   // left out: save data
+    case 98:   // left out: save data
+    case 137:  // left out: save data
+    case 142:  // left out: save data
         break;
     }
     return result;

@@ -7761,6 +7761,19 @@ discoveries = ["2/4 exact. Store and Restore match instruction for instruction e
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestCommandParts"
+band = 4
+reason = "#2354: commands of the quest scripts that have a function of their own."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2354: read from start to end; gscan has no hits in them. 0x14016a070 and 0x1408124c0 reach the save system and are declared by address."
+scope_functions = ["0x1407e9a10", "0x1407f0ac0", "0x1407f0f00", "0x140815d10"]
+class_recovery = "partial"
+recovery_notes = "#2354: all names are guesses."
+behavior = "Changes the stage from a quest script with a fade and a loading screen, and puts the battle back after a cutscene."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestCommands"
 band = 5
 reason = "#2354: the two handlers of the quest scripts, one switch of 74 and one of 154 numbers."

@@ -25,6 +25,11 @@ struct EventCommandWork {
     void Clear();                         // 0x1407e95c0
     void SetRandom(EventRandom* random);  // 0x1407e9510
 
+    // GUESS: the last value is the step of an action that takes several frames;
+    // the first one is often a time.
+    int GetState() const;      // 0x140043140, folded with other getters
+    void SetState(int state);  // 0x14007d760, folded with other setters
+
     int m_values[3];
     int m_random[5];
 };

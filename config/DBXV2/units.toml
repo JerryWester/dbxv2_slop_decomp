@@ -6662,6 +6662,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QuestCommandParts"
+functions = [
+  "0x1407e9a10", "0x1407f0ac0", "0x1407f0f00", "0x140815d10",
+]
+
+[[unit]]
 name = "Game/Quest/QuestCommands"
 functions = [
   "0x1407e9af0", "0x1407edca0",
