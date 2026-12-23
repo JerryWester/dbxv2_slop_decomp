@@ -12180,6 +12180,23 @@ scope_functions = ["0x1404af890", "0x1404af8d0", "0x1404af900", "0x1404af950", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/LobbyBgFill"
+band = 2
+reason = "Issue #1886: a colour behind a lobby scene that changes over some frames. 4 of 5 listed functions exact; Update stays open."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Whole class: constructor, destructor, deleting destructor, Start and Update. The class name is from RTTI (vtable 0x14109ce50), the other names are guesses."
+class_recovery = "partial"
+recovery_notes = "Layout 0x60 bytes. The scene member unk0c of BgFillParam is the packed colour of the fill here; the shared header keeps its name."
+behavior = "Start keeps two colours, a number of frames and a blend mode, computes the change per frame and turns the fill of the scene on. With keep set, a change that still runs goes on from its present colour. Update adds the change, stops each part at the end colour and ends when all four parts are there. The destructor turns the fill off."
+elapsed_hours = 0.4
+iterations = 60
+discoveries = ["The iteration count is a lower bound.", "Plain copies of Eva::EmColor through a reference are movdqu, stores through its member v are movups; Start matches with exactly one structure copy.", "Update (0x140483570) has the size and calls of the target, with extra blocks that reload a part no limit applied to. The game loads the finished colour as one vector and packs it by shuffles; this source keeps the four limited parts in registers and packs those. With the packed colour read from a copy of the member the shuffles appear, but then cl merges the stores of each limit into one. The sum of colour and change also ends in the other register. Tried: the limit as function, by reference, by value and written out; the packed colour from the member, the local and a copy."]
+deferred_reason = "Update needs a form that keeps one store per branch of the limit and still loads the finished colour as a vector."
+scope_functions = ["0x1404831c0", "0x140483200", "0x1404832d0", "0x1404833c0", "0x140483570"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/LobbyCharaSound"
 band = 2
 reason = "Issue #1854: the sounds of a lobby character. All eight listed functions exact."

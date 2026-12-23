@@ -3918,6 +3918,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/LobbyBgFill"
+inline_level = 2
+functions = [
+    "0x1404831c0",
+    "0x140483200",
+    "0x1404832d0",
+    "0x1404833c0",
+    "0x140483570",
+]
+
+[[unit]]
 name = "Game/Lobby/LobbyCharaSound"
 complete = true
 inline_level = 2
