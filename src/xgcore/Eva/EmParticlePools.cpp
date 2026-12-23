@@ -15,9 +15,15 @@ EmParticleNode::EmParticleNode()
     m_matrix = EmMathConst::mIdentity;
 }
 
-EmParticleNode1::EmParticleNode1()
-    : m_unk120(EmMathConst::vW), m_unk130(EmMathConst::vZero), m_unk140(0.0f, 0.0f, 0.0f),
-      m_unk150(EmMathConst::vZero), m_unk170() {}
+EmParticleNode1::EmParticleNode1() {
+    _mm_storeu_ps(&m_local_position.x, EmMathConst::vW.v);
+    _mm_storeu_ps(&m_rotation.x, EmMathConst::vZero.v);
+    m_emit.x = 0.0f;
+    m_emit.y = 0.0f;
+    m_emit.z = 0.0f;
+    _mm_storeu_ps(&m_unk150.x, EmMathConst::vZero.v);
+    memset(&m_offsets, 0, sizeof(m_offsets));
+}
 
 EmParticleNode2::EmParticleNode2() {
     _mm_storeu_ps(&m_local_position.x, EmMathConst::vW.v);

@@ -1,6 +1,4 @@
-#include "Eva/EmParticleEngine.h"
-#include "Eva/EmTrace.h"
-#include <math.h>
+#include "Eva/EmParticleNodeMath.h"
 
 // State of the particle nodes with a texture, the types 0x200 to 0x205. Drawing
 // them (slots 10 to 15) and the type 0x203 are not here. GUESS: every name in
@@ -13,31 +11,7 @@ void MatrixRotationAxis(EmMatrix* out, const EmVector* axis, float s, float c);
 
 namespace {
 
-const float kRadians = 3.14159265f / 180.0f;
 const float kTurn = 3.14159265f * 2.0f;
-
-// With loads and stores of their own; the operators of EmMath.h give another order.
-inline EmVector vadd(const EmVector& a, const EmVector& b) {
-    EmVector r;
-    _mm_store_ps(&r.x, _mm_add_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x)));
-    return r;
-}
-inline EmVector vsub(const EmVector& a, const EmVector& b) {
-    EmVector r;
-    _mm_store_ps(&r.x, _mm_sub_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x)));
-    return r;
-}
-inline EmVector vmul(const EmVector& a, const EmVector& b) {
-    EmVector r;
-    _mm_store_ps(&r.x, _mm_mul_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x)));
-    return r;
-}
-inline EmVector scale(const EmVector& v, float factor) {
-    return vmul(v, EmVector(factor, factor, factor, factor));
-}
-inline void move(EmVector* v, const EmVector& offset) {
-    _mm_store_ps(&v->x, _mm_add_ps(_mm_load_ps(&v->x), _mm_load_ps(&offset.x)));
-}
 
 inline float notNegative(float value) { return value > 0.0f ? value : 0.0f; }
 
@@ -48,12 +22,6 @@ inline void setColor(EmColor* out, float r, float g, float b, float a) {
     out->a = notNegative(a);
 }
 inline void setColor(EmColor* out, const EMP_FLOAT4& color) { setColor(out, color.x, color.y, color.z, color.w); }
-
-__forceinline void setRotation(EmMatrix* out, const EmVector& rotation, const EmVector& offset) {
-    EmVector degrees = rotation + offset;
-    EmVector radians = vmul(EmVector(kRadians, kRadians, kRadians, kRadians), degrees);
-    MatrixFromEuler(out, radians.x, radians.y, radians.z);
-}
 
 __forceinline void turn(EmMatrix* matrix, const EmVector* axis, float angle) {
     float radians = angle * kRadians;
@@ -135,20 +103,10 @@ int EmParticleNode2::Initialize(EmParticleCreateContext* context, EmParticleNode
     return 1;
 }
 
-// The values at the time of the node.
-__forceinline void EmParticleNode2::animate(const EmParticleUpdateContext* context) {
-    EmParticleFixed time = m_time * m_life_step * EmParticleFixed::FromInt(100);
-    for (EmList<EmParticleAnimation>::Iterator it = m_animations.First(); it != m_animations.Last(); ++it) {
-        EvaluateAnimation(it->m_values[0], it->m_data, time);
-        it->Apply(this, context);
-    }
-    EvaluateAnimation(&m_local_position.x, &m_data->animation, time);
-}
-
 void EmParticleNode2::Update(const EmParticleUpdateContext* context) {
     if (!Advance(context)) return;
     EmVector previous = m_local_position;
-    animate(context);
+    Animate(&m_local_position.x, context);
     if (!(m_data->node_flags & EMP_NODE::NODE_FLAG_SIZES)) m_size.y = m_size.z = m_size.x;
     if (!(m_data->node_flags & EMP_NODE::NODE_FLAG_COLOR2)) m_color2 = m_color;
     EmVector offset = vadd(vsub(m_local_position, previous), scale(m_velocity, context->step));
@@ -165,7 +123,7 @@ void EmParticleNode2::Update(const EmParticleUpdateContext* context) {
 void EmParticleNode2::vf04(const EmParticleUpdateContext* context) {
     if (!Advance(context)) return;
     EmVector previous = m_local_position;
-    animate(context);
+    Animate(&m_local_position.x, context);
     m_size.y = m_size.z = m_size.x;
     m_color2 = m_color;
     EmVector offset = vadd(vsub(m_local_position, previous), scale(m_velocity, context->step));
