@@ -1,11 +1,15 @@
 #include <cmath>
 #include <cstring>
-#include <string>
 
 #include "Eva/EmCamera.h"
 #include "Game/Vfx/Manager.h"
 #include "Game/Vfx/VfxUtil.h"
 #include "XG/Heap.h"
+
+// The game keeps the allocation as a function of its own.
+namespace std {
+extern template char* allocator<char>::allocate(size_t);  // 0x14003de60
+}  // namespace std
 
 namespace XG {
 namespace Game {

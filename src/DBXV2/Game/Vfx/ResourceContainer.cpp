@@ -260,8 +260,8 @@ void ResourceContainer::RequestAlternate(const AlternateSource* source, int type
         entry->m_motion_id = 0;
         entry->m_flags20 = 0;
         entry->m_offset_scale = 0.0f;
-        entry->m_flags24 = 0;
         if (source->m_flags04 & 1) entry->m_flags20 |= 1;
+        entry->m_flags24 = 0;
         entry->m_scale28 = source->m_scale08;
         entry->m_scale2c = source->m_scale0c;
         entry->m_scale30 = source->m_scale10;
@@ -534,7 +534,7 @@ int ResourceContainer::BuildPath(std::string& path, int type, int id) {
             path += suffix;
             path += ".eepk";
         } else {
-            char name[0x20];
+            char name[0x10];
             sub_140262520(skill, directory, name);
             path += directory;
             path += name;
