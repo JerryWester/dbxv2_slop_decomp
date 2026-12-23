@@ -13755,6 +13755,22 @@ deferred_reason = "74/79 exact. StateBegin (0x249, same size): two stores for \"
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/TtlBattleFinish"
+band = 2
+reason = "Phase with six short states (#2295)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1408ead40", "0x1408ead90", "0x1408eae80", "0x1408eafa0", "0x1408eaff0", "0x1408eb010", "0x1408eb090", "0x1408eb1a0", "0x1408eb250", "0x1408eb340"]
+scope_notes = "vf01 (Start) 0x1408eb420 calls network functions and StateFadeOut 0x1408eb110 calls a method of TtlBattleNetUserListMenu (0x14089b200, by its global 0x14158f378): both unread and not listed."
+class_recovery = "partial"
+recovery_notes = "Layout complete (0x60 bytes). Names of states and members are guesses. Without Start it is not known which result the value 1 of m_result means."
+behavior = "End of a figure battle: fades in, announces the result with its sound and the pose of figure 0, waits for the announcement and until 2 seconds have passed in the pose state, then fades to black in 15 frames."
+elapsed_hours = 0.04
+iterations = 3
+discoveries = ["Destructor: a loop over a local array keeps its counter with inc, cmp, jb when the bound is sizeof(mobs) / sizeof(mobs[0]) with an int counter. With i < 2 cl uses a 64 bit index, with an unsigned counter it counts down."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlBattleInitAfter"
 band = 3
 reason = "Claim #1840: 8 functions, a small state machine with two vtables (0x141128028, 0x141128060); the largest has 0x203 bytes."

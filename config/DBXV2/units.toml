@@ -6892,6 +6892,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Event/TtlBattleFinish"
+complete = true
+functions = [
+  "0x1408ead40", "0x1408ead90", "0x1408eae80", "0x1408eafa0",
+  "0x1408eaff0", "0x1408eb010", "0x1408eb090", "0x1408eb1a0",
+  "0x1408eb250", "0x1408eb340",
+]
+
+[[unit]]
 name = "Game/Event/TtlBattleInitAfter"
 complete = true
 functions = [

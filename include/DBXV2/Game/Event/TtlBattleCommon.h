@@ -732,6 +732,7 @@ extern TtlBattleLogic* g_141581440;
 
 struct TtlBattleScene {
     void Func1B4240(int mode);            // 0x1401b4240
+    void Func1B7ED0();                    // 0x1401b7ed0
     void Func1B8430(int unk0, int unk1);  // 0x1401b8430
     int Func1B8FB0();                     // 0x1401b8fb0
     void Func1B8FC0();                    // 0x1401b8fc0
