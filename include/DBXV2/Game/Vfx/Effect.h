@@ -67,9 +67,9 @@ struct SpawnEntry {
     unsigned int m_bone_name_offset;  // 0x60
 
     const char* GetBoneName() const {
-        return m_bone_name_offset != 0
-                   ? reinterpret_cast<const char*>(this) + m_bone_name_offset
-                   : nullptr;
+        return m_bone_name_offset == 0
+                   ? nullptr
+                   : reinterpret_cast<const char*>(this) + m_bone_name_offset;
     }
 };
 
@@ -201,6 +201,10 @@ public:
     EffectSfix32 GetLoopStart() const;         // sub_140961e90
     int IsDoubleRate() const;                  // sub_140961f70
     int IsPaused() const;                      // sub_140961fa0
+
+    // GUESS: getters; the containers load these values the way a call does.
+    int GetId() const { return m_id88; }
+    float GetFadeTimer() const { return m_fade_timer; }
 
     // Retained name for derived TUs: a direct call to Effect::vf00.
     void Cleanup() { Effect::vf00(); }

@@ -43,6 +43,8 @@ struct GlobalPause1415681E0Sub90 {
 };
 
 struct GlobalPause1415681E0Sub18 {
+    GlobalPause1415681E0Sub90* GetSub90() const { return m_unk90; }
+
     unsigned char m_pad00[0x90];
     GlobalPause1415681E0Sub90* m_unk90;  // 0x90
 };
@@ -50,7 +52,7 @@ struct GlobalPause1415681E0Sub18 {
 struct GlobalPause1415681E0 {
     int GetFlag();  // 0x1400431a0
     GlobalPause1415681E0Sub90* GetSub90() const {
-        return m_unk18 != nullptr ? m_unk18->m_unk90 : nullptr;
+        return m_unk18 != nullptr ? m_unk18->GetSub90() : nullptr;
     }
 
     unsigned char m_pad00[0x18];
@@ -89,20 +91,25 @@ struct VfxOwnerPrefix {
     virtual void GetBoneScale(Eva::EmVector* out, int bone) = 0;   // [16] +0x80
 };
 
-// Preserve the native tie/unordered preference under /fp:fast, including
-// signed zero and NaNs: first prefer x, then prefer z. A by-reference
-// std::max form still changes unordered results with /fp:fast.
-inline float MaxScaleComponent(const Eva::EmVector& value) {
-    __m128 xy = _mm_max_ss(_mm_set_ss(value.y), _mm_set_ss(value.x));
-    return _mm_cvtss_f32(_mm_max_ss(xy, _mm_set_ss(value.z)));
+}  // namespace
+
+// Whether an effect counts for the limit of the parameters. GUESS: the counting
+// loop calls a predicate, the removing loop has the test written out; only this
+// gives the code of both.
+static inline int IsLimited(const Effect* effect, const SpawnParams* params) {
+    if (effect->IsActive() == 0) return 0;
+    if ((effect->m_flags152 & 0x20u) == 0) return 0;
+    return effect->GetId() == static_cast<int>(params->m_unk00);
 }
 
-}  // namespace
+// GUESS: a macro as in the Windows headers; it repeats the inner maximum, which
+// an inline function would not do.
+#define VFX_MAX(a, b) (((a) > (b)) ? (a) : (b))
 
 ObjectContainer::ObjectContainer(ResourceContainer* resource)
     : m_resource(resource), m_chunk_size(0), m_used_count(0), m_last_group(-1), m_monitor(0) {
     unsigned int count = static_cast<unsigned int>(resource->m_objects.size());
-    if (count != 0) {
+    if (count > 0) {
         int chunk_size = static_cast<int>(resource->GetPoolSize(0));
         int pool_count = resource->m_pool_count_b > resource->m_pool_count_a
                              ? resource->m_pool_count_b
@@ -176,7 +183,7 @@ void ObjectContainer::vf00(const SpawnEntry* entry, const SpawnParams* params, i
         if (params->m_unk08 != nullptr) {
             static_cast<VfxOwnerPrefix*>(params->m_unk08)->GetScale(&owner_scale);
         }
-        scale *= MaxScaleComponent(owner_scale);
+        scale *= VFX_MAX(VFX_MAX(owner_scale.x, owner_scale.y), owner_scale.z);
     }
 
     if ((entry->m_flags24 & 0x200000u) != 0) {
@@ -193,11 +200,11 @@ void ObjectContainer::vf00(const SpawnEntry* entry, const SpawnParams* params, i
                 static_cast<VfxOwnerPrefix*>(params->m_unk08)->GetBoneScale(&bone_scale, 0);
             }
         }
-        scale *= MaxScaleComponent(bone_scale);
+        scale *= VFX_MAX(VFX_MAX(bone_scale.x, bone_scale.y), bone_scale.z);
     }
 
-    __m128 scale_splat = _mm_set1_ps(scale);
-    __m128 scaled_one = _mm_mul_ps(scale_splat, Eva::EmMathConst::vOne.v);
+    const Eva::EmVector& vOne = Eva::EmMathConst::vOne;
+    __m128 scaled_one = _mm_mul_ps(vOne.v, _mm_set1_ps(scale));
     __m128 combined = _mm_mul_ps(params->m_vec40.v, scaled_one);
     desc.m_vec50.v = _mm_mul_ps(desc.m_vec50.v, combined);
 
@@ -209,11 +216,9 @@ void ObjectContainer::vf00(const SpawnEntry* entry, const SpawnParams* params, i
 
     if (entry->GetBoneName() == nullptr && params->m_max_count > 0) {
         int active_count = 0;
-        for (std::list<Object*>::iterator it = m_active_list.begin(); it != m_active_list.end(); ++it) {
+        for (std::list<Object*>::iterator it = m_active_list.begin(), end = m_active_list.end(); it != end; ++it) {
             Object* obj = *it;
-            bool match = (obj->IsActive() != 0 && (obj->m_flags152 & 0x20u) != 0 &&
-                          obj->m_id88 == static_cast<int>(params->m_unk00));
-            if (match) {
+            if (IsLimited(obj, params)) {
                 ++active_count;
             }
         }
@@ -221,10 +226,10 @@ void ObjectContainer::vf00(const SpawnEntry* entry, const SpawnParams* params, i
             int to_remove = active_count - params->m_max_count;
             int removed = 0;
             MonitorLock lock2(m_monitor);
-            for (std::list<Object*>::iterator it2 = m_active_list.begin(); it2 != m_active_list.end(); ) {
+            for (std::list<Object*>::iterator it2 = m_active_list.begin(), end2 = m_active_list.end(); it2 != end2; ) {
                 Object* obj = *it2;
                 if (obj->IsActive() != 0 && (obj->m_flags152 & 0x20u) != 0 &&
-                    obj->m_id88 == static_cast<int>(params->m_unk00)) {
+                    obj->GetId() == static_cast<int>(params->m_unk00)) {
                     obj->vf00();
                     it2 = m_active_list.erase(it2);
                     m_free_pool[--m_used_count] = obj;
@@ -446,20 +451,18 @@ void ObjectContainer::vf07(void* owner, int value) {
     }
 }
 
+// The first operand is a copy, as in the exact TraceContainer::vf18.
+static inline bool equalsVec(Eva::EmVector a, const Eva::EmVector& b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
+}
+
 int ObjectContainer::vf18(void*) {
     MonitorLock lock(m_monitor);
-    for (std::list<Object*>::iterator it = m_active_list.begin(), end = m_active_list.end(); it != end; ++it) {
+    for (std::list<Object*>::iterator it = m_active_list.begin(); it != m_active_list.end(); ++it) {
         Object* obj = *it;
-        if (obj != nullptr) {
-            Eva::EmVector v0 = obj->m_vecB0;
-            const Eva::EmVector& w = Eva::EmMathConst::vW;
-            if (v0.x == w.x && v0.y == w.y && v0.z == w.z && v0.w == w.w) {
-                Eva::EmVector v1 = obj->m_vec140;
-                const Eva::EmVector& y = Eva::EmMathConst::vY;
-                if (v1.x == y.x && v1.y == y.y && v1.z == y.z && v1.w == y.w) {
-                    return 1;
-                }
-            }
+        if (obj && equalsVec(obj->m_vecB0, Eva::EmMathConst::vW) &&
+            equalsVec(obj->m_vec140, Eva::EmMathConst::vY)) {
+            return 1;
         }
     }
     return 0;

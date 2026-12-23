@@ -26,10 +26,8 @@ struct alignas(16) ObjectDesc {
     ObjectDesc()
         : m_vec50(Eva::EmMathConst::vOne),
           m_unk64(0),
-          m_param6c(0) {
-        m_motions[0] = nullptr;
-        m_motions[1] = nullptr;
-    }
+          m_param6c(0),
+          m_motions() {}
 
     unsigned int m_unk00;                 // 0x00
     unsigned int m_pad04;                 // 0x04

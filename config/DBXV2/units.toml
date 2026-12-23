@@ -2581,6 +2581,7 @@ functions = [
 
 [[unit]]
 name = "Game/Vfx/ObjectContainer"
+complete = true
 functions = [
   "0x14095b3a0", "0x14095b480", "0x14095b810", "0x14095b8a0", "0x14095b9d0",
   "0x14095bf20", "0x14095bfb0", "0x14095c040", "0x14095c140", "0x14095c200",
