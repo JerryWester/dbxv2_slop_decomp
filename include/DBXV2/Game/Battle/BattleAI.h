@@ -30,6 +30,8 @@ struct BattleAIObj2B0 {
     void* m_unk10;  // +0x10, cleared with the behavior
 };
 struct BattleAIObj2A0 {
+    void Func7F310(BattleAIObj2A8* other);  // 0x14007f310
+
     unsigned char m_unk00[0x1c];
     int m_unk1c;
 };
@@ -47,7 +49,7 @@ public:
     virtual ~BattleAI();          // 0x14006f550
     virtual void vf01();                 // 0x140070050
     virtual void vf02(Fix16 seconds);    // 0x1400701e0
-    virtual void vf03(Fix16 seconds);    // 0x14006fa20, not written: it reaches the save system
+    virtual void vf03(Fix16 seconds);    // 0x14006fa20
 
     int GetMode() const;                 // 0x14006f880, a body that many getters share
     void* GetFile(int own);              // 0x14006f8a0
@@ -93,7 +95,9 @@ private:
     int IsActive();                      // 0x140074530
     void Reset();                        // 0x140075160
     void Func075720(Fix16 seconds);      // 0x140075720
+    void Func070810(Fix16 seconds);      // 0x140070810
     void Func0760C0(Fix16 seconds);      // 0x1400760c0
+    int UpdateGoal(Fix16 seconds);
     int UpdateCounter(Fix16 seconds);    // 0x1400702a0
 
     Mob* m_mob;                          // +0x008
@@ -118,7 +122,7 @@ private:
     BattleAIObj2A8* m_obj2a8;            // +0x2a8
     BattleAIObj2B0* m_obj2b0;            // +0x2b0
     void* m_obj2b8;                      // +0x2b8
-    int m_has_goal;                      // +0x2c0
+    int m_has_goal;                      // +0x2c0, 1 until the fighter can start, then 2
     int m_goal_kind;                     // +0x2c4
     int m_unk2c8;                        // +0x2c8
     int m_unk2cc;                        // +0x2cc
@@ -132,12 +136,12 @@ private:
     int m_unk328;                        // +0x328
     std::vector<Entry> m_entries330;     // +0x330
     std::vector<Entry> m_entries348;     // +0x348
-    int m_unk360;                        // +0x360
+    float m_struggle360;                 // +0x360, frames until the buttons change (GUESS: name)
     int m_unk364;                        // +0x364
     int m_counting;                      // +0x368
     int m_unk36c;                        // +0x36c
     float m_counter;                     // +0x370
-    int m_unk374;                        // +0x374
+    int m_unk374;                        // +0x374, 1 while vf03 runs and after it took a new order
 };
 static_assert(sizeof(BattleAI) == 0x380, "element size");
 

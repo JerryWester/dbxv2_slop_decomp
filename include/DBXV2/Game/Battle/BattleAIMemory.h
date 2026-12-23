@@ -97,6 +97,8 @@ struct BattleAIMemory {
     void Func7D730(int bit, int on);  // 0x14007d730
     void NoteButtons(unsigned int buttons);  // 0x14007d750
     void Func7D810(int arg);         // 0x14007d810
+    void Func7D830(Fix16 seconds);   // 0x14007d830
+    void Func7DB80();                // 0x14007db80
 
     Eva::EmVector m_unk00[3];
     BattleAIContainer m_container30;  // +0x30
@@ -118,7 +120,7 @@ struct BattleAIMemory {
     unsigned char m_unkcc[0x4];
     int m_unkd0;                      // +0xd0
     MapObject* m_gated8;              // +0xd8, the gate to go through
-    unsigned char m_unke0[0x4];
+    unsigned int m_flags_e0;          // +0xe0, Func7D730 sets them; 4 while a goal is set
     // The arguments of the order.
     int m_arg_int0;                   // +0xe4
     int m_arg_int1;                   // +0xe8
@@ -127,7 +129,10 @@ struct BattleAIMemory {
     float m_arg_float2;               // +0xf4
     unsigned char m_unkf8[0xc];
     Fix16 m_elapsed;                  // +0x104, time since the order began
-    unsigned char m_unk108[0x68];
+    unsigned char m_unk108[0x28];
+    int m_unk130[7];                  // +0x130, by dragon ball, cleared when m_free_ball14c is set
+    int m_free_ball14c[7];            // +0x14c, 1 for a dragon ball that lies in the battle (GUESS)
+    unsigned char m_unk168[0x8];
     Eva::EmVector m_point170;         // +0x170, the map object to go to
     int m_has_point180;               // +0x180
     int m_special184;                 // +0x184, what AIBehaviorSpecial does, see its Step

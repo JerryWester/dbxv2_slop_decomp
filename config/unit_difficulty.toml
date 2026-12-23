@@ -2714,18 +2714,18 @@ discoveries = ["A local placement-cursor helper reproduces the constructor's ins
 [[unit]]
 module = "DBXV2"
 name = "Game/Battle/BattleAI"
-band = 3
-reason = "Claim #1917: 26 functions; the largest are UpdateCounter (0x221), the constructor (0x1c8) and the deleting destructor (0x172)."
+band = 4
+reason = "Claims #1917 and #1990: 27 functions; the largest are vf03 (0x5c0), UpdateCounter (0x221), the constructor (0x1c8) and the deleting destructor (0x172)."
 scope_reviewed = true
 layout_known = true
-scope_notes = "0x14006f240..0x1400704c0, from the vtables 0x140f66f48 and 0x140f66f38, the callers and the call lists. Left out unread: slot 3, 0x14006fa20 (0x5c0), because it calls 0x140069c10, which uses the save global. Also left out: 0x14006f410, 0x14006f430, 0x14006f460 and 0x14006f4f0, which only unwind code jumps to, and 0x14006f890, a shared getter."
-scope_functions = ["0x14006f240", "0x14006f480", "0x14006f550", "0x14006f6c0", "0x14006f840", "0x14006f880", "0x14006f8a0", "0x14006f8e0", "0x14006fa10", "0x14006ffe0", "0x140070000", "0x140070010", "0x140070050", "0x140070060", "0x140070070", "0x140070090", "0x1400700a0", "0x1400700b0", "0x1400700c0", "0x1400700d0", "0x1400700e0", "0x1400701b0", "0x1400701c0", "0x1400701d0", "0x1400701e0", "0x1400702a0"]
+scope_notes = "0x14006f240..0x1400704c0, from the vtables 0x140f66f48 and 0x140f66f38, the callers and the call lists. vf03 (0x14006fa20) does not use the save global itself; its helper 0x140069c10, which does, is only declared by address and unread. Left out: 0x14006f410, 0x14006f430, 0x14006f460 and 0x14006f4f0, which only unwind code jumps to, and 0x14006f890, a shared getter."
+scope_functions = ["0x14006f240", "0x14006f480", "0x14006f550", "0x14006f6c0", "0x14006f840", "0x14006f880", "0x14006f8a0", "0x14006f8e0", "0x14006fa10", "0x14006fa20", "0x14006ffe0", "0x140070000", "0x140070010", "0x140070050", "0x140070060", "0x140070070", "0x140070090", "0x1400700a0", "0x1400700b0", "0x1400700c0", "0x1400700d0", "0x1400700e0", "0x1400701b0", "0x1400701c0", "0x1400701d0", "0x1400701e0", "0x1400702a0"]
 class_recovery = "partial"
-recovery_notes = "Class and base name from the RTTI. Mob.h sees this class as MobStatusHook, which stays as it is; it got one friend line. Open: slot 3, the memory object at +0x20 (0x240 bytes, view only), the two lists of 250 entries and the owned objects at +0x2a0..+0x2b8."
-behavior = "The AI of a fighter. It keeps a mode, an action and a goal, may take its data from the fighter or from the battle system, and knows which skill slots are empty or blocked. After each step it stores the action, the command, the flags and the state of three watched fighters, so that it can notice changes. One reaction is complete: it waits a random time and then presses two buttons through Command::InjectButtons."
+recovery_notes = "Class and base name from the RTTI. Mob.h sees this class as MobStatusHook, which stays as it is; it got one friend line. Open: the memory object at +0x20 (0x240 bytes, view only), the two lists of 250 entries and the owned objects at +0x2a0..+0x2b8."
+behavior = "The AI of a fighter. It keeps a mode, an action and a goal, may take its data from the fighter or from the battle system, and knows which skill slots are empty or blocked. The update first tries the counter, then notes the dragon balls that lie in the battle, presses buttons quickly in some actions and states, carries out the goal (the fighter gets full ki and stamina before it starts) and otherwise chooses a new order. After each step it stores the action, the command, the flags and the state of three watched fighters, so that it can notice changes."
 elapsed_hours = 0.1
-discoveries = ["The time is a 16.16 fixed point number with a copy constructor of its own: it is passed through memory.", "The third argument of 0x14006e9c0 is the captured this of the lambda in vector::resize.", "A reference to the array element moved the base register of the loop; writing the index each time gives the code of retail."]
-deferred_reason = "26/26 of the listed functions are exact. Slot 3 needs a decision about functions that touch the save system."
+discoveries = ["elapsed_hours covers claim #1917 only.", "The time is a 16.16 fixed point number with a copy constructor of its own: it is passed through memory.", "The third argument of 0x14006e9c0 is the captured this of the lambda in vector::resize.", "A reference to the array element moved the base register of the loop; writing the index each time gives the code of retail.", "vf03 has the right size and all code but one block order: retail puts the code of goal state 1 behind the end of the function and lets it jump to the call of state 2, ours puts the common end behind state 1. About 250 forms of UpdateGoal and of its call were compared; one result variable for both calls is what merges them."]
+deferred_reason = "vf03 0x14006fa20: the position of one block, see the discoveries."
 
 [[unit]]
 module = "DBXV2"

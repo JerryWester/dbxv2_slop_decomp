@@ -4,7 +4,10 @@
 #include <algorithm>
 
 #include "Game/Battle/Command.h"
+#include "Game/Battle/Core/MainSystem.h"
 #include "Game/Battle/Mob.h"
+#include "Game/Battle/MobStateUtil.h"
+#include "Game/Common/FrameTiming.h"
 
 namespace XG {
 namespace Game {
@@ -22,12 +25,27 @@ struct BattleAIRules {
     unsigned int m_blocked_skills;  // +0x388
 };
 
+// A dragon ball of the battle: only what the AI uses.
+struct BattleAIBall {
+    unsigned char m_unk00[0x8];
+    int m_unk08;  // -1 for none
+    unsigned char m_unk0c[0x54];
+    void* m_unk60;
+};
+
 // Two more queries of the object at Mob (Mob +0xb10).
 struct BattleAITargetQuery {
     int Func108480();    // 0x140108480
     float Func107120();  // 0x140107120, frames
 };
 int sub_140086650();
+int sub_140085e40(Mob* mob);
+int sub_140085e70(Mob* mob);
+void* sub_140064940();
+void sub_140069c10(void* self, Mob* mob, int kind, Fix16 time, int arg);  // 0x140069c10
+BattleAIBall* sub_1401f3ba0(void* service, int ball);
+unsigned int sub_14008d730(BattleAIMemory* memory);
+unsigned int sub_14008d6b0();
 int xv2p_ProtectIsGbbMode();       // 0x140086cb0
 int sub_140818520(int mob_index);  // 0x140818520
 
@@ -63,7 +81,7 @@ BattleAI::BattleAI(Mob* mob)
       m_unk320(-1),
       m_unk324(-1),
       m_unk328(-1),
-      m_unk360(0),
+      m_struggle360(0.0f),
       m_unk364(-1),
       m_counting(0),
       m_unk36c(0),
@@ -209,6 +227,119 @@ void BattleAI::vf02(Fix16 seconds) {
             m_watched[i].m_state = mob->m_sub11d0.m_state3f0;
         }
     }
+}
+
+// Carries out the goal of SetGoal. A fighter that stands or takes damage first
+// gets full ki and, unless its stamina is broken, full stamina. Returns 0 when
+// the goal is over.
+inline int BattleAI::UpdateGoal(Fix16 seconds) {
+    if (!(m_memory.m_flags_e0 & 4)) return 0;
+    int result = 0;
+    switch (m_has_goal) {
+        case 2:
+            if (m_behaviors != nullptr) result = m_behaviors->Update(seconds, m_memory);
+            break;
+        case 1: {
+            int special = m_mob->m_mode40 != 1 && m_mob->m_mode40 != 2;
+            unsigned int state = m_mob->m_sub11d0.m_state3f0;
+            if (state <= 2 || state == 13 || (special && MobStateUtil::IsDamageState(state))) {
+                MobStatsB0 stats = m_mob->m_stats0b0;
+                stats.m_ki05c = stats.m_maxKi060;
+                if (!m_mob->Func0CFFE0()) stats.m_hp0bc = stats.m_factor0c0;
+                m_mob->m_stats0b0 = stats;
+                m_has_goal = 2;
+                result = 1;
+            } else {
+                if (m_behaviors != nullptr) result = m_behaviors->Update(seconds, m_memory);
+            }
+            break;
+        }
+    }
+    if (result) return 1;
+    m_has_goal = 0;
+    m_memory.Func7D730(4, 0);
+    return 0;
+}
+
+// The update of the AI: a counter goes first, then what the AI knows is brought
+// up to date, then come the actions in which buttons are pressed quickly, the
+// goal, and last the choice of a new order.
+void BattleAI::vf03(Fix16 seconds) {
+    m_unk374 = 1;
+    if (m_unk2d8) Reset();
+    if (!IsActive()) {
+        if (m_obj2a0 != nullptr) m_obj2a0->Func7F310(m_obj2a8);
+        Command* command = reinterpret_cast<Command*>(m_mob->m_state4e8);
+        if (command != nullptr) command->vf40(0.0f, 0.0f);
+        m_unk374 = 0;
+        return;
+    }
+    if (UpdateCounter(seconds)) {
+        m_unk374 = 0;
+        return;
+    }
+    Core::MainSystem* battle = Core::MainSystem::GetInstancePtr();
+    m_memory.m_unk1c0 = sub_140085e70(m_mob);
+    m_memory.m_unk1c4 = sub_140085e40(m_mob);
+    m_memory.Func7DB80();
+    Command* command = reinterpret_cast<Command*>(m_mob->m_state4e8);
+    if (command != nullptr) command->vf40(0.0f, 0.0f);
+    void* object = sub_140064940();
+    if (object != nullptr) {
+        if (m_unk2d0) sub_140069c10(object, m_mob, 11, Fix16::FromInt(2), 0);
+        if (m_unk2d4) sub_140069c10(object, m_mob, 12, Fix16::FromInt(2), 0);
+    }
+    void* service = battle->m_db4a70;
+    if (service != nullptr) {
+        for (unsigned int i = 0; i < 7; ++i) {
+            if (!m_memory.m_free_ball14c[i]) {
+                BattleAIBall* ball = sub_1401f3ba0(service, i);
+                if (ball->m_unk60 != nullptr && ball->m_unk08 != -1) {
+                    m_memory.m_unk130[i] = 0;
+                    m_memory.m_free_ball14c[i] = 1;
+                }
+            }
+        }
+    }
+    m_memory.Func7D830(seconds);
+    Func070810(seconds);
+    // In eight actions one button is pressed again and again.
+    switch (m_mob->m_sub11d0.m_bacId0b8) {
+        case 0x51:
+        case 0x52:
+        case 0x53:
+        case 0x54:
+        case 200:
+        case 201:
+        case 202:
+        case 203:
+            if (Fix16::FromRaw(m_mob->m_sub11d0.m_value0d0).ToFloat() / Common::GetNominalFrameRate() >= 5.0f) {
+                int frame = static_cast<int>(Fix16::FromRaw(m_mob->m_sub11d0.m_value0d0).ToFloat());
+                if (frame % 10 == 0) {
+                    if (command != nullptr) command->vf38(0x800000);
+                    m_unk374 = 0;
+                    return;
+                }
+            }
+            break;
+    }
+    if (m_mob->m_sub11d0.m_state3f0 == 0x12 && GetReceiver(m_mob->m_state4e8) != 7) {
+        m_struggle360 += Common::GetFrameDelta();
+        if (m_struggle360 >= 8.0f) {
+            unsigned int buttons = sub_14008d730(&m_memory);
+            if (buttons == 0) buttons = sub_14008d6b0();
+            if (command != nullptr) command->vf38(buttons);
+            m_struggle360 = 0.0f;
+        }
+    } else {
+        m_struggle360 = 0.0f;
+    }
+    if (UpdateGoal(seconds)) {
+        m_unk374 = 0;
+        return;
+    }
+    if (m_obj2a0 != nullptr) m_obj2a0->Func7F310(m_obj2a8);
+    Func0760C0(seconds);
 }
 
 // GUESS: the counter to an attack. In nine of ten cases the fighter picks a

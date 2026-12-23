@@ -1671,13 +1671,7 @@
 0x14006f8a0 0x38 ?GetFile@BattleAI@Battle@Game@XG@@QEAAPEAXH@Z kind=func
 0x14006f8e0 0x130 ?IsSkillUnusable@BattleAI@Battle@Game@XG@@QEAAHHPEBUBattleAIRules@234@@Z kind=leaf
 0x14006fa10 0x9 ?Func06FA10@BattleAI@Battle@Game@XG@@QEAAHH@Z kind=leaf
-0x14006fa20 0xd8 XG::Game::Battle::BattleAI::vf03 kind=func  # guess
-0x14006faf8 0xd3 frag_14006faf8 kind=frag
-0x14006fbcb 0x4d frag_14006fbcb kind=frag
-0x14006fc18 0x52 frag_14006fc18 kind=frag
-0x14006fc6a 0x1c frag_14006fc6a kind=frag
-0x14006fc86 0x3f frag_14006fc86 kind=frag
-0x14006fcc5 0x31b frag_14006fcc5 kind=frag
+0x14006fa20 0x5c0 ?vf03@BattleAI@Battle@Game@XG@@UEAAXUFix16@234@@Z kind=func
 0x14006ffe0 0x19 ?Func06FFE0@BattleAI@Battle@Game@XG@@QEAAXXZ kind=leaf
 0x140070000 0x10 ?ClearCounter@BattleAI@Battle@Game@XG@@QEAAXXZ kind=leaf
 0x140070010 0x35 ?Restart@BattleAI@Battle@Game@XG@@QEAAXXZ kind=func
