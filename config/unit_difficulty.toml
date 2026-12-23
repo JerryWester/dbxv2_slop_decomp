@@ -18146,6 +18146,18 @@ discoveries = ["#474 established real parent/TU boundary before selection; initi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/KeyboardLayout"
+band = 2
+reason = "#2347: 2 functions of 0x71 and 0x215 bytes without loops."
+scope_reviewed = false
+layout_known = false
+scope_notes = "#2347: two methods of the object that 0x140698980 returns; its members are not known. Their callee 0x140698a20 is not read (coordinator's decision): by its call list it reaches only GetKeyboardLayoutNameW, wcsstr and the cookie check, which makes it the test of the keyboard layout. 0x140698db0 and 0x140698e00 after them are closed, because they call functions that are not identified."
+class_recovery = "partial"
+recovery_notes = "#2347: 1/2 exact. UpdateIcons 88.79% (0.82 aligned): retail saves rbx and r14 in the home slots of the caller, ours in the frame, which is 16 bytes larger for it; the order of the first stores differs too. An if around the body gives the same code. GUESS: all names, and what the kinds of the keyboard stand for."
+behavior = "Tells the kind of the keyboard by the name of its layout and sends the kind of the pad or keyboard with the icons of four buttons to a movie, which then shows matching key icons."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/LoadNormal"
 band = 4
 reason = "#972: exploration, class expansion. Direct base class of LoadQuest, which needs its constructor and destructor. 6/7 functions exact with MSVC v141."

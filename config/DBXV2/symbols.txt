@@ -30320,8 +30320,8 @@
 0x140698750 0x222 ?MakeTextKey@MenuTrainingHud@Menu@Game@XG@@AEAAPEB_WIHH@Z kind=func  # GUESS name; #828
 0x140698980 0x99 sub_140698980 kind=func
 0x140698a20 0xf0 sub_140698a20 kind=func
-0x140698b10 0x71 sub_140698b10 kind=func
-0x140698b90 0x49 sub_140698b90 kind=func
+0x140698b10 0x71 ?GetKind@KeyboardLayout@Menu@Game@XG@@QEAAHXZ kind=func  # guess
+0x140698b90 0x49 ?UpdateIcons@KeyboardLayout@Menu@Game@XG@@QEAAXPEAUOggyUiPrefix@Common@34@PEAH@Z kind=func  # guess
 0x140698bd9 0x4 frag_140698bd9 kind=frag
 0x140698bdd 0x7d frag_140698bdd kind=frag
 0x140698c5a 0x14a frag_140698c5a kind=frag

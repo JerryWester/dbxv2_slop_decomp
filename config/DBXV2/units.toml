@@ -9976,6 +9976,11 @@ complete = false
 functions = ["0x1405b3e00", "0x1405b4150", "0x1405b4190", "0x1405b41c0", "0x1405b41e0", "0x1405b4a30"]
 
 [[unit]]
+name = "Game/Menu/KeyboardLayout"
+complete = false
+functions = ["0x140698b10", "0x140698b90"]
+
+[[unit]]
 name = "Game/Menu/LoadNormal"
 complete = false
 functions = ["0x140561dc0", "0x140561f30", "0x140562010", "0x140562110", "0x140562460", "0x1405624c0", "0x140562530"]
