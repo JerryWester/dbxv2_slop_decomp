@@ -367,7 +367,7 @@ void CmnDemoPlayer::sub_1402b1060(unsigned int slot, int entry, float value) {
 
 void CmnDemoPlayer::JobDrawStageLate(Job::HandlePrefix* job) {
     if (!m_loaded550 || dat_1415681e0->sub_1400431a0() || !m_render120->IsEnabled() || !IsActorsReady()) return;
-    if (CmnDemoStage* stage = dat_14157f588) stage->sub_1402b53d0(job);
+    if (CmnDemoStage* stage = dat_14157f588) stage->Func53D0(job);
 }
 
 void CmnDemoPlayer::sub_1402b1180() {
@@ -513,7 +513,7 @@ void CmnDemoPlayer::JobLoadStage(Job::HandlePrefix* job) {
                 Battle::SceneCtrl::GetInstancePtr()->RequestStage(&stage);
                 m_flags5e0 |= OWNED_SCENE_CTRL;
             }
-            dat_14157f588->sub_1402b4d30(m_stage55c);
+            dat_14157f588->Load(m_stage55c);
             dat_14157fa70->sub_140173740(m_stage55c);
         }
     }
@@ -628,7 +628,7 @@ void CmnDemoPlayer::JobSetup(Job::HandlePrefix* job) {
         if (!vfx->IsReady(2, 0, 0)) return;
     }
     if (dat_14157f588->sub_1402b53c0()) {
-        dat_14157f588->sub_1402b54a0(m_camera5c8);
+        dat_14157f588->SetupCamera(m_camera5c8);
         Scene::GetInstancePtr()->SetMainCamera(m_camera5c8);
     }
     DemoSystemView* system = dat_1415681e0;
@@ -791,7 +791,7 @@ void CmnDemoPlayer::sub_1402b2a00(Job::HandlePrefix* job) {
         }
     }
     Remove(job);
-    dat_14157f588->sub_1402b51a0();
+    dat_14157f588->HideGates();
     if (!(m_flags558 & LOAD_CAMERA)) return;
     m_state554 = 1;
     Demo::Player* player = dat_1415681e0->m_player18;
