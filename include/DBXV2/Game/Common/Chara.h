@@ -612,7 +612,8 @@ struct CharaDataFile {
     unsigned char m_pad24[0x04];
     unsigned int attach_offset;       // +0x28
     signed char unk2c;                // +0x2c (vf32)
-    unsigned char m_pad2d[0x03];
+    signed char unk2d;                // +0x2d (Menu::CharacterPart compares both)
+    unsigned char m_pad2e[0x02];
     float unk30;                      // +0x30
     float unk34;                      // +0x34
     float unk38;                      // +0x38
