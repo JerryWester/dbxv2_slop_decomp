@@ -2182,6 +2182,22 @@ deferred_reason = "11/13 exact. SetState (0x122 against 0x11f): other registers 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlHudEmotion"
+band = 3
+reason = "16 functions of up to 0x32a bytes: sprites, texts and input; claim #2036"
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408785a0..0x1408795dd, from the vtable 0x14111d090, the callers and the call lists. No function reaches the save system, items or sessions within two levels. The request to NeTTLEmotion is only called."
+scope_functions = ["0x1408785a0", "0x140878670", "0x1408786c0", "0x140878730", "0x140878790", "0x140878910", "0x1408789a0", "0x1408789b0", "0x1408789d0", "0x140878c80", "0x140878cb0", "0x140878e30", "0x140878f00", "0x140878fa0", "0x140879000", "0x140879330"]
+class_recovery = "partial"
+recovery_notes = "The layout and all 16 functions are written. The names of the members and most methods are guesses; Setup, Start and Stop come from the log."
+behavior = "The menu of four emotions in a figure battle: a held button opens it, a direction chooses an emotion, which is played here and sent to the other machine. The other three disappear and the menu closes after 15 frames of the chosen one."
+iterations = 7
+discoveries = ["HudText::Place takes the position by const reference: UpdateState passes the address of its local, and TtlHudCommandSkip::UpdateState makes its own copy.", "An array of four unsigned constants is stored one by one, the same array of int from one 16-byte constant.", "A local for the message data and one for its text give the order of the argument registers; this also made TtlHudCommandSkip::SetState exact."]
+deferred_reason = "12/16 exact. Release and Setup: retail keeps a counter that goes up beside the pointer to the sprite, cl counts down (as in TtlHudCommandSkip); signed and unsigned indices, a checked index and a reference were tried. The constructor differs only because cl expands Release in it. UpdateInput (same size): one jump comes two loads earlier."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/FileRequestList"
 band = 2
 reason = "#542 historical per-class evidence; functions now compile under Game/Common/FileRequestManager. Previous class-scope measurements/claims retained below."
@@ -13703,7 +13719,7 @@ recovery_notes = "Class name from the RTTI; the size 0x160 agrees with the membe
 behavior = "The button that skips the fight. Six sprites and two texts open, stay, close and hide again; the frame number runs at 60 per second and decides when a state ends. The picture of the button depends on the device in use, keyboard or one of several pads. The texts follow two nodes of the sprites and are read from the message file of the figure battles when the button opens for the first time."
 elapsed_hours = 0.2
 discoveries = ["An index that is signed and compared with an unsigned count keeps the counter of a loop (inc, cmp, jb).", "The state and the kind of the pad are unsigned.", "0x140918480 returns the TtlMessageData, not the resource of the characters as TtlBattleCommon.h said."]
-deferred_reason = "11/14 exact. SetState (0x1e4, same size): one instruction pair in another order when a text is set. Release (0x85 against 0x86) and Setup (0x176 against 0x178): retail counts the loop over the six sprites up, cl turns it into a count down; the logic agrees. Signed, unsigned and byte indices, a pointer, a reference, a count function and an std::array gave the same code. Retry when another HUD class shows this loop in an exact function."
+deferred_reason = "12/14 exact. Release (0x85 against 0x86) and Setup (0x176 against 0x178): retail counts the loop over the six sprites up, cl turns it into a count down; the logic agrees. Signed, unsigned and byte indices, a pointer, a reference, a count function and an std::array gave the same code. Retry when another HUD class shows this loop in an exact function."
 
 [[unit]]
 module = "DBXV2"
@@ -14451,7 +14467,7 @@ recovery_notes = "#1931: 12 bodies written, 10 exact. The real class name is unk
 behavior = "A text of the battle HUD placed at a sprite node: takes position, color and scale of the node, limits the width to the polygon of the node, applies the alignment and draws it through the movie library. The text can be plain or with markup and padded with a space on both sides."
 elapsed_hours = 0.2
 iterations = 30
-discoveries = ["#1944: the position of PlaceHtml is a const reference: the callers 0x1401da780, 0x1401d8940 and HudSub_14 (two calls, read by xw-3) pass it by address. That of Place stays a value (TtlHudCommandSkip::UpdateState). Both stay exact.", "#1931: tried for Init without effect on the inlining: append against +=, nested conditions, a switch over the kind, a helper that returns the string, /Ob1. None is kept.", "#1931: a local copy of the vertex coordinate and an unsigned char counter give the retail loop over the four polygon vertices; with an int counter cl unrolls it.", "#1931: replaces the caller view TtlHudText; HudCockpit.h has the alias HudSub_33. EmSpritePolygon::GetVertices is an export of xgcore and is only declared."]
+discoveries = ["#1944: the position of PlaceHtml is a const reference: the callers 0x1401da780, 0x1401d8940 and HudSub_14 (two calls, read by xw-3) pass it by address. #2036: Place takes it by reference too (TtlHudEmotion::UpdateState); both stay exact.", "#1931: tried for Init without effect on the inlining: append against +=, nested conditions, a switch over the kind, a helper that returns the string, /Ob1. None is kept.", "#1931: a local copy of the vertex coordinate and an unsigned char counter give the retail loop over the four polygon vertices; with an int counter cl unrolls it.", "#1931: replaces the caller view TtlHudText; HudCockpit.h has the alias HudSub_33. EmSpritePolygon::GetVertices is an export of xgcore and is only declared."]
 deferred_reason = "InitHtml and Init differ only in what cl inlines: retail calls wstring::append(const wchar_t*) and the destructor there, but expands both in SetHtmlText and SetText. With extern template declarations of the two members InitHtml and Init are exact, but SetHtmlText and SetText are lost. A source form is needed that makes cl decide differently within one unit."
 
 [[unit]]

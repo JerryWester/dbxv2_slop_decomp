@@ -201,7 +201,7 @@ void HudText::PlaceHtml(const Sprite::Sprite* sprite, int index, const Eva::EmVe
     m_is_placed68 = 1;
 }
 
-void HudText::Place(const Sprite::Sprite* sprite, int index, Eva::EmVector position, float alpha,
+void HudText::Place(const Sprite::Sprite* sprite, int index, const Eva::EmVector& position, float alpha,
                     const Eva::EmVector& scale, int is_animated) {
     if (!m_is_ready60 || !m_is_visible5c || !m_has_text64 || !m_draw00.HasSlot()) return;
     Eva::EmVector node_position(Eva::EmMathConst::vZero);

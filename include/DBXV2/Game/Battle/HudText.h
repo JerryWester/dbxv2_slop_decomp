@@ -36,7 +36,7 @@ public:
     // polygon of the node. Place also takes in the scale of the entry.
     void PlaceHtml(const Sprite::Sprite* sprite, int index, const Eva::EmVector& position, float alpha,
                    const Eva::EmVector& scale, int is_animated);  // 0x1406639a0
-    void Place(const Sprite::Sprite* sprite, int index, Eva::EmVector position, float alpha,
+    void Place(const Sprite::Sprite* sprite, int index, const Eva::EmVector& position, float alpha,
                const Eva::EmVector& scale, int is_animated);  // 0x140663cc0
     void SetVisible(int is_visible);  // 0x14037d9d0, folded
 

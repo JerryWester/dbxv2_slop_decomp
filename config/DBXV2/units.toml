@@ -434,6 +434,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/TtlHudEmotion"
+complete = false
+inline_level = 2
+functions = [
+  "0x1408785a0", "0x140878670", "0x1408786c0", "0x140878730",
+  "0x140878790", "0x140878910", "0x1408789a0", "0x1408789b0",
+  "0x1408789d0", "0x140878c80", "0x140878cb0", "0x140878e30",
+  "0x140878f00", "0x140878fa0", "0x140879000", "0x140879330",
+]
+
+[[unit]]
 name = "Game/Common/Message/CTextDrawResource"
 complete = true
 functions = [

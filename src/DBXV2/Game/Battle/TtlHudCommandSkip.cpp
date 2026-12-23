@@ -158,7 +158,8 @@ void TtlHudCommandSkip::SetState(unsigned int state) {
                 if (ready) {
                     const wchar_t* names[] = {L"TB_SET_PAR_009", L"TB_SET_PAR_011"};
                     for (int i = 0; i < kTextCount; ++i) {
-                        const wchar_t* text = Event::g_141581440->GetMessageData()->GetTextW(4, names[i]);
+                        TtlMessageData* data = Event::g_141581440->GetMessageData();
+                        const wchar_t* text = data->GetTextW(4, names[i]);
                         m_texts[i].SetText(text, 1);
                     }
                 }
@@ -219,7 +220,8 @@ void TtlHudCommandSkip::UpdateState(float seconds) {
         if (Sprite::Sprite* sprite = m_sprites[node]) {
             Eva::EmVector offset = Eva::EmMathConst::vZero;
             Sprite::sub_140365d00(&offset, nullptr, nullptr, nullptr, sprite, node, m_frame, 0.0f, 0.0f, 0);
-            m_texts[i].Place(sprite, node, m_positions[i].m_value, 1.0f, Eva::EmMathConst::vOne, 1);
+            Eva::EmVector position = m_positions[i].m_value;
+            m_texts[i].Place(sprite, node, position, 1.0f, Eva::EmMathConst::vOne, 1);
         }
     }
     switch (m_state) {
