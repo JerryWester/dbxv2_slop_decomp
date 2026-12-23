@@ -17282,6 +17282,22 @@ deferred_reason = "SetLevels needs evidence on why retail inlines std::wstring a
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/LicenseList"
+band = 2
+reason = "Claim #2146: five functions, the largest 0xcf bytes."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14055dd70", "0x14055de50", "0x14055dea0", "0x14055df30", "0x14055dfd0"]
+scope_notes = "0x14055dd70-0x14055e09e, RTTI name XG::Game::Menu::LicenseList. The constructor sets StateOpen, which sets StateShow; slot 1 is the folded Single<T>::vf01. LevelUpDialog before and LimitedLoginBonus after it are other classes."
+class_recovery = "partial"
+recovery_notes = "Class name and parent from the RTTI, method and member names are guesses. No function of the class requests the file at +0x48. Eula is a caller's view; its body is unread. The arguments of its constructor (4, language, 1, 0, 1) are not understood."
+behavior = "Opens a window of the class Eula with the text number 4, the licenses, in one of two languages, updates it until it is finished, then deletes it and reports the end."
+elapsed_hours = 0.03
+iterations = 2
+discoveries = ["CharacterFileHandle must be declared as a class: as a struct the call of ReleaseFile gets another mangled name while the code stays the same."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/LimitedLoginBonusUI"
 band = 4
 reason = "#469 untouched prospective rank1187/band3/effort14.54/low expanded after scope review to five functions2989 bytes; reset1570 raises scope to band4. Three lifecycle functions1075 bytes match instructions, physical calls/data and exception metadata; reset/update remain unmatched."

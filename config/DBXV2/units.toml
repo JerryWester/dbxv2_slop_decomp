@@ -8836,6 +8836,11 @@ complete = false
 functions = ["0x14055cb10", "0x14055cc00", "0x14055cc70", "0x14055cc90", "0x14055ccc0"]
 
 [[unit]]
+name = "Game/Menu/LicenseList"
+complete = true
+functions = ["0x14055dd70", "0x14055de50", "0x14055dea0", "0x14055df30", "0x14055dfd0"]
+
+[[unit]]
 name = "Game/Menu/LimitedLoginBonusUI"
 complete = false
 functions = ["0x14055f8c0", "0x14055fac0", "0x14055fcd0", "0x1405600c0", "0x140560d40"]

@@ -25431,13 +25431,13 @@
 0x14055d050 0x10d XG::Game::Menu::LevelUpDialog::vf00 kind=func  # guess
 0x14055d160 0x4e XG::Game::Menu::LevelUpDialog::vf04 kind=func  # guess
 0x14055d1c0 0xbac XG::Game::Menu::LevelUpDialog::vf03 kind=func  # guess
-0x14055dd70 0xc9 XG::Game::Menu::LicenseList::LicenseList_ctor_or_dtor_1 kind=func  # guess
+0x14055dd70 0xc9 ??0LicenseList@Menu@Game@XG@@QEAA@XZ kind=func
 0x14055de50 0x46 ??_G?$Single@VLicenseList@Menu@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14055dea0 0x87 ??_GLicenseList@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14055df30 0x23 sub_14055df30 kind=func
+0x14055df30 0x23 ?StateShow@LicenseList@Menu@Game@XG@@AEAAXXZ kind=func
 0x14055df53 0x73 frag_14055df53 kind=frag
 0x14055dfc6 0x6 frag_14055dfc6 kind=frag
-0x14055dfd0 0xcf sub_14055dfd0 kind=func
+0x14055dfd0 0xcf ?StateOpen@LicenseList@Menu@Game@XG@@AEAAXXZ kind=func
 0x14055e0a0 0x1b6 sub_14055e0a0 kind=func
 0x14055e260 0x89 sub_14055e260 kind=func
 0x14055e2f0 0xdc sub_14055e2f0 kind=func
