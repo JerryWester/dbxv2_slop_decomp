@@ -5,6 +5,12 @@
 #include "Game/Vfx/Manager.h"
 #include <string.h>
 
+// The game calls these two and expands the copy in GetName.
+namespace std {
+extern template basic_string<char>& basic_string<char>::assign(const char*, size_t);  // 0x140041b20
+extern template void basic_string<char>::_Tidy_deallocate();                           // 0x140041a50
+}
+
 unsigned int sub_1402b9970();  // installed content level
 int sub_1403f7800();           // asks for the level too
 

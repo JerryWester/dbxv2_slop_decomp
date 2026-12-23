@@ -1,6 +1,6 @@
 #pragma once
 #include "render_pass_x64/XG/SingletonObj.h"
-#include <string>
+#include <stdexcept>  // std::string without <string>, see docs/matching_idioms.md
 
 namespace XG { namespace Game {
 namespace Vfx { class IVfxOwner; }
