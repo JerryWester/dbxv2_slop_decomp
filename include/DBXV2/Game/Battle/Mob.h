@@ -572,9 +572,13 @@ struct MobSub6430 {
     ~MobSub6430();  // sub_140274930
     unsigned char m_pad000[0x1c];
     int m_hasHitPos01c;         // +0x1c (Mob +0x644c)
-    unsigned char m_pad020[0x20];
+    int m_hasBeam020;           // +0x20 (Mob +0x6450), set with the next two by a long volume of a shot
+    unsigned char m_pad024[0x1c];
     MobVec4 m_hitPos040;        // +0x40 (Mob +0x6470), where the fighter was hit (GUESS: name)
-    unsigned char m_pad050[0x80];
+    MobVec4 m_beamPos050;       // +0x50 (Mob +0x6480), end of the beam (GUESS: name)
+    unsigned char m_pad060[0x54];
+    float m_beamRadius0b4;      // +0xb4 (Mob +0x64e4) (GUESS: name)
+    unsigned char m_pad0b8[0x18];
     int m_checked0d0;           // +0xd0 (Mob +0x6500), the next one is up to date
     int m_altCancel0d4;         // +0xd4 (Mob +0x6504)
     unsigned int m_layer_mask;  // +0xd8 (Mob +0x6508), last mask applied by Mob::vf45

@@ -84,6 +84,27 @@ struct BsaSpecialItem {
     std::uint8_t m_unk00[0x58];
 };
 
+// What the items with a volume have in common, 0x14025b230.
+struct BsaVolumeItem {
+    std::int16_t m_shape00;       // 0x00 (0 sphere, 1 capsule, 2 box)
+    std::int16_t m_unk02;
+    std::uint32_t m_flags04;      // 0x04 (1: the capsule reaches from the start of the shot, 4: does not turn with it)
+    float m_offset08[3];
+    float m_radius14;             // 0x14 (of a box: half of its width)
+    union {
+        struct {
+            float m_height18;
+            float m_depth1c;
+            float m_angles20[3];
+        } m_box;
+        struct {
+            float m_from18[3];
+            float m_to24[3];
+        } m_capsule;
+    };
+};
+static_assert(sizeof(BsaVolumeItem) == 0x30, "BsaVolumeItem size");
+
 // Changes the strength of the shot, 0x140257400.
 struct BsaHpItem {
     float m_value00;
@@ -370,8 +391,8 @@ public:
     int sub_140258960();             // whether the entry is over (GUESS)
     int sub_14025b7d0(int types);    // runs the items of some types; whether the entry began again (GUESS)
     int sub_14025ba00(float step);   // moves the shot; 0 ends the entry (GUESS)
-    void sub_14025bb50(float step);
-    void sub_14025c7e0();
+    void sub_14025bb50(float step);  // speed and direction for a frame, then the step
+    void sub_14025c7e0();            // the shot moves with its fighter
 
     typedef std::unordered_map<Vfx::IVfxOwner*, float> EffectTimes;  // seconds left
     typedef std::unordered_map<const BsaEffectItem*, EffectTimes> Effects;
@@ -403,8 +424,8 @@ public:
     Actor* m_actorBackPtrF0;                  // 0x0f0 (+0x1c0 in Actor)
     ShotVfxOwner m_ownerF8;                   // 0x0f8 (+0x1c8 in Actor)
     int m_state108;                           // 0x108, state of the fighter at the start
-    int m_unk10c;                             // 0x10c
-    int m_unk110;                             // 0x110
+    float m_startRate10c;                     // 0x10c, moves the start of the shot closer to its end once (GUESS)
+    float m_radius110;                        // 0x110, of the last volume
     float m_damageRate114;                    // 0x114
     int m_skillSlot118;                       // 0x118, -1 for none
     float m_range11c;                         // 0x11c
@@ -424,7 +445,7 @@ public:
     HitIds m_hits248;     // 0x248, cleared by StartEntry only
     std::int16_t m_unk288;                    // 0x288, Mob +0x6674
     std::int16_t m_nextEntry28a;              // 0x28a, -1 for none
-    int m_unk28c;                             // 0x28c
+    int m_turnAtOnce28c;                      // 0x28c, the next turn to the fighter is a full one
     signed char m_node290;                    // 0x290
     int m_fromNet294;                         // 0x294, the values came from another machine
     std::int16_t m_netFlags298;               // 0x298
