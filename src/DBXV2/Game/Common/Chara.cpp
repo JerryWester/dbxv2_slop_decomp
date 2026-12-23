@@ -21,7 +21,9 @@
 #include "Game/Common/SceneDynToonLightManager.h"
 #include "Eva/EmMaterialContainer.h"
 #include "Eva/Model.h"
+#include "XG/MapBodyInfo.h"
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
 #include <cstring>
 
@@ -196,7 +198,8 @@ Chara::Chara(CharaUnk30* owner, const XG::Eva::EmMatrix& world, int attach, int 
                             CharaWorld778* chara_world = m_world778;
                             CharaAttachCommand command(
                                 chara_world, index,
-                                new (nullptr, -1, nullptr) HavokCommandCallbackFunctor<Chara>(this, &Chara::FuncHavok8A40),
+                                new (nullptr, -1, nullptr) HavokCommandCallbackFunctor<Chara>(
+                                    this, reinterpret_cast<HavokCommandCallbackFunctor<Chara>::Callback>(&Chara::OnCreateAttachBody)),
                                 item);
                             CharaTaggedCommand* slot = static_cast<CharaTaggedCommand*>(chara_world->AllocCommand(9));
                             if (slot != nullptr) {
@@ -1243,7 +1246,8 @@ void Chara::vf147(const char* node_name, const CharaDataAttach* data, int index)
     }
     CharaWorld778* chara_world = m_world778;
     CharaAttachCommand command(chara_world, index,
-                               new (nullptr, -1, nullptr) HavokCommandCallbackFunctor<Chara>(this, &Chara::FuncHavok8A40),
+                               new (nullptr, -1, nullptr) HavokCommandCallbackFunctor<Chara>(
+                                    this, reinterpret_cast<HavokCommandCallbackFunctor<Chara>::Callback>(&Chara::OnCreateAttachBody)),
                                data);
     CharaTaggedCommand* slot = static_cast<CharaTaggedCommand*>(chara_world->AllocCommand(9));
     if (slot != nullptr) {
@@ -3318,6 +3322,7 @@ namespace Game {
 
 namespace Battle {
 Eva::EmMatrix* PostMultiplyMatrix(Eva::EmMatrix* matrix, const Eva::EmMatrix* by);  // 0x1400c07d0
+void NormalizeVector(Eva::EmVector* v);  // 0x140077b10
 }  // namespace Battle
 
 namespace Common {
@@ -4541,6 +4546,179 @@ void Chara::RegisterModels() {
     }
 }
 
+// The product of vf146 with the rows of the right matrix read first, as in
+// CharaAttachPhysics.
+static __forceinline XG::Eva::EmMatrix MultiplyRows(const XG::Eva::EmMatrix& a, const XG::Eva::EmMatrix& b) {
+    XG::Eva::EmMatrix out = a;
+    const __m128 r0 = b.r[0];
+    const __m128 r1 = b.r[1];
+    const __m128 r2 = b.r[2];
+    const __m128 r3 = b.r[3];
+    for (int i = 0; i < 4; ++i) {
+        const __m128 w = _mm_mul_ps(r3, _mm_set1_ps(out.m[i][3]));
+        const __m128 z = _mm_mul_ps(r2, _mm_set1_ps(out.m[i][2]));
+        const __m128 y = _mm_mul_ps(r1, _mm_set1_ps(out.m[i][1]));
+        const __m128 x = _mm_mul_ps(r0, _mm_set1_ps(out.m[i][0]));
+        out.r[i] = _mm_add_ps(_mm_add_ps(x, y), _mm_add_ps(z, w));
+    }
+    return out;
+}
+static inline XG::Eva::EmQuat Divided(const XG::Eva::EmQuat& q, float divisor) {
+    XG::Eva::EmQuat out;
+    out.v = _mm_div_ps(q.v, _mm_set1_ps(divisor));
+    return out;
+}
+
+// 0x140288a40 Makes the body of an attachment in the physics world, between two
+// steps of it. One that the node already has for the same attachment goes.
+void Chara::OnCreateAttachBody(CharaWorld778* chara_world, int index, const CharaDataAttach* data) {
+    if (chara_world != m_world778 || chara_world == nullptr || data == nullptr) {
+        return;
+    }
+    const char* name = data->GetName();
+    if (name == nullptr) {
+        return;
+    }
+    const int node = m_skeleton->FindNodeIndex(name);
+    if (node < 0) {
+        return;
+    }
+    MapPhysicsWorld* physics = reinterpret_cast<MapPhysicsWorld*>(chara_world);
+    for (std::list<CharaListEntry570>::iterator it = m_list570.begin(); it != m_list570.end(); ++it) {
+        if (it->node == node && it->index == index) {
+            if (it->id.IsValid()) {
+                sub_140307ef0(physics, reinterpret_cast<const MapBodyId&>(it->id));
+                sub_140303920(physics, reinterpret_cast<const MapBodyId&>(it->id));
+            }
+            m_list570.erase(it);
+            break;
+        }
+    }
+
+    // Turned about x first, then about y, then about z.
+    __m128 axis_x = XG::Eva::EmMathConst::mIdentity.r[0];
+    __m128 axis_y = XG::Eva::EmMathConst::mIdentity.r[1];
+    __m128 axis_z = XG::Eva::EmMathConst::mIdentity.r[2];
+    const float sx = sinf(data->rotation[0]);
+    const float cx = cosf(data->rotation[0]);
+    const float sy = sinf(data->rotation[1]);
+    const float cy = cosf(data->rotation[1]);
+    const float sz = sinf(data->rotation[2]);
+    const float cz = cosf(data->rotation[2]);
+    const float turn_xx = cz * cy;
+    const float turn_xy = sz * cy;
+    const float turn_xz = -sy;
+    const float turn_yx = sy * sx * cz - sz * cx;
+    const float turn_yy = sy * sx * sz + cz * cx;
+    const float turn_yz = cy * sx;
+    const float turn_zx = sy * cx * cz + sz * sx;
+    const float turn_zy = sz * sy * cx - cz * sx;
+    const float turn_zz = cy * cx;
+    const XG::Eva::EmVector offset(data->offset[0], data->offset[1], data->offset[2], 1.0f);
+    XG::Eva::EmMatrix local;
+    local.r[3] = offset.v;
+
+    // Where the node is in the world, without its scale.
+    __m128 position, rotation;
+    {
+        XG::Eva::EmMatrix world = XG::Eva::EmMathConst::mIdentity;
+        vf74(world);
+        const XG::Eva::EmMatrix& node_matrix = m_skeleton->GetNodeGlobalMatrix(node);
+        XG::Eva::EmMatrix matrix;
+        axis_x.m128_f32[0] = turn_xx;
+        axis_x.m128_f32[1] = turn_xy;
+        axis_x.m128_f32[2] = turn_xz;
+        local.r[0] = axis_x;
+        matrix.r[0] = axis_x;
+        axis_y.m128_f32[0] = turn_yx;
+        axis_y.m128_f32[1] = turn_yy;
+        axis_y.m128_f32[2] = turn_yz;
+        local.r[1] = axis_y;
+        matrix.r[1] = axis_y;
+        axis_z.m128_f32[0] = turn_zx;
+        axis_z.m128_f32[1] = turn_zy;
+        axis_z.m128_f32[2] = turn_zz;
+        local.r[2] = axis_z;
+        matrix.r[2] = axis_z;
+        matrix.r[3] = offset.v;
+        matrix = MultiplyRows(*Battle::PostMultiplyMatrix(&matrix, &node_matrix), world);
+        Battle::NormalizeVector(&matrix.Row(0));
+        Battle::NormalizeVector(&matrix.Row(1));
+        Battle::NormalizeVector(&matrix.Row(2));
+        XG::Eva::EmQuat q;
+        Battle::SetRotationFromBasis(reinterpret_cast<XG::Eva::EmVector*>(&q), &matrix);
+        const float square = q.y * q.y + q.x * q.x + q.z * q.z + q.w * q.w;
+        if (square == 0.0f) {
+            q.v = XG::Eva::EmMathConst::qIdentity.v;
+        } else {
+            q = Divided(q, sqrtf(square));
+        }
+        position = _mm_setr_ps(matrix.m[3][0], matrix.m[3][1], matrix.m[3][2], 0.0f);
+        rotation = _mm_setr_ps(q.x, q.y, q.z, q.w);
+    }
+
+    MapBodyInfo info;
+    {
+        // Where the body is on the node; replaced below.
+        XG::Eva::EmQuat turn;
+        Battle::SetRotationFromBasis(reinterpret_cast<XG::Eva::EmVector*>(&turn), &local);
+        info.m_rotation.v = _mm_setr_ps(turn.x, turn.y, turn.z, turn.w);
+        info.m_position.v = _mm_setr_ps(offset.x, offset.y, offset.z, 0.0f);
+    }
+
+    const XG::Eva::EmVector& scale = m_skeleton->GetNodeGlobalTransform(node).scale;
+    const float scale_y = scale.y;
+    const float scale_x = scale.x;
+    const float scale_z = scale.z;
+    const float average = (scale_y + scale_x + scale_z) * (1.0f / 3.0f);
+    switch (data->shape) {
+        case CharaDataAttach::SHAPE_BOX: {
+            const XG::Eva::EmVector half_edges(data->size[0] * 0.5f * scale_x, data->size[1] * 0.5f * scale_y,
+                                               data->size[2] * 0.5f * scale_z, 0.0f);
+            info.m_shape = sub_140ca06d0(half_edges, 0.01f, MapShapeConfig());
+            break;
+        }
+        case CharaDataAttach::SHAPE_SPHERE: {
+            const XG::Eva::EmVector center(0.0f, 0.0f, 0.0f, 0.0f);
+            const float radius = average * data->size[0];
+            MapSphereShape* sphere = new MapSphereShape(center, radius);
+            sphere->m_size = sizeof(MapSphereShape);
+            info.m_shape = sphere;
+            break;
+        }
+        case CharaDataAttach::SHAPE_CYLINDER: {
+            const float radius = average * data->size[0];
+            const XG::Eva::EmVector half_edges(radius, data->size[1] * 0.5f * average, radius, 0.0f);
+            info.m_shape = sub_140ca0b10(half_edges, 8, 0.01f, MapShapeConfig());
+            break;
+        }
+        case CharaDataAttach::SHAPE_CAPSULE: {
+            const XG::Eva::EmVector top(0.0f, data->size[1] * 0.5f * average, 0.0f, 0.0f);
+            const XG::Eva::EmVector bottom(0.0f, data->size[1] * -0.5f * average, 0.0f, 0.0f);
+            const float radius = average * data->size[0];
+            const int size = sub_140c899e0(8, 6, 0x18, 0x80);
+            MapCapsuleShape* capsule = new (size) MapCapsuleShape(bottom, top, radius);
+            capsule->m_size = static_cast<unsigned short>(size);
+            info.m_shape = capsule;
+            break;
+        }
+    }
+    info.m_position.v = position;
+    info.m_rotation.v = rotation;
+    info.m_motion_type = 1;
+    info.m_unknown16 = 5;
+    info.m_mass = FLT_MAX;
+    info.m_unknown10 = data->unk00;
+    info.m_material = static_cast<MapNamedMaterials*>(physics)->GetMaterial("CommonChara").value;
+    const MapBodyId id = physics->AddBody(info, 0, 0);
+    if (id.IsValid()) {
+        sub_140c80c50(physics, &id, 1, 1, 0);
+        const __m128 rows[4] = {axis_x, axis_y, axis_z, offset.v};
+        m_list570.push_back(CharaListEntry570(node, reinterpret_cast<const CharaBodyId&>(id), rows, index, data->unk00));
+    }
+    sub_140ab7e60(info.m_shape);
+}
+
 // 0x140289400 Creates the parts attached to a body part.
 void Chara::CreateParts(int index) {
     if (static_cast<unsigned int>(index) > 9) {
@@ -4643,28 +4821,13 @@ static __forceinline void HideMaterials(XG::Eva::EmMaterialContainer* materials,
         }
         if (name.find("from_") == std::string::npos) {
             material->GetContextParameter()->SetHidden(covered);
-            continue;
-        }
-        for (int part = 5; part < 10; ++part) {
-            if (bodies[part] != nullptr && name.find(part_names[part - 5]) != std::string::npos) {
-                material->GetContextParameter()->SetHidden(covered_by[part]);
-                break;
+        } else {
+            for (int part = 5; part <= 9; ++part) {
+                if (bodies[part] != nullptr && name.find(part_names[part - 5]) != std::string::npos) {
+                    material->GetContextParameter()->SetHidden(covered_by[part]);
+                    break;
+                }
             }
-        }
-    }
-}
-
-// Hides the hair of a model.
-static __forceinline void HideHair(XG::Eva::EmMaterialContainer* materials) {
-    int count = materials->GetSize();
-    for (int i = 0; i < count; ++i) {
-        XG::Eva::EmMaterial* material = materials->GetMaterial(i);
-        if (material == nullptr) {
-            continue;
-        }
-        std::string name = material->GetMaterialName();
-        if (name.find("HAIR") != std::string::npos) {
-            material->GetContextParameter()->SetHidden(1);
         }
     }
 }
@@ -4695,8 +4858,8 @@ void Chara::UpdateHiddenMaterials() {
                 CharaPolyObj* part = m_arr3c0[j];
                 if (part != nullptr && part->m_unk12c != 0 && (GetCoverMask(part) & (1 << i)) &&
                     !IsCompatiblePart(i, j / 3, -1)) {
-                    covered = 1;
                     covered_by[j / 3] = 1;
+                    covered = 1;
                     break;
                 }
             }
@@ -4706,9 +4869,9 @@ void Chara::UpdateHiddenMaterials() {
                 CharaPolyObj* part = m_arr3c0[30 + j];
                 if (part != nullptr && part->m_unk12c != 0 && (GetCoverMask(part) & (1 << i))) {
                     int group = m_group_id4d0[j];
-                    if (static_cast<unsigned int>(group) <= 9 && !IsCompatiblePart(i, group, part->GetNode())) {
-                        covered = 1;
+                    if (group >= 0 && group < 10 && !IsCompatiblePart(i, group, part->GetNode())) {
                         covered_by[group] = 1;
+                        covered = 1;
                         break;
                     }
                 }
@@ -4759,10 +4922,14 @@ void Chara::UpdateHiddenMaterials() {
         return;
     }
     const CharaDataFile* data = m_unk30->m_data;
-    if (data == nullptr || m_arr370[5] == nullptr) {
+    if (data == nullptr) {
         return;
     }
-    unsigned int set_index = m_arr370[5]->m_part_set218;
+    CharaSub370* head = m_arr370[5];
+    if (head == nullptr) {
+        return;
+    }
+    unsigned int set_index = head->m_part_set218;
     const CharaDataPartSet* set = data->GetPartSet(set_index);
     if (set == nullptr) {
         return;
@@ -4773,7 +4940,7 @@ void Chara::UpdateHiddenMaterials() {
         if (flags == nullptr || !(flags->flags & 0x80)) {
             return;
         }
-        const XG::Eva::Model* model = m_arr370[5]->GetModel();
+        const XG::Eva::Model* model = head->GetModel();
         if (model == nullptr || model->GetId() == static_cast<int>(set_index)) {
             return;
         }
@@ -4788,8 +4955,20 @@ void Chara::UpdateHiddenMaterials() {
             continue;
         }
         XG::Eva::EmMaterialContainer* materials = model->GetMaterial();
-        if (materials != nullptr) {
-            HideHair(materials);
+        if (materials == nullptr) {
+            continue;
+        }
+        int count = materials->GetSize();
+        for (int j = 0; j < count; ++j) {
+            XG::Eva::EmMaterial* material = materials->GetMaterial(j);
+            if (material == nullptr) {
+                continue;
+            }
+            std::string name = material->GetMaterialName();
+            if (name.find("HAIR") != std::string::npos) {
+                material->GetContextParameter()->SetHidden(1);
+                continue;
+            }
         }
     }
     CharaSub370* body = m_arr370[5];
@@ -4801,8 +4980,19 @@ void Chara::UpdateHiddenMaterials() {
         return;
     }
     XG::Eva::EmMaterialContainer* materials = model->GetMaterial();
-    if (materials != nullptr) {
-        HideHair(materials);
+    if (materials == nullptr) {
+        return;
+    }
+    int count = materials->GetSize();
+    for (int j = 0; j < count; ++j) {
+        XG::Eva::EmMaterial* material = materials->GetMaterial(j);
+        if (material == nullptr) {
+            continue;
+        }
+        std::string name = material->GetMaterialName();
+        if (name.find("HAIR") != std::string::npos) {
+            material->GetContextParameter()->SetHidden(1);
+        }
     }
 }
 

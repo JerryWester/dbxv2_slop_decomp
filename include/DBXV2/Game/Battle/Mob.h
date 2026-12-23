@@ -1657,6 +1657,8 @@ private:
     friend struct MobWaterSplash;
     friend struct MobWaterSurface;
     friend class BattleAI;
+    friend class AIBehaviorFootwork;
+    friend class AIBehaviorGrateApe;
     int IsNtgInline() const;
 
     class Command* GetCommand() const { return reinterpret_cast<class Command*>(m_state4e8); }

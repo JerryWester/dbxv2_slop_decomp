@@ -11,7 +11,7 @@ class AIBehaviorSpecial : public IAiBehavior {
 public:
     AIBehaviorSpecial()
         : m_unk08(nullptr), m_unk10(nullptr), m_unk20(Eva::EmMathConst::vZero), m_unk30(nullptr), m_unk38(nullptr) {}
-    virtual int Update() override;       // 0x14008d830
+    virtual int Update(Fix16 seconds, BattleAIMemory& memory) override;  // 0x14008d830
     virtual int GetId() const override { return 7; }  // 0x140087050
 
 private:

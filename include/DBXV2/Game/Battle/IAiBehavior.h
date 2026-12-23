@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Battle/BattleAIMemory.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -11,7 +12,7 @@ class IAiBehavior {
 public:
     IAiBehavior() {}
     virtual ~IAiBehavior() {}  // deleting 0x140086dc0, shared by all classes
-    virtual int Update() = 0;  // the arguments are not known yet
+    virtual int Update(Fix16 seconds, BattleAIMemory& memory) = 0;
     virtual int GetId() const = 0;
 };
 
