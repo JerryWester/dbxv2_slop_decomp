@@ -1,6 +1,7 @@
 #include <windows.h>
 
 #include "XG/DateTime.h"
+#include "XG/TimeImpl.h"
 
 namespace XG {
 
@@ -28,8 +29,6 @@ void GetWorkDay(DateTime& out, unsigned __int64 seconds) {
     out.millisecond = 0;
 }
 
-// The target has ConvertTickTime and AbsDiffTime (XG/Time.cpp) inlined here by
-// link-time code generation; a plain compile emits the calls.
 int CountDay(const DateTime& a, const DateTime& b) {
     DateTime first = a;
     DateTime second = b;
