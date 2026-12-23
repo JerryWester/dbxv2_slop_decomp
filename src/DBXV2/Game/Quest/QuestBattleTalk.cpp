@@ -47,7 +47,6 @@ public:
 };
 
 extern "C" RenderOverlayMgr* sub_140790710();
-extern "C" void sub_1407be9a0(BattleTalkPanel* panel, Eva::EmDrawContext* ctx);
 
 // GUESS: names; implementations external.
 extern void* g_141568168;                    // job manager
@@ -205,7 +204,7 @@ __declspec(noinline) QuestBattleTalk::~QuestBattleTalk() {
 void QuestBattleTalk::vf11(Eva::EmDrawContext* ctx) {
     Menu::OggyBase::vf11(ctx);
     sub_140790710()->BeginOverlay(ctx->GetGeDevice());
-    sub_1407be9a0(m_panel, ctx);
+    m_panel->Draw(ctx);
     sub_140790710()->EndOverlay(ctx->GetGeDevice());
 }
 
@@ -232,7 +231,7 @@ inline void QuestBattleTalk::vf03() {
     m_vec248.clear();
     m_vec260.clear();
     m_vec278.clear();
-    m_panel = XG_NEW BattleTalkPanel();
+    m_panel = XG_NEW QuestMsgWin();
     m_panel->Reset();
     sub_1402c75d0(2);
     // The draw callback is the virtual vf02 (through a vcall thunk); Functor's

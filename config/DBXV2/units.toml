@@ -2357,6 +2357,16 @@ functions = ["0x1407bf710", "0x1407bf7f0", "0x1407bf8a0", "0x1407bf8f0", "0x1407
 complete = true
 
 [[unit]]
+name = "Game/Quest/QuestMsgWin"
+complete = false
+inline_level = 2
+functions = [
+  "0x1407be8b0", "0x1407be930", "0x1407be9a0", "0x1407bea40",
+  "0x1407bea90", "0x1407beaa0", "0x1407beac0", "0x1407bed50",
+  "0x1407bed60", "0x1407bf520",
+]
+
+[[unit]]
 name = "Game/Quest/QuestNpcCharaAnimObject"
 functions = ["0x1407bfff0", "0x1407c0020", "0x1407c0070", "0x1407c0080"]
 

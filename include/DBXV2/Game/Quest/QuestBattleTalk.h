@@ -1,5 +1,6 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
+#include "Game/Quest/QuestMsgWin.h"
 #include "Job/Helper.h"
 #include <cstddef>
 #include "XG/Monitor.h"
@@ -17,37 +18,10 @@ namespace Message {
 struct MsgData;
 }
 }  // namespace Common
-namespace Menu {
-class Talk;
-}
 
 namespace Quest {
 
 class QuestTalkFile;
-
-// GUESS: names. The 0x50-byte talk panel (ctor sub_1407be8b0); all methods
-// are external and their meanings unrecovered.
-class BattleTalkPanel {
-public:
-    BattleTalkPanel();
-    virtual ~BattleTalkPanel();
-    void Reset();          // 0x14001f580 (empty; folded with ICharaState::vf04)
-    int IsReady();         // 0x14001fa10 (folded)
-    void Update();         // 0x1407bf520
-    int IsFinished();      // 0x1407bea90
-    void Advance();        // 0x1407beaa0
-    int GetResult();       // 0x140046ee0 (folded with ao::CSysMsg::GetResult)
-    void Close();          // 0x1407bea40
-    void SetChoiceText(int index, const void* text);  // 0x1407bed50
-    void sub_1407bed40();
-    void SetVisible(int visible);  // 0x1401f2630 (folded)
-    void Open(const Common::Message::MsgData* messages, int line, int choices, int state,
-              int speaker, int costume, int image, const wchar_t* name, int cast);  // 0x1407bed60
-    Menu::Talk* GetTalk() const { return m_talk08; }
-private:
-    Menu::Talk* m_talk08;
-    unsigned char m_opaque10[0x40];
-};
 
 class QuestBattleTalk : public Menu::OggyBaseSe {
 public:
@@ -107,7 +81,7 @@ private:
     int m_state204;                       // 0x204 current talk state, -1 idle
     int m_state208;                       // 0x208 previous state
     unsigned char m_pad20c[0x04];
-    BattleTalkPanel* m_panel;             // 0x210 owned
+    QuestMsgWin* m_panel;                 // 0x210 owned
     unsigned int m_flags218;
     int m_choiceStep21c;                  // 0 shown, 1 answer shown, 2 without an answer
     int m_hasVoice220;
