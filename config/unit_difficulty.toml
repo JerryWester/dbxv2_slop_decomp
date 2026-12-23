@@ -6380,6 +6380,22 @@ discoveries = ["Stock prospective rank113 initially found only generated70B G; C
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/MenuPad"
+band = 1
+reason = "#1983: 18 functions of at most 53 bytes that combine two or three calls."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1983: free functions between 0x1406195a0 and 0x140619b1e. Not part and not read: 0x140619600, 0x140619700 and 0x1406198b0 (save data or its clients), 0x1406197b0 (account service), 0x140619a40 (owner not clear)."
+scope_functions = ["0x1406195a0", "0x1406195d0", "0x140619690", "0x1406196d0", "0x140619750", "0x140619780", "0x1406197d0", "0x140619800", "0x140619840", "0x140619880", "0x140619960", "0x140619990", "0x1406199d0", "0x140619a00", "0x140619a50", "0x140619a90", "0x140619ac0", "0x140619af0"]
+class_recovery = "partial"
+recovery_notes = "#1983: no class and no RTTI; the names of the unit and of all functions are guesses from the pad functions they call. The functions of the block 0x1402ed9e0-0x1402edd90 are declared by address."
+behavior = "Each function tells whether a command of the menus was given: it asks the pad, then the keyboard by a DirectInput key code (escape, return, space, backspace, delete, page down, end, X, the arrows), and for the directions and decide or cancel one more function."
+elapsed_hours = 0.05
+iterations = 1
+discoveries = ["#1983: the callers (DArt menus, TalkWin, PopupRule, ItemList, DuelDialog and others) still declare these functions by address; Game/Menu/MenuPad.h can replace those declarations when the units are claimed next."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Network/CNetworkIfReward"
 band = 3
 reason = "#1204 / C-0075 / C-0087 / C-0088: actual class factory and destruction, two opaque owned storage members, private listener inheritance and exception cleanup; expanded lifetime ownership raises initial generated band2 to3."
