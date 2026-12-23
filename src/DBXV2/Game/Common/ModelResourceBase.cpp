@@ -8,10 +8,22 @@
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
 
+namespace std {
+extern template basic_string<char>& basic_string<char>::assign(const char*);  // 0x1400bcc50
+}
+
 namespace XG {
 namespace Game {
 namespace Common {
 void InvertMatrix(Eva::EmMatrix* out, const Eva::EmMatrix* matrix);  // 0x140096320
+void sub_140032a20(char* out, const char* format, ...);  // 0x140032a20 sprintf
+const char* sub_14028ff40(int chara);                    // 0x14028ff40 the code of a character
+
+// GUESS: names.
+static const char* s_lod_suffixes[4] = {"", "_LOD01", "_LOD02", "_LOD03"};
+// Toon flags (see SetDefaultToonFlags) of each level of detail.
+static const int s_toon_of_lod[4] = {3, 3, 3, 3};         // quality bit 0x100
+static const int s_less_toon_of_lod[4] = {0, 3, 3, 3};    // quality bit 0x200
 }  // namespace Common
 }  // namespace Game
 
@@ -288,6 +300,82 @@ void ModelResourceBase::SetupModel(Eva::Model* model, unsigned int material_file
             m_sequencer = Eva::CreateAnimationSequencer(static_cast<const Eva::EAN_HEADER*>(data));
         }
     }
+}
+
+// How a character is drawn: bit 0 of toon turns the simplified toon shading on,
+// bits 1 and 2 are two more options of the shader.
+void ModelResourceBase::SetDefaultToonFlags(int toon, int unk) {
+    m_toon_flags.bits.reset();
+    if (toon & 1) {
+        m_toon_flags.Set(0);
+        m_toon_flags.m_unk04 = unk;
+    }
+    if (toon & 2) m_toon_flags.Set(1);
+    if (toon & 4) m_toon_flags.Set(2);
+}
+
+// "data/chara/<name>/<file>"; every ".." in the file goes one folder up.
+int ModelResourceBase::BuildFilePath(std::string* path, const char* name, const char* file) {
+    if (file == nullptr) return 0;
+    path->assign("data/chara/");
+    path->append(name);
+    std::string rest(file);
+    for (std::size_t up = rest.find(".."); up != std::string::npos; up = rest.find("..")) {
+        const std::size_t folder = path->rfind("/");
+        if (folder != std::string::npos) path->erase(folder);
+        // GUESS: a slip of the game, meant is 3; the same for a leading "../".
+        rest.erase(up, up + 3);
+    }
+    path->append("/");
+    path->append(rest);
+    return 1;
+}
+
+// "data/chara/<name>/<name>_<number>_<character>", the number with three or
+// four digits.
+int ModelResourceBase::BuildNumberedFilePath(std::string* path, const char* name, int number, int chara) {
+    if (number < 0 || chara < 0) return 0;
+    const int ones = number % 10;
+    const int tens = number % 100 / 10;
+    const int hundreds = number % 1000 / 100;
+    char digits[8];
+    if (number < 1000) {
+        sub_140032a20(digits, "%d%d%d", hundreds, tens, ones);
+    } else {
+        sub_140032a20(digits, "%d%d%d%d", number % 10000 / 1000, hundreds, tens, ones);
+    }
+    path->assign("data/chara/");
+    path->append(name);
+    path->append("/");
+    path->append(name);
+    path->append("_");
+    path->append(digits);
+    path->append("_");
+    path->append(sub_14028ff40(chara));
+    return 1;
+}
+
+const char* GetLodSuffix(int lod) {
+    if (static_cast<unsigned int>(lod) <= 3) return s_lod_suffixes[lod];
+    return s_lod_suffixes[0];
+}
+
+int GetLodOfQuality(int quality) {
+    int lod = 0;
+    if (quality & 2) {
+        lod = 1;
+    } else if (quality & 4) {
+        lod = 2;
+    } else if (quality & 8) {
+        lod = 3;
+    }
+    return lod;
+}
+
+int GetToonOfQuality(int quality, int lod) {
+    if (quality & 0x100) return s_toon_of_lod[static_cast<unsigned int>(lod)];
+    if (quality & 0x200) return s_less_toon_of_lod[static_cast<unsigned int>(lod)];
+    return 0;
 }
 
 }  // namespace Common
