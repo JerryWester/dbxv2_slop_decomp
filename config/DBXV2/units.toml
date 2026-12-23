@@ -132,6 +132,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HudCutinSspEnemy"
+complete = true
+inline_level = 2
+functions = [
+  "0x1401c78c0", "0x1401c7a20", "0x1401c7a80", "0x1401c7ad0",
+  "0x1401c7b60", "0x1401c7b90", "0x1401c7ba0", "0x1401c7c00",
+  "0x1401c7c20", "0x1401c7c70", "0x1401c7cb0", "0x1401c7de0",
+  "0x1401c7e30", "0x1401c7eb0", "0x1401c7fa0", "0x1401c8040",
+  "0x1401c81c0", "0x1401c8220", "0x1401c82a0",
+]
+
+[[unit]]
 name = "Game/Battle/HudSub_11"
 complete = false
 inline_level = 2
