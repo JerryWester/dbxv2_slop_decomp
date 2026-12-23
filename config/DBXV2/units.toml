@@ -620,7 +620,12 @@ functions = [
 name = "Game/Demo/CutTexture"
 inline_level = 2
 functions = [
+  "0x1403879e0",
+  "0x140387af0",
+  "0x140387ba0",
   "0x140387c00",
+  "0x140387c80",
+  "0x140387ce0",
   "0x140387d40",
   "0x140387fa0",
   "0x140388160",
