@@ -144,8 +144,8 @@ void sub_140366110(Eva::EmVector* position, Eva::EmColor* color, float* scale,
         Eva::EMS_VALUE result;
         invoke<void, 53>(invoke<void*, 19>(node), &result, static_cast<void*>(nullptr));
         if (color) {
-            color->g = result.material.color.g;
             color->r = result.material.color.r;
+            color->g = result.material.color.g;
             color->b = result.material.color.b;
             color->a *= result.material.color.a;
         }
@@ -206,10 +206,6 @@ void sub_140365e20(Eva::EmVector* rectangle, const Sprite* sprite, int index, fl
     rectangle->z *= value.scale_x; rectangle->w *= value.scale_y;
     invoke<void, 2>(node);
 }
-template <int Lane>
-static inline float component(__m128 value) {
-    return _mm_cvtss_f32(_mm_shuffle_ps(value, value, Lane * 0x55));
-}
 Eva::EmVector* sub_140365900(Eva::EmVector* output, const Eva::EmVector* point,
                             const Eva::EmMatrix* right, const Eva::EmMatrix* left) {
     _mm_storeu_ps(&output->x, _mm_loadu_ps(&point->x));
@@ -217,18 +213,16 @@ Eva::EmVector* sub_140365900(Eva::EmVector* output, const Eva::EmVector* point,
     Eva::EmMatrix matrix = *left;
     const Eva::EmMatrix* combined = Battle::PostMultiplyMatrix(&matrix, right);
     // Row-vector transform followed by homogeneous division and viewport map.
-    __m128 pointValue = _mm_loadu_ps(&output->x);
-    __m128 rows[4];
-    for (int i = 0; i != 4; ++i) rows[i] = _mm_loadu_ps(&combined->m[i][0]);
-    float x = _mm_cvtss_f32(pointValue);
-    float y = _mm_cvtss_f32(_mm_shuffle_ps(pointValue, pointValue, 0x55));
-    float z = _mm_cvtss_f32(_mm_shuffle_ps(pointValue, pointValue, 0xaa));
-    float w = _mm_cvtss_f32(_mm_shuffle_ps(pointValue, pointValue, 0xff));
+    const __m128 p = _mm_loadu_ps(&output->x);
+    const __m128 r0 = _mm_loadu_ps(&combined->m[0][0]);
+    const __m128 r1 = _mm_loadu_ps(&combined->m[1][0]);
+    const __m128 r2 = _mm_loadu_ps(&combined->m[2][0]);
+    const __m128 r3 = _mm_loadu_ps(&combined->m[3][0]);
     Eva::EmVector transformed;
-    transformed.Set(x*component<0>(rows[0]) + y*component<0>(rows[1]) + z*component<0>(rows[2]) + w*component<0>(rows[3]),
-                    x*component<1>(rows[0]) + y*component<1>(rows[1]) + z*component<1>(rows[2]) + w*component<1>(rows[3]),
-                    x*component<2>(rows[0]) + y*component<2>(rows[1]) + z*component<2>(rows[2]) + w*component<2>(rows[3]),
-                    x*component<3>(rows[0]) + y*component<3>(rows[1]) + z*component<3>(rows[2]) + w*component<3>(rows[3]));
+    transformed.Set(r0.m128_f32[0] * p.m128_f32[0] + r1.m128_f32[0] * p.m128_f32[1] + r2.m128_f32[0] * p.m128_f32[2] + r3.m128_f32[0] * p.m128_f32[3],
+                    r0.m128_f32[1] * p.m128_f32[0] + r1.m128_f32[1] * p.m128_f32[1] + r2.m128_f32[1] * p.m128_f32[2] + r3.m128_f32[1] * p.m128_f32[3],
+                    r0.m128_f32[2] * p.m128_f32[0] + r1.m128_f32[2] * p.m128_f32[1] + r2.m128_f32[2] * p.m128_f32[2] + r3.m128_f32[2] * p.m128_f32[3],
+                    r0.m128_f32[3] * p.m128_f32[0] + r1.m128_f32[3] * p.m128_f32[1] + r2.m128_f32[3] * p.m128_f32[2] + r3.m128_f32[3] * p.m128_f32[3]);
     transformed.v = _mm_div_ps(transformed.v, _mm_shuffle_ps(transformed.v, transformed.v, 0xff));
     _mm_storeu_ps(&output->x, transformed.v);
     output->x = (output->x + 1.0f) * 0.5f;
