@@ -55,6 +55,10 @@ found with scratch files and holds at `/Ob1` and `/Ob2`, for `char` and
 - **Called with a count:** the same call outside a loop, and `operator=` or a
   constructor from a pointer anywhere. Both only expand down to
   `assign(pointer, count)`.
+- **Expanded without a loop:** a constructor from a literal with its length, when
+  the text does not fit into the object: `std::string path("data/msg/lobby_text_", 20);`
+  (`Menu/Logo::StateLoad`, #2032, and `AutoTalk::Load`, both exact). Without the
+  length it stays a call.
 - **Called with the pointer alone:** `text = source` in a file that declares
   `extern template basic_string<wchar_t>& basic_string<wchar_t>::assign(const wchar_t*);`
   in namespace `std`.

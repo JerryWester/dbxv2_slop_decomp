@@ -583,6 +583,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/Logo"
+complete = true
+inline_level = 2
+functions = [
+  "0x14057ee80", "0x14057ef70", "0x14057f010", "0x14057f060",
+  "0x14057f120", "0x14057f170", "0x14057f1f0", "0x14057f3e0",
+  "0x14057f470",
+]
+
+[[unit]]
 name = "Game/Menu/MenuPad"
 complete = true
 functions = [

@@ -6518,6 +6518,22 @@ scope_functions = ["0x1404912e0", "0x140491360", "0x1404914e0", "0x140491590", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/Logo"
+band = 2
+reason = "#2032 (continues the released #2030): logo sequence at the start of the game, the menu inside Event::Logo (#1623). 9/9 exact, 1967 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtables 0x1410bf9d0 (Logo) and 0x1410bf9b8 (Single<Logo>), callers in Event::Logo, and the four states that point to each other. 0x14057edc0 in front is called only by LoginSelectHud and does not belong here. Every member up to 0x80 is used by these functions."
+scope_functions = ["0x14057ee80", "0x14057ef70", "0x14057f010", "0x14057f060", "0x14057f120", "0x14057f170", "0x14057f1f0", "0x14057f3e0", "0x14057f470"]
+class_recovery = "partial"
+recovery_notes = "Names of methods and members are guesses. Advertise.h declares only what Logo calls; the bodies of Advertise were not read. What the object of 0x140778840 stands for is open: if its slot 2 returns a value other than 0, the notice is left out."
+behavior = "Loads the lobby texts of the language, runs the logos (Advertise), then shows the notice about automatic saving in a dialog. The key 0x1c or the decide button of a pad closes it at once; after one second the decide button of any pad does, after seven seconds it closes by itself. 300 ms later the sequence is finished."
+elapsed_hours = 0.08
+iterations = 8
+discoveries = ["elapsed_hours covers #2032 only; the source was first written in #2030.", "At inline_level 2 cl expands Finish() in StateClose and calls it in StateNotice as soon as both states use it. With a single use it is expanded there.", "A string constructor with a literal and its length, path(\"...\", 20), is expanded with the allocation as in AutoTalk::Load; the constructor with the literal alone stays a call.", "m_file48->GetData() and m_file48->GetSize() both written through the member give the extra copy of the pointer in retail; a local or a helper argument does not."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/MenuPad"
 band = 1
 reason = "#1983: 18 functions of at most 53 bytes that combine two or three calls."
