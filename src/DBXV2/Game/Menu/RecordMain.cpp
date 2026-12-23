@@ -915,10 +915,7 @@ void RecordMain::StateMaster() {
     case kInputNext:
         if (m_ttl_stats380) {
             SetState(&RecordMain::StateOpenTtlStats);
-            m_master368->sub_1405bfd40();
-            return;
-        }
-        if (m_is_own1f8) {
+        } else if (m_is_own1f8) {
             SetState(&RecordMain::StateOpenTop3);
         } else {
             SetState(&RecordMain::StateOpenTop);
@@ -1172,18 +1169,14 @@ void RecordMain::StateTop3() {
         if (m_is_own1f8) {
             if (m_ttl_stats380) {
                 SetState(&RecordMain::StateOpenTtlStats2);
-                m_top350->sub_1405c4840();
-                if (m_emblem370) UpdateButtonGuide();
-                return;
             } else {
                 SetState(&RecordMain::StateOpenMaster);
-                m_top350->sub_1405c4840();
-                if (m_emblem370) UpdateButtonGuide();
             }
+            m_top350->sub_1405c4840();
+            if (m_emblem370) UpdateButtonGuide();
             break;
-        } else {
-            SetState(&RecordMain::StateOpenTop2);
         }
+        SetState(&RecordMain::StateOpenTop2);
         break;
     case kInputEmblem:
         if (m_emblem370) SetState(&RecordMain::StateOpenEmblem);
