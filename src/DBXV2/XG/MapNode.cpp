@@ -3,6 +3,7 @@
 
 #include "Game/Battle/FpfMath.h"
 #include "XG/Heap.h"
+#include "XG/MapHelper.h"
 #include "XG/MapObject.h"
 #include "XG/MapWorld.h"
 #include "XG/Monitor.h"
@@ -57,7 +58,6 @@ int* sub_140329c90(void* signal, int* result, MapNode* node, MapContactSlot slot
 const void* sub_140d177a0(const void* manifold);
 const unsigned int* sub_140d17800(const void* arg);  // two shape keys
 
-MapNode* sub_14030f7f0(MapPhysicsWorld* physics, unsigned int body, unsigned int shape_key, int* index);
 int sub_140312040(const EmMatrix* a, const EmMatrix* b, float tolerance);  // equal
 void sub_140337450(MapObject* object, MapNode* node);
 void sub_14033e420(void* event, const void* data);
@@ -349,8 +349,8 @@ void MapNode::OnContact(const MapPhysicsInput& input, const MapContactEvent& eve
     }
     MapPhysicsWorld* physics = m_object->m_world->m_physics;
     int index = -1;
-    MapNode* node = sub_14030f7f0(physics, body, key, &index);
-    MapNode* other = sub_14030f7f0(physics, other_body, other_key, nullptr);
+    MapNode* node = FindBodyNode(physics, body, key, &index);
+    MapNode* other = FindBodyNode(physics, other_body, other_key, nullptr);
     if (m_contact_point_callback) {
         m_contact_point_callback->Invoke(node, other, const_cast<MapPhysicsInput*>(&input),
                                          const_cast<MapContactEvent*>(&event), index);
@@ -370,10 +370,10 @@ void MapNode::OnPhantom(const MapPhysicsInput& input, const MapPhantomEvent& eve
     unsigned int other_body = event.m_bodies[1 - input.m_body_index];
     int index = -1;
     MapNode* node = this;
-    MapNode* other = sub_14030f7f0(m_object->m_world->m_physics, other_body,
+    MapNode* other = FindBodyNode(m_object->m_world->m_physics, other_body,
                                    event.m_shape_keys[1 - input.m_body_index], nullptr);
     if (m_object->m_flags & 0x40) {
-        node = sub_14030f7f0(m_object->m_world->m_physics, event.m_bodies[input.m_body_index],
+        node = FindBodyNode(m_object->m_world->m_physics, event.m_bodies[input.m_body_index],
                              event.m_shape_keys[input.m_body_index], &index);
     }
     void* user = input.m_world->GetUserData(other_body);

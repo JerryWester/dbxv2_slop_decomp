@@ -10,6 +10,7 @@
 #include "XG/Heap.h"
 #include "XG/MapAction.h"
 #include "XG/MapConstraint.h"
+#include "XG/MapHelper.h"
 #include "XG/MapLight.h"
 #include "XG/MapObject.h"
 #include "XG/MapWorld.h"
@@ -29,7 +30,6 @@ using Eva::EmMatrix;
 using Eva::EmVector;
 
 MapObject* sub_14033a370(MapObjectList* list, int index, MapWorld* world);  // an object of a list
-void sub_14030fb20(const char* path, char** name, const char** world_name);  // splits "world/name"
 void sub_14031b570(MapObjectModel* model, MapObject* object);
 
 // The record behind an attachment, and the box it holds. Offsets are from the
@@ -182,7 +182,7 @@ int ForwardAction(MapWorld* world, const MapProperties* action, unsigned int eve
     const char* path = GetMapString(action, 0);
     char* name = nullptr;
     const char* world_name = nullptr;
-    sub_14030fb20(path, &name, &world_name);
+    SplitMapPath(path, &name, &world_name);
     if (world_name) {
         world = MapWorld::Find(world_name, 0);
         if (!world) {
@@ -225,7 +225,7 @@ int RedirectAction(MapWorld* world, const MapProperties* action, unsigned int ev
     const char* path = GetMapString(action, 0);
     char* name = nullptr;
     const char* world_name = nullptr;
-    sub_14030fb20(path, &name, &world_name);
+    SplitMapPath(path, &name, &world_name);
     if (world_name) {
         world = MapWorld::Find(world_name, 0);
         if (!world) {
@@ -372,7 +372,7 @@ int RemoveNodeAction(MapWorld* world, const MapProperties* action, unsigned int,
     const char* path = GetMapString(action, 0);
     char* name = nullptr;
     const char* world_name = nullptr;
-    sub_14030fb20(path, &name, &world_name);
+    SplitMapPath(path, &name, &world_name);
     if (world_name) {
         world = MapWorld::Find(world_name, 0);
         if (!world) {
@@ -409,7 +409,7 @@ int AddLightAction(MapWorld* world, const MapProperties* action, unsigned int, M
     const char* path = GetMapString(action, 1);
     char* object_name = nullptr;
     const char* world_name = nullptr;
-    sub_14030fb20(path, &object_name, &world_name);
+    SplitMapPath(path, &object_name, &world_name);
     if (world_name) {
         world = MapWorld::Find(world_name, 0);
         if (!world) {
@@ -512,7 +512,7 @@ int AddAttachmentAction(MapWorld* world, const MapProperties* action, unsigned i
         const char* path = GetMapString(action, 1);
         char* object_name = nullptr;
         const char* world_name = nullptr;
-        sub_14030fb20(path, &object_name, &world_name);
+        SplitMapPath(path, &object_name, &world_name);
         if (world_name) {
             world = MapWorld::Find(world_name, 0);
             if (!world) {

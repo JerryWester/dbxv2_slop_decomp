@@ -3622,7 +3622,7 @@ functions = [
 name = "XG/MapBreakOffModifier"
 complete = false
 functions = [
-  "0x140310420",
+  "0x1403103a0", "0x140310420",
 ]
 
 [[unit]]
@@ -3664,6 +3664,14 @@ functions = [
   "0x1403420a0", "0x1403429d0", "0x140343be0", "0x1403456e0",
   "0x140345740", "0x140345770", "0x1403460b0", "0x140346490",
   "0x140346c20", "0x14034a330",
+]
+
+[[unit]]
+name = "XG/MapHelper"
+complete = false
+functions = [
+  "0x14030f730", "0x14030f7f0", "0x14030f9c0", "0x14030fa20",
+  "0x14030fa50", "0x14030fb20",
 ]
 
 [[unit]]
