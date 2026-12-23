@@ -378,3 +378,10 @@ Each point names one unit as evidence:
 - **`if`/`else` with an assignment of one of two table addresses** loads the
   address of the `if` side first; the conditional operator loads them in the
   other order (`MobAction::GetActionTableId`, exact).
+- **A matrix row that is loaded after the stores before it**: read it with
+  `_mm_loadu_ps(matrix->m[3])`. A copy of the `__m128` member lets cl move the
+  load up, between the instructions of the previous vector
+  (`MapNode::MoveBodies`, exact). In the same function a quotient stored with
+  `_mm_store_ps` into a new `EmVector` that is returned gives `movdqa`; an
+  assignment to its `__m128` gives `movaps`. This is not a general rule for
+  matrix products: there `_mm_loadu_ps` lowered several partial functions.
