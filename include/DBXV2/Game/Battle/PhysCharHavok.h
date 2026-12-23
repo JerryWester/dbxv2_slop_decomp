@@ -111,20 +111,23 @@ __forceinline void Normalize(Eva::EmVector& v) {
 }
 
 inline Eva::EmVector Plus(Eva::EmVector a, Eva::EmVector b) {
-    a.v = _mm_add_ps(a.v, b.v);
-    return a;
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, _mm_add_ps(a.v, b.v));
+    return r;
 }
 inline Eva::EmVector Minus(Eva::EmVector a, const Eva::EmVector& b) {
-    a.v = _mm_sub_ps(a.v, b.v);
-    return a;
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, _mm_sub_ps(a.v, b.v));
+    return r;
 }
 inline Eva::EmVector Times(Eva::EmVector a, const Eva::EmVector& b) {
     a.v = _mm_mul_ps(a.v, b.v);
     return a;
 }
 inline Eva::EmVector Scale(Eva::EmVector a, float scale) {
-    a.v = _mm_mul_ps(a.v, _mm_set1_ps(scale));
-    return a;
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, _mm_mul_ps(a.v, _mm_set1_ps(scale)));
+    return r;
 }
 
 }  // namespace
