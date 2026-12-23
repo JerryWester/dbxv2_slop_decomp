@@ -578,6 +578,21 @@ discoveries = ["#1004: verified purecall through the original import thunk, all9
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/AIBehaviorCellMax"
+band = 3
+reason = "Claim #1945: 3 functions; the largest are Update (0x280) and Combo (0x24f)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1400882b0..0x1400887be: slot 1 of the vtable 0x140f67d90 and its two helpers; no guard hits within two levels. The constructor is only expanded, GetId is in Game/Battle/IAiBehavior."
+scope_functions = ["0x1400882b0", "0x140088530", "0x140088570"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI, member names from their use. Open: BattleAIMemory +0xd0 and the full layout of the action file entries."
+behavior = "Carries out the orders 107 to 117 of Cell Max. The first ten give one input, the stick to a side or back or a set of buttons. The last one is a row of two blows: it waits until the fighter is free, presses the first, reads from the entries of type 7 in the action when the next one may follow, waits that long and presses the chosen or a random button."
+elapsed_hours = 0.2
+discoveries = ["A shift kept in an int before the cast to short gives cwde; the cast of the whole expression gives movsx.", "A loop over items[i] keeps the counter; a pointer that is counted up lets cl count down."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/AIBehaviorCommonCombo"
 band = 4
 reason = "Claim #1938: 4 functions, the largest is vf03 (0x6b5)."

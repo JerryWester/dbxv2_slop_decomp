@@ -326,7 +326,8 @@ public:
     unsigned char m_pad0c8[0x04];
     int m_previousFrame0cc;   // +0x0cc (Mob +0x129c), 16.16 frame before the current one
     int m_value0d0;   // +0x0d0 (Mob +0x12a0)
-    unsigned char m_pad0d4[0x24];
+    unsigned char m_pad0d4[0x20];
+    int m_endFrame0f4;  // +0x0f4 (Mob +0x12c4), 16.16 end of the action
     float m_rate0f8;  // +0x0f8 (Mob +0x12c8), speed of the action
     unsigned char m_pad0fc[0x18];
     int m_value114;   // +0x114 (Mob +0x12e4), given to the state object when the ki runs out
@@ -1654,6 +1655,7 @@ private:
     friend struct MobWaterSplash;
     friend struct MobWaterSurface;
     friend class BattleAI;
+    friend class AIBehaviorCellMax;
     friend class AIBehaviorCommonCombo;
     friend class AIBehaviorFootwork;
     friend class AIBehaviorGrateApe;
