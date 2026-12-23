@@ -326,16 +326,22 @@ inline void SetRows(Transform* out, const EmMatrix& matrix) {
     out->m[2][0] = matrix.m[2][0];
     out->m[2][1] = matrix.m[2][1];
     out->m[2][2] = matrix.m[2][2];
-    out->v[3].v = _mm_setr_ps(matrix.m[3][0], matrix.m[3][1], matrix.m[3][2], 0.0f);
+    out->v[3] = ToPhysics(&matrix.Row(3));
+}
+// One step of Newton after the estimate.
+inline __m128 InverseRoot(__m128 value) {
+    const __m128 root = _mm_rsqrt_ps(value);
+    const __m128 half = _mm_mul_ps(g_141182680.v, root);
+    const __m128 one = _mm_mul_ps(_mm_mul_ps(value, root), root);
+    return _mm_mul_ps(half, _mm_sub_ps(g_141182670.v, one));
 }
 inline __m128 NormalizeRotation(__m128 q) {
-    __m128 sum = _mm_mul_ps(q, q);
-    sum = _mm_add_ps(_mm_shuffle_ps(sum, sum, 0x4e), sum);
-    sum = _mm_add_ps(_mm_shuffle_ps(sum, sum, 0xb1), sum);
-    const __m128 root = _mm_rsqrt_ps(sum);
-    const __m128 inverse = _mm_mul_ps(_mm_sub_ps(g_141182670.v, _mm_mul_ps(_mm_mul_ps(sum, root), root)),
-                                      _mm_mul_ps(root, g_141182680.v));
-    return _mm_mul_ps(q, inverse);
+    const __m128 squares = _mm_mul_ps(q, q);
+    __m128 pairs = _mm_shuffle_ps(squares, squares, _MM_SHUFFLE(1, 0, 3, 2));
+    pairs = _mm_add_ps(pairs, squares);
+    __m128 square = _mm_shuffle_ps(pairs, pairs, _MM_SHUFFLE(2, 3, 0, 1));
+    square = _mm_add_ps(square, pairs);
+    return _mm_mul_ps(q, InverseRoot(square));
 }
 
 inline void Normalize(EmQuat* out, const EmQuat& q) {
@@ -915,30 +921,32 @@ void SecondaryBody::SetBoneMatrix(const EmMatrix* bone, int deferred) {
 }
 
 void SecondaryBody::MoveToBoneMatrix(const EmMatrix* bone, float seconds, int deferred) {
-    Transform transform;
     const EmMatrix matrix = Multiply(m_local, *bone);
-    SetRows(&transform, matrix);
-    sub_14035b410(transform.v);
-    MapVector4 rotation;
-    sub_140acf8f0(&rotation, transform.v);
-    rotation.v = NormalizeRotation(rotation.v);
-    if (deferred) {
-        if (m_id.IsValid() || m_created) {
-            MoveData* data = new MoveData;
-            data->id = m_id;
-            data->position = transform.v[3];
-            data->rotation = rotation;
-            data->seconds = seconds;
-            MapPhysicsWorld* world = m_world;
-            SendHavokCommand(HavokCallbackCommand(
-                world, 0,
-                new (nullptr, -1, nullptr) HavokCommandCallbackFunctor<SecondaryBody>(
-                    this, &SecondaryBody::OnMoveTo, &SecondaryBody::FreeCommandData),
-                data));
+    {  // the transform takes the place of the copy in the product
+        Transform transform;
+        SetRows(&transform, matrix);
+        sub_14035b410(transform.v);
+        MapVector4 rotation;
+        sub_140acf8f0(&rotation, transform.v);
+        rotation.v = NormalizeRotation(rotation.v);
+        if (deferred) {
+            if (m_id.IsValid() || m_created) {
+                MoveData* data = new MoveData;
+                data->id = m_id;
+                data->position = transform.v[3];
+                data->rotation = rotation;
+                data->seconds = seconds;
+                MapPhysicsWorld* world = m_world;
+                SendHavokCommand(HavokCallbackCommand(
+                    world, 0,
+                    new (nullptr, -1, nullptr) HavokCommandCallbackFunctor<SecondaryBody>(
+                        this, &SecondaryBody::OnMoveTo, &SecondaryBody::FreeCommandData),
+                    data));
+            }
+        } else if (m_id.IsValid()) {
+            sub_140c9d270(m_world, m_id, transform.v[3], rotation, seconds);
+            sub_140c9ec20(m_world, m_id);
         }
-    } else if (m_id.IsValid()) {
-        sub_140c9d270(m_world, m_id, transform.v[3], rotation, seconds);
-        sub_140c9ec20(m_world, m_id);
     }
 }
 
