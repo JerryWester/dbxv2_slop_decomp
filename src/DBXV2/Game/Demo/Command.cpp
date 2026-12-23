@@ -144,11 +144,9 @@ namespace {
 int s_subBuffer = 15;  // 0x141496d24
 
 inline int GetInt(const char* texts, const CommandArg* args, int count, int index) {
-    if (index < count) {
-        const char* value = GetName00(reinterpret_cast<const FileRecord*>(&args[index]), texts);
-        if (value != nullptr) return *reinterpret_cast<const int*>(value);
-    }
-    return 0;
+    if (index >= count) return 0;
+    const int* value = reinterpret_cast<const int*>(GetName00(reinterpret_cast<const FileRecord*>(&args[index]), texts));
+    return value != nullptr ? *value : 0;
 }
 
 inline float GetFloat(const char* texts, const CommandArg* args, int count, int index) {
@@ -169,52 +167,52 @@ inline const char* GetText(const char* texts, const CommandArg* args, int count,
 
 inline SceneParam* GetSceneParam() {
     Player* player = Player::GetCurrent();
-    return player != nullptr ? player->m_sceneParam : nullptr;
+    return player != nullptr ? player->GetSceneParam() : nullptr;
 }
 
 inline CutTexture* GetCutTexture() {
     Player* player = Player::GetCurrent();
-    return player != nullptr ? player->m_cutTexture : nullptr;
+    return player != nullptr ? player->GetCutTexture() : nullptr;
 }
 
 inline Caption* GetCaption() {
     Player* player = Player::GetCurrent();
-    return player != nullptr ? player->m_caption : nullptr;
+    return player != nullptr ? player->GetCaption() : nullptr;
 }
 
 inline Camera* GetCamera() {
     Player* player = Player::GetCurrent();
-    return player != nullptr ? player->m_camera : nullptr;
+    return player != nullptr ? player->GetCamera() : nullptr;
 }
 
 inline Stage* GetStage() {
     Player* player = Player::GetCurrent();
-    return player != nullptr ? player->m_stage : nullptr;
+    return player != nullptr ? player->GetStage() : nullptr;
 }
 
 inline Actor* GetActors() {
     Player* player = Player::GetCurrent();
-    return player != nullptr ? player->m_actor : nullptr;
+    return player != nullptr ? player->GetActor() : nullptr;
 }
 
 inline Effects* GetEffects() {
     Player* player = Player::GetCurrent();
-    return player != nullptr ? player->m_effects : nullptr;
+    return player != nullptr ? player->GetEffects() : nullptr;
 }
 
 inline PostEffect* GetPostEffect() {
     Player* player = Player::GetCurrent();
-    return player != nullptr ? player->m_postEffect : nullptr;
+    return player != nullptr ? player->GetPostEffect() : nullptr;
 }
 
 inline SoundPlayer* GetSoundPlayer() {
     Player* player = Player::GetCurrent();
-    return player != nullptr ? player->m_sound : nullptr;
+    return player != nullptr ? player->GetSound() : nullptr;
 }
 
 inline CutsceneFile* GetFile() {
     Player* player = Player::GetCurrent();
-    return player != nullptr ? player->m_file : nullptr;
+    return player != nullptr ? player->GetFile() : nullptr;
 }
 
 inline unsigned int Clamp255(unsigned int value) { return value < 255 ? value : 255; }
@@ -641,14 +639,17 @@ void CommandAura(const char* texts, const CommandArg* args, int count) {
     if (aura == nullptr) aura = sub_14085c550(file, actors->GetCode(index), 0);
     if (aura != nullptr) type = aura->m_type08;
     const GivenMob* mob = static_cast<const GivenMob*>(actors->GetUnknown10(index));
+    bool given = false;
     if (mob != nullptr && (mob->m_flagsb0 & 0x10)) {
         type = 5;
         const int state = mob->m_chara4d8->vf29();
         if (state != 100 && static_cast<unsigned int>(state - 101) <= 1) type = 6;
-    } else if (static_cast<unsigned int>(type) >= 0x48) {
+        given = true;
+    }
+    if ((!given && static_cast<unsigned int>(type) >= 0x48) ||
+        static_cast<unsigned int>(type) >= static_cast<unsigned int>(file->m_num08)) {
         type = 0;
     }
-    if (static_cast<unsigned int>(type) >= static_cast<unsigned int>(file->m_num08)) type = 0;
 
     const AuraType* types = file->GetTypes();
     if (types == nullptr) return;
@@ -656,9 +657,8 @@ void CommandAura(const char* texts, const CommandArg* args, int count) {
     if (effects == nullptr) return;
     Vfx::Manager* manager = Vfx::Manager::GetInstancePtr();
     if (manager == nullptr) return;
-    const int id = effects[effect].m_id04;
     MobVfxParam param;
-    param.m_effectId00 = id;
+    param.m_effectId00 = effects[effect].m_id04;
     param.m_owner08 = owner;
     manager->Play(&param, 0, 1, flag != 0, -1, -1);
 }
@@ -944,7 +944,10 @@ void CommandAddPicture(const char* texts, const CommandArg* args, int count) {
     draw.m_index = index;
     draw.m_type = type;
     draw.m_position = Eva::EmMathConst::vW;
-    draw.m_uv = Eva::EmRectFloat(0.0f, 0.0f, 1.0f, 1.0f);
+    draw.m_uv.left = 0.0f;
+    draw.m_uv.top = 0.0f;
+    draw.m_uv.right = 1.0f;
+    draw.m_uv.bottom = 1.0f;
     draw.m_color = 0xffffffff;
     draw.m_scaleX = 1.0f;
     draw.m_scaleY = 1.0f;

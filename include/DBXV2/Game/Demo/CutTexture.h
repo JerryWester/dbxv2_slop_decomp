@@ -31,7 +31,7 @@ struct CutTextureDraw {
         MODE_TIME = 1  // for a number of frames
     };
 
-    CutTextureDraw() : m_uv(0.0f, 0.0f, 0.0f, 0.0f) {}
+    CutTextureDraw() {}
     CutTextureDraw(const CutTextureDraw& other)
         : m_index(other.m_index), m_type(other.m_type), m_position(other.m_position), m_uv(other.m_uv),
           m_color(other.m_color), m_scaleX(other.m_scaleX), m_scaleY(other.m_scaleY), m_mode(other.m_mode),

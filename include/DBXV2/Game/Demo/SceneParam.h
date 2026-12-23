@@ -19,6 +19,7 @@ struct ShimmerDofSetting {
 
 // Five numbers of Common::ShadowParam.
 struct ShadowSetting {
+    ShadowSetting() {}  // GUESS: with it cl leaves out the stack cookie of CommandShadow, as the game does
     void Reset();  // 0x1403800c0
 
     int enable;  // GUESS: only written here

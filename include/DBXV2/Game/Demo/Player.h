@@ -33,6 +33,19 @@ public:
         return reinterpret_cast<Player*>(MainSystem::GetInstancePtr()->m_owned18);
     }
 
+    // GUESS: getters. The commands test a missing player and then its member
+    // once more; cl leaves out the second test when the member is read directly.
+    CutsceneFile* GetFile() const { return m_file; }
+    Camera* GetCamera() const { return m_camera; }
+    Stage* GetStage() const { return m_stage; }
+    Actor* GetActor() const { return m_actor; }
+    Effects* GetEffects() const { return m_effects; }
+    PostEffect* GetPostEffect() const { return m_postEffect; }
+    SoundPlayer* GetSound() const { return m_sound; }
+    SceneParam* GetSceneParam() const { return m_sceneParam; }
+    CutTexture* GetCutTexture() const { return m_cutTexture; }
+    Caption* GetCaption() const { return m_caption; }
+
     unsigned char m_unknown00[0x80];
     CutsceneFile* m_file;      // +0x80
     Camera* m_camera;          // +0x88

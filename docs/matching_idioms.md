@@ -203,6 +203,12 @@ interfaces between units.
 - **`unsigned int` loop counters:** a constant-count loop that indexes a table
   and a member array can count down in the original. Try an unsigned counter
   before rewriting the loop.
+- **A helper with an early return can change the registers of its callers.** The
+  arguments of the cutscene commands come from `GetInt(texts, args, count, index)`.
+  Written as `if (index >= count) return 0; ... return value != nullptr ? *value : 0;`
+  it gave the registers of retail in 19 commands; with nested `if`s and one
+  `return 0` at the end only the registers differed (`Demo/Command`, #2194). When many
+  callers of one helper differ in nothing but registers, look at the helper.
 
 ## Inheritance, Alignment & Cross-DLL Imports
 
