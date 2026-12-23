@@ -481,3 +481,14 @@ a set of exact functions:
   the members are.
 - Open: a buffer struct with a pointer member that is read and passed to a call
   was placed below a `std::string` with more references. The cause is unknown.
+
+## A local array that a loop passes to a call (DBXV2 `OggyBase::FlushSlots`)
+
+- **The scope of the array decides whether cl combines reads of other memory.**
+  With the array declared inside the loop, no address has left the function when
+  a round starts, so cl keeps values from memory in registers across the stores
+  into the array. With the array declared before the loop, the call of the
+  previous round may have kept its address, and cl reads the other memory again
+  after each store. If retail reads a member twice in a row with only a store
+  into the argument array between, move the array out of the loop (#2058, 26% to
+  exact).

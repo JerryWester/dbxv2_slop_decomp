@@ -485,10 +485,10 @@ void OggyBase::FlushSlots() {
         return;
     }
     if (m_flags54 & 1) {
+        OggyUiNumberPrefix arguments[2];
         for (unsigned int i = 0; m_slots160.size() > i; ++i) {
             OggySlot& slot = m_slots160[i];
             if (slot.pending) {
-                OggyUiNumberPrefix arguments[2];
                 arguments[0].type = 4;
                 arguments[0].number = static_cast<double>(i);
                 if (slot.type == 6) {
@@ -497,14 +497,14 @@ void OggyBase::FlushSlots() {
                         slot.value.string = L"";
                     }
                     arguments[1].wide_string = static_cast<const wchar_t*>(slot.value.string);
-                    arguments[1].length = static_cast<int>(std::wcslen(arguments[1].wide_string));
+                    arguments[1].length = static_cast<int>(std::wcslen(static_cast<const wchar_t*>(slot.value.string)));
                 } else if (slot.type == 5) {
                     arguments[1].type = 5;
                     if (!slot.value.string) {
                         slot.value.string = "";
                     }
                     arguments[1].string = static_cast<const char*>(slot.value.string);
-                    arguments[1].length = static_cast<int>(std::strlen(arguments[1].string));
+                    arguments[1].length = static_cast<int>(std::strlen(static_cast<const char*>(slot.value.string)));
                 } else {
                     arguments[1].type = 4;
                     arguments[1].number = static_cast<double>(slot.value.integer);
