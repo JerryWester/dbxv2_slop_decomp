@@ -7,6 +7,7 @@
 #include "Game/Battle/Command.h"
 #include "Game/Battle/NeHit.h"
 #include "XG/Heap.h"
+#include "XG/MapHelper.h"
 #include "XG/Monitor.h"
 #include "XG/Singleton.h"
 
@@ -265,6 +266,11 @@ static_assert(sizeof(HitAttackVolume) == 0xe0, "HitAttackVolume size");
 // 0xe0-byte resolved hit event queued in Hit::m_results[3][256] and consumed
 // by Mob::vf73 (0x1400d0f70). Matches MobHitRecord layout in Mob.h.
 struct HitResultEntry {
+    // The three positions are vectors in the game, see ResolveHitOverlap (0x140149390).
+    Eva::EmVector& GetHitPos() { return *reinterpret_cast<Eva::EmVector*>(m_hitPos00); }
+    Eva::EmVector& GetHitDir() { return *reinterpret_cast<Eva::EmVector*>(m_hitDir10); }
+    Eva::EmVector& GetAttackPos() { return *reinterpret_cast<Eva::EmVector*>(m_attackPos20); }
+
     float m_hitPos00[4];            // +0x00 world contact point (xyz packed as fp16 in HitData +0x08..+0x0c)
     float m_hitDir10[4];            // +0x10 normalized impact direction (xyz packed as fp16 in HitData +0x0e..+0x12)
     float m_attackPos20[4];         // +0x20 attack origin (xyz packed as fp16 in HitData +0x46..+0x4a)
@@ -363,7 +369,9 @@ static_assert(sizeof(HitQueuedImpulse) == 0x20, "HitQueuedImpulse size");
 
 // Opaque Havok physics world wrapper stored at Hit +0x42098.
 struct HitHavokWorld {
-    uint8_t m_pad00[0xa50];
+    uint8_t m_pad00[0x98];
+    MapBodyProperties m_properties98;  // +0x98, values of the bodies by key
+    uint8_t m_pad99[0xa50 - 0x99];
     XG::Monitor m_lockA50;  // +0xa50
 };
 
@@ -455,6 +463,7 @@ public:
     static int FlipHitLayer(int layer);                        // 0x140148fe0
     int CheckBdmNot22(const HitResultEntry* entry);            // 0x140149120
     void OnHavokEvent(const HitHavokEventInput& input, const HitHavokEvent& ev); // 0x140149350
+    void ResolveHitOverlap(const uint32_t& defenderBody, const uint32_t& attackerBody); // 0x140149390
     void ClearHavokPhantoms();                                 // 0x14014a630
 
     // Internal Havok overlap & phantom management callbacks (not yet matched).
