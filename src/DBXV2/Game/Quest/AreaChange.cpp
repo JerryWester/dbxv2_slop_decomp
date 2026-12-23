@@ -327,9 +327,6 @@ void AreaChange::StartOut() {
 void AreaChange::SetupFade(int player, int value, const char* name, int kind, int type, float fade_out,
                            float fade_in, int skill, int motion) {
     Event::ChangeFade* fade;
-    if (static_cast<unsigned int>(type) > 3) {
-        type = 0;
-    }
     switch (kind) {
     case 1:
         fade = m_fade18;
@@ -343,6 +340,9 @@ void AreaChange::SetupFade(int player, int value, const char* name, int kind, in
         break;
     default:
         return;
+    }
+    if (static_cast<unsigned int>(type) > 3) {
+        type = 0;
     }
     if (fade != nullptr) {
         fade->Setup(player, value, name, type, fade_out, fade_in, skill, motion);

@@ -7403,6 +7403,7 @@ module = "DBXV2"
 name = "Game/Quest/AreaChange"
 band = 4
 reason = "Claim #1092: Quest system follow-up to ChangeGate (#1091); band 4 for the 0x7e8-byte state machine with a jump table, EH-bearing inline load-screen allocation and 4 owned events. 15/19 exact with MSVC v141."
+deferred_reason = "Remaining differences are the place of single loads; needs new evidence on the inlined change test (0x1407caaa0) before more variants."
 scope_reviewed = true
 layout_known = true
 scope_notes = "RTTI AreaChange (vtable 0x14110bb68, only ??_G) and nested AreaChange::LoadAreaChange (vtable 0x14110baa8, base Menu::LoadNormal, 0x260 bytes). The contiguous block 0x1407c9f80-0x1407cb267 holds the constructor, both deleting destructors, OpenLoad (with the inlined LoadAreaChange constructor), LoadAreaChange::vf11 and the 14 AreaChange members; folded frags of StartOut and PlayEffect were merged into their parents."
@@ -7412,7 +7413,7 @@ recovery_notes = "15/19 exact (1392 of 4794 bytes). Recovered: the four owned ch
 behavior = "Moves the local player between quest map areas: polls the change events for a trigger, negotiates versus changes over the network, fades out, switches the area and quest cast, shows a loading screen with in/out waits, then fades in and restores control."
 elapsed_hours = 0.35
 iterations = 30
-discoveries = ["inline_level = 2 is needed: retail inlines OpenLoad into Update and the class destructors into the deleting destructors; LoadAreaChange has an implicit destructor (no vtable store) and is not final (delete stays virtual).", "ChangeChara gained 16-byte aligned EmVector members first; MSVC then pads the vtable pointer to 16 and shifts every field, so the position and direction stay float[4] with EmVector accessors.", "Load::vf21 is called directly in retail (qualified call); the quest flag tests at +0xc8 match only through an inlined early-return helper (CanChangeArea).", "ChangeEvent slot 2 takes the target area (ChangeFade and ChangeGate updated; their prior matches unchanged)."]
+discoveries = ["inline_level = 2 is needed: retail inlines OpenLoad into Update and the class destructors into the deleting destructors; LoadAreaChange has an implicit destructor (no vtable store) and is not final (delete stays virtual).", "ChangeChara gained 16-byte aligned EmVector members first; MSVC then pads the vtable pointer to 16 and shifts every field, so the position and direction stay float[4] with EmVector accessors.", "Load::vf21 is called directly in retail (qualified call); the quest flag tests at +0xc8 match only through an inlined early-return helper (CanChangeArea).", "ChangeEvent slot 2 takes the target area (ChangeFade and ChangeGate updated; their prior matches unchanged).", "#2367: still 15/19. The clamp of the fade kind stands behind the choice of the event, as in the target (SetupFade 50 to 58%); the target keeps the kind in a register from the start, ours reads it again from the stack. Tried and refuted: a local copy of the kind, one setup call for each case (same code), the quest and object pointers of the change test named first, the wait state's two tests joined. Update (40%) differs only in the place of one field load, one compare against memory and the jump table's padding; StartOut (96%) in one vtable load and one store. PlayEffect was not touched."]
 
 [[unit]]
 module = "DBXV2"
