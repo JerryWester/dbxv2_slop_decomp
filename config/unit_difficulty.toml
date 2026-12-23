@@ -8894,6 +8894,7 @@ discoveries = [
   "#1992: ComputeTimeScale (72.8%) differs in the registers of one conversion; UpdateTracking (32.7%) has the same code with position and direction in exchanged registers.",
   "#1992: vf21 (0x39f4 bytes) is an if/else chain over the function number, not a switch. With registers and stack offsets left out, 94.6% of its instructions agree. Left: retail recomputes the item address from a 32-bit index each round and keeps -1 in ebp, cl steps a 64-bit index instead; and cl joins the calls of Damage and the two copies of the shown shot, which retail keeps apart. Making the function larger did not change either (probe, not kept).",
   "#1992: function 0x12 of vf21 forgets the target. Retail compares the new target with the fighter itself after the stores, so an inline setter is likely; cl folds the comparison away.",
+    "GUESS, helpers of vf21: 15 of its 17 new helpers are plain inline without a change to any other function. FindNearestEnemy and GetPassedFrames keep __forceinline, because cl calls them where retail has them expanded: without the keyword on one of them 89.8 % and 93.0 % of the instructions of vf21 agree (registers and offsets left out) instead of 94.4 %. GetBattlePostEffect is called once as plain inline, which costs half a point, so it does not have the keyword.",
 ]
 
 [[unit]]

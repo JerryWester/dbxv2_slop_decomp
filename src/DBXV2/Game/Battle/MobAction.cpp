@@ -308,7 +308,7 @@ struct MarkerView {
     Eva::EmVector m_posD0;  // +0xd0
 };
 
-static __forceinline const Eva::EmVector* GetPointPos(MobPointSource* point) {
+static inline const Eva::EmVector* GetPointPos(MobPointSource* point) {
     typedef const Eva::EmVector* (*Fn)(MobPointSource*);
     return reinterpret_cast<Fn>((*reinterpret_cast<void***>(point))[0x58 / 8])(point);
 }
@@ -2244,7 +2244,7 @@ void MobAction::vf10() {
     }
 }
 
-static __forceinline float AbsoluteOf(float value) {
+static inline float AbsoluteOf(float value) {
     *reinterpret_cast<int*>(&value) &= 0x7fffffff;
     return value;
 }
@@ -3592,13 +3592,13 @@ static __forceinline float Normalize(Eva::EmVector& v) {
     return length;
 }
 
-static __forceinline Eva::EmVector Turn(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+static inline Eva::EmVector Turn(const Eva::EmVector& v, const Eva::EmMatrix& m) {
     Eva::EmVector r;
     _mm_store_ps(&r.x, TurnVector(v, m));
     return r;
 }
 
-static __forceinline Eva::EmVector AddTo(const Eva::EmVector& a, const Eva::EmVector& b) {
+static inline Eva::EmVector AddTo(const Eva::EmVector& a, const Eva::EmVector& b) {
     Eva::EmVector r = a;
     r.v = _mm_add_ps(r.v, b.v);
     return r;
@@ -4234,15 +4234,15 @@ void MobAction::vf40() {
     }
 }
 
-static __forceinline Eva::EmVector Negate(const Eva::EmVector& v) {
+static inline Eva::EmVector Negate(const Eva::EmVector& v) {
     Eva::EmVector r;
     r.v = _mm_setr_ps(-v.x, -v.y, -v.z, -v.w);
     return r;
 }
 
-static __forceinline MobView* ViewOf(const MobAction* self) { return reinterpret_cast<MobView*>(self->m_mob10); }
+static inline MobView* ViewOf(const MobAction* self) { return reinterpret_cast<MobView*>(self->m_mob10); }
 
-static __forceinline void SetLockTarget(MobView* mob, MobView* target) {
+static inline void SetLockTarget(MobView* mob, MobView* target) {
     mob->m_targetMode2134 = static_cast<std::uint32_t>(-1);
     mob->m_lockTarget2020 = target;
     if (target == mob) {
@@ -4253,7 +4253,7 @@ static __forceinline void SetLockTarget(MobView* mob, MobView* target) {
     }
 }
 
-static __forceinline bool IsStarting(int trig) {
+static inline bool IsStarting(int trig) {
     return trig == BAC_TRIGGER_ENTER || trig == BAC_TRIGGER_ENTER_AND_EXIT;
 }
 
@@ -4284,16 +4284,16 @@ static __forceinline int GetPassedFrames(const MobAction* self, int trig, int cu
 }
 
 // Whole frames until the item ends.
-static __forceinline float GetRestFrames(const BacItemHeader& item, int curFrame) {
+static inline float GetRestFrames(const BacItemHeader& item, int curFrame) {
     return static_cast<float>(static_cast<std::uint16_t>(item.m_duration02) - static_cast<std::int16_t>(curFrame >> 16) +
                               static_cast<std::uint16_t>(item.m_startTime00));
 }
 
-static __forceinline float GetSeconds(const BacItemHeader& item) {
+static inline float GetSeconds(const BacItemHeader& item) {
     return static_cast<float>(static_cast<std::uint16_t>(item.m_duration02)) * (1.0f / 60.0f);
 }
 
-static __forceinline MobView* GetMobAt(BattleManagerView* manager, int slot) {
+static inline MobView* GetMobAt(BattleManagerView* manager, int slot) {
     MobView* mob = nullptr;
     if (static_cast<unsigned int>(slot) < 14u) {
         mob = manager->m_mobs3a58[slot];
@@ -4302,7 +4302,7 @@ static __forceinline MobView* GetMobAt(BattleManagerView* manager, int slot) {
 }
 
 // The post effects of the battle.
-static __forceinline void* GetBattlePostEffect() {
+static inline void* GetBattlePostEffect() {
     if (g_battleManager_1415681c0 == nullptr || g_battleManager_1415681c0->m_unk4a68 == nullptr) {
         return nullptr;
     }
@@ -4330,7 +4330,7 @@ static __forceinline MobView* FindNearestEnemy(const MobAction* self, BattleMana
 
 // The factors of the attacker and of the fighter that is hit, for blows and for
 // ki blasts. One of the boss kind has factors of its own.
-static __forceinline void GetBlowFactors(const MobAction* self, int skillType, MobView* attacker, MobView* boss, int isBoss,
+static inline void GetBlowFactors(const MobAction* self, int skillType, MobView* attacker, MobView* boss, int isBoss,
                                          float& attack, float& defence) {
     if (skillType == -1) {
         if (attacker != nullptr) {
@@ -4353,7 +4353,7 @@ static __forceinline void GetBlowFactors(const MobAction* self, int skillType, M
     }
 }
 
-static __forceinline void GetBlastFactors(const MobAction* self, int skillType, MobView* attacker, MobView* boss, int isBoss,
+static inline void GetBlastFactors(const MobAction* self, int skillType, MobView* attacker, MobView* boss, int isBoss,
                                           float& attack, float& defence) {
     if (skillType == -1) {
         if (attacker != nullptr) {
@@ -4376,7 +4376,7 @@ static __forceinline void GetBlastFactors(const MobAction* self, int skillType, 
     }
 }
 
-static __forceinline void SetFlag(std::uint32_t& flags, std::uint32_t flag, bool on) {
+static inline void SetFlag(std::uint32_t& flags, std::uint32_t flag, bool on) {
     if (on) {
         flags |= flag;
     } else {
