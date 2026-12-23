@@ -28,7 +28,9 @@ struct MapBodyId {
 
 // One body of the Havok world, as far as it is read here.
 struct MapPhysicsBody {
-    unsigned char m_unknown00[0x44];
+    unsigned char m_unknown00[0x30];
+    float m_position[4];  // +0x30
+    unsigned char m_unknown40[4];
     unsigned int m_flags;  // +0x44
     unsigned char m_unknown48[0x28];
     unsigned int m_id;  // +0x70

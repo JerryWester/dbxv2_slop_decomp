@@ -5210,6 +5210,19 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CPhysics"
+complete = true
+inline_level = 2
+functions = [
+    "0x1404af890",
+    "0x1404af8d0",
+    "0x1404af900",
+    "0x1404af950",
+    "0x1404afa00",
+    "0x1404afa50",
+]
+
+[[unit]]
 name = "Game/Lobby/CPhysicsManager"
 complete = true
 functions = [

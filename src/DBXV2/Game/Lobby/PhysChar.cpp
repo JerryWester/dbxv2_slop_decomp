@@ -2,7 +2,7 @@
 
 #include "Game/Common/FrameTiming.h"
 #include "Game/Lobby/CharaStateUtil.h"
-#include "XG/MapNode.h"
+#include "Game/Lobby/LobbyPhysProxy.h"
 
 namespace XG {
 
@@ -19,16 +19,6 @@ float sub_140acd2f0(const MapVector4& angle);  // 0x140acd2f0 the cosine
 
 namespace Game {
 namespace Lobby {
-
-// The Havok objects stay opaque but for what is used here.
-struct LobbyPhysProxy {
-    void SetMaxSlope(const float& cosine) { m_unk40 = cosine; }
-
-    unsigned char m_unknown00[0x10];
-    MapBodyId m_body;  // +0x10
-    unsigned char m_unknown14[0x2c];
-    float m_unk40;     // +0x40 the cosine of the steepest slope
-};
 
 // What the state of the character is computed from.
 struct LobbyPhysInput {

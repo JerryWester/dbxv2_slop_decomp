@@ -22548,12 +22548,12 @@
 0x1404af6d0 0xad ?IsVisible@PetVfxOwner@Lobby@Game@XG@@UEAAHXZ kind=func
 0x1404af780 0x26 ?vf00@PetVfxOwner@Lobby@Game@XG@@UEAAHPEAX@Z kind=leaf
 0x1404af7b0 0xdb ?UpdateNodes@PetVfxOwner@Lobby@Game@XG@@QEAAXPEBVObject@Vfx@34@@Z kind=func
-0x1404af890 0x3e XG::Game::Lobby::CPhysics::CPhysics_ctor_or_dtor_1 kind=func  # guess
-0x1404af8d0 0x22 XG::Game::Lobby::CPhysics::CPhysics_ctor_or_dtor_2 kind=func  # guess
+0x1404af890 0x3e ??0CPhysics@Lobby@Game@XG@@QEAA@XZ kind=func
+0x1404af8d0 0x22 ??1CPhysics@Lobby@Game@XG@@UEAA@XZ kind=func
 0x1404af900 0x46 ??_GCPhysics@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1404af950 0xaa sub_1404af950 kind=func
-0x1404afa00 0x49 sub_1404afa00 kind=leaf
-0x1404afa50 0x24 sub_1404afa50 kind=leaf
+0x1404af950 0xaa ?sub_1404af950@CPhysics@Lobby@Game@XG@@QEAAXXZ kind=func
+0x1404afa00 0x49 ?sub_1404afa00@CPhysics@Lobby@Game@XG@@QEAA?AUEmVector@Eva@4@XZ kind=leaf
+0x1404afa50 0x24 ?sub_1404afa50@CPhysics@Lobby@Game@XG@@QEAAHXZ kind=leaf
 0x1404afa80 0x429 sub_1404afa80 kind=func
 0x1404afeb0 0x27 ??0CPhysicsManager@Lobby@Game@XG@@QEAA@XZ kind=leaf
 0x1404afee0 0x79 ??_G?$CDataManager@VCPhysics@Lobby@Game@XG@@@Utility@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium

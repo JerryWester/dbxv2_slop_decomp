@@ -348,8 +348,7 @@ void ILobbyObject::Update() {
     if (m_physics_id != -1 && m_physics.sub_1404afa50()) {
         m_physics.sub_1404afa80(dt, &m_velocity);
         m_physics.sub_14001f580();
-        Eva::EmVector position;
-        m_physics.sub_1404afa00(&position);
+        Eva::EmVector position = m_physics.sub_1404afa00();
         if (m_unk018 == 1) {
             Eva::EmVector start;
             start.x = position.x;

@@ -4,6 +4,8 @@
 #include "Eva/EmMath.h"
 
 namespace XG {
+struct MapPhysicsWorld;
+
 namespace Game {
 namespace Common { namespace Message { class TextDraw; } }
 namespace Lobby {
@@ -14,20 +16,36 @@ public:
     virtual ~ILobbyObjectLayoutFixer() {}  // deleting 0x1404aa510
 };
 
-// RTTI XG::Game::Lobby::CPhysics, vtable 0x1410a1fc8. The body of an object in the physics of the map. Opaque.
+struct LobbyPhysProxy;
+
+// GUESS: name. A Havok object that the body of a lobby object owns; only its destructor is used.
+class LobbyPhysUnk28 {
+public:
+    virtual void vf00() = 0;
+    virtual ~LobbyPhysUnk28();
+};
+
+// RTTI XG::Game::Lobby::CPhysics, vtable 0x1410a1fc8. The body of an object in the physics of the map.
 class CPhysics {
 public:
     CPhysics();           // 0x1404af890
     virtual ~CPhysics();  // 0x1404af8d0
 
     void sub_1404af950();                         // 0x1404af950 GUESS: releases the body
-    void sub_1404afa00(Eva::EmVector* position);  // 0x1404afa00
+    Eva::EmVector sub_1404afa00();                // 0x1404afa00 where the body is
     int sub_1404afa50();                          // 0x1404afa50 GUESS: whether there is a body
     void sub_1404afa80(float dt, const Eva::EmVector* velocity);  // 0x1404afa80
     void sub_14001f580();                         // 0x14001f580 (folded, empty)
 
 private:
-    unsigned char m_pad08[0x38];
+    void* m_unk08;              // +0x08
+    MapPhysicsWorld* m_world10; // +0x10
+    LobbyPhysProxy* m_proxy18;  // +0x18
+    void* m_unk20;              // +0x20 a counted Havok object
+    LobbyPhysUnk28* m_unk28;    // +0x28
+    int m_unk30;                // +0x30
+    int m_unk34;                // +0x34
+    void* m_unk38;              // +0x38
 };
 static_assert(sizeof(CPhysics) == 0x40, "CPhysics size");
 
