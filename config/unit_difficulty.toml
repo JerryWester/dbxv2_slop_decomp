@@ -12156,6 +12156,19 @@ iterations = 1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/TtlBattleInitAfter"
+band = 3
+reason = "Claim #1840: 8 functions, a small state machine with two vtables (0x141128028, 0x141128060); the largest has 0x203 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408eca90..0x1408ecfb0; 0x1408ed030 and 0x1408ed080 belong to TtlBattleInitBefore. The sync unit is written only as far as it is expanded in StateWaitReady; its own functions and the net service are declared by address and were not read."
+scope_functions = ["0x1408eca90", "0x1408ecae0", "0x1408ecb60", "0x1408ecc50", "0x1408ecc60", "0x1408ecd30", "0x1408ecf40", "0x1408ecfb0"]
+class_recovery = "partial"
+recovery_notes = "Class name and bases from the RTTI, all other names are guesses. GetNextPhase, Update, IsFinished and Finish are folded into other functions."
+behavior = "Second part of the setup of a figure battle: offline it ends at once, online it tells the other side that this one is ready and waits until all are. The next phase is 18."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlBattleIntroduction"
 band = 4
 reason = "Claim #1821: 23 functions, a state machine with two vtables (0x141128240, 0x141128278); the largest have 0x413, 0x344 and 0x2c7 bytes."
