@@ -22459,7 +22459,7 @@
 0x1404b54e0 0xed ?vf03@CharContactListener@Lobby@Game@XG@@UEAAHAEBULobbyContactProxy@234@AEBULobbyContactPoint@234@@Z kind=func  # guess
 0x1404b55d0 0xbd ?sub_1404b55d0@Lobby@Game@XG@@YAPEAVILobbyChara@123@PEBUMapPhysicsWorld@3@AEBUMapBodyId@3@@Z kind=func
 0x1404b5690 0x164 ?vf03@CustomMassModifier@Lobby@Game@XG@@UEAAXAEAUMapSimulationContext@4@PEAXAEBUMapCollisionBody@4@2AEAULobbyContactMass@234@@Z kind=func  # guess
-0x1404b5800 0x17c sub_1404b5800 kind=func
+0x1404b5800 0x17c ?sub_1404b5800@PhysChar@Lobby@Game@XG@@QEAAXPEAUEmVector@Eva@4@@Z kind=func
 0x1404b5980 0x99 ??1CharaShareStateBoostDash@Lobby@Game@XG@@UEAA@XZ kind=func  # medium
 0x1404b5a20 0x6e ?vf02@CharaShareStateBoostDash@Lobby@Game@XG@@UEAAXXZ kind=func  # exact
 0x1404b5a90 0xf8 ?vf01@CharaShareStateBoostDash@Lobby@Game@XG@@UEAAXXZ kind=func  # exact

@@ -1,6 +1,7 @@
 #include "Game/Lobby/ILobbyChara.h"
 
 #include "Game/Common/FrameTiming.h"
+#include "Game/Lobby/CharaStateShareBase.h"
 #include "Game/Lobby/CharaStateUtil.h"
 #include "Game/Lobby/LobbyPhysProxy.h"
 
@@ -45,6 +46,9 @@ struct LobbyPhysContext {
 
 extern float dat_14158b884;       // the cosine of the usual slope
 extern MapVector4 dat_14158b890;  // up
+extern MapVector4 dat_14158b8a0;  // GUESS: gravity of one who may fall
+extern MapVector4 dat_14158b8b0;  // GUESS: of one in the air, or without a push from vf06
+extern MapVector4 dat_14158b8c0;  // GUESS: the same when 0x140489370 says so
 
 template <class T>
 static inline void Release(T*& object) {
@@ -244,6 +248,62 @@ void PhysChar::sub_1404b4a50(Eva::EmVector position) {
         m_position = position;
         m_position.w = 1.0f;
     }
+}
+
+void PhysChar::sub_1404b5800(Eva::EmVector* gravity) {
+    if (m_chara10->m_unk5a8 == nullptr) {
+        *gravity = Eva::EmVector(0.0f, 0.0f, 0.0f, 0.0f);
+        return;
+    }
+    if (m_chara10->m_follow608 == nullptr) {
+        switch (m_chara10->m_unk39c) {
+            case 1:
+            case 3:
+                *gravity = Eva::EmVector(0.0f, 0.0f, 0.0f, 0.0f);
+                return;
+        }
+    }
+    if ((m_chara10->m_flags3b4 & LOBBY_CHARA_ON_RIDE) != 0) {
+        *gravity = Eva::EmVector(0.0f, 0.0f, 0.0f, 0.0f);
+        return;
+    }
+    if ((m_chara10->m_flags3b4 & LOBBY_CHARA_SCRIPT) == 0 && (m_chara10->m_flags3c8 & LOBBY_CHARA_TELEPORT) != 0) {
+        *gravity = Eva::EmVector(0.0f, 0.0f, 0.0f, 0.0f);
+        return;
+    }
+    if (m_unke0 == 0) {
+        if (!m_chara10->IsAirborne()) {
+            gravity->v = dat_14158b8b0.v;
+            if (m_chara10->sub_140489370()) gravity->v = dat_14158b8c0.v;
+            return;
+        }
+        if ((m_chara10->m_flags3c8 & (LOBBY_CHARA_WALK_ONLY | LOBBY_CHARA_NO_AIR)) != 0) {
+            gravity->v = dat_14158b8b0.v;
+            return;
+        }
+    }
+    if (m_unkf8 != 0) {
+        *gravity = Eva::EmVector(0.0f, 10.0f, 0.0f, 0.0f);
+        return;
+    }
+    if (m_unke0 == 0 && (m_chara10->GetGroundKind() & 0x10) != 0) {
+        *gravity = Eva::EmVector(0.0f, 0.0f, 0.0f, 0.0f);
+        return;
+    }
+    if (!m_chara10->IsAirborne()) {
+        const int state = m_chara10->m_state_id720;
+        if (state != LOBBY_STATE_FW &&
+            (m_chara10->m_unk39c != 0 ||
+             (state != LOBBY_STATE_NONE && (state != LOBBY_STATE_EMOTION || m_chara10->IsTalking())))) {
+            gravity->v = dat_14158b8a0.v;
+            return;
+        }
+    } else if (m_chara10->IsNearGround(-1.0f) &&
+               (m_chara10->m_state_id720 == LOBBY_STATE_FW || m_chara10->m_state_id720 == LOBBY_STATE_RUN)) {
+        gravity->v = dat_14158b8a0.v;
+        return;
+    }
+    *gravity = Eva::EmVector(0.0f, 0.0f, 0.0f, 0.0f);
 }
 
 }  // namespace Lobby
