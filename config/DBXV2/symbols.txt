@@ -15738,7 +15738,7 @@
 0x140318340 0xb6 sub_140318340 kind=func
 0x140318400 0xc6 sub_140318400 kind=func
 0x1403184d0 0xe6 sub_1403184d0 kind=func
-0x1403185c0 0x203 sub_1403185c0 kind=func
+0x1403185c0 0x203 ??0MapObjectModel@XG@@QEAA@XZ kind=func  # guess
 0x1403187d0 0x3d sub_1403187d0 kind=func
 0x140318810 0xc5 sub_140318810 kind=func
 0x1403188e0 0x9b sub_1403188e0 kind=func
@@ -15761,7 +15761,7 @@
 0x1403192f0 0xb9 sub_1403192f0 kind=func
 0x1403193b0 0x66 sub_1403193b0 kind=leaf
 0x140319420 0x11 ?StartPhysics@MapObjectModel@XG@@QEAAXH@Z kind=leaf  # guess
-0x140319440 0x8a2 sub_140319440 kind=func
+0x140319440 0x8a2 ?BindNodes@MapObjectModel@XG@@QEAAXPEAVMapObject@2@H@Z kind=func  # guess
 0x140319cf0 0x7c ?AddToShadow@MapObjectModel@XG@@QEAAHPEAVMapShadow@2@M@Z kind=func  # guess
 0x140319d70 0x65 sub_140319d70 kind=func
 0x140319de0 0x105 ?CreatePhysics@MapObjectModel@XG@@QEAAXPEAUMapPhysicsWorld@2@@Z kind=func  # guess

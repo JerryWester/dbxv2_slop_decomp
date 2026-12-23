@@ -16,6 +16,10 @@
 __declspec(dllimport) void* operator new(size_t size, const char* name, int line, const char* file);
 #define MAP_NEW new (nullptr, -1, nullptr)
 
+namespace std {
+extern template basic_string<char>& basic_string<char>::assign(const char*);  // 0x1400bcc50
+}
+
 namespace XG {
 namespace Game {
 namespace Battle {
@@ -41,12 +45,111 @@ void sub_14031a070(MapObjectModel* model, Eva::EmDrawContext* context, int flags
 void sub_14031a890(MapObjectModel* model, Eva::EmDrawContext* context, int flags, void* arg4, void* arg5, int arg6,
                    void* arg7);
 void sub_140323430(void* resource);  // drops a reference
+std::string sub_140321b70(const std::string& name);  // the name of a node without its suffix. GUESS
+int sub_140323480(MapModelNode* node, const char* name);  // index of a bone, -1 for none
+void sub_140323940(MapModelNode* node, void* object, const EmMatrix& matrix);  // moves its EmObject
 
 static inline void SetPhysicsMatrix(Game::Common::CharaAttachPhysics* physics, const EmMatrix& matrix) {
     Game::Battle::SetAttachmentMatrix(reinterpret_cast<Game::Battle::FpfAttachment*>(physics), &matrix);
 }
 
+MapObjectModel::MapObjectModel() {
+    m_object = nullptr;
+    m_nodes.clear();
+    m_materials.clear();
+    m_node = nullptr;
+    m_unknown038 = nullptr;
+    m_motions[0] = nullptr;
+    m_motions[1] = nullptr;
+    m_eva_objects.clear();
+    m_skeletons.clear();
+    m_draw_object = nullptr;
+    m_draw_skeleton = nullptr;
+    m_physics_data = nullptr;
+    m_physics = nullptr;
+    m_channels[0].Init();
+    m_channels[1].Init();
+    m_unknown1b8 = 0;
+    m_node_index = 0;
+    m_unknown260 = Eva::EmMathConst::vW;
+    m_unknown270 = 10.0f;
+    m_unknown274 = 1.0f;
+    m_unknown290 = Eva::EmMathConst::vZero;
+    m_mirror_flags = 0;
+    _mm_storeu_ps(&m_mirror_plane.x, _mm_setzero_ps());
+}
+
 MapObjectModel::~MapObjectModel() { Release(); }
+
+static inline bool HasBone(const std::vector<MapObjectModel::NodeBone>& bones, int bone) {
+    for (int i = 0; i < static_cast<int>(bones.size()); ++i) {
+        if (bones[i].bone == bone) return true;
+    }
+    return false;
+}
+
+// Joins every node of `object` to the bone of the same name, for each node of
+// the model. Flag 0x10 says that there is one, 0x20 that it has node flag 0x100000.
+void MapObjectModel::BindNodes(MapObject* object, int node_num) {
+    m_object = object;
+    m_matrix = object->m_matrix;
+    m_unknown1b8 &= ~0x30;
+    m_node_bones.clear();
+    m_draw_bones.clear();
+    size_t num = m_nodes.size();
+    if (num == 0) return;
+    m_node_bones.reserve(num);
+    for (unsigned int i = 0; i < m_nodes.size(); ++i) {
+        std::vector<NodeBone> bones;
+        m_node_bones.push_back(bones);
+    }
+    if (node_num > 0) {
+        for (int i = 0; i < static_cast<int>(m_nodes.size()); ++i) {
+            m_node_bones[i].reserve(node_num);
+            m_node_bones[i].clear();
+        }
+        m_draw_bones.reserve(node_num);
+        m_draw_bones.clear();
+    }
+    for (int i = 0; i < static_cast<int>(m_nodes.size()); ++i) {
+        MapModelNode* model = m_nodes[i];
+        for (int k = 0; MapNode* node = object->sub_140337380(k); ++k) {
+            std::string name;
+            name = sub_140321b70(node->m_name->c_str());
+            int bone = sub_140323480(model, name.c_str());
+            if (bone != -1) {
+                std::vector<NodeBone>& bones = m_node_bones[i];
+                if (!HasBone(bones, bone)) {
+                    NodeBone entry;
+                    entry.node = k;
+                    entry.bone = bone;
+                    entry.part = FindPart(i, bone);
+                    bones.push_back(entry);
+                    m_unknown1b8 |= 0x10;
+                    if (object->sub_140337380(k)->m_flags & 0x100000) m_unknown1b8 |= 0x20;
+                }
+            }
+        }
+        sub_140323940(model, model->m_unknown18, m_matrix);
+        if (MapModelNode* draw_node = m_node) {
+            for (int k = 0; MapNode* node = object->sub_140337380(k); ++k) {
+                std::string name;
+                name = sub_140321b70(node->m_name->c_str());
+                int bone = sub_140323480(draw_node, name.c_str());
+                if (bone != -1 && !HasBone(m_draw_bones, bone)) {
+                    NodeBone entry;
+                    entry.node = k;
+                    entry.bone = bone;
+                    entry.part = FindPart(i, bone);
+                    m_draw_bones.push_back(entry);
+                    m_unknown1b8 |= 0x10;
+                    if (object->sub_140337380(k)->m_flags & 0x100000) m_unknown1b8 |= 0x20;
+                }
+            }
+            sub_140323940(draw_node, draw_node->m_unknown18, m_matrix);
+        }
+    }
+}
 
 void MapObjectModel::StartPhysics(int arg) {
     if (m_physics) m_physics->Start(arg);
@@ -263,8 +366,8 @@ void MapObjectModel::Release() {
     m_motions[1] = nullptr;
     m_physics_data = nullptr;
     m_physics = nullptr;
-    m_unknown1c0.clear();
-    m_unknown1f0.clear();
+    m_node_bones.clear();
+    m_draw_bones.clear();
     m_unknown228.clear();
     m_model_parts.clear();
     m_node_ids.clear();

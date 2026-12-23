@@ -30,8 +30,6 @@ using Eva::EmVector;
 
 MapObject* sub_14033a370(MapObjectList* list, int index, MapWorld* world);  // an object of a list
 void sub_14030fb20(const char* path, char** name, const char** world_name);  // splits "world/name"
-// Draws `target` with the model as its mirror image, and prepares the plane.
-void sub_140319440(MapObjectModel* model, MapObject* target, int arg3);
 void sub_14031b570(MapObjectModel* model, MapObject* object);
 
 // The record behind an attachment, and the box it holds. Offsets are from the
@@ -360,7 +358,7 @@ int MirrorAction(MapWorld* world, const MapProperties* action, unsigned int, Map
                 plane.z * object->m_matrix.m[3][2]);
     for (int i = 0; i < num; ++i) {
         MapObjectModel* model = object->GetShownModel(i);
-        sub_140319440(model, target, 0);
+        model->BindNodes(target, 0);
         model->m_mirror_plane = plane;
         model->m_mirror_flags = (model->m_mirror_flags & ~6) | (mode & 6) | 1;
         sub_14031b570(model, object);

@@ -37,7 +37,9 @@ struct MapModelMaterials {
 // A part of a model that can be drawn or hidden by itself. GUESS: names.
 struct MapModelPart {
     int m_flags;                             // +0x00, the low bits hold a group, 0x20000 is no group
-    unsigned char m_unknown04[0x24];
+    short m_node;                            // +0x04, index of the model node
+    short m_bone;                            // +0x06, index in the skeleton
+    unsigned char m_unknown08[0x20];
     std::vector<std::vector<int>> m_unknown28;  // +0x28, the element type is a guess
 };
 static_assert(sizeof(MapModelPart) == 0x40, "MapModelPart");
@@ -60,6 +62,7 @@ class MapObjectModel {
 public:
     // The animations a channel can play.
     struct Clips {
+        Clips();             // 0x140327600
         ~Clips();            // 0x140327620
         int GetNum() const;  // 0x140329320
         void Clear();        // 0x140329b00
@@ -75,6 +78,15 @@ public:
             frame = 0.0f;
             base_speed = 60.0f;
             next_clip = 0;
+        }
+        void Init() {
+            flags = 0;
+            speed = 60.0f;
+            clip = 0;
+            frame = 0.0f;
+            unknown10 = 0.0f;
+            base_speed = 60.0f;
+            next_clip = -1;
         }
         void Restart() {
             clip = 0;
@@ -93,10 +105,14 @@ public:
         int next_clip;     // +0x18
     };
 
-    // Opaque. GUESS: size; it is not a power of two.
-    struct Record24 {
-        unsigned char m_unknown00[0x18];
+    // Joins a node of the object to a bone of the model that has the same name.
+    struct NodeBone {
+        short node;  // +0x0, index in the object
+        short bone;  // +0x2
+        short part;  // +0x4, index of the model part, -1 for none
     };
+
+    MapObjectModel();  // 0x1403185c0
 
     // The frame to show, rounded down when the channel has whole frames only.
     float GetFrame(int channel) const {  // 0x140345af0
@@ -108,6 +124,8 @@ public:
     int IsUnknownB9a0() const;  // 0x14031b9a0
     int IsUnknownB9b0() const;  // 0x14031b9b0
     int IsUnknownB9c0() const;  // 0x14031b9c0
+    // Finds the bones that the nodes of the object move.
+    void BindNodes(MapObject* object, int node_num);  // 0x140319440
     void StartPhysics(int arg);                      // 0x140319420
     void CreatePhysics(MapPhysicsWorld* physics);    // 0x140319de0
     void ReleasePhysics(int stop);                   // 0x140319f40
@@ -124,6 +142,15 @@ public:
     void ClearPass(int arg);   // 0x14031b520
     void SetPartFlag10000();   // 0x14031b970
     void ClearPartFlag10000();  // 0x140320c70
+    int FindPart(int node, int bone) const {
+        const auto end = m_model_parts.end();
+        auto part = m_model_parts.begin();
+        int index = 0;
+        for (; part != end; ++part, ++index) {
+            if (part->m_node == node && part->m_bone == bone) return index;
+        }
+        return -1;
+    }
     void Restart(MapObject* object);              // 0x14031cc90
     void SetMatrix(const Eva::EmMatrix& matrix);  // 0x14031cd10
     void SetGroup(const MapModelGroup* parts, int group);  // 0x14031ec20
@@ -171,16 +198,19 @@ public:
     Clips m_clips[2];  // +0x130
     Channel m_channels[2];  // +0x180
     unsigned int m_unknown1b8;      // +0x1b8, flags
-    std::vector<std::vector<Record24>> m_unknown1c0;  // +0x1c0
+    std::vector<std::vector<NodeBone>> m_node_bones;  // +0x1c0, by model node
     std::vector<std::vector<int>> m_unknown1d8;       // +0x1d8, the element type is a guess
-    std::vector<Record24> m_unknown1f0;               // +0x1f0
+    std::vector<NodeBone> m_draw_bones;               // +0x1f0, of m_node
     int m_node_index;             // +0x208
     std::vector<int> m_node_ids;  // +0x210
     std::vector<MapModelRecord228> m_unknown228;  // +0x228
     std::vector<MapModelPart> m_model_parts;      // +0x240
-    unsigned char m_unknown258[0x18];
+    unsigned char m_unknown258[8];
+    Eva::EmVector m_unknown260;   // +0x260
     float m_unknown270;           // +0x270
-    unsigned char m_unknown274[0x2c];
+    float m_unknown274;           // +0x274
+    unsigned char m_unknown278[0x18];
+    Eva::EmVector m_unknown290;   // +0x290
     unsigned int m_mirror_flags;  // +0x2a0, 1 for a mirror image, 6 for the mode
     unsigned char m_unknown2a4[0xc];
     Eva::EmVector m_mirror_plane;  // +0x2b0
