@@ -375,7 +375,7 @@ void BsaRunner::SetAlpha(float alpha) {
 }
 
 void BsaRunner::PostTick() {
-    if (!(m_runnerFlags18 & 2)) sub_14025b7d0(m_loops34 <= 0 ? 0x7ff8 : 0x7e38);
+    if (!(m_runnerFlags18 & 2)) RunItems(m_loops34 <= 0 ? 0x7ff8 : 0x7e38);
 }
 
 void BsaRunner::AddEffect(const BsaEffectItem* item, Vfx::IVfxOwner* owner, int frames) {
@@ -496,8 +496,8 @@ void BsaRunner::Update() {
         if (owner != nullptr && owner->GetBody() != nullptr) step *= owner->GetBody()->vf84();
     }
     if (!(m_runnerFlags18 & 0x100000)) {
-        if (sub_140258960()) Cancel(0);
-        if (!sub_14025ba00(step)) Cancel(0);
+        if (CheckEnd()) Cancel(0);
+        if (!AdvanceTime(step)) Cancel(0);
     } else {
         m_runnerFlags18 &= ~0x100000u;
     }
@@ -509,7 +509,7 @@ void BsaRunner::Update() {
         if (target != nullptr && target->m_sub11d0.GetStateId() != 0x20) m_followVelocity160 = Eva::EmMathConst::vZero;
     }
     if (!(m_runnerFlags18 & 0x40)) {
-        while (sub_14025b7d0(m_loops34 <= 0 ? 7 : 5)) {
+        while (RunItems(m_loops34 <= 0 ? 7 : 5)) {
         }
         sub_14025bb50(step);
     }
@@ -570,7 +570,7 @@ int BsaRunner::RunHit(const BsaSectionHeader* section, unsigned int index, const
             hit.m_defenderUserPtr58 = nullptr;
             hit.m_attackerUserPtr60 = const_cast<BsaHitItem*>(item);
             hit.m_bdmFile68 = static_cast<const BdmFile*>(m_bdmData08);
-            hit.m_bdmEntry70 = reinterpret_cast<const BdmEntry*>(MobFindHitTable(m_bdmData08, sub_140259b70(item)));
+            hit.m_bdmEntry70 = reinterpret_cast<const BdmEntry*>(MobFindHitTable(m_bdmData08, GetDamageId(item)));
             hit.m_bcmEntry78 = m_bcmEntry10;
             hit.m_skillSlot80 = m_skillSlot118;
             hit.m_damageScale84 = m_damageRate114;
@@ -580,10 +580,10 @@ int BsaRunner::RunHit(const BsaSectionHeader* section, unsigned int index, const
             hit.m_unk8e = 0;
             hit.m_hitFlags90 = item->m_hitFlags06 | 0x10000;
             m_attrD8[item->m_attr31].m_unk04 = 1;
-            const int input = sub_140259b00();
+            const int input = GetInputIndex();
             hit.m_bdmBank9c = 3;
             hit.m_bcmEntryIndexA4 = input < 0 ? 0 : input;
-            hit.m_bdmEntryIdA0 = sub_140259b70(item);
+            hit.m_bdmEntryIdA0 = GetDamageId(item);
             hit.m_shotOwnerA8 = m_category20;
             hit.m_shotIndexAC = m_id24;
             hit.m_bsaEntryIndexB0 = m_actorBackPtrF0->vf32();
@@ -599,8 +599,8 @@ int BsaRunner::RunHit(const BsaSectionHeader* section, unsigned int index, const
     std::memset(&shape, 0, sizeof(shape));
     sub_14025b230(&shape, item);
     HitAttackVolume attack(shape);
-    const short damage = sub_140259b70(item);
-    attack.m_hitId74 = sub_140259be0(&m_hits188, index);
+    const short damage = GetDamageId(item);
+    attack.m_hitId74 = GetHitId(&m_hits188, index);
     int layer = Hit::GetGuardAttackLayer(m_actorBackPtrF0->GetOwner());
     if (m_fromNet294 != 0) layer = 0x28;
     attack.m_layer78 = layer;
@@ -610,7 +610,7 @@ int BsaRunner::RunHit(const BsaSectionHeader* section, unsigned int index, const
     attack.m_userPtr90 = const_cast<BsaHitItem*>(item);
     attack.m_bdmBank98 = 3;
     attack.m_bdmEntryId9c = damage;
-    attack.m_bcmEntryIndexA0 = sub_140259b00();
+    attack.m_bcmEntryIndexA0 = GetInputIndex();
     attack.m_skillSlotA4 = m_skillSlot118;
     attack.m_damageScaleA8 = m_damageRate114;
     attack.m_unkB2 = m_actorBackPtrF0->vf23() != 0;
@@ -636,7 +636,7 @@ int BsaRunner::RunHit(const BsaSectionHeader* section, unsigned int index, const
     Hit::GetInstancePtr()->AddAttack(attack, 0);
     if (item->m_flags04 & 0x80000) {
         HitSensorVolume sensor(shape);
-        sensor.m_hitId70 = sub_140259be0(&m_hits1c8, index);
+        sensor.m_hitId70 = GetHitId(&m_hits1c8, index);
         sensor.m_mob78 = m_actorBackPtrF0->GetOwner();
         if ((m_runnerFlags18 & 0x80000) || shape.m_type00 == 1) sensor.m_unk90 |= 1;
         Hit::GetInstancePtr()->AddSensor(sensor);
@@ -806,7 +806,7 @@ int BsaRunner::RunClash(const BsaSectionHeader* section, unsigned int index, con
         attack.m_isShotDC = 0;
         sub_14025b230(&attack.m_shape00, item);
         attack.m_priority70 = -1;
-        attack.m_hitId74 = sub_140259be0(&m_hits208, index);
+        attack.m_hitId74 = GetHitId(&m_hits208, index);
         attack.m_layer78 = Hit::GetGuardShotLayer(owner);
         attack.m_ownerMobSlot7c = m_actorBackPtrF0->GetOwner()->m_index44;
         attack.m_onHitCallback80 = sub_14025a420;
@@ -814,7 +814,7 @@ int BsaRunner::RunClash(const BsaSectionHeader* section, unsigned int index, con
         attack.m_userPtr90 = const_cast<BsaClashItem*>(item);
         attack.m_bdmBank98 = 3;
         attack.m_bdmEntryId9c = -1;
-        attack.m_bcmEntryIndexA0 = sub_140259b00();
+        attack.m_bcmEntryIndexA0 = GetInputIndex();
         attack.m_damageScaleA8 = 0.0f;
         attack.m_hitFlagsB4 = 0;
         attack.m_shotOwnerB8 = m_category20;
@@ -1160,7 +1160,7 @@ int BsaRunner::RunSpecial(const BsaSectionHeader* section, unsigned int index, c
     std::memset(&shape, 0, sizeof(shape));
     sub_14025b230(&shape, item);
     HitAttackVolume attack(shape);
-    attack.m_hitId74 = sub_140259be0(&m_hits248, index);
+    attack.m_hitId74 = GetHitId(&m_hits248, index);
     int layer = Hit::GetSpecialLayer36_37(m_actorBackPtrF0->GetOwner());
     if (m_fromNet294 != 0) layer = 0x37;
     attack.m_layer78 = layer;

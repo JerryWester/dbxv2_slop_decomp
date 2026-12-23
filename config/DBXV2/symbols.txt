@@ -11717,7 +11717,7 @@
 0x1402586f8 0x5d frag_1402586f8 kind=frag
 0x140258755 0x59 frag_140258755 kind=frag
 0x1402587b0 0x1a1 ?RunSpecial@BsaRunner@Shot@Battle@Game@XG@@QEAAHPEBUBsaSectionHeader@2345@IPEBH@Z kind=func  # #2014 guess
-0x140258960 0x64f ?sub_140258960@BsaRunner@Shot@Battle@Game@XG@@QEAAHXZ kind=func  # #2009 guess
+0x140258960 0x64f ?CheckEnd@BsaRunner@Shot@Battle@Game@XG@@QEAAHXZ kind=func  # #2009 guess
 0x140258fb0 0x79 sub_140258fb0 kind=func
 0x140259030 0x38f sub_140259030 kind=func
 0x1402593bf 0x331 frag_1402593bf kind=frag
@@ -11725,9 +11725,9 @@
 0x140259730 0xe0 sub_140259730 kind=func
 0x140259810 0x271 sub_140259810 kind=func
 0x140259a90 0x6b sub_140259a90 kind=func
-0x140259b00 0x61 ?sub_140259b00@BsaRunner@Shot@Battle@Game@XG@@QEAAHXZ kind=leaf  # #2014 guess
-0x140259b70 0x68 ?sub_140259b70@BsaRunner@Shot@Battle@Game@XG@@QEAAFPEBUBsaHitItem@2345@@Z kind=func  # #2014 guess
-0x140259be0 0x13a ?sub_140259be0@BsaRunner@Shot@Battle@Game@XG@@SAHPEAV?$unordered_map@IIU?$hash@I@std@@U?$equal_to@I@2@V?$allocator@U?$pair@$$CBII@std@@@2@@std@@I@Z kind=func  # #2014 guess
+0x140259b00 0x61 ?GetInputIndex@BsaRunner@Shot@Battle@Game@XG@@QEAAHXZ kind=leaf  # #2014 guess
+0x140259b70 0x68 ?GetDamageId@BsaRunner@Shot@Battle@Game@XG@@QEAAFPEBUBsaHitItem@2345@@Z kind=func  # #2014 guess
+0x140259be0 0x13a ?GetHitId@BsaRunner@Shot@Battle@Game@XG@@SAHPEAV?$unordered_map@IIU?$hash@I@std@@U?$equal_to@I@2@V?$allocator@U?$pair@$$CBII@std@@@2@@std@@I@Z kind=func  # #2014 guess
 0x140259d20 0x5a ?sub_140259d20@BsaRunner@Shot@Battle@Game@XG@@SAXPEAXPEBUHitResultEntry@345@@Z kind=func  # #2014 guess
 0x140259d7a 0x25 frag_140259d7a kind=frag
 0x140259d9f 0xe frag_140259d9f kind=frag
@@ -11762,7 +11762,7 @@
 0x14025b1a7 0x34 frag_14025b1a7 kind=frag
 0x14025b1db 0x8 frag_14025b1db kind=frag
 0x14025b1e3 0xd frag_14025b1e3 kind=frag
-0x14025b1f0 0x39 sub_14025b1f0 kind=func
+0x14025b1f0 0x39 ?LimitLastStep@BsaRunner@Shot@Battle@Game@XG@@QEAAXXZ kind=func  # #2037 guess
 0x14025b230 0x41 ?sub_14025b230@BsaRunner@Shot@Battle@Game@XG@@QEAAXPEAUHitShape@345@PEBX@Z kind=func  # #2014 guess
 0x14025b271 0x11a frag_14025b271 kind=frag
 0x14025b38b 0x181 frag_14025b38b kind=frag
@@ -11772,8 +11772,8 @@
 0x14025b73d 0x15 frag_14025b73d kind=frag
 0x14025b752 0x35 frag_14025b752 kind=frag
 0x14025b787 0x41 frag_14025b787 kind=frag
-0x14025b7d0 0x22c ?sub_14025b7d0@BsaRunner@Shot@Battle@Game@XG@@QEAAHH@Z kind=func  # #2009 guess
-0x14025ba00 0x148 ?sub_14025ba00@BsaRunner@Shot@Battle@Game@XG@@QEAAHM@Z kind=leaf  # #2009 guess
+0x14025b7d0 0x22c ?RunItems@BsaRunner@Shot@Battle@Game@XG@@QEAAHH@Z kind=func  # #2009 guess
+0x14025ba00 0x148 ?AdvanceTime@BsaRunner@Shot@Battle@Game@XG@@QEAAHM@Z kind=leaf  # #2009 guess
 0x14025bb50 0x1a ?sub_14025bb50@BsaRunner@Shot@Battle@Game@XG@@QEAAXM@Z kind=func  # #2009 guess
 0x14025bb6a 0x48 frag_14025bb6a kind=frag
 0x14025bbb2 0x631 frag_14025bbb2 kind=frag

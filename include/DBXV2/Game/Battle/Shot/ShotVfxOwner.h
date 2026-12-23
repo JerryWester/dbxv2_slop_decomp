@@ -70,7 +70,10 @@ struct BsaHitItem {
     std::int8_t m_attr31;         // 0x31 (index into BsaRunner::m_attrD8, -1 for none)
     std::uint8_t m_unk32[0x02];
     std::uint8_t m_flags34;       // 0x34 (bit 0: hits the target only)
-    std::uint8_t m_unk35[0x0b];
+    std::uint8_t m_unk35[0x05];
+    std::int16_t m_damage3a;      // 0x3a (number of the damage in the BDM file)
+    std::int16_t m_nextDamage3c;  // 0x3c (the one after the first hit of the attribute, -1 for the same)
+    std::int16_t m_lastDamage3e;  // 0x3e (the one of its last hit, -1 for the same)
 };
 static_assert(sizeof(BsaHitItem) == 0x40, "BsaHitItem size");
 
@@ -196,7 +199,7 @@ struct BsaEffectItem {
 };
 
 struct BsaSectionHeader {
-    std::uint8_t m_sectionType00; // 0x00 (0 = conditions/expiration, 3 = hitbox, etc.)
+    std::int8_t m_sectionType00;  // 0x00 (0 = conditions/expiration, 3 = hitbox, etc.)
     std::uint8_t m_unk01[5];      // 0x01
     std::uint16_t m_itemCount06;  // 0x06
     std::uint32_t m_framesOff08;  // 0x08 -> BsaFrames[m_itemCount06]
@@ -216,7 +219,8 @@ struct BsaSectionHeader {
         return m_itemsOff0c != 0 ? reinterpret_cast<const char*>(this) + m_itemsOff0c : nullptr;
     }
     const BsaFrames* GetFrames() const {
-        return m_framesOff08 != 0 ? reinterpret_cast<const BsaFrames*>(reinterpret_cast<const char*>(this) + m_framesOff08) : nullptr;
+        if (m_framesOff08 == 0) return nullptr;
+        return reinterpret_cast<const BsaFrames*>(reinterpret_cast<const char*>(this) + m_framesOff08);
     }
     template <class T>
     const T* GetItem(std::uint32_t index) const {
@@ -235,7 +239,9 @@ static_assert(sizeof(BsaSectionHeader) == 0x10, "BsaSectionHeader size");
 struct BsaEntryHeader {
     std::uint8_t m_unk00[0x10];   // 0x00
     std::uint32_t m_flags10;      // 0x10 (bit 8 = owner up-align, bit 10 = horizontal pitch lock)
-    std::uint8_t m_unk14[0x06];   // 0x14
+    std::uint8_t m_unk14[0x02];   // 0x14
+    std::int16_t m_end16;         // 0x16 (frame at which the entry ends, or begins again with bit 0 of the flags)
+    std::int16_t m_loopStart18;   // 0x18 (frame at which it begins again)
     std::int16_t m_next1a;        // 0x1a (entry that follows this one, -1 for none)
     std::int16_t m_next1c;        // 0x1c (the one after the event of the flag 0x400)
     std::int16_t m_nextHit1e;     // 0x1e (the one after a hit)
@@ -294,7 +300,7 @@ struct ShotAttrEntry {
     }
     std::int16_t m_current00;     // 0x00
     std::int16_t m_max02;         // 0x02
-    std::uint32_t m_unk04;        // 0x04
+    int m_unk04;                  // 0x04 (it has hit since the last frame)
 };
 static_assert(sizeof(ShotAttrEntry) == 0x08, "ShotAttrEntry size");
 
@@ -380,17 +386,20 @@ public:
     int RunSpecial(const BsaSectionHeader* section, unsigned int index, const int* time);      // 0x1402587b0
 
     typedef std::unordered_map<unsigned int, unsigned int> HitIds;
-    static int sub_140259be0(HitIds* ids, unsigned int index);    // number of the hit of an item
+    static int GetHitId(HitIds* ids, unsigned int index);    // 0x140259be0, number of the hit of an item
     void sub_14025b230(HitShape* shape, const void* item);        // where the volume of an item is
-    int sub_140259b00();                                          // number of the input in its file, or -1
-    short sub_140259b70(const BsaHitItem* item);                  // number of the damage
+    int GetInputIndex();                                          // 0x140259b00, number of the input in its file, or -1
+    short GetDamageId(const BsaHitItem* item);                  // 0x140259b70, number of the damage
     static void sub_140259d20(void* runner, const HitResultEntry* hit);  // a hit of RunHit
     static void sub_14025a420(void* runner, const HitResultEntry* hit);  // of RunClash
     static void sub_14025aaf0(void* runner, const HitResultEntry* hit);  // of RunSpecial
 
-    int sub_140258960();             // whether the entry is over (GUESS)
-    int sub_14025b7d0(int types);    // runs the items of some types; whether the entry began again (GUESS)
-    int sub_14025ba00(float step);   // moves the shot; 0 ends the entry (GUESS)
+    int RunNothing(const BsaSectionHeader* section, unsigned int index, const int* time);  // items of type 5, 0x14001f590 (folded)
+    void LimitLastStep();            // 0x14025b1f0, the last step is no longer than a frame
+    int CheckEnd();                  // 0x140258960, counts the hits; 1 when the shot is used up, too far away or stopped by the stage
+    int OnStageHit(Eva::EmVector* pos, const Eva::EmVector* normal, int layer, int material);  // 0x140259030, 1 when it ends the entry
+    int RunItems(int types);         // 0x14025b7d0, runs the items of the types whose bits are set; 1 when the entry has changed
+    int AdvanceTime(float step);     // 0x14025ba00, moves the time of the entry on; 0 when the entry is over
     void sub_14025bb50(float step);  // speed and direction for a frame, then the step
     void sub_14025c7e0();            // the shot moves with its fighter
 
@@ -408,8 +417,13 @@ public:
     int m_previousTime2c;                     // 0x02c
     int m_unk30;                              // 0x030
     unsigned int m_loops34;                   // 0x034 (GUESS)
-    std::int16_t m_unk38;                     // 0x038
-    std::int16_t m_unk3a;                     // 0x03a
+    union {
+        int m_wait38;                         // 0x038, the time of the entry stands still while this is above 0 (GUESS: name)
+        struct {
+            std::int16_t m_unk38;
+            std::int16_t m_unk3a;             // 0x03a, its full frames
+        };
+    };
     float m_speed3c;                          // 0x03c, with bit 0x20000
     float m_speed40;                          // 0x040, with bit 0x10000 or 0x800000
     int m_pad44[3];
@@ -429,10 +443,10 @@ public:
     float m_damageRate114;                    // 0x114
     int m_skillSlot118;                       // 0x118, -1 for none
     float m_range11c;                         // 0x11c
-    int m_unk120;                             // 0x120
+    int m_unk120;                             // 0x120, set with the next one by a hit (GUESS)
     int m_pad124[3];
     Eva::EmVector m_vec130;                   // 0x130
-    Eva::EmVector m_vec140;                   // 0x140
+    Eva::EmVector m_vec140;                   // 0x140, where it last met the stage
     float m_timeScale150;                     // 0x150
     int m_pad154[3];
     Eva::EmVector m_followVelocity160;        // 0x160, of a target that flies away
@@ -450,7 +464,7 @@ public:
     int m_fromNet294;                         // 0x294, the values came from another machine
     std::int16_t m_netFlags298;               // 0x298
     Effects m_effects2a0;                     // 0x2a0
-    int m_unk2e0;                             // 0x2e0
+    int m_unk2e0;                             // 0x2e0, how long the shot rests after a hit (GUESS)
     int m_pad2e4[3];
 
 private:

@@ -2100,6 +2100,22 @@ deferred_reason = "complete=false:19earlier clean partials remain; all65owned no
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/Shot/BsaRunner"
+band = 3
+reason = "Claim #2037, Jerry's second list: the time line of a shot (0x140258960 to 0x14025ba00). It takes over from #2025, which had written no code."
+deferred_reason = "Written out in full but not exact: AdvanceTime (91 %, one store and the constant 1 in the other order, which also changes where three jumps end), LimitLastStep (68.8 %, same size, two registers exchanged, three forms tried), CheckEnd (21.5 %; same steps, but retail places the end of the function after the first return and keeps the radius in another register) and GetDamageId (0 %, retail saves rbx and keeps the result in ax; three forms tried)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The class is declared in ShotVfxOwner.h. 0x140258fb0, 0x140259730, 0x140259810 and 0x140259a90 are STL and stay out. RunNothing stands for the folded empty function 0x14001f590. 0x140259030 (OnStageHit) with its lambdas 0x140254a90 and 0x140254b40 belongs to the same claim. 0x140171480 and 0x140155f30 are called by declaration only."
+scope_functions = ["0x140258960", "0x140259b00", "0x140259b70", "0x140259be0", "0x14025b1f0", "0x14025b7d0", "0x14025ba00"]
+class_recovery = "partial"
+recovery_notes = "Names are guesses. The runner has 16.16 fixed point times at +0x28 (now), +0x2c (last step), +0x38 (wait) and +0x2e0 (rest after a hit). What sets +0x120 and +0x130 is not known here."
+behavior = "The player of a BSA entry. AdvanceTime moves the time on: it stands still in the first step, for about a frame after a hit and while the entry waits; at the frame +0x16 of the entry the entry is over, or with bit 0 of its flags it goes back to the frame +0x18 and counts a loop. RunItems runs the sections of the requested types; the types 1, 5, 6, 7, 8, 10, 12 and 13 run once when their first frame is reached, the others (0, 2, 3, 4, 9, 11, 14) in every step from the first to before the last frame; a handler that returns 1 has changed the entry and stops the run. CheckEnd decides when a shot is over: all attributes (counters of hits, chosen by the byte +0x31 of a hit item, limit at +0x30) are used up; one is used up and the entry has bit 1 in its flags; a coordinate is farther from the middle than the range of the stage; or the ray from the last place to the new one plus the radius of the shot meets the stage and OnStageHit ends the entry. Places closer than the radius (at most 3) to the last contact are ignored, layer 7 always, layer 6 after another contact. GetDamageId: the damage +0x3a of a hit item, +0x3c after the first hit, +0x3e for the last one. GetHitId gives an item one number for its hits until the hits are cleared, so it does not hit the same fighter in every step."
+elapsed_hours = 0.1
+discoveries = ["A result kept in one variable with one return at the end (GetHitId) and insert(std::make_pair(...)) after a failed find gave the exact code.", "A helper that subtracts seconds from a time by reference lets cl read the members again after each store, as retail does (AdvanceTime from 15 to 82 %)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/Shot/ShotVfxOwner"
 band = 4
 reason = "Claim #2009, first item of Jerry's second list (0x140254550-0x14025d080): the first 26 functions, 23 exact. Claim #2014: 27 more functions, the handlers of the items and the virtual functions of ShotVfxOwner; 15 of them exact, 38/53 in all. Claim #2027: 3 more functions, the volume of an item, the step of the shot and following the fighter; none exact, 38/56 in all."
