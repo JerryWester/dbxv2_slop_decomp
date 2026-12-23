@@ -266,14 +266,9 @@ static_assert(sizeof(HitAttackVolume) == 0xe0, "HitAttackVolume size");
 // 0xe0-byte resolved hit event queued in Hit::m_results[3][256] and consumed
 // by Mob::vf73 (0x1400d0f70). Matches MobHitRecord layout in Mob.h.
 struct HitResultEntry {
-    // The three positions are vectors in the game, see ResolveHitOverlap (0x140149390).
-    Eva::EmVector& GetHitPos() { return *reinterpret_cast<Eva::EmVector*>(m_hitPos00); }
-    Eva::EmVector& GetHitDir() { return *reinterpret_cast<Eva::EmVector*>(m_hitDir10); }
-    Eva::EmVector& GetAttackPos() { return *reinterpret_cast<Eva::EmVector*>(m_attackPos20); }
-
-    float m_hitPos00[4];            // +0x00 world contact point (xyz packed as fp16 in HitData +0x08..+0x0c)
-    float m_hitDir10[4];            // +0x10 normalized impact direction (xyz packed as fp16 in HitData +0x0e..+0x12)
-    float m_attackPos20[4];         // +0x20 attack origin (xyz packed as fp16 in HitData +0x46..+0x4a)
+    Eva::EmVector m_hitPos00;       // +0x00 world contact point (xyz packed as fp16 in HitData +0x08..+0x0c)
+    Eva::EmVector m_hitDir10;       // +0x10 normalized impact direction (xyz packed as fp16 in HitData +0x0e..+0x12)
+    Eva::EmVector m_attackPos20;    // +0x20 attack origin (xyz packed as fp16 in HitData +0x46..+0x4a)
     int m_priority30;               // +0x30 (HitData int16 +0x14)
     int m_defenderLayer34;          // +0x34 HitLayer of hurtbox (HitData uint8 +0x16)
     int m_attackerLayer38;          // +0x38 HitLayer of hitbox (HitData uint8 +0x17)

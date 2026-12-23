@@ -490,15 +490,15 @@ void Hit::SendNetHit(const HitResultEntry* entry) {
     int defIdx = entry->m_defender40 ? entry->m_defender40->GetIndex() : -1;
     int atkIdx = entry->m_attacker48 ? entry->m_attacker48->GetIndex() : -1;
 
-    PackFloat16(&wire->m_hitPosX08, &entry->m_hitPos00[0], 1);
-    PackFloat16(&wire->m_hitPosY0a, &entry->m_hitPos00[1], 1);
-    PackFloat16(&wire->m_hitPosZ0c, &entry->m_hitPos00[2], 1);
-    PackFloat16(&wire->m_hitDirX0e, &entry->m_hitDir10[0], 1);
-    PackFloat16(&wire->m_hitDirY10, &entry->m_hitDir10[1], 1);
-    PackFloat16(&wire->m_hitDirZ12, &entry->m_hitDir10[2], 1);
-    PackFloat16(&wire->m_atkPosX46, &entry->m_attackPos20[0], 1);
-    PackFloat16(&wire->m_atkPosY48, &entry->m_attackPos20[1], 1);
-    PackFloat16(&wire->m_atkPosZ4a, &entry->m_attackPos20[2], 1);
+    PackFloat16(&wire->m_hitPosX08, &entry->m_hitPos00.x, 1);
+    PackFloat16(&wire->m_hitPosY0a, &entry->m_hitPos00.y, 1);
+    PackFloat16(&wire->m_hitPosZ0c, &entry->m_hitPos00.z, 1);
+    PackFloat16(&wire->m_hitDirX0e, &entry->m_hitDir10.x, 1);
+    PackFloat16(&wire->m_hitDirY10, &entry->m_hitDir10.y, 1);
+    PackFloat16(&wire->m_hitDirZ12, &entry->m_hitDir10.z, 1);
+    PackFloat16(&wire->m_atkPosX46, &entry->m_attackPos20.x, 1);
+    PackFloat16(&wire->m_atkPosY48, &entry->m_attackPos20.y, 1);
+    PackFloat16(&wire->m_atkPosZ4a, &entry->m_attackPos20.z, 1);
 
     wire->m_priority14 = static_cast<int16_t>(entry->m_priority30);
     wire->m_defLayer16 = static_cast<uint8_t>(entry->m_defenderLayer34);
@@ -598,15 +598,15 @@ void Hit::BuildShapeFromBodyId(HitShape* out, uint32_t bodyId) {
 int Hit::UnpackNetHitData(const HitData* src, HitResultEntry* dst) {
     const HitDataWire* wire = reinterpret_cast<const HitDataWire*>(src);
 
-    dst->m_hitPos00[0] = UnpackFloat16(wire->m_hitPosX08);
-    dst->m_hitPos00[1] = UnpackFloat16(wire->m_hitPosY0a);
-    dst->m_hitPos00[2] = UnpackFloat16(wire->m_hitPosZ0c);
-    dst->m_hitDir10[0] = UnpackFloat16(wire->m_hitDirX0e);
-    dst->m_hitDir10[1] = UnpackFloat16(wire->m_hitDirY10);
-    dst->m_hitDir10[2] = UnpackFloat16(wire->m_hitDirZ12);
-    dst->m_attackPos20[0] = UnpackFloat16(wire->m_atkPosX46);
-    dst->m_attackPos20[1] = UnpackFloat16(wire->m_atkPosY48);
-    dst->m_attackPos20[2] = UnpackFloat16(wire->m_atkPosZ4a);
+    dst->m_hitPos00.x = UnpackFloat16(wire->m_hitPosX08);
+    dst->m_hitPos00.y = UnpackFloat16(wire->m_hitPosY0a);
+    dst->m_hitPos00.z = UnpackFloat16(wire->m_hitPosZ0c);
+    dst->m_hitDir10.x = UnpackFloat16(wire->m_hitDirX0e);
+    dst->m_hitDir10.y = UnpackFloat16(wire->m_hitDirY10);
+    dst->m_hitDir10.z = UnpackFloat16(wire->m_hitDirZ12);
+    dst->m_attackPos20.x = UnpackFloat16(wire->m_atkPosX46);
+    dst->m_attackPos20.y = UnpackFloat16(wire->m_atkPosY48);
+    dst->m_attackPos20.z = UnpackFloat16(wire->m_atkPosZ4a);
 
     dst->m_priority30 = wire->m_priority14;
     dst->m_defenderLayer34 = wire->m_defLayer16;
@@ -823,32 +823,34 @@ const unsigned short kHitVolumeKey = 0x66;  // the key of a body that holds its 
 inline const EmVector& Vec(const HitVec4& v) { return reinterpret_cast<const EmVector&>(v); }
 
 inline EmVector Sub(const EmVector& a, const EmVector& b) {
-    EmVector r;
-    r.v = _mm_sub_ps(a.v, b.v);
+    EmVector r = a;
+    r.v = _mm_sub_ps(r.v, b.v);
     return r;
 }
 inline EmVector Mul(float t, const EmVector& a) {
-    EmVector r;
-    r.v = _mm_mul_ps(_mm_set1_ps(t), a.v);
+    EmVector r = a;
+    r.v = _mm_mul_ps(r.v, _mm_set1_ps(t));
     return r;
 }
 inline EmVector Add(const EmVector& a, const EmVector& b) {
-    EmVector r;
-    r.v = _mm_add_ps(a.v, b.v);
+    EmVector r = a;
+    r.v = _mm_add_ps(r.v, b.v);
     return r;
 }
 inline EmVector Cross(const EmVector& a, const EmVector& b) {
     return EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
 }
-inline float Dot(const EmVector& a, const EmVector& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+inline float Dot(const EmVector& a, const EmVector& b) { return a.y * b.y + a.x * b.x + a.z * b.z; }
 inline float LengthSquared(const EmVector& v) { return v.y * v.y + v.x * v.x + v.z * v.z; }
 inline float Length(const EmVector& v) { return sqrtf(LengthSquared(v)); }
 // The game also has this one as a function of its own (0x140077b10).
 __forceinline float Normalize(EmVector* v) {
-    EmVector n;
-    n.v = v->v;
+    EmVector n = *v;
     const float length = Length(n);
-    if (length != 0.0f) v->v = _mm_mul_ps(n.v, _mm_set1_ps(1.0f / length));
+    if (length != 0.0f) {
+        const float scale = 1.0f / length;
+        v->v = _mm_mul_ps(v->v, _mm_set1_ps(scale));
+    }
     return length;
 }
 inline bool IsZero(const EmVector& v) {
@@ -916,9 +918,11 @@ void Hit::ResolveHitOverlap(const uint32_t& defenderBody, const uint32_t& attack
 
     __declspec(align(16)) HitResultEntry entry;
     std::memset(&entry, 0, sizeof(entry));
-    EmVector& dir = entry.GetHitDir();
-    const EmVector& defenderPos = defenderMob ? defenderMob->GetPos1a70() : EmVector(Vec(defender->m_shape00.m_pos10));
-    const EmVector& attackerPos = attackerMob ? attackerMob->GetPos1a70() : EmVector(Vec(attacker->m_shape00.m_pos10));
+    EmVector& dir = entry.m_hitDir10;
+    const EmVector defenderCenter = Vec(defender->m_shape00.m_pos10);
+    const EmVector attackerCenter = Vec(attacker->m_shape00.m_pos10);
+    const EmVector& defenderPos = defenderMob ? defenderMob->GetPos1a70() : defenderCenter;
+    const EmVector& attackerPos = attackerMob ? attackerMob->GetPos1a70() : attackerCenter;
     dir = Sub(defenderPos, attackerPos);
     if (attacker->m_isShotDC == 1 && LengthSquared(Sub(defenderPos, attackerPos)) <= FLT_MIN) {
         dir = Sub(Vec(defender->m_shape00.m_pos10), Vec(attacker->m_shape00.m_pos10));
@@ -927,7 +931,7 @@ void Hit::ResolveHitOverlap(const uint32_t& defenderBody, const uint32_t& attack
     // Where the volumes touch, on the surface of the first.
     const HitShape& shape = defender->m_shape00;
     const HitShape& other = attacker->m_shape00;
-    EmVector& pos = entry.GetHitPos();
+    EmVector& pos = entry.m_hitPos00;
     switch (shape.m_type00) {
     case 0: {
         EmVector dir = Sub(Vec(other.m_pos10), Vec(shape.m_pos10));
@@ -955,7 +959,13 @@ void Hit::ResolveHitOverlap(const uint32_t& defenderBody, const uint32_t& attack
             if (!IsZero(normal)) {
                 const float length = Length(axis);
                 float t = Dot(Cross(dist, otherAxis), normal) / LengthSquared(normal);
-                t = Clamp(t, -Length(dist) / length, Length(Vec(shape.m_axisX30)) / length);
+                const float low = Length(dist) * (-1.0f / length);
+                if (t < low) {
+                    t = low;
+                } else {
+                    const float high = Length(Vec(shape.m_axisX30)) * (1.0f / length);
+                    if (t > high) t = high;
+                }
                 pos = Add(pos, Mul(t, axis));
             }
             break;
@@ -978,7 +988,7 @@ void Hit::ResolveHitOverlap(const uint32_t& defenderBody, const uint32_t& attack
         EmVector extent = Rotate(Vec(shape.m_size20), shape);
         EmVector offset(Clamp(dist.x, -extent.x, extent.x), Clamp(dist.y, -extent.y, extent.y),
                         Clamp(dist.z, -extent.z, extent.z), 1.0f);
-        SetHitPos(&pos, Add(Vec(shape.m_pos10), offset));
+        pos = Add(Vec(shape.m_pos10), offset);
         break;
     }
     default:
@@ -990,13 +1000,13 @@ void Hit::ResolveHitOverlap(const uint32_t& defenderBody, const uint32_t& attack
     if (defenderMob != nullptr &&
         (defenderMob->m_mode40 == 1 || defenderMob->m_mode40 == 2 || defenderMob->GetFormKind() == 0xc)) {
         const EmVector& center = attackerMob ? attackerMob->GetCenterPos() : EmVector(Vec(attacker->m_shape00.m_pos10));
-        entry.GetHitPos() = Vec(attacker->m_shape00.m_pos10);
+        entry.m_hitPos00 = Vec(attacker->m_shape00.m_pos10);
         dir = Sub(center, Vec(attacker->m_shape00.m_pos10));
         Normalize(&dir);
         dir.w = 1.0f;
     }
 
-    entry.GetAttackPos() = Vec(attacker->m_shape00.m_pos10);
+    entry.m_attackPos20 = Vec(attacker->m_shape00.m_pos10);
     entry.m_priority30 = defender->m_priority70;
     entry.m_defenderLayer34 = defender->m_layer78;
     entry.m_attackerLayer38 = attacker->m_layer78;

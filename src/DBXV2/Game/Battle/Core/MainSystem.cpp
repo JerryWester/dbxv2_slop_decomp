@@ -228,8 +228,8 @@ void MainSystem::UpdateHits() {
         m_mapd118.insert(std::make_pair(key, 0u));
         MainSystemVfxParam param;
         param.m_effectId00 = entry->m_unk8e > 900 ? 0x61 : 0x5f;  // a strong hit
-        param.m_pos10 = *reinterpret_cast<const Eva::EmVector*>(entry->m_hitPos00);
-        param.m_dir20 = *reinterpret_cast<const Eva::EmVector*>(entry->m_hitDir10);
+        param.m_pos10 = entry->m_hitPos00;
+        param.m_dir20 = entry->m_hitDir10;
         param.m_owner08 = &entry->m_attacker48->m_vfx9e0;
         vfx->nt_effects_and_vfx_140965080(&param, 0, -1, 0, -1, -1);
     }
