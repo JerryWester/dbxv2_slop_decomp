@@ -17185,7 +17185,7 @@
 0x14037330a 0x67 frag_14037330a kind=frag
 0x140373371 0x1 frag_140373371 kind=frag
 0x140373380 0x16 ?sub_140373380@Actor@Demo@Game@XG@@QEAAXHH@Z kind=leaf  # #1997 guess
-0x1403733a0 0xcc ?SetEyes@ActorChara@Demo@Game@XG@@QEAAXAEBUUnknown190@1234@@Z kind=func  # #1997 guess
+0x1403733a0 0xcc ?SetEyes@ActorChara@Demo@Game@XG@@QEAAXAEBUUnknown190Base@1234@@Z kind=func  # #1997 guess
 0x140373470 0x122 sub_140373470 kind=func
 0x1403735a0 0x1b8 ?StartPoses@Actor@Demo@Game@XG@@QEAAXXZ kind=func  # #1997 guess
 0x140373760 0x28 ?StartSubBuffer@Actor@Demo@Game@XG@@QEAAXHHMM@Z kind=func  # #1997 guess

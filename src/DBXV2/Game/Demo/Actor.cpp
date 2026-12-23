@@ -807,8 +807,8 @@ void Actor::sub_140373380(int index, int visible) {
     if (IsSlot(index)) m_slots18[index].m_visible28 = visible;
 }
 
-void ActorChara::SetEyes(const Unknown190& eyes) {
-    m_unknown190 = eyes;
+void ActorChara::SetEyes(const Unknown190Base& eyes) {
+    static_cast<Unknown190Base&>(m_unknown190) = eyes;
     m_eye_time1f0 = 0.0f;
     m_eye_state1f4 = 1;
 }

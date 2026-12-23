@@ -290,7 +290,7 @@ inline void SetSubBufferDrawType(Common::CharaSubBufferDrawParam& param) {
 }  // namespace
 
 void CommandEyes(const char* texts, const CommandArg* args, int count) {
-    ActorChara::Unknown190 eyes;
+    ActorChara::Unknown190Base eyes;
     const int index = GetInt(texts, args, count, 0);
     eyes.m_motions00[0].m_id00 = GetInt(texts, args, count, 1);
     eyes.m_motions00[0].m_frames04 = GetInt(texts, args, count, 2);

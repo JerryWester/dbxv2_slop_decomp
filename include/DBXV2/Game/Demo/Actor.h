@@ -150,7 +150,7 @@ struct ActorChara {
     void StartGaze(int a, int from, int to, int frames, int fade);           // 0x140372f70
     void StartEyeColor(const Eva::EmColor32& from, const Eva::EmColor32& to, int frames);  // 0x140372fc0
     void SetShake(int part, const Unknown200& shake);  // 0x140373000, 10: all parts
-    void SetEyes(const Unknown190& eyes);              // 0x1403733a0
+    void SetEyes(const Unknown190Base& eyes);             // 0x1403733a0
     void Animate(float delta);                         // 0x1403739e0
     void Pose(float delta);                            // 0x140373e70
     void RestoreEyeColors();                           // 0x140374430
