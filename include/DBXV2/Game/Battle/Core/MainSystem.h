@@ -4,6 +4,7 @@
 #include <string.h>
 #include <utility>
 #include <vector>
+#include "Eva/EmMath.h"
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
 #include "XG/Singleton.h"
@@ -12,6 +13,9 @@ struct HitCheckBattleState;
 struct HitCheckStage;
 
 namespace XG {
+namespace Eva {
+class EmDrawContext;
+}
 namespace Job {
 class Helper;
 struct HandlePrefix;
@@ -75,13 +79,6 @@ struct MainSystemSlot3978 {
 struct MainSystemSub3BD8 {
     ~MainSystemSub3BD8();  // sub_1402db6a0
     unsigned char m_data[0x08];
-};
-
-struct MainSystemHeapBuf {
-    ~MainSystemHeapBuf() {
-        if (m_ptr) XG::HeapFree(m_ptr);
-    }
-    void* m_ptr;
 };
 
 struct MainSystemSub4B40 {
@@ -162,6 +159,11 @@ struct MainSystemSub3BB0;
 struct MainSystemSub4A60;
 struct MainSystemSub4AC0;
 struct MainSystemSubD538;
+struct MainSystemSubD540;
+struct MainSystemSubD548;
+struct MainSystemSubD550;
+struct MainSystemControl;
+struct MainSystemMobFiles;
 
 struct MainSystemSub4EF0 {
     void sub_14016e320();
@@ -169,34 +171,56 @@ struct MainSystemSub4EF0 {
     unsigned char m_data[0x08];
 };
 
-// Files of the battle.
-struct MainSystemFile {
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04(int state);
+// The jobs of the battle: what each fighter does in a frame, how it is drawn, and how the rest is drawn.
+struct MainSystemJobs {
+    Job::HandlePrefix* m_players000[14][32];   // the second half draws
+    Job::HandlePrefix* m_commone00[8];
 };
-struct MainSystemFiles {
-    struct PerPlayer {
-        unsigned char m_pad00[0x80];
-        MainSystemFile* m_files80[16];
-    };
-    PerPlayer m_players000[14];
-    MainSystemFile* m_commone00[8];
-};
-static_assert(sizeof(MainSystemFiles) == 0xe40, "MainSystemFiles size");
+static_assert(sizeof(MainSystemJobs) == 0xe40, "MainSystemJobs size");
 
-// A fighter who takes the place of another.
+// Things that are deleted at the end of the frame.
+template <class T>
+struct MainSystemLeft {
+    ~MainSystemLeft() {
+        if (m_data00) XG::HeapFree(m_data00);
+    }
+    void Grow(unsigned int capacity) {
+        T** data = new (nullptr, capacity, nullptr) T*[capacity];
+        m_capacity08 = capacity;
+        m_count0c = m_count0c < capacity ? m_count0c : capacity;
+        memcpy(data, m_data00, m_count0c * sizeof(T*));
+        XG::HeapFree(m_data00);
+        m_data00 = data;
+    }
+    void Add(T* const& object) {
+        T* const value = object;
+        if (m_count0c == m_capacity08) Grow(m_capacity08 * 2);
+        m_data00[m_count0c] = value;
+        ++m_count0c;
+    }
+    T** m_data00;
+    unsigned int m_capacity08;
+    unsigned int m_count0c;
+};
+
+// Where a fighter who takes the place of another looks. GUESS: names.
 struct MainSystemReplace {
-    unsigned char m_pad00[0x10];
+    Mob* m_mob00;
+    void* m_body08;            // the place is relative to this one
     int m_index10;
-    unsigned char m_pad14[0x2c];
+    int m_kind14;
+    int m_locator18;
+    unsigned char m_pad1c[4];
+    Eva::EmVector m_pos20;
+    float m_pitch30;
+    unsigned char m_pad34[0x0c];
 };
 static_assert(sizeof(MainSystemReplace) == 0x40, "MainSystemReplace size");
 
 // What a player brings into the battle.
 struct MainSystemPlayer {
+    void Clear();              // 0x140092430
+
     int m_chara00;             // -1: nobody
     int m_costume04;
     unsigned char m_pad08[0x08];
@@ -204,7 +228,9 @@ struct MainSystemPlayer {
     unsigned char m_pad14[0x04];
     int m_side18;
     unsigned char m_flags1c;   // bit 0: no file to load (GUESS)
-    unsigned char m_pad1d[0x27];
+    unsigned char m_pad1d[0x03];
+    int m_level20;
+    unsigned char m_pad24[0x20];
     short m_skillSet44;
     unsigned char m_pad46[0x12];
     int m_values58[9];
@@ -231,7 +257,8 @@ struct MainSystemSession {
 
     unsigned char m_pad00[0x08];
     float m_time08;
-    unsigned char m_pad0c[0x20];
+    int m_kind0c;
+    unsigned char m_pad10[0x1c];
     int m_split2c;            // two players on one screen
     int m_online30;
     int m_value34;
@@ -266,7 +293,7 @@ public:
     int sub_140156480(int index, int other);  // of the same side
     int sub_140155dd0();
     std::vector<int> GetPlayerOrder();        // sub_140155060
-    void UpdateMobs();                        // 0x14015db50 (GUESS: name)
+    void UpdateMobs(Job::HandlePrefix* job);  // 0x14015db50 (GUESS: name)
     void UpdateHits();                        // 0x14015de20 (GUESS: name)
     int IsMoving(Mob* mob);
 
@@ -315,8 +342,8 @@ public:
     void UpdatePause();                       // 0x140156620
     int PlayBgm(int bank, int cue, int mode);  // 0x140156880
     void StartBgm(int list, int stop, int mode);  // 0x1401569c0
-    void UpdateEffects(IMainSystemStage* stage);  // 0x140156bc0
-    void UpdateStage(IMainSystemStage* stage);    // 0x140156c30
+    void UpdateEffects(Job::HandlePrefix* job);  // 0x140156bc0
+    void UpdateStage(Job::HandlePrefix* job);    // 0x140156c30
     void ShowNotice(int a, int b, int c);     // 0x140156ca0
     void SetSession(const MainSystemSession* session);  // 0x140156cf0
     void EndMoving(Mob* mob);                 // 0x140156d30
@@ -334,7 +361,7 @@ public:
     void StartLoad();                         // 0x1401578e0
     void Retry();                             // 0x140157a70
     void Reload();                            // 0x140157b50
-    void SetFileState(int state);             // 0x140157ba0
+    void SetDrawJobsActive(int active);       // 0x140157ba0
     void SetFlag17();                         // 0x140157c50
     void SetPlayerValue58(int player, int slot, int value);  // 0x140157c60
     void SetPlayerValue7C(int player, int slot, int value);  // 0x140157c90
@@ -361,17 +388,94 @@ public:
     void SendMobs();                          // 0x1401584e0
 
     void JobLoadReplace(Job::HandlePrefix* job);  // 0x140158ad0
-    void JobLoad(Job::HandlePrefix* job);         // 0x1401667b0
+    void JobUpdate(Job::HandlePrefix* job);         // 0x1401667b0
     void JobInit(Job::HandlePrefix* job);         // 0x140166fd0
     void ShowBattleMob(Mob* mob);             // 0x1401535c0
     void SetPad(void* inputs, int screen, int pad);  // 0x140153880
-    void ReleaseBgm();                        // 0x140153930
-    void LoadMob(int index);                  // 0x14015c2c0
-    void LoadStage();                         // 0x14015c810
-    void LoadCommon();                        // 0x14015ca40
-    Mob* GetPauseMob();                       // 0x14015d0c0
+    void MuteBgm();                           // 0x140153930
+    int GetAverageLevel();                    // 0x140153980
+    void ClearObject(int slot);               // 0x140153ac0
+    void ClearObjects();                      // 0x140153ae0
+    void HideSide(int side);                  // 0x140153cd0
+    void AddMob(const int* slot, int arg);    // 0x140153d60
+    void CloseMenus();                        // 0x140153e00
+    void RemoveMob(int index);                // 0x140153e60
+    void Release();                           // 0x140154140
+    int GetPlayerLevel(int player);           // 0x1401549c0
+    void OnBattleCreateChar(const int* slot, int arg);// 0x140159cf0
     void FadeOutBgm(int time);                // 0x140158580
-    void Func164830();                        // 0x140164830
+    int DrawPortraits();                      // 0x1401585e0
+    static void OnReset();                    // 0x140158920
+    void JobStageStart(Job::HandlePrefix* job);// 0x14015aac0
+    void JobStageMove(Job::HandlePrefix* job);// 0x14015ab50
+    void JobStageStopped(Job::HandlePrefix* job);// 0x14015ac00
+    void DeleteLeft(Job::HandlePrefix* job);  // 0x14015ad60
+    void CheckPads(char other);               // 0x14015ae50
+    void InitDraw();                          // 0x14015bd10
+    int CanThink(Mob* mob);                   // 0x14015bf90
+    int IsPadState(int pad, int connected);   // 0x14015c030
+    void JobRestart(Job::HandlePrefix* job);  // 0x14015c0c0
+    void AddJobs();                           // 0x14015c180
+    void AddMobJobs(int index);               // 0x14015c2c0
+    void AddDrawJobs();                       // 0x14015c810
+    void AddUpdateJobs();                     // 0x14015ca40
+    void SwapPads(int first, int second);     // 0x14015d020
+    void JobStop(Job::HandlePrefix* job);     // 0x14015d420
+    void JobPostRender(Job::HandlePrefix* job);// 0x14015d560
+    void JobAfterControl(Job::HandlePrefix* job);// 0x14015d580
+    void JobStart(Job::HandlePrefix* job);    // 0x14015d630
+    void JobPreRender(Job::HandlePrefix* job);// 0x14015d710
+    void JobPreRenderStage(Job::HandlePrefix* job);// 0x14015da70
+    void JobThinkStart(Job::HandlePrefix* job);// 0x14015daf0
+    void JobFrame(Job::HandlePrefix* job);    // 0x14015e2f0
+    void UpdateGuide();                       // 0x140163430
+    void JobQte(Job::HandlePrefix* job);      // 0x1401635e0
+    void JobHits(Job::HandlePrefix* job);     // 0x140163650
+    static void DrawScene(Eva::EmDrawContext* context);// 0x1401636c0
+    void JobDrawHud(Job::HandlePrefix* job);  // 0x1401637f0
+    void JobDrawHudBack(Job::HandlePrefix* job);// 0x140163af0
+    void JobDrawMob(Job::HandlePrefix* job);  // 0x140163be0
+    void JobDrawMob2(Job::HandlePrefix* job); // 0x140163cc0
+    void JobDrawMob1(Job::HandlePrefix* job); // 0x140163d50
+    void JobDrawMob7(Job::HandlePrefix* job); // 0x140163de0
+    void JobDrawMob20(Job::HandlePrefix* job);// 0x140163e70
+    void JobDrawMob22(Job::HandlePrefix* job);// 0x140163f00
+    void JobDrawMob21(Job::HandlePrefix* job);// 0x140163f90
+    void JobDrawMob3(Job::HandlePrefix* job); // 0x140164020
+    void JobDrawPause(Job::HandlePrefix* job);// 0x1401640b0
+    void JobDrawStage(Job::HandlePrefix* job);// 0x1401641e0
+    static void DrawStageShadow(Eva::EmDrawContext* context);// 0x140164480
+    static void DrawShadows(Eva::EmDrawContext* context);// 0x1401644a0
+    static void DrawStageLate(Eva::EmDrawContext* context);// 0x140164550
+    static void DrawEffects(Eva::EmDrawContext* context);// 0x1401645f0
+    static void DrawStageLast(Eva::EmDrawContext* context);// 0x140164650
+    void ForgetMobs();                        // 0x1401646c0
+    void JobThinkEnd(Job::HandlePrefix* job); // 0x140165280
+    void UpdateWatching();                    // 0x1401652e0
+    void JobEvent(Job::HandlePrefix* job);    // 0x1401656f0
+    void JobCamera(Job::HandlePrefix* job);   // 0x140165730
+    void JobMove(Job::HandlePrefix* job);     // 0x140165a30
+    void JobAfterPose(Job::HandlePrefix* job);// 0x140165b70
+    void JobPose(Job::HandlePrefix* job);     // 0x140165bd0
+    void JobGrabs(Job::HandlePrefix* job);    // 0x140165c40
+    void JobAfterMove(Job::HandlePrefix* job);// 0x140165d10
+    void JobControl(Job::HandlePrefix* job);  // 0x140165d80
+    void JobStats(Job::HandlePrefix* job);    // 0x140165e20
+    void JobHud(Job::HandlePrefix* job);      // 0x140165e40
+    void JobDb(Job::HandlePrefix* job);       // 0x140166020
+    void JobInput(Job::HandlePrefix* job);   // 0x140166060
+    void JobScene(Job::HandlePrefix* job);    // 0x140166530
+    void JobStageOpen(Job::HandlePrefix* job);// 0x1401666c0
+    void JobStageFrame(Job::HandlePrefix* job);// 0x140166720
+    void JobEnd(Job::HandlePrefix* job);      // 0x140166f10
+    void JobSync(Job::HandlePrefix* job);     // 0x140167630
+    void JobSyncWait(Job::HandlePrefix* job); // 0x140167700
+    void JobSyncEnd(Job::HandlePrefix* job);  // 0x140167870
+    void JobSyncFail(Job::HandlePrefix* job); // 0x140167b70
+    void JobInitWait(Job::HandlePrefix* job); // 0x140167f40
+    void sub_140169d10(int index, MainSystemPlayer* player);// 0x140169d10
+    Mob* GetPauseMob();                       // 0x14015d0c0
+    void EndSsp();                        // 0x140164830
     int IsPauseBlocked();                     // 0x1401650a0
     Job::Helper* GetJobs() { return reinterpret_cast<Job::Helper*>(reinterpret_cast<unsigned char*>(this) + 8); }
     int GetLocalKind();
@@ -379,6 +483,14 @@ public:
     int GetSideInline(unsigned int player);
     void ReleaseBgmHandle();
     void ResetFloor();
+    void CheckSidesInline(int* first, int* second);
+    void WatchOnly(int index);
+    int GetAverageLevelInline();
+    int IsSameSide(int index, int other);
+    void ClearObjectInline(int slot);
+    int IsRunning();
+    Mob* GetLocalMobInline() { return m_players3a58[m_session7c.GetLocalIndex()]; }
+    int GetLocalKindInline();
     Mob* GetMob(int index) {
         if (static_cast<unsigned int>(index) >= 14) return nullptr;
         return m_players3a58[index];
@@ -424,20 +536,16 @@ public:
     unsigned char m_pad37c0[0x1b8];    // +0x37c0..+0x3977
     MainSystemSlot3978 m_slots[14];    // +0x3978..+0x3a57
     Mob* m_players3a58[14];           // +0x3a58..+0x3ac7, borrowed player table
-    unsigned char m_pad3ac8[0x08];     // +0x3ac8
+    Mob* m_watched3ac8;                // +0x3ac8
     MainSystemInput* m_inputs3ad0[14];  // +0x3ad0
-    unsigned char m_pad3b40[0x70];     // +0x3b40..+0x3baf
+    MainSystemControl* m_controls3b40[14];  // +0x3b40, the computer players (GUESS)
     MainSystemSub3BB0* m_object3bb0;                // +0x3bb0
     unsigned char m_pad3bb8[0x20];     // +0x3bb8..+0x3bd7
     MainSystemSub3BD8 m_sub3bd8;       // +0x3bd8
     unsigned char m_pad3be0[0x18];     // +0x3be0..+0x3bf7
-    MainSystemFiles m_files3bf8;       // +0x3bf8
-    MainSystemHeapBuf m_buf4a38;       // +0x4a38
-    unsigned char m_pad4a40[0x04];     // +0x4a40
-    int m_count4a44;                   // +0x4a44
-    MainSystemHeapBuf m_buf4a48;       // +0x4a48
-    unsigned char m_pad4a50[0x04];     // +0x4a50
-    int m_count4a54;                   // +0x4a54
+    MainSystemJobs m_jobs3bf8;         // +0x3bf8
+    MainSystemLeft<Mob> m_left4a38;    // +0x4a38
+    MainSystemLeft<MainSystemMobFiles> m_leftFiles4a48;  // +0x4a48
     MainSystemHud* m_hud4a58;          // +0x4a58
     MainSystemSub4A60* m_object4a60;   // +0x4a60
     ::HitCheckStage* m_stage4a68;      // +0x4a68
@@ -464,8 +572,13 @@ public:
     float m_movingTime4af0;            // +0x4af0
     unsigned char m_pad4af4[0x04];     // +0x4af4
     Mob* m_moving4af8;                 // +0x4af8, moves while the others stand still (GUESS: name)
-    unsigned int m_moving4b00;         // +0x4b00, the same by player slot
-    int m_value4b04;                   // +0x4b04
+    union {                            // +0x4b00
+        unsigned __int64 m_movingMask4b00;
+        struct {
+            unsigned int m_moving4b00;     // the same by player slot
+            int m_value4b04;
+        };
+    };
     float m_heldDamage4b08[14];        // +0x4b08, damage done to each fighter during the last frame (GUESS: name)
     MainSystemSub4B40 m_sub4b40;       // +0x4b40
     unsigned char m_pad4b48[0x138];    // +0x4b48..+0x4c7f
@@ -488,17 +601,21 @@ public:
     MainSystemSub58 m_sub6f38;         // +0x6f38
     unsigned char m_pad6f40[0x5c60];   // +0x6f40..+0xcb9f
     MainSystemSubCBA0 m_subcba0;       // +0xcba0
-    unsigned char m_padcba8[0x30];     // +0xcba8..+0xcbd7
+    unsigned char m_padcba8[0x28];     // +0xcba8..+0xcbcf
+    int m_watchModecbd0;               // +0xcbd0, for someone who only watches
+    unsigned int m_watchFramescbd4;    // +0xcbd4
     MainSystemSubCBD8 m_subcbd8;       // +0xcbd8
     unsigned char m_padcbe0[0x538];    // +0xcbe0..+0xd117
     std::map<std::pair<int, int>, unsigned int> m_mapd118;  // +0xd118..+0xd127, frames since the attacks of two fighters met
     int m_valued128;                   // +0xd128
     int m_valued12c;                   // +0xd12c, player shown in the result
     int m_valued130;                   // +0xd130
-    unsigned char m_padd134[0x0c];     // +0xd134
+    unsigned char m_padd134[0x04];     // +0xd134
+    void* m_valued138;                 // +0xd138
     MainSystemObject* m_objectsd140[8];  // +0xd140
-    void* m_objectd180;                // +0xd180
-    unsigned char m_padd188[0x08];     // +0xd188
+    Mob* m_pauseMobd180;               // +0xd180, whose player paused
+    int m_pauseScreend188;             // +0xd188
+    unsigned char m_padd18c[0x04];     // +0xd18c
     MainSystemReplace m_replacesd190[14];  // +0xd190
     int m_replacingd510;               // +0xd510
     int m_requestd514[4];              // +0xd514
@@ -506,12 +623,14 @@ public:
     int m_valued528;                   // +0xd528
     int m_valuesd52c[3];               // +0xd52c
     MainSystemSubD538* m_objectd538;   // +0xd538
-    unsigned char m_padd540[0x18];     // +0xd540
+    MainSystemSubD540* m_objectd540;   // +0xd540
+    MainSystemSubD548* m_objectd548;   // +0xd548
+    MainSystemSubD550* m_objectd550;   // +0xd550
     int m_valued558;                   // +0xd558
     int m_valued55c;                   // +0xd55c
     int m_valued560;                   // +0xd560
     int m_valued564;                   // +0xd564
-    int m_fileStated568;               // +0xd568
+    int m_drawJobsd568;                // +0xd568
     int m_readyd56c[14];               // +0xd56c
     unsigned char m_padd5a4[0x3c];     // +0xd5a4..+0xd5df
     MainSystemSubD5E0 m_subd5e0;       // +0xd5e0
@@ -522,7 +641,7 @@ public:
     QTEControl* m_qtef400;             // +0xf400
 };
 static_assert(offsetof(MainSystem, m_sub37b8) == 0x37b8, "MainSystem layout");
-static_assert(offsetof(MainSystem, m_buf4a38) == 0x4a38, "MainSystem layout");
+static_assert(offsetof(MainSystem, m_left4a38) == 0x4a38, "MainSystem layout");
 static_assert(offsetof(MainSystem, m_bgm4ae8) == 0x4ae8, "MainSystem layout");
 static_assert(offsetof(MainSystem, m_sub6f38) == 0x6f38, "MainSystem layout");
 static_assert(offsetof(MainSystem, m_requestd514) == 0xd514, "MainSystem layout");

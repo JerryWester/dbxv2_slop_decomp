@@ -28,6 +28,7 @@ public:
         STEP_LOOK_AT_TARGET = 6,
     };
     struct StartParam {
+        StartParam() : m_sequence00(0), m_subject08(nullptr), m_target10(nullptr), m_duration18(0), m_value1c(0) {}
         int m_sequence00;
         Mob* m_subject08;
         Mob* m_target10;

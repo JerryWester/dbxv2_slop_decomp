@@ -1,12 +1,21 @@
 #include "Game/Battle/Core/MainSystem.h"
 #include "Eva/EmMath.h"
+#include "Game/Common/Message/TextDrawManager.h"  // before windows.h, which defines "interface"
 #include "Game/Battle/CameraManager.h"
+#include "Game/Battle/CameraSsp.h"
+#include "Game/Battle/CombinationManager.h"
+#include "Game/Common/CommonSceneShadow.h"
 #include "Game/Battle/Command.h"
 #include "Game/Battle/EventFriendShipResource.h"
+#include "Game/Battle/FpfOperator.h"
 #include "Game/Battle/Hit.h"
 #include "Game/Battle/HitCheck.h"
+#include "Game/Battle/HudCockpit.h"
 #include "Game/Battle/INetworkEvent.h"
 #include "Game/Battle/Mob.h"
+#include "Game/Battle/MobAction.h"
+#include "Game/Battle/NeSystemCamera.h"
+#include "Game/Battle/NetworkErrorManager.h"
 #include "Game/Battle/QTEControl.h"
 #include "Game/Battle/SceneCtrl.h"
 #include "Game/Battle/Shot/Manager.h"
@@ -18,14 +27,26 @@
 #include "Game/Common/Scene.h"
 #include "Game/Common/SceneResourceManager.h"
 #include "Game/Common/ScrFade.h"
+#include "Game/Quest/QuestPlayerInfomation.h"
 #include "Game/Sound/Handle.h"
 #include "Game/Sound/System.h"
+#include "Game/Sprite/System.h"
 #include "Job/Functor.h"
 #include "Job/Helper.h"
 #include "XG/Heap.h"
+#include "ao/Account.h"
 #include "ao/System.h"
 #include "render_pass_x64/XG/SingletonObj.h"
 #include <algorithm>
+#include "Afx/IFramework.h"
+#include "Drv/Drv.h"
+#include "Eva/EmDrawContext.h"
+#include "Game/Common/GameRenderPass.h"
+#include "Game/Common/LightingInterface.h"
+#include "Game/Common/System/RenderSettings.h"
+#include "MassPtcl/MassiveParticlesInterface.h"
+#include "PostFx/PostFxInterface.h"
+#include "PostFx/PostFxState.h"
 
 // The game passes methods of a fighter together with an adjustment of the object.
 // This comes after Mob.h, where Mob has one base class.
@@ -33,6 +54,9 @@ namespace XG {
 namespace Game {
 namespace Battle {
 class __multiple_inheritance Mob;
+struct CombinationBattle {
+    Mob* GetLocalMob();                        // 0x14014d100
+};
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
@@ -83,8 +107,6 @@ namespace Battle {
 namespace Core {
 
 extern int g_141580ca4;
-extern void sub_140154140(MainSystem* self);
-extern void sub_1401646c0(MainSystem* self);
 
 // Whether time goes on for a fighter.
 __forceinline int MainSystem::IsMoving(Mob* mob) {
@@ -94,7 +116,7 @@ __forceinline int MainSystem::IsMoving(Mob* mob) {
 MainSystem::~MainSystem() {
     g_141580ca4 = 0;
     m_flags24 &= ~2u;
-    sub_140154140(this);
+    Release();
     if (m_owned28 != nullptr) {
         delete m_owned28;
         m_owned28 = nullptr;
@@ -102,7 +124,7 @@ MainSystem::~MainSystem() {
 }
 
 // A frame of the fighters: they move, the hits are settled, then they are drawn up for the next frame.
-void MainSystem::UpdateMobs() {
+void MainSystem::UpdateMobs(Job::HandlePrefix* job) {
     if (!sub_140155dd0() && (m_flags24 & 1) != 0) {
         return;
     }
@@ -116,7 +138,7 @@ void MainSystem::UpdateMobs() {
             m_players3a58[i]->vf55();
         }
     }
-    sub_1401646c0(this);
+    ForgetMobs();
     for (int i = 0; i < 14; ++i) {
         if (m_players3a58[i] != nullptr && m_heldDamage4b08[i] > 0.0f) {
             m_players3a58[i]->Damage(m_heldDamage4b08[i], 0.0f, 1, 1, 0, 0);
@@ -414,12 +436,6 @@ struct MainSystemSubCBD8View {
 struct MainSystemStageB50 {
     void sub_140276cd0();
 };
-struct IMainSystemStage {
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void* vf03();
-};
 // Runs the missions of the fighters.
 class MobMissionMng : public Singleton<MobMissionMng> {
 public:
@@ -616,6 +632,25 @@ struct MainSystemMovies {
     virtual void vf16();
     virtual void vf17();
     virtual void vf18();
+    virtual void vf19();
+    virtual void vf20();
+    virtual void vf21();
+    virtual void vf22();
+    virtual void vf23();
+    virtual void vf24();
+    virtual void vf25();
+    virtual void vf26();
+    virtual void vf27();
+    virtual void vf28();
+    virtual void vf29();
+    virtual void vf30();
+    virtual void vf31();
+    virtual void vf32();
+    virtual void vf33();
+    virtual void vf34();
+    virtual void vf35();
+    virtual void vf36(void* device);
+    virtual void vf37(void* device);
 };
 MainSystemMovies* sub_140790710();
 struct MainSystemPortraitFaces {
@@ -893,8 +928,8 @@ void MainSystem::Init(void* world, void* arg, const MainSystemSession* session) 
     }
     if (m_session7c.m_value50) m_flags24 |= 0x4000;
     if (m_session7c.Func0928D0()) m_subd5e0.sub_1401a1f10(&m_session7c);
-    m_count4a44 = 0;
-    m_count4a54 = 0;
+    m_left4a38.m_count0c = 0;
+    m_leftFiles4a48.m_count0c = 0;
     ClearHeldDamage();
     if (!m_callback6f10) m_callback6f10 = XG_NEW JobCallbackUpdateSys;
     if (!m_callback6f18) m_callback6f18 = XG_NEW JobCallbackUpdatePhys;
@@ -917,7 +952,7 @@ void MainSystem::Init(void* world, void* arg, const MainSystemSession* session) 
     if (!(m_flags24 & 2)) m_result4a88 = XG_NEW MainSystemResultManager;
     if (!(m_flags24 & 2)) m_charaImage4ab0 = XG_NEW MainSystemCharaImage;
     if (!(m_flags24 & 2)) m_pause4a90 = XG_NEW MainSystemPause;
-    m_objectd180 = nullptr;
+    m_pauseMobd180 = nullptr;
     if (!(m_flags24 & 2) && !m_session7c.IsTimeStopMode()) m_portraits4ab8 = XG_NEW MainSystemPortraits;
     if (!(m_flags24 & 2)) m_object4ac0 = XG_NEW MainSystemSub4AC0;
     if (!(m_flags24 & 2)) EFFECTS->sub_1409642e0();
@@ -1125,14 +1160,18 @@ int MainSystem::IsLocalAlly(int index) {
     return sub_140156480(local, index);
 }
 
-int MainSystem::sub_140156480(int index, int other) {
-    if (static_cast<unsigned int>(index) > 13 || static_cast<unsigned int>(other) > 13) return 0;
-    if (index == other) return 1;
-    if (!m_players3a58[index] || !m_players3a58[other]) return 0;
-    if (m_session7c.m_players64[index].m_chara00 < 0 || m_session7c.m_players64[other].m_chara00 < 0) return 0;
-    if (m_session7c.m_players64[index].m_side18 && m_session7c.m_players64[index].m_side18 == m_session7c.m_players64[other].m_side18) return 1;
+__forceinline int MainSystem::IsSameSide(int index, int other) {
+    if (static_cast<unsigned int>(index) <= 13 && static_cast<unsigned int>(other) <= 13) {
+        if (index == other) return 1;
+        if (m_players3a58[index] && m_players3a58[other] && m_session7c.m_players64[index].m_chara00 >= 0 && m_session7c.m_players64[other].m_chara00 >= 0 &&
+            m_session7c.m_players64[index].m_side18 && m_session7c.m_players64[index].m_side18 == m_session7c.m_players64[other].m_side18) {
+            return 1;
+        }
+    }
     return 0;
 }
+
+int MainSystem::sub_140156480(int index, int other) { return IsSameSide(index, other); }
 
 int MainSystem::GetValueB4() { return m_session7c.m_value38; }
 
@@ -1252,13 +1291,13 @@ void MainSystem::StartBgm(int list, int stop, int mode) {
         if (quest) {
             if (!quest->Func816FF0()) {
                 quest->Func810150();
-                ReleaseBgm();
+                MuteBgm();
                 Common::CSoundPlay::GetInstancePtr()->FadeOut(500);
                 return;
             }
             if (list == 0) {
                 quest->Func810150();
-                ReleaseBgm();
+                MuteBgm();
                 FadeOutBgm(500);
                 Common::CSoundPlay::GetInstancePtr()->FadeOut(500);
                 return;
@@ -1293,20 +1332,20 @@ void MainSystem::StartBgm(int list, int stop, int mode) {
     PlayBgm(bank, cue, mode);
 }
 
-void MainSystem::UpdateEffects(IMainSystemStage* stage) {
+void MainSystem::UpdateEffects(Job::HandlePrefix* job) {
     if (!sub_140155dd0() && (m_flags24 & 1)) return;
     const float dt = Common::GetFrameDelta();
     if (dt > 0.0f && !(m_flags24 & 0x100)) {
-        MainSystemSubD5E0* effects = static_cast<MainSystemSubD5E0*>(stage->vf03());
+        MainSystemSubD5E0* effects = static_cast<MainSystemSubD5E0*>(job->GetTarget());
         if (effects) effects->sub_1401a2e50(dt);
     }
 }
 
-void MainSystem::UpdateStage(IMainSystemStage* stage) {
+void MainSystem::UpdateStage(Job::HandlePrefix* job) {
     if (!sub_140155dd0() && (m_flags24 & 1)) return;
     const float dt = Common::GetFrameDelta();
     if (dt > 0.0f && !(m_flags24 & 0x100)) {
-        MainSystemStage* object = static_cast<MainSystemStage*>(stage->vf03());
+        MainSystemStage* object = static_cast<MainSystemStage*>(job->GetTarget());
         if (object) object->sub_14026a020(dt, 0);
     }
 }
@@ -1418,7 +1457,7 @@ void MainSystem::Finish(int leave) {
         Mob* mob = GetLocalMob();
         if (mob && mob->IsOverFloor()) reinterpret_cast<MainSystemStage*>(m_stage4a68)->sub_140267000(0);
     }
-    Func164830();
+    EndSsp();
     ClearHeldDamage();
     CameraManager* camera = CameraManager::GetInstancePtr();
     if (camera) {
@@ -1440,7 +1479,7 @@ void MainSystem::Finish(int leave) {
         }
     }
     GetJobs()->Clear();
-    memset(&m_files3bf8, 0, sizeof(m_files3bf8));
+    memset(&m_jobs3bf8, 0, sizeof(m_jobs3bf8));
     if (m_session7c.Func0928D0()) m_subd5e0.sub_1401a1cc0();
     if (m_stage4a68 && static_cast<int>(g_141587a58.size()) > 0) {
         void* object = g_141587a58[0];
@@ -1473,7 +1512,7 @@ void MainSystem::ResetBattle(std::vector<void (Mob::*)()> calls) {
         Mob* mob = GetLocalMob();
         if (mob && mob->IsOverFloor()) reinterpret_cast<MainSystemStage*>(m_stage4a68)->sub_140267000(0);
     }
-    Func164830();
+    EndSsp();
     ClearHeldDamage();
     Hit::GetInstancePtr()->ResetAll();
     m_sub4b40.sub_140174710();
@@ -1511,7 +1550,7 @@ void MainSystem::ResetRound() {
         if (camera->IsVersus()) camera->EndVersus();
     }
     Hit::GetInstancePtr()->ResetAll();
-    Func164830();
+    EndSsp();
     ClearHeldDamage();
     m_sub4b40.sub_140174710();
     m_sub4c80.sub_14017b370();
@@ -1534,13 +1573,13 @@ void MainSystem::StartLoad() {
         std::map<int, void*>::iterator it = files.find(0);
         if (it == files.end() || !it->second) continue;
         if (m_session7c.m_players64[i].m_flags1c & 1) continue;
-        LoadMob(i);
+        AddMobJobs(i);
     }
-    LoadCommon();
-    LoadStage();
+    AddUpdateJobs();
+    AddDrawJobs();
     if (m_session7c.Func0928D0()) m_subd5e0.sub_1401a2d20();
     GetJobs()->RegisterJob(reinterpret_cast<Job::QueuePrefix*>(Common::JobManager::GetInstancePtr()->GetSection(2)), this,
-                           &MainSystem::JobLoad, nullptr);
+                           &MainSystem::JobUpdate, nullptr);
 }
 
 void MainSystem::Retry() {
@@ -1556,21 +1595,21 @@ void MainSystem::Retry() {
 void MainSystem::Reload() {
     if (!(m_flags24 & 0x40)) return;
     m_flags24 = (m_flags24 & 0xfffd7fbf) | 2;
-    sub_140154140(this);
+    Release();
     Init(m_world6f00, m_arg6f08, &m_first1c18);
 }
 
-void MainSystem::SetFileState(int state) {
-    m_fileStated568 = state;
+void MainSystem::SetDrawJobsActive(int active) {
+    m_drawJobsd568 = active;
     for (int i = 0; i < 14; ++i) {
         for (int k = 0; k < 16; ++k) {
-            MainSystemFile* file = m_files3bf8.m_players000[i].m_files80[k];
-            if (file) file->vf04(state);
+            Job::HandlePrefix* job = m_jobs3bf8.m_players000[i][16 + k];
+            if (job) job->SetActive(active);
         }
     }
     for (int k = 0; k < 8; ++k) {
-        MainSystemFile* file = m_files3bf8.m_commone00[k];
-        if (file) file->vf04(state);
+        Job::HandlePrefix* job = m_jobs3bf8.m_commone00[k];
+        if (job) job->SetActive(active);
     }
 }
 
@@ -1769,6 +1808,2466 @@ void MainSystem::SendMobs() {
         const int kind = mob->GetControlKind();
         if (kind == 0 || kind == 2) continue;
         ShowBattleMob(mob);
+    }
+}
+
+
+// Views for the jobs of a frame. GUESS: all names.
+static inline int GetMobLevel(Mob* mob) { return *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(mob) + 0xfc); }
+typedef void(__fastcall* MainSystemEventCallArg)(void*, int);
+static inline void CallEventArg(void* object, int slot, int arg) {
+    reinterpret_cast<MainSystemEventCallArg>((*reinterpret_cast<void***>(object))[slot])(object, arg);
+}
+void sub_1403085b0(void* world);
+struct MainSystemPortraitFacesJobs {
+    int sub_14022f0d0();
+    void sub_14022f250();
+};
+struct MainSystemFileTableJobs {
+    int sub_1402957c0();
+    void sub_140294a80();
+    void sub_140294a40();
+};
+struct MainSystemPhoto {
+    int sub_14001fa10();                       // folded, returns 1
+};
+extern MainSystemPhoto* g_141568208;
+struct MainSystemFade {
+    int IsDrawable();                          // 0x1402c50a0
+    int GetSubScene();                         // 0x1400431e0, folded
+};
+extern MainSystemFade* g_141568230;
+struct MainSystemInputJobs;
+struct MainSystemControl {
+    virtual ~MainSystemControl();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05(); virtual void vf06(); virtual void vf07(); virtual void vf08(); virtual void vf09();
+    virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual void vf13(); virtual void vf14();
+    virtual void vf15(); virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19();
+    virtual void vf20(); virtual void vf21(); virtual void vf22(); virtual void vf23(); virtual void vf24();
+    virtual void vf25(); virtual void vf26(); virtual void vf27(); virtual void vf28(); virtual void vf29();
+    virtual void vf30();
+    virtual void vf31();
+    int GetKind();                             // 0x1400431e0, folded
+    Mob* m_mob08;
+    unsigned char unk010[0xd38];
+    MainSystemInputJobs* m_inputd48;
+};
+struct MainSystemInputPad {
+    int m_pad00;
+    int unk04[4];
+};
+static inline MainSystemInputPad* GetInputPads(Common::InputMgr* input) {
+    return reinterpret_cast<MainSystemInputPad*>(reinterpret_cast<unsigned char*>(input) + 0x8d0);
+}
+struct MainSystemCameraView {
+    int GetPlayer();                           // folded
+};
+struct MainSystemArea {
+    int x;
+    int y;
+    int width;
+    int height;
+};
+struct MainSystemJobPause {
+    int IsPaused();                            // 0x140044010, folded
+};
+struct MainSystemButton {
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual int vf06();
+};
+struct MainSystemMapView {
+    unsigned char unk00[0x70];
+    void* m_object70;
+};
+struct MainSystemTicks {
+    MainSystemTicks(float seconds) : m_value(static_cast<unsigned int>(seconds * 3.93216e6f)) {}
+    unsigned int m_value;
+};
+struct MainSystemBrain {
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02(const MainSystemTicks& time);
+    virtual void vf03(const MainSystemTicks& time);
+};
+static inline MainSystemBrain*& GetBrain(Mob* mob) {
+    return *reinterpret_cast<MainSystemBrain**>(reinterpret_cast<unsigned char*>(mob) + 0x11a0);
+}
+struct MainSystemMobFiles {
+    ~MainSystemMobFiles();                     // 0x140113c50
+};
+struct MainSystemMobA10 {
+    void sub_14001f580();                      // folded, does nothing
+};
+struct MainSystemMobB10 {
+    void sub_14010a280();
+};
+struct MainSystemStatsJobs {
+    void sub_140179f70();
+    void sub_14017a620();
+};
+struct MainSystemAnimation {
+    void Calculate(float frames);
+};
+static inline void Normalize(Eva::EmVector& v) {
+    const float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    if (length != 0.0f) v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
+}
+static inline Eva::EmVector TransformNormal(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+    const __m128* rows = reinterpret_cast<const __m128*>(&m);
+    Eva::EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.x), rows[0]), _mm_mul_ps(_mm_set1_ps(v.y), rows[1])), _mm_mul_ps(_mm_set1_ps(v.z), rows[2]));
+    return r;
+}
+#define STAGE (reinterpret_cast<MainSystemStageJobs*>(m_stage4a68))
+struct MainSystemStageJobs {
+    void sub_14026bb80(void* section, float dt, int arg);
+    void sub_14026bc10(void* section, float dt, int arg);
+    void sub_14026bc40(void* section, float dt, int arg);
+    void sub_140266b40();                      // the destructor
+    void sub_140266f00();
+    void sub_14026dfe0();
+    void sub_14026aad0(void* section);
+    void sub_14026abd0(Job::HandlePrefix* job);
+    void sub_14026bc70(void* section);
+    void sub_140267f60(Eva::EmDrawContext* context, Job::HandlePrefix* job);
+    void sub_140268090(Eva::EmDrawContext* context);
+    void sub_1402681c0(Eva::EmDrawContext* context);
+    void sub_1402680c0(Eva::EmDrawContext* context);
+    void sub_1402684b0(Eva::EmDrawContext* context);
+    void sub_140268220(void* section);
+    unsigned char unk00[0x70];
+    Eva::EmTextureContainer* m_envMap70;
+    unsigned char unk78[0x8b0];
+    int m_id928;
+};
+static inline Eva::EmTextureContainer* GetEnvMap(::HitCheckStage* stage) {
+    void* map = stage;
+    if (map) map = reinterpret_cast<MainSystemStageJobs*>(stage)->m_envMap70;
+    return static_cast<Eva::EmTextureContainer*>(map);
+}
+struct MainSystemDb {
+    ~MainSystemDb();                           // 0x1401f3190
+    void sub_1401f3220();
+    void sub_1401f3650(Eva::EmDrawContext* context);
+    void sub_1401f3fd0(Eva::EmCamera* camera);
+    void sub_1401f4480(Eva::EmDrawContext* context);
+    void sub_1401f4870(float dt);
+};
+struct MainSystemStageFull {
+    ~MainSystemStageFull();                    // 0x140266b40
+};
+struct MainSystemSubD5E0Jobs {
+    void sub_1401a0e70();
+    void sub_1401a0eb0(int index);
+    void sub_1401a1d10(Eva::EmDrawContext* context);
+    void sub_1401a1d50();
+    int sub_1401a2850();
+    void sub_1401a2e60(Eva::EmCamera* camera);
+    void sub_1401a3780(float dt);
+    void sub_14001f580(float dt);              // folded, does nothing
+};
+#define EFFECT_JOBS (reinterpret_cast<MainSystemSubD5E0Jobs*>(&m_subd5e0))
+struct MainSystemPauseJobs {
+    void sub_14016ed00(int pad);
+    void sub_14016edf0(Eva::EmDrawContext* context);
+    void sub_14016f0b0(int pad);
+    void sub_14016f4e0(int pad);
+    unsigned char unk00[0xf0];
+    int m_padf0;
+};
+#define PAUSE (reinterpret_cast<MainSystemPauseJobs*>(m_pause4a90))
+struct MainSystemHudPart1B160 {
+    int sub_1401c75e0(int index);
+};
+struct MainSystemHudPart1B870 {
+    int sub_1401c4060();
+    void sub_1401c40f0(int other, int kind);
+    void sub_1401c42b0();
+    void sub_1401c43a0(float rate);
+    unsigned char unk00[0x1dc];
+    int m_state1dc;
+};
+struct MainSystemHudCast {
+    int GetValueC4();                          // 0x140155d90, folded
+};
+struct MainSystemHudJobs {
+    void sub_1401b4250(Eva::EmDrawContext* context, int layer);
+    void sub_1401b4270(Eva::EmDrawContext* context, int layer);
+    void sub_1401b43c0(Eva::EmDrawContext* context, int layer);
+    MainSystemHudCast* sub_1401b4e20(int index);
+    void sub_1401b5250(const char* path);
+    void sub_1401b74e0(int index, int aura);
+    void sub_1401b77a0();
+    void sub_1401b80b0(int chara);
+    void sub_1401b80f0(const char* chara);
+    void sub_1401b8490(int on);
+    void sub_1401b84f0(int on);
+    void sub_1401b8670(int gauge, int ready);
+    void sub_1401b72b0(int index);
+    void sub_1401b9290(float dt, const Eva::EmMatrix* projection, const Eva::EmMatrix* view);
+    void sub_1401b9fc0(float dt);
+    unsigned char unk00000[0x1b160];
+    MainSystemHudPart1B160 m_part1b160;
+    unsigned char unk1b161[0x70f];
+    MainSystemHudPart1B870 m_part1b870;
+};
+#define HUD (reinterpret_cast<MainSystemHudJobs*>(m_hud4a58))
+struct MainSystemSub4A60Jobs {
+    void sub_1401eb310(float dt);
+    void sub_1401eb380(float dt);
+    void sub_1401eb9b0(float dt);
+    void sub_1401ec190(float dt);
+    void sub_1401ec460(float dt);
+    void sub_1401ec4e0(float dt);
+    void sub_1401ec9e0(float dt);
+};
+struct MainSystemEventJobs {
+    void sub_1401806a0();
+    void sub_140180770();
+    int sub_140182680();
+    int sub_140182870();
+    void sub_14018a170(float dt);
+    unsigned char unk00[0x34];
+    int m_kind34;
+};
+#define EVENT (reinterpret_cast<MainSystemEventJobs*>(m_state4a80))
+struct MainSystemSub4AC0Jobs {
+    void sub_1405346c0(Eva::EmDrawContext* context);
+    void sub_140534950(const char* path, void* a, void* b);
+    void sub_140534fa0();
+    void sub_1405355d0();
+    void sub_140535600();
+    ~MainSystemSub4AC0Jobs();                  // 0x1405345e0
+};
+struct MainSystemSub4EF0Jobs {
+    int sub_14016e020(Mob* mob);
+    int sub_14016e420(int gauge);
+    int sub_14016e5a0(int gauge);
+    int sub_14016e610(int gauge);
+    int sub_14016e640(int gauge, float time);
+    void sub_14016e720(int gauge, int shown);
+    float sub_14016e3f0(Mob* mob);
+    int sub_14016e490(Mob* mob);
+    int sub_14016e510(Mob* mob);
+    void sub_14016e7e0(int asked, Mob* mob);
+};
+extern float g_141580d5c;
+struct MobMissionMngJobs {
+    void sub_1401224b0(void* object);
+    void sub_1401224d0();
+    void sub_140122490(Mob* mob);
+};
+#define MISSIONS (reinterpret_cast<MobMissionMngJobs*>(MobMissionMng::GetInstancePtr()))
+struct MainSystemInputJobs {
+    void sub_1401fbe40();
+    void sub_1401fbfe0();
+    int sub_1401fbce0(int screen);
+    int sub_1401fbd40();
+    unsigned char unk00[0x130];
+    int m_pad130;
+};
+struct MainSystemInputMgr {
+    void sub_1402f36d0();
+    void sub_1402f40e0();
+    int sub_1402f4e30();                       // whether the keyboard and mouse are used (GUESS)
+};
+struct MainSystemNetworkJobs {
+    int sub_1401fd9c0(int index);              // whether a player left (GUESS)
+    int sub_1401fda40();
+    void sub_1401fd630();
+    void ResetBattle();                        // 0x1401fd630, folded (GUESS)
+    void sub_1401fdcf0(Mob* mob);
+    static void sub_1401fd6d0();
+    void sub_1401fe390();
+    void sub_1401fe410(int frames);
+    unsigned char unk00[0x50];
+    unsigned short m_local50;
+    unsigned char unk52[2];
+    int m_host54;
+};
+#define NETWORK (reinterpret_cast<MainSystemNetworkJobs*>(g_14157f0b0))
+struct MainSystemMobSender {
+    void sub_140201e40(unsigned short from, unsigned short cast, unsigned short mob, unsigned short arg5, unsigned char arg6);
+};
+extern MainSystemMobSender* g_14157f968;
+struct MainSystemProfile {
+    unsigned char unk00[0xf0];
+    int m_levelf0;
+};
+struct MainSystemProfiles {
+    MainSystemProfile* sub_1402f5220();
+};
+extern MainSystemProfiles* g_141568320;
+struct MainSystemDrawList {
+    void sub_1402abc20();
+    void sub_1402abd00(int index, void (*draw)(Eva::EmDrawContext* context));
+};
+extern MainSystemDrawList* g_1415681d8;
+struct MainSystemResources {
+    void sub_1402d4f70(void (*release)());
+    void sub_1402d4f90();
+    void sub_1402d4fa0(const Common::ShadowParam* shadow);
+    void sub_1402d5190();
+};
+extern MainSystemResources* g_141568248;
+struct MainSystemQuestJobs {
+    void sub_14080db20();
+    void sub_14080be60(int arg);
+    int sub_14007e850(int cast);
+    void* sub_1407e33f0(int index);
+    void* sub_1407e3290();
+    std::list<int> sub_14080dbf0();
+};
+#define QUEST_JOBS (reinterpret_cast<MainSystemQuestJobs*>(g_1415681b8))
+struct MainSystemCastView {
+    int IsLeaving();                           // 0x1407ded20
+    unsigned char unk000[0x2f4];
+    unsigned int m_flags2f4;
+    unsigned int m_flags2f8;
+    unsigned char unk2fc[0x5c];
+    int m_kind358;
+};
+struct MainSystemVfxJobs {
+    void sub_140963930(void* owner, unsigned int flags, int arg);
+    void sub_140963ad0();
+};
+#define VFX_JOBS (reinterpret_cast<MainSystemVfxJobs*>(dat_141568368))
+struct MainSystemPe {
+    void Reset();                              // 0x14079c2f0
+    void Release();                            // 0x14079c3f0
+};
+extern MainSystemPe* g_14157f980;
+struct MainSystemSub4B40Jobs {
+    void sub_140174500();
+    Mob* sub_140174510();
+    float sub_140174550();
+    int sub_1401745d0();
+    void sub_140174880(Mob* mob);
+    void sub_140174d70();
+};
+struct MainSystemSub4C80Jobs {
+    void sub_14017b3e0(Mob* mob);
+    void sub_14017b4f0(float dt);
+};
+struct MainSystemSub4D78Jobs {
+    void sub_14014fdf0(Mob* mob);
+    void sub_140150100();
+};
+struct MainSystemSub4DC8Jobs {
+    void sub_14014f870();
+};
+struct MainSystemSub37B8Jobs {
+    void sub_140170a90();
+};
+struct MainSystemPortraitJobs {
+    void sub_140069db0(float dt);
+    void sub_1400653c0(Mob* mob, int arg, int a, int b);
+};
+struct MainSystemSubD550 {
+    virtual ~MainSystemSubD550();
+    void sub_14003c900(int arg);
+    void sub_140190980();
+    void sub_1401909d0();
+};
+struct MainSystemSubD540 {
+    virtual ~MainSystemSubD540();
+    void sub_1401929f0(int arg);
+};
+struct MainSystemSubD548 {
+    virtual ~MainSystemSubD548();
+    void sub_14018d850(int arg);
+};
+struct MainSystemCastArg {
+    unsigned char unk00[0x18];
+    unsigned int m_index;
+};
+// Something with a virtual destructor.
+struct MainSystemAnyObject {
+    virtual ~MainSystemAnyObject();
+};
+template <class T>
+static __forceinline void DeleteAny(T*& object) {
+    if (object) {
+        delete reinterpret_cast<MainSystemAnyObject*>(object);
+        object = nullptr;
+    }
+}
+template <class T>
+static __forceinline void Delete(T*& object) {
+    if (object) {
+        delete object;
+        object = nullptr;
+    }
+}
+void sub_140279a10(const char* name, int a, int b, Eva::EmVector* out);
+void sub_1402792a0(Eva::EmVector* out, int a, const void* c, int d);
+struct MainSystemQuestResources {
+    void* GetLocator(const char* name, void* map, Eva::EmVector* out, void* arg);  // 0x1407c3610
+};
+extern MainSystemQuestResources* g_14157f160;
+int sub_1402eef80(int key);
+int sub_1402ed9e0(int key);
+struct MainSystemInputScan {
+    unsigned char unk00[0x1c];
+    int m_key1c;
+};
+void* sub_1402f2290(int);
+
+void DrawMob1(Eva::EmDrawContext* context, void* user);
+void DrawMob2(Eva::EmDrawContext* context, void* user);
+void DrawMob3(Eva::EmDrawContext* context, void* mob);
+void DrawMob7(Eva::EmDrawContext* context, void* mob);
+void DrawMob20(Eva::EmDrawContext* context, void* mob);
+void DrawMob21(Eva::EmDrawContext* context, void* mob);
+void DrawMob22(Eva::EmDrawContext* context, void* mob);
+
+// Registers one of the methods as a job of a section.
+#define ADD_JOB(section, method, target)                                                                                             \
+    GetJobs()->RegisterJob(reinterpret_cast<Job::QueuePrefix*>(Common::JobManager::GetInstancePtr()->GetSection(section)), this,     \
+                           &MainSystem::method, target)
+
+// Whether a pad can be used: 0 to 7, 8 for the keyboard, 9 for any.
+static __forceinline bool IsPadConnected(int pad) {
+    bool connected;
+    if (pad == 9) {
+        connected = reinterpret_cast<MainSystemInputMgr*>(Common::InputMgr::GetInstancePtr())->sub_1402f4e30() != 0;
+        for (int i = 0; !connected && i <= 7; ++i) connected = Drv::Pad::GetStatus(i) == 1;
+    } else if (pad == 8) {
+        connected = reinterpret_cast<MainSystemInputMgr*>(Common::InputMgr::GetInstancePtr())->sub_1402f4e30() != 0;
+    } else {
+        connected = Drv::Pad::GetStatus(pad) == 1;
+    }
+    return connected;
+}
+
+// Tells the others which fighter this player shows (GUESS).
+void MainSystem::ShowBattleMob(Mob* mob) {
+    if (!mob) return;
+    unsigned short from = NETWORK->m_local50;
+    const int cast = mob->GetQuestCastValue();
+    const unsigned short index = static_cast<unsigned short>(mob->m_index44);
+    if (!NETWORK->sub_1401fda40() || !NETWORK->m_host54) return;
+    if (g_14157f2b8->m_mode14 != 1 && !m_session7c.m_online30 && !m_session7c.m_value34 && !m_session7c.m_value38) {
+        int counts[14] = {-1};
+        for (int i = 0; i < 14; ++i) {
+            Mob* other = GetMob(i);
+            if (!other) continue;
+            switch (other->GetControlKind()) {
+            case 1:
+            case 3:
+                continue;
+            }
+            if (NETWORK->sub_1401fd9c0(i)) continue;
+            const int owner = m_players3a58[i]->m_slot27cc;
+            if (static_cast<unsigned int>(owner) > 13) continue;
+            if (counts[owner] == -1) {
+                counts[owner] = 1;
+            } else {
+                ++counts[owner];
+            }
+        }
+        int enemy = -1;
+        int enemyCount = 14;
+        int ally = -1;
+        int allyCount = 14;
+        const int local = *reinterpret_cast<int*>(&NETWORK->m_local50);
+        for (int i = 0; i < 14; ++i) {
+            Mob* other = GetMob(i);
+            if (!other) continue;
+            switch (other->GetControlKind()) {
+            case 1:
+            case 3:
+                continue;
+            }
+            if (NETWORK->sub_1401fd9c0(i)) continue;
+            const int count = counts[i];
+            if (count == -1) continue;
+            if (!sub_140156480(m_players3a58[i]->m_index44, mob->m_index44)) {
+                if (count < enemyCount) {
+                    enemyCount = count;
+                    enemy = i;
+                }
+            } else if (count < allyCount) {
+                allyCount = count;
+                ally = i;
+            }
+        }
+        int to = enemy;
+        if (to == -1) {
+            to = local;
+            if (ally != -1) to = ally;
+        }
+        if (static_cast<unsigned int>(to) <= 13) {
+            g_14157f968->sub_140201e40(static_cast<unsigned short>(to), static_cast<unsigned short>(cast), index, 1, 0);
+        }
+    } else {
+        g_14157f968->sub_140201e40(from, static_cast<unsigned short>(cast), index, 1, 0);
+    }
+}
+
+void MainSystem::SetPad(void* inputs, int screen, int pad) {
+    static_cast<Common::InputMgr*>(inputs)->SetPlayerPad(screen, pad);
+    const int config = GetPadConfig(screen, pad);
+    const int index = GetScreenMob(screen)->m_index44;
+    m_inputs3ad0[static_cast<unsigned int>(index)]->SetPad(screen, pad);
+    m_inputs3ad0[static_cast<unsigned int>(index)]->SetConfig(config, index);
+}
+
+void MainSystem::MuteBgm() {
+    if (m_bgm4ae8) m_bgm4ae8->ApplyVolume(0.0f);
+    Common::CSoundPlay::GetInstancePtr()->ApplyVolume(0.0f);
+    m_bgmVolume4ae0 = 0.0f;
+}
+
+static __forceinline float RoundDown(float value) {
+    if (value < 0.0f) value -= 1.0f;
+    return static_cast<float>(static_cast<int>(value));
+}
+
+// The level of the enemies of a quest: a third of the level of the players.
+__forceinline int MainSystem::GetAverageLevelInline() {
+    MainSystemQuest* quest = g_1415681b8;
+    int sum = 0;
+    int count = 0;
+    for (int i = 0; i < 14; ++i) {
+        if (!m_players3a58[i]) continue;
+        MainSystemCastView* cast = static_cast<MainSystemCastView*>(quest->GetListEntry(i));
+        if (!cast || cast->m_kind358) continue;
+        sum += GetMobLevel(m_players3a58[i]);
+        ++count;
+    }
+    if (count > 0) sum = static_cast<int>(RoundDown(static_cast<float>(sum) / static_cast<float>(count)));
+    if (sum <= 0) sum = 1;
+    const float third = static_cast<float>(sum) * 0.33333334f;
+    const int level = g_141568320->sub_1402f5220()->m_levelf0 + static_cast<int>(RoundDown(third));
+    if (level < 1) return 1;
+    return level > 199 ? 199 : level;
+}
+
+int MainSystem::GetAverageLevel() { return GetAverageLevelInline(); }
+
+__forceinline void MainSystem::ClearObjectInline(int slot) {
+    if (slot < 0 || static_cast<unsigned int>(slot) >= 8) return;
+    m_objectsd140[slot] = nullptr;
+}
+
+void MainSystem::ClearObject(int slot) { ClearObjectInline(slot); }
+
+void MainSystem::ClearObjects() {
+    for (unsigned int i = 0; i < 8; ++i) ClearObjectInline(i);
+}
+
+// Takes the marks of a side off the screen.
+void MainSystem::HideSide(int side) {
+    for (unsigned int i = 0; i < 14; ++i) {
+        if (GetSideInline(i) != side) continue;
+        HUD->sub_1401b72b0(i);
+    }
+}
+
+// A fighter comes into a running battle.
+void MainSystem::AddMob(const int* slot, int arg) {
+    MonitorLock lock(m_monitor);
+    const unsigned int index = *slot;
+    if (index > 13) return;
+    RemoveMob(index);
+    OnBattleCreateChar(slot, arg);
+    if (m_session7c.Func0928D0()) EFFECT_JOBS->sub_1401a0eb0(index);
+    AddMobJobs(index);
+}
+
+void MainSystem::CloseMenus() {
+    m_flags24 |= 0x8000;
+    if (m_objectd540) m_objectd540->sub_1401929f0(0);
+    if (m_objectd548) m_objectd548->sub_14018d850(0);
+    if (m_objectd550) m_objectd550->sub_14003c900(0);
+}
+
+// A fighter leaves; it is deleted at the end of the frame.
+void MainSystem::RemoveMob(int index) {
+    MonitorLock lock(m_monitor);
+    if (static_cast<unsigned int>(index) > 13) return;
+    Mob* mob = m_players3a58[index];
+    if (!mob) return;
+    if (m_watched3ac8 && m_watched3ac8->m_index44 == mob->m_index44) m_watched3ac8 = nullptr;
+    m_players3a58[index]->m_flags54 |= 1;
+    m_left4a38.Add(m_players3a58[index]);
+    m_players3a58[index] = nullptr;
+    for (int i = 0; i < 32; ++i) {
+        Job::HandlePrefix*& job = m_jobs3bf8.m_players000[index][i];
+        if (job) GetJobs()->Remove(job);
+        job = nullptr;
+    }
+    if (m_flags24 & 2) {
+        m_session7c.m_players64[index] = m_first1c18.m_players64[index];
+    } else {
+        m_session7c.m_players64[index].Clear();
+    }
+    CameraManager* camera = CameraManager::GetInstancePtr();
+    Mob* subject = camera->GetSubject();
+    if (subject && mob == subject) {
+        const int player = reinterpret_cast<MainSystemCameraView*>(camera)->GetPlayer();
+        if (player != -1) {
+            camera->SetSubject(GetMob(player));
+        } else {
+            camera->SetSubject(GetLocalMob());
+        }
+    }
+    if (camera->IsWatching(GetMob(index))) camera->EndVersus();
+    Shot::Manager::GetInstancePtr()->SetHavokWorld(mob);
+    ForgetMobs();
+}
+
+// Closes the battle. When it only starts again, what was loaded stays.
+void MainSystem::Release() {
+    if (!m_ready20) return;
+    ao::Account* account = ao::Account::GetInstance();
+    CallEventArg(account, 0x28 / 8, 0);
+    CallEvent(account, 0x58 / 8);
+    Common::InputMgr::GetInstancePtr()->ApplyRemap();
+    if (m_world6f00) sub_1403085b0(m_world6f00);
+    Delete(m_qtef400);
+    DeleteAny(m_friendshipf3f8);
+    Delete(m_objectd538);
+    DeleteAny(m_objectd550);
+    DeleteAny(m_objectd540);
+    DeleteAny(m_objectd548);
+    GetJobs()->Clear();
+    memset(&m_jobs3bf8, 0, sizeof(m_jobs3bf8));
+    if (m_session7c.Func0928D0()) EFFECT_JOBS->sub_1401a1d50();
+    for (int i = 0; i < Common::JobManager::kSectionCount; ++i) Common::JobManager::GetInstancePtr()->SetCallback(i, nullptr);
+    Delete(m_callback6f10);
+    Delete(m_callback6f18);
+    if (!(m_flags24 & 2)) reinterpret_cast<MainSystemSub37B8Jobs*>(&m_sub37b8)->sub_140170a90();
+    if (g_1415681b8) QUEST_JOBS->sub_14080db20();
+    if (!(m_flags24 & 2)) CameraManager::GetInstancePtr()->Release();
+    if (!(m_flags24 & 2)) {
+        NETWORK->sub_1401fd630();
+    } else {
+        NETWORK->ResetBattle();
+    }
+    MobMissionMngJobs* missions = MISSIONS;
+    if (missions && !(m_flags24 & 2)) missions->sub_1401224d0();
+    if (!(m_flags24 & 2)) {
+        if (m_state4a80) {
+            EVENT->sub_140180770();
+            EVENT->sub_1401806a0();
+        }
+        MainSystemEffects* effects = EFFECTS;
+        effects->sub_1409639d0(-1);
+        reinterpret_cast<MainSystemVfxJobs*>(effects)->sub_140963ad0();
+    } else {
+        EFFECTS->sub_1409639d0(-1);
+    }
+    if (!(m_flags24 & 2)) {
+        MainSystemPe* pe = g_14157f980;
+        pe->Reset();
+        pe->Release();
+    } else {
+        g_14157f980->Reset();
+    }
+    if (!(m_flags24 & 2)) DeleteAny(m_resources4a98);
+    if (!(m_flags24 & 2)) DeleteAny(m_grass4aa8);
+    if (!(m_flags24 & 2)) {
+        Shot::Manager::GetInstancePtr()->ClearAll();
+    } else {
+        Shot::Manager::GetInstancePtr()->PostUpdate();
+    }
+    Delete(m_object3bb0);
+    DeleteLeft(nullptr);
+    for (int i = 0; i < 14; ++i) {
+        if (!(m_flags24 & 2)) {
+            DeleteAny(m_players3a58[i]);
+            std::map<int, MainSystemMobFiles*>& files = reinterpret_cast<std::map<int, MainSystemMobFiles*>&>(m_slots[i]);
+            for (std::map<int, MainSystemMobFiles*>::iterator it = files.begin(); it != files.end(); ++it) delete it->second;
+            files.clear();
+        }
+        if (!(m_flags24 & 2)) Delete(m_inputs3ad0[i]);
+        if (!(m_flags24 & 2)) DeleteAny(m_controls3b40[i]);
+        if (missions && (m_flags24 & 2) && m_players3a58[i]) missions->sub_1401224b0(m_players3a58[i]);
+    }
+    Sound::System::GetInstancePtr()->SetGroupEnabled(0, 2, -1.0f);
+    Sound::StopBankType(-1, 0);
+    Sound::StopAndCollectHandles();
+    if (m_bgm4ae8) {
+        Menu::sub_140363bf0(m_bgm4ae8);
+        m_bgm4ae8 = nullptr;
+    }
+    Common::CSoundPlay::GetInstancePtr()->FadeOut(500);
+    SceneCtrl* scene = SceneCtrl::GetInstancePtr();
+    scene->Update();
+    if (!(m_flags24 & 2)) {
+        scene->ReleaseStage();
+        scene->Finalize();
+    }
+    QUEST_JOBS->sub_14080be60(0);
+    if (!(m_flags24 & 2)) {
+        DeleteAny(m_hud4a58);
+        Delete(m_object4a60);
+    }
+    if (!(m_flags24 & 2)) DeleteAny(m_state4a80);
+    if (!(m_flags24 & 2)) DeleteAny(m_result4a88);
+    if (!(m_flags24 & 2)) Delete(m_pause4a90);
+    if (!(m_flags24 & 2)) DeleteAny(m_charaImage4ab0);
+    if (!(m_flags24 & 2)) Delete(m_portraits4ab8);
+    if (!(m_flags24 & 2) && m_object4ac0) {
+        reinterpret_cast<MainSystemSub4AC0Jobs*>(m_object4ac0)->sub_140535600();
+        reinterpret_cast<MainSystemSub4AC0Jobs*>(m_object4ac0)->sub_1405355d0();
+        reinterpret_cast<MainSystemSub4AC0Jobs*>(m_object4ac0)->sub_140534fa0();
+        if (m_object4ac0) {
+            delete reinterpret_cast<MainSystemSub4AC0Jobs*>(m_object4ac0);
+            m_object4ac0 = nullptr;
+        }
+    }
+    if (m_world6f00) sub_1403085b0(m_world6f00);
+    if (!(m_flags24 & 2) && m_db4a70) {
+        delete static_cast<MainSystemDb*>(m_db4a70);
+        m_db4a70 = nullptr;
+    }
+    if (m_world6f00) sub_1403085b0(m_world6f00);
+    if (!(m_flags24 & 2) && m_stage4a68) {
+        delete reinterpret_cast<MainSystemStageFull*>(m_stage4a68);
+        m_stage4a68 = nullptr;
+    }
+    if (!(m_flags24 & 2)) Common::Scene::GetInstancePtr()->Finalize();
+    if (!(m_flags24 & 2)) reinterpret_cast<MainSystemPortraitFacesJobs*>(g_14157f978)->sub_14022f250();
+    if (!(m_flags24 & 2)) {
+        Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+        MainSystemDrawList* draws = g_1415681d8;
+        g_141568248->sub_1402d4f90();
+        draws->sub_1402abc20();
+        pass->Stop();
+        pass->FinalizeDecal();
+        pass->FinalizePortrait();
+        pass->FinalizeMassiveParticles();
+        pass->FinalizePostFx();
+        pass->FinalizeSSPL();
+        pass->FinalizeDynToonLight();
+        pass->FinalizeDynToonRenderer();
+        pass->ResetGameRenderPassState();
+    }
+    sub_140790710()->vf13();
+    sub_140790710()->vf18();
+    reinterpret_cast<MainSystemFileTableJobs*>(g_141568318)->sub_140294a40();
+    m_valued138 = nullptr;
+    if (g_141568208) g_141568208->sub_14001fa10();
+    m_flags24 &= ~0x20000u;
+    Common::Scene::GetInstancePtr()->EnableNotDrawFog(0);
+    m_ready20 = 0;
+}
+
+// The level a player has in a quest.
+int MainSystem::GetPlayerLevel(int player) {
+    MainSystemQuest* quest = g_1415681b8;
+    if (g_14157f2b8->m_mode14 == 1 && reinterpret_cast<MainSystemResetManager*>(g_141568310->GetRoom())->GetMode() == 0x21 &&
+        quest->m_list960 && player >= 0 && player < Quest::GetPlayerCount()) {
+        MainSystemCastView* cast = static_cast<MainSystemCastView*>(reinterpret_cast<MainSystemQuestJobs*>(quest->m_list960)->sub_1407e33f0(player));
+        if (cast && cast->m_kind358 == 1 && (cast->m_flags2f8 & 0x10000)) return GetAverageLevelInline();
+    }
+    return m_session7c.m_players64[player].m_level20;
+}
+
+void MainSystem::FadeOutBgm(int time) {
+    if (m_bgmCue4ad4 == -1) return;
+    if (m_bgm4ae8) m_bgm4ae8->StopWithReleaseTime(time);
+    m_bgmBank4ad0 = 1;
+    m_bgmCue4ad4 = -1;
+    ReleaseBgmHandle();
+}
+
+int MainSystem::DrawPortraits() {
+    if (!m_portraits4ab8) return 0;
+    for (int i = 0; i < 14; ++i) {
+        Mob* mob = GetMob(i);
+        if (mob) reinterpret_cast<MainSystemPortraitJobs*>(m_portraits4ab8)->sub_1400653c0(mob, 0, -1, -1);
+    }
+    return 1;
+}
+
+// Called when the graphics device starts again (GUESS).
+void MainSystem::OnReset() {
+    MainSystem* battle = GetInstancePtr();
+    if (battle->m_stage4a68) reinterpret_cast<MainSystemStageJobs*>(battle->m_stage4a68)->sub_140266f00();
+    if (battle->m_db4a70) static_cast<MainSystemDb*>(battle->m_db4a70)->sub_1401f3220();
+    if (battle->m_session7c.Func0928D0()) reinterpret_cast<MainSystemSubD5E0Jobs*>(&battle->m_subd5e0)->sub_1401a0e70();
+}
+
+// Job: turns the fighters that take a new place.
+void MainSystem::JobLoadReplace(Job::HandlePrefix* job) {
+    Eva::EmVector dir = Eva::EmMathConst::vW;
+    for (int i = 0; i < 14; ++i) {
+        MainSystemReplace& replace = m_replacesd190[i];
+        if (replace.m_mob00) {
+            switch (replace.m_kind14) {
+            case 1: {
+                if (replace.m_body08) {
+                    const Eva::EmMatrix& world = *reinterpret_cast<const Eva::EmMatrix*>(reinterpret_cast<unsigned char*>(replace.m_body08) + 0xa0);
+                    replace.m_pos20 = TransformNormal(replace.m_pos20, world);
+                    dir = world.Row(3) + replace.m_pos20 - replace.m_mob00->GetCenterPos();
+                    Normalize(dir);
+                    sub_1402792a0(&dir, 0, &m_replacesd190[i].m_pitch30, 0);
+                }
+                break;
+            }
+            case 2: {
+                char name[32];
+                sprintf_s(name, "HumanStart_%d", replace.m_locator18);
+                if (g_14157f160) {
+                    if (!g_14157f160->GetLocator(name, nullptr, nullptr, &dir)) sub_140279a10(name, 0, 0, &dir);
+                } else {
+                    sub_140279a10(name, 0, 0, &dir);
+                }
+                break;
+            }
+            default:
+                dir = replace.m_pos20 - replace.m_mob00->GetCenterPos();
+                Normalize(dir);
+                break;
+            }
+            replace.m_mob00->SetDir(&dir, 1);
+            replace.m_mob00->SetPitch(-replace.m_pitch30, 0);
+        }
+        replace.m_mob00 = nullptr;
+        replace.m_body08 = nullptr;
+        replace.m_index10 = -1;
+        replace.m_kind14 = 0;
+        replace.m_pitch30 = 0.0f;
+        replace.m_locator18 = -1;
+        replace.m_pos20 = Eva::EmMathConst::vW;
+    }
+    m_replacingd510 = 0;
+    MonitorLock lock(m_monitor);
+    GetJobs()->Remove(job);
+}
+
+// Jobs of the stage: what moves in it is handed on to the sections of the frame.
+void MainSystem::JobStageStart(Job::HandlePrefix* job) {
+    if (!sub_140155dd0() && (m_flags24 & 1)) return;
+    const float dt = Common::GetFrameDelta();
+    if (dt > 0.0f && !(m_flags24 & 0x100)) {
+        MainSystemStageJobs* stage = static_cast<MainSystemStageJobs*>(job->GetTarget());
+        if (!stage) return;
+        Common::JobManager* jobs = Common::JobManager::GetInstancePtr();
+        if (!jobs) return;
+        Job::ISection* section = jobs->GetSection(9);
+        if (section) stage->sub_14026bc40(section, dt, 0);
+    }
+}
+
+void MainSystem::JobStageMove(Job::HandlePrefix* job) {
+    if (!sub_140155dd0() && (m_flags24 & 1)) return;
+    const float dt = Common::GetFrameDelta();
+    if (dt > 0.0f && !(m_flags24 & 0x100)) {
+        MainSystemStageJobs* stage = static_cast<MainSystemStageJobs*>(job->GetTarget());
+        if (!stage) return;
+        Common::JobManager* jobs = Common::JobManager::GetInstancePtr();
+        if (!jobs) return;
+        Job::ISection* section = jobs->GetSection(12);
+        if (stage->m_id928 == 42) section = jobs->GetSection(19);
+        if (section) stage->sub_14026bb80(section, dt, 0);
+    }
+}
+
+void MainSystem::JobStageStopped(Job::HandlePrefix* job) {
+    if (sub_140155dd0() || !(m_flags24 & 1) || !m_session7c.m_value44) return;
+    const float dt = Common::GetFrameDelta();
+    if (dt > 0.0f && !(m_flags24 & 0x100)) {
+        MainSystemStageJobs* stage = static_cast<MainSystemStageJobs*>(job->GetTarget());
+        if (!stage) return;
+        Common::JobManager* jobs = Common::JobManager::GetInstancePtr();
+        if (!jobs) return;
+        Job::ISection* section = jobs->GetSection(12);
+        if (stage->m_id928 == 42) section = jobs->GetSection(19);
+        if (section) stage->sub_14026bc10(section, dt, 0);
+    }
+}
+
+// Deletes the fighters that left and the files no one uses.
+void MainSystem::DeleteLeft(Job::HandlePrefix* job) {
+    for (unsigned int i = 0; i < m_left4a38.m_count0c; ++i) {
+        if (m_left4a38.m_data00[i]) {
+            delete m_left4a38.m_data00[i];
+            m_left4a38.m_data00[i] = nullptr;
+        }
+    }
+    m_left4a38.m_count0c = 0;
+    for (unsigned int i = 0; i < m_leftFiles4a48.m_count0c; ++i) {
+        if (m_leftFiles4a48.m_data00[i]) {
+            delete m_leftFiles4a48.m_data00[i];
+            m_leftFiles4a48.m_data00[i] = nullptr;
+        }
+    }
+    m_leftFiles4a48.m_count0c = 0;
+}
+
+// Two players on one screen: gives them other pads when one is lost.
+void MainSystem::CheckPads(char other) {
+    g_141580ca0 = other;
+    if (m_pause4a90 && m_session7c.m_split2c) {
+        Common::InputMgr* input = Common::InputMgr::GetInstancePtr();
+        const int first = GetInputPad(input, 0);
+        const int second = GetInputPad(input, 1);
+        const bool lostFirst = !IsPadConnected(first);
+        const bool lostSecond = !IsPadConnected(second);
+        if (lostFirst || lostSecond) {
+            int found[2];
+            int count = 0;
+            if (first != 8 && second != 8 && reinterpret_cast<MainSystemInputMgr*>(input)->sub_1402f4e30()) {
+                found[0] = 8;
+                count = 1;
+            }
+            for (unsigned int i = 0; i <= 7; ++i) {
+                if (count >= 2) break;
+                if (first != i && second != i && Drv::Pad::GetStatus(i) == 1) found[count++] = i;
+            }
+            int pad = -1;
+            if (count >= lostFirst + lostSecond) {
+                const bool lost[2] = {lostFirst, lostSecond};
+                for (int i = 0; i < 2; ++i) {
+                    if (!lost[i]) continue;
+                    Mob* mob = GetScreenMob(i);
+                    if (!mob) continue;
+                    const unsigned int index = mob->m_index44;
+                    if (!m_inputs3ad0[index]) continue;
+                    pad = found[--count];
+                    m_inputs3ad0[index]->SetPad(i, pad);
+                    m_inputs3ad0[index]->SetConfig(GetPadConfig(i, pad), index);
+                    input->SetPlayerPad(i, pad);
+                }
+            }
+            PAUSE->sub_14016f4e0(pad);
+        }
+    }
+    if (!m_session7c.m_split2c) UpdatePads();
+}
+
+static void DrawNothing(Eva::EmDrawContext* context) {}
+
+// Sets up how the battle is drawn.
+void MainSystem::InitDraw() {
+    if (m_flags24 & 2) return;
+    Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+    pass->ResetGameRenderPassState();
+    pass->InitializeDynToonRenderer();
+    pass->InitializeDynToonLight();
+    pass->InitializeSSPL();
+    pass->InitializePostFx(Common::GetFrameRateMultiplier(), 2);
+    pass->InitializeMassiveParticles();
+    pass->InitializePortrait();
+    pass->InitializeDecal();
+    Common::GameRenderPassStateMgr* states = pass->GetGRPStateMgr();
+    if (states) {
+        Common::System::RenderSettingDesc desc;
+        Common::System::RenderSettings::GetDesc(desc);
+        Common::GameRenderPassState state;
+        states->GetCurrentState(state);
+        state.unk30 = desc.unk24;
+        state.unk28 = desc.unk2c;
+        state.unk00 = 1;
+        state.unk04 = 1;
+        state.unk08 = 1;
+        state.unk10 = 1;
+        states->UpdateState(state);
+    }
+    pass->Start(0x33b);
+    MainSystemDrawList* draws = g_1415681d8;
+    draws->sub_1402abd00(5, DrawNothing);
+    draws->sub_1402abd00(7, DrawNothing);
+    draws->sub_1402abd00(6, DrawStageShadow);
+    draws->sub_1402abd00(9, DrawEffects);
+    draws->sub_1402abd00(0, DrawShadows);
+    draws->sub_1402abd00(1, DrawNothing);
+    draws->sub_1402abd00(2, DrawNothing);
+    draws->sub_1402abd00(10, DrawStageLate);
+    draws->sub_1402abd00(11, DrawStageLast);
+    draws->sub_1402abd00(12, DrawScene);
+    draws->sub_1402abd00(13, DrawNothing);
+    draws->sub_1402abd00(14, DrawNothing);
+    draws->sub_1402abd00(15, DrawNothing);
+    g_141568248->sub_1402d4f70(OnReset);
+}
+
+// Whether the computer controls a fighter and may think now (GUESS).
+int MainSystem::CanThink(Mob* mob) {
+    if (!mob || mob->IsPortraitDrawn() || mob->IsRemote()) return 0;
+    const int kind = mob->GetControlKind();
+    if (kind == 0 || kind == 2) return 0;
+    if (mob->m_state4e8 && mob->m_state4e8->m_value18) return 0;
+    if (m_state4a80 && EVENT->sub_140182680() && EVENT->sub_140182870()) return 0;
+    if (!GetBrain(mob)) return 0;
+    return 1;
+}
+
+int MainSystem::IsPadState(int pad, int connected) {
+    const bool is = IsPadConnected(pad);
+    if (!connected) return !is;
+    return is;
+}
+
+// Job: the first one after the battle was closed.
+void MainSystem::JobRestart(Job::HandlePrefix* job) {
+    UpdatePads();
+    MonitorLock lock(m_monitor);
+    ADD_JOB(2, JobStart, nullptr);
+    GetJobs()->Remove(job);
+}
+
+// Registers all the jobs of the battle.
+void MainSystem::AddJobs() {
+    MonitorLock lock(m_monitor);
+    for (int i = 0; i < 14; ++i) {
+        if (static_cast<unsigned int>(i) >= 14) continue;
+        std::map<int, void*>& files = reinterpret_cast<std::map<int, void*>&>(m_slots[i]);
+        std::map<int, void*>::iterator it = files.find(0);
+        if (it == files.end() || !it->second) continue;
+        if (m_session7c.m_players64[i].m_flags1c & 1) continue;
+        AddMobJobs(i);
+    }
+    AddUpdateJobs();
+    AddDrawJobs();
+    if (m_session7c.Func0928D0()) m_subd5e0.sub_1401a2d20();
+    ADD_JOB(2, JobUpdate, nullptr);
+}
+
+void MainSystem::AddMobJobs(int index) {
+    Mob* mob = m_players3a58[index];
+    if (!mob) return;
+    m_jobs3bf8.m_players000[index][0] = ADD_JOB(7, JobMove, mob);
+    m_jobs3bf8.m_players000[index][1] = ADD_JOB(9, JobAfterMove, mob);
+    m_jobs3bf8.m_players000[index][2] = ADD_JOB(11, JobPose, mob);
+    m_jobs3bf8.m_players000[index][3] = ADD_JOB(13, JobAfterPose, mob);
+    m_jobs3bf8.m_players000[index][4] = ADD_JOB(19, JobHits, mob);
+    m_jobs3bf8.m_players000[index][5] = ADD_JOB(17, JobThinkStart, mob);
+    m_jobs3bf8.m_players000[index][6] = ADD_JOB(18, JobThinkEnd, mob);
+    if (m_controls3b40[index]) {
+        m_jobs3bf8.m_players000[index][7] = ADD_JOB(3, JobControl, mob);
+        m_jobs3bf8.m_players000[index][8] = ADD_JOB(4, JobAfterControl, mob);
+    }
+    m_jobs3bf8.m_players000[index][16] = ADD_JOB(23, JobDrawMob, mob);
+    m_jobs3bf8.m_players000[index][17] = ADD_JOB(23, JobDrawMob1, mob);
+    m_jobs3bf8.m_players000[index][18] = ADD_JOB(23, JobDrawMob2, mob);
+    m_jobs3bf8.m_players000[index][19] = ADD_JOB(23, JobDrawMob3, mob);
+    m_jobs3bf8.m_players000[index][20] = ADD_JOB(23, JobDrawMob7, mob);
+    m_jobs3bf8.m_players000[index][21] = ADD_JOB(23, JobDrawMob20, mob);
+    m_jobs3bf8.m_players000[index][22] = ADD_JOB(23, JobDrawMob21, mob);
+    m_jobs3bf8.m_players000[index][23] = ADD_JOB(23, JobDrawMob22, mob);
+    if (!m_drawJobsd568) SetDrawJobsActive(0);
+}
+
+void MainSystem::AddDrawJobs() {
+    m_jobs3bf8.m_commone00[0] = ADD_JOB(21, JobPreRender, nullptr);
+    m_jobs3bf8.m_commone00[1] = ADD_JOB(21, JobPreRenderStage, nullptr);
+    m_jobs3bf8.m_commone00[2] = ADD_JOB(24, JobPostRender, nullptr);
+    m_jobs3bf8.m_commone00[3] = ADD_JOB(23, JobDrawStage, nullptr);
+    m_jobs3bf8.m_commone00[4] = ADD_JOB(23, JobDrawHud, nullptr);
+    m_jobs3bf8.m_commone00[5] = ADD_JOB(23, JobDrawHudBack, nullptr);
+    m_jobs3bf8.m_commone00[6] = ADD_JOB(23, JobDrawPause, nullptr);
+    if (!m_drawJobsd568) SetDrawJobsActive(0);
+}
+
+void MainSystem::AddUpdateJobs() {
+    ADD_JOB(4, JobStats, nullptr);
+    if (m_stage4a68) {
+        Common::JobManager::GetInstancePtr()->SetCallback(10, m_callback6f18);
+        ADD_JOB(9, JobStageMove, m_stage4a68);
+        ADD_JOB(15, JobStageStopped, m_stage4a68);
+        ADD_JOB(7, JobStageStart, m_stage4a68);
+        ADD_JOB(13, UpdateStage, m_stage4a68);
+        ADD_JOB(19, JobStageOpen, m_stage4a68);
+        ADD_JOB(19, JobStageFrame, m_stage4a68);
+    }
+    if (m_session7c.Func0928D0()) ADD_JOB(13, UpdateEffects, &m_subd5e0);
+    ADD_JOB(2, JobQte, m_qtef400);
+    if (m_db4a70) ADD_JOB(14, JobDb, nullptr);
+    if (m_state4a80) ADD_JOB(4, JobEvent, nullptr);
+    ADD_JOB(6, UpdateMobs, nullptr);
+    ADD_JOB(12, JobGrabs, nullptr);
+    if (m_session7c.m_kind0c != 42) ADD_JOB(19, JobScene, nullptr);
+    ADD_JOB(19, JobFrame, nullptr);
+    ADD_JOB(20, JobHud, nullptr);
+    ADD_JOB(20, DeleteLeft, nullptr);
+    ADD_JOB(0, JobInput, nullptr);
+    ADD_JOB(0, JobStop, nullptr);
+    Common::JobManager::GetInstancePtr()->SetCallback(2, m_callback6f10);
+    ADD_JOB(18, JobCamera, nullptr);
+}
+
+// Two fighters change their pads.
+void MainSystem::SwapPads(int first, int second) {
+    Mob* mob = m_players3a58[first];
+    Mob* other = m_players3a58[second];
+    if (!mob || !other) return;
+    void* pad = mob->GetPad();
+    void* otherPad = other->GetPad();
+    *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(mob->m_state4e8) + 0xd48) = otherPad;
+    *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(other->m_state4e8) + 0xd48) = pad;
+    m_inputs3ad0[first] = static_cast<MainSystemInput*>(otherPad);
+    m_inputs3ad0[second] = static_cast<MainSystemInput*>(pad);
+}
+
+// The fighter whose player asks for the pause.
+Mob* MainSystem::GetPauseMob() {
+    if (sub_140155dd0()) {
+        PAUSE->m_padf0 = 9;
+        return GetLocalMob();
+    }
+    if (!m_session7c.m_split2c && !m_session7c.m_value40 && !m_session7c.m_value44) {
+        Mob* mob = reinterpret_cast<CombinationBattle*>(this)->GetLocalMob();
+        if (!mob) return nullptr;
+        if (IsPadState(static_cast<MainSystemInputJobs*>(mob->GetPad())->m_pad130, 1)) return mob;
+        PAUSE->m_padf0 = 9;
+        PAUSE->sub_14016f0b0(9);
+        PAUSE->sub_14016ed00(9);
+        m_pauseScreend188 = 0;
+        return nullptr;
+    }
+    if (sub_140155dd0() || !(m_flags24 & 1)) m_pauseMobd180 = nullptr;
+    Mob* mobs[2] = {GetScreenMob(0), GetScreenMob(1)};
+    Common::InputMgr* input = Common::InputMgr::GetInstancePtr();
+    const int pads[2] = {GetInputPad(input, 0), GetInputPad(input, 1)};
+    if (!m_pauseMobd180) {
+        int screen = 0;
+        for (int i = 0; i < 2; ++i) {
+            Mob* mob = mobs[i];
+            if (!mob || mob->GetControlKind()) continue;
+            MainSystemInputJobs* input = static_cast<MainSystemInputJobs*>(mob->GetPad());
+            if (pads[i] == -1 || !IsPadState(input->m_pad130, 0)) continue;
+            if (!m_session7c.m_value40 && !m_session7c.m_value44) screen = i;
+            m_pauseMobd180 = mobs[screen];
+            const int lost = pads[i];
+            PAUSE->m_padf0 = lost;
+            PAUSE->sub_14016f0b0(lost);
+            PAUSE->sub_14016ed00(lost);
+            m_pauseScreend188 = screen;
+            return m_pauseMobd180;
+        }
+        for (int i = 0; i < 2; ++i) {
+            Mob* mob = mobs[i];
+            if (!mob) continue;
+            if (static_cast<MainSystemInputJobs*>(mob->GetPad())->sub_1401fbd40() || static_cast<MainSystemInputJobs*>(mob->GetPad())->sub_1401fbce0(i)) {
+                m_pauseMobd180 = mobs[i];
+                PAUSE->m_padf0 = 9;
+                if (!m_session7c.m_value44) screen = i;
+                m_pauseScreend188 = screen;
+                break;
+            }
+        }
+        return m_pauseMobd180;
+    }
+    if (m_pauseScreend188 < 0) m_pauseScreend188 = 0;
+    const int pad = pads[m_pauseScreend188];
+    if (IsPadState(pad, 1)) {
+        if (static_cast<MainSystemInputJobs*>(m_pauseMobd180->GetPad())->m_pad130 != pad) {
+            m_inputs3ad0[m_pauseMobd180->m_index44]->sub_1401fb790(pad, m_pauseMobd180->m_index44, 0, nullptr);
+        }
+        return m_pauseMobd180;
+    }
+    PAUSE->sub_14016ed00(pads[m_pauseScreend188]);
+    return nullptr;
+}
+
+// Job: stops and starts the time when it was asked for.
+void MainSystem::JobStop(Job::HandlePrefix* job) {
+    if (!m_requestd514[0]) return;
+    if (m_requestd514[1]) {
+        m_flags24 |= 1;
+        if (m_requestd514[2]) m_flags24 |= 0x40000;
+    } else {
+        m_flags24 &= ~1u;
+        if (m_flags24 & 0x40000) {
+            m_flags24 &= ~0x40000u;
+        } else if (sub_140155dd0()) {
+            m_requestd514[0] = 0;
+            return;
+        }
+    }
+    if (m_flags24 & 1) {
+        if (!reinterpret_cast<MainSystemJobPause*>(Common::JobManager::GetInstancePtr())->IsPaused()) Common::JobManager::GetInstancePtr()->Pause(1);
+        if ((!&m_sub58 || m_sub58.Func0431E0() == -1) && Sound::System::GetInstancePtr()) {
+            Sound::SetBankTypePaused(1, 2, 0);
+            Sound::SetCuePaused(1, 0x19a, 0);
+        }
+    } else {
+        if (reinterpret_cast<MainSystemJobPause*>(Common::JobManager::GetInstancePtr())->IsPaused() == 1) Common::JobManager::GetInstancePtr()->Pause(0);
+        if (!(GetInstancePtr()->m_session7c.IsTimeStopMode() && GetInstancePtr()->m_players3a58[0]->GetValue6558()) && Sound::System::GetInstancePtr()) {
+            Sound::SetBankTypePaused(0, 2, 0);
+            Sound::SetCuePaused(0, 0x19a, 0);
+        }
+    }
+    m_requestd514[0] = 0;
+}
+
+// Job: the computer controls a fighter.
+void MainSystem::JobAfterControl(Job::HandlePrefix* job) {
+    if (!job) return;
+    Mob* mob = static_cast<Mob*>(job->GetTarget());
+    if (!mob) return;
+    MainSystemControl* control = m_controls3b40[static_cast<unsigned int>(mob->m_index44)];
+    if (!control || (m_flags24 & 1)) return;
+    if (!(m_session7c.IsTimeStopMode() && mob->GetValue6560()) && Func156120(mob)) return;
+    if (mob->IsRemote()) return;
+    control->vf04();
+    if (mob->m_sub11d0.m_state3f0 == 0x35 || (mob->m_flags54 & 0x4000000)) return;
+    control->vf31();
+}
+
+// Job: the first one of a battle.
+void MainSystem::JobStart(Job::HandlePrefix* job) {
+    m_flags24 &= ~2u;
+    m_flags24 |= 0x40;
+    Common::Message::GetSharedTextDrawManager()->UpdateSettings(1, 1);
+    if (m_objectd550) m_objectd550->sub_1401909d0();
+    MonitorLock lock(m_monitor);
+    ADD_JOB(2, JobUpdate, nullptr);
+    GetJobs()->Remove(job);
+}
+
+// Job: prepares the drawing of the frame.
+void MainSystem::JobPreRender(Job::HandlePrefix* job) {
+    Common::Scene* scene = Common::Scene::GetInstancePtr();
+    unsigned int screen = 0;
+    if (Common::GameRenderPass::GetInstancePtr()) screen = Common::GameRenderPass::GetInstancePtr()->GetDevidedScreenIndex();
+    g_141568248->sub_1402d5190();
+    if (sub_140155dd0() || !(m_flags24 & 1)) scene->UpdateSystemTime(Common::GetScaledFrameDelta());
+    scene->UpdateInteractionViewMatrix();
+    Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
+    Eva::EmDrawContext* context = draw->GetContext(0);
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    device->PushPriority();
+    device->SetPrioritySubScene(28);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(0));
+    device->ApplyPriority();
+    CameraManager* camera = CameraManager::GetInstancePtr();
+    scene->SetMainCamera(camera->GetCamera(screen));
+    scene->SetMainPrevCamera(static_cast<Eva::EmCamera*>(camera->GetSystem08(screen)));
+    Common::Scene::GetInstancePtr()->SetEnvMap(GetEnvMap(m_stage4a68));
+    if (m_flags24 & 0x10000) {
+        PostFx::PostFxInterface* postfx = PostFx::PostFxInterface::GetInstancePtr();
+        if (postfx) {
+            PostFx::PostFxStateMgrYebis* states = postfx->GetStateMgr();
+            if (states) {
+                PostFx::PostFxState_Yebis state;
+                states->GetState(state, postfx->GetActiveScreen());
+                state.u0e = 0;
+                states->UpdateState(state, postfx->GetActiveScreen());
+            }
+        }
+    }
+    device->PushPriority();
+    device->SetPrioritySubScene(24);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(0));
+    device->ApplyPriority();
+    Common::Scene::GetInstancePtr()->UpdateCamera();
+    Common::Scene::GetInstancePtr()->PreRender();
+    device->PopPriority();
+    device->ApplyPriority();
+    device->PushPriority();
+    Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+    if ((m_flags24 & 0x40) && pass->NeedsRestart()) pass->Restart();
+    pass->Execute();
+    device->PopPriority();
+    device->ApplyPriority();
+    Common::Scene::GetInstancePtr()->PreRenderMain();
+    device->PushPriority();
+    device->SetPrioritySubScene(26);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(2));
+    device->ApplyPriority();
+    Common::Scene::GetInstancePtr()->ClearMainScene();
+    device->PopPriority();
+    device->ApplyPriority();
+    if (m_db4a70) static_cast<MainSystemDb*>(m_db4a70)->sub_1401f3fd0(CameraManager::GetInstancePtr()->GetCamera());
+    if (m_session7c.Func0928D0()) EFFECT_JOBS->sub_1401a2e60(CameraManager::GetInstancePtr()->GetCamera());
+    for (unsigned int i = 0; i < draw->GetContextNum(); ++i) {
+        Eva::EmGeDeviceContext* other = draw->GetContext(i)->GetGeDeviceContext();
+        other->SetZBufferState(1, 1);
+        other->PopPriority();
+    }
+}
+
+void MainSystem::JobPreRenderStage(Job::HandlePrefix* job) {
+    if (!m_stage4a68 || static_cast<int>(g_141587a58.size()) <= 0) return;
+    MainSystemMapView* map = static_cast<MainSystemMapView*>(g_141587a58[0]);
+    if (!map || !map->m_object70) return;
+    STAGE->sub_14026dfe0();
+    if (m_value6f28 == 1) return;
+    Common::JobManager* jobs = Common::JobManager::GetInstancePtr();
+    if (jobs) STAGE->sub_140268220(jobs->GetSection(22));
+}
+
+void MainSystem::JobPostRender(Job::HandlePrefix* job) { Common::Scene::GetInstancePtr()->PostRenderMain(); }
+
+// Jobs: the computer thinks for a fighter (GUESS).
+void MainSystem::JobThinkStart(Job::HandlePrefix* job) {
+    Mob* mob = static_cast<Mob*>(job->GetTarget());
+    if (!mob || !CanThink(mob)) return;
+    const float dt = Common::GetFrameDelta();
+    GetBrain(mob)->vf03(MainSystemTicks(dt));
+}
+
+void MainSystem::JobThinkEnd(Job::HandlePrefix* job) {
+    Mob* mob = static_cast<Mob*>(job->GetTarget());
+    if (!mob || !CanThink(mob)) return;
+    const float dt = Common::GetFrameDelta();
+    GetBrain(mob)->vf02(MainSystemTicks(dt));
+}
+
+// Shows how a fighter can break free or take over (GUESS).
+void MainSystem::UpdateGuide() {
+    MainSystemSub4EF0Jobs* guide = reinterpret_cast<MainSystemSub4EF0Jobs*>(&m_sub4ef0);
+    MainSystemHudPart1B870* hud = &HUD->m_part1b870;
+    int show = 0;
+    int asked = 0;
+    Mob* mob = GetLocalMob();
+    if (mob && !mob->vf62()) {
+        Command* command = mob->GetCommand();
+        if (command && command->vf06(0x400000)) asked = 1;
+    }
+    const int other = guide->sub_14016e020(mob) == 0;
+    if (asked && ((other == 0 && guide->sub_14016e510(mob)) || (other == 1 && guide->sub_14016e490(mob)))) show = 1;
+    guide->sub_14016e7e0(asked, mob);
+    switch (hud->m_state1dc) {
+    case -1:
+        if (show) hud->sub_1401c40f0(other, 0);
+        break;
+    case 0:
+        if (!hud->sub_1401c4060()) break;
+        hud->sub_1401c40f0(other, 1);
+        // falls through
+    case 1:
+        if (!show) {
+            hud->sub_1401c40f0(other, 3);
+        } else if (!other) {
+            const float rate = guide->sub_14016e3f0(mob) / g_141580d5c;
+            hud->sub_1401c43a0(rate);
+            if (rate >= 1.0f) hud->sub_1401c40f0(other, 2);
+        }
+        break;
+    case 2:
+    case 3:
+        if (!hud->sub_1401c4060()) break;
+        // falls through
+    default:
+        hud->sub_1401c42b0();
+        break;
+    }
+}
+
+void MainSystem::JobQte(Job::HandlePrefix* job) {
+    if (!job) return;
+    if (!sub_140155dd0() && (m_flags24 & 1)) return;
+    const float dt = Common::GetFrameDelta();
+    if (dt > 0.0f) {
+        QTEControl* qte = static_cast<QTEControl*>(job->GetTarget());
+        if (qte) qte->Update(dt);
+    }
+}
+
+// Job: a fighter tells where it can be hit and where it hits.
+void MainSystem::JobHits(Job::HandlePrefix* job) {
+    if (!sub_140155dd0() && (m_flags24 & 1)) return;
+    if (m_flags24 & 0x100) return;
+    Mob* mob = static_cast<Mob*>(job->GetTarget());
+    if (!mob) return;
+    mob->vf68(Hit::GetInstancePtr());
+    mob->vf69(Hit::GetInstancePtr());
+}
+
+void MainSystem::DrawScene(Eva::EmDrawContext* context) {
+    MainSystem* battle = GetInstancePtr();
+    if (battle->m_value6f28 == 1) return;
+    if (battle->m_session7c.IsTimeStopMode() && battle->m_valued558 == 1) return;
+    if (!(~(battle->m_flags24 >> 13) & 1) || (battle->m_flags24 & 0x10000)) return;
+    Common::LightingInterface::GetInstancePtr()->Apply(context, 1, Eva::EmMathConst::vW, 0, 0);
+    Common::Scene* scene = Common::Scene::GetInstancePtr();
+    scene->SetEnvMap(GetEnvMap(battle->m_stage4a68));
+    Common::Scene::GetInstancePtr()->PreRenderMain();
+}
+
+void DrawMob7(Eva::EmDrawContext* context, void* mob) {
+    if (mob) static_cast<Mob*>(mob)->vf46(context);
+}
+
+void DrawMob2(Eva::EmDrawContext* context, void* user) {
+    Mob* mob = static_cast<Mob*>(user);
+    if (!mob) return;
+    const int index = mob->GetIndex();
+    Common::Scene::GetInstancePtr()->ApplyCharaEdgeParam(context, index, index, index);
+    mob->vf48(context);
+}
+
+// Job: the marks and texts over the picture.
+void MainSystem::JobDrawHud(Job::HandlePrefix* job) {
+    if (m_value6f28 || !m_hud4a58 || (m_session7c.m_value44 && m_valued528)) return;
+    Eva::EmDrawContext* context = Eva::EmDraw::GetInstance()->GetContext(job->GetContextId());
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    const Afx::ScreenInfo area = *Afx::IFramework::GetInstance()->DoGetScreenInfo(0);
+    MainSystemMovies* movies = sub_140790710();
+    device->PushPriority();
+    device->SetPriorityScene(static_cast<Eva::EmPriorityScene>(3));
+    device->SetPrioritySubScene(43);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(13));
+    for (int i = 0; i < 0x82; ++i) {
+        device->SetPriorityUser(i);
+        device->ApplyPriority();
+        device->SetCullMode(static_cast<Eva::EmCullMode>(0));
+        Eva::EmViewportRange range;
+        range.x = 0;
+        range.y = 0;
+        range.width = 0;
+        range.height = 0;
+        range.min_z = 0.0f;
+        range.max_z = 0.0f;
+        device->GetViewport(range);
+        range.x = area.viewport_x;
+        range.y = area.viewport_y;
+        range.width = area.viewport_width;
+        range.height = area.viewport_height;
+        device->SetViewport(range);
+        HUD->sub_1401b43c0(context, i);
+        Sprite::System::DrawQueued(context);
+        movies->vf36(context->GetGeDevice());
+        HUD->sub_1401b4250(context, i);
+        movies->vf37(context->GetGeDevice());
+    }
+    device->SetCullMode(static_cast<Eva::EmCullMode>(2));
+    device->PopPriority();
+    if (m_object4ac0 && m_state4a80 && EVENT->sub_140182870()) {
+        device->PushPriority();
+        device->SetPriorityScene(static_cast<Eva::EmPriorityScene>(3));
+        device->SetPrioritySubScene(g_141568230->GetSubScene());
+        device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(13));
+        device->SetPriorityUser(1);
+        device->ApplyPriority();
+        device->SetCullMode(static_cast<Eva::EmCullMode>(0));
+        reinterpret_cast<MainSystemSub4AC0Jobs*>(m_object4ac0)->sub_1405346c0(context);
+        Sprite::System::DrawQueued(context);
+        device->SetCullMode(static_cast<Eva::EmCullMode>(2));
+        device->PopPriority();
+    }
+}
+
+void MainSystem::JobDrawHudBack(Job::HandlePrefix* job) {
+    if (m_value6f28 || !m_hud4a58 || (m_session7c.m_value44 && m_valued528)) return;
+    Eva::EmDrawContext* context = Eva::EmDraw::GetInstance()->GetContext(job->GetContextId());
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    device->PushPriority();
+    device->SetPrioritySubScene(43);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(0));
+    for (int i = 0; i < 0x82; ++i) {
+        device->ApplyPriority();
+        HUD->sub_1401b4270(context, i);
+    }
+    device->PopPriority();
+}
+
+// Jobs: draw a fighter, for each of the parts of the picture it is in.
+void MainSystem::JobDrawMob(Job::HandlePrefix* job) {
+    Mob* mob = static_cast<Mob*>(job->GetTarget());
+    if (!mob) return;
+    Eva::EmDrawContext* context = Eva::EmDraw::GetInstance()->GetContext(job->GetContextId());
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    device->PushPriority();
+    device->SetPrioritySubScene(28);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(0));
+    device->ApplyPriority();
+    if (!Common::GameRenderPass::IsRenderingEnable() || m_value6f28) {
+    } else {
+        mob->vf45(context);
+    }
+    device->PopPriority();
+    device->ApplyPriority();
+    mob->vf50(context);
+}
+
+#define DRAW_MOB(name, sub_scene, draw)                                                                                    \
+    void MainSystem::name(Job::HandlePrefix* job) {                                                                        \
+        Mob* mob = static_cast<Mob*>(job->GetTarget());                                                                    \
+        if (!mob) return;                                                                                                  \
+        Eva::EmDrawContext* context = Eva::EmDraw::GetInstance()->GetContext(job->GetContextId());                         \
+        Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();                                           \
+        if (pass && !m_value6f28) {                                                                                        \
+            pass->CallRenderPassSubSceneProcedure(context, static_cast<Common::RenderPassSubSceneId>(sub_scene), draw, mob); \
+        }                                                                                                                  \
+    }
+
+DRAW_MOB(JobDrawMob2, 2, DrawMob2)
+DRAW_MOB(JobDrawMob1, 1, DrawMob1)
+DRAW_MOB(JobDrawMob7, 7, DrawMob7)
+DRAW_MOB(JobDrawMob20, 20, DrawMob20)
+DRAW_MOB(JobDrawMob22, 22, DrawMob22)
+DRAW_MOB(JobDrawMob21, 21, DrawMob21)
+DRAW_MOB(JobDrawMob3, 3, DrawMob3)
+
+void MainSystem::JobDrawPause(Job::HandlePrefix* job) {
+    if (!m_pause4a90) return;
+    Eva::EmDrawContext* context = Eva::EmDraw::GetInstance()->GetContext(job->GetContextId());
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    device->PushPriority();
+    device->SetPriorityScene(static_cast<Eva::EmPriorityScene>(3));
+    device->SetPrioritySubScene(43);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(13));
+    device->SetPriorityUser(0xffffe);
+    device->ApplyPriority();
+    device->SetCullMode(static_cast<Eva::EmCullMode>(0));
+    sub_140790710()->vf36(context->GetGeDevice());
+    PAUSE->sub_14016edf0(context);
+    sub_140790710()->vf37(context->GetGeDevice());
+    device->SetCullMode(static_cast<Eva::EmCullMode>(2));
+    device->PopPriority();
+}
+
+void MainSystem::JobDrawStage(Job::HandlePrefix* job) {
+    if (m_value6f28 == 1 || !m_stage4a68 || static_cast<int>(g_141587a58.size()) <= 0) return;
+    MainSystemMapView* map = static_cast<MainSystemMapView*>(g_141587a58[0]);
+    if (!map || !map->m_object70) return;
+    if ((m_session7c.IsTimeStopMode() && m_valued558 == 1) || !(~(m_flags24 >> 13) & 1) || (m_flags24 & 0x10000)) {
+        CameraManager* camera = CameraManager::GetInstancePtr();
+        if (camera && camera->IsDivided()) {
+            MassPtcl::MassiveParticlesInterface* particles = MassPtcl::MassiveParticlesInterface::GetInstancePtr();
+            if (particles) particles->RequestSkipRender();
+        }
+        return;
+    }
+    Eva::EmDrawContext* context = Eva::EmDraw::GetInstance()->GetContext(job->GetContextId());
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    device->PushPriority();
+    device->SetPrioritySubScene(30);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(0));
+    device->ApplyPriority();
+    Common::LightingInterface::GetInstancePtr()->Apply(context, 1, Eva::EmMathConst::vW, 0, 0);
+    STAGE->sub_140267f60(context, job);
+    if (m_db4a70) {
+        device->PushPriority();
+        device->SetPrioritySubScene(34);
+        device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(1));
+        device->ApplyPriority();
+        static_cast<MainSystemDb*>(m_db4a70)->sub_1401f4480(context);
+        device->PopPriority();
+        device->ApplyPriority();
+    }
+    if (m_session7c.Func0928D0()) {
+        device->PushPriority();
+        device->SetPrioritySubScene(34);
+        device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(1));
+        device->ApplyPriority();
+        EFFECT_JOBS->sub_1401a1d10(context);
+        device->PopPriority();
+        device->ApplyPriority();
+    }
+    device->PopPriority();
+}
+
+void DrawMob1(Eva::EmDrawContext* context, void* user) {
+    Mob* mob = static_cast<Mob*>(user);
+    if (!mob) return;
+    const int index = mob->GetIndex();
+    Common::Scene::GetInstancePtr()->ApplyCharaEdgeParam(context, index, index, index);
+    mob->vf47(context);
+}
+
+void MainSystem::DrawStageShadow(Eva::EmDrawContext* context) {
+    reinterpret_cast<MainSystemStageJobs*>(GetInstancePtr()->m_stage4a68)->sub_140268090(context);
+}
+
+void MainSystem::DrawShadows(Eva::EmDrawContext* context) {
+    Common::System::RenderSettingDesc desc;
+    Common::System::RenderSettings::GetDesc(desc);
+    if (desc.unk0c > 0) {
+        MainSystem* battle = GetInstancePtr();
+        if (battle->m_value6f28 == 1) return;
+        for (int i = 0; i < 14; ++i) {
+            if (battle->m_players3a58[i]) battle->m_players3a58[i]->vf46(context);
+        }
+        reinterpret_cast<MainSystemStageJobs*>(battle->m_stage4a68)->sub_1402681c0(context);
+    }
+}
+
+void MainSystem::DrawStageLate(Eva::EmDrawContext* context) {
+    reinterpret_cast<MainSystemStageJobs*>(GetInstancePtr()->m_stage4a68)->sub_1402680c0(context);
+}
+
+void DrawMob20(Eva::EmDrawContext* context, void* mob) {
+    if (mob) static_cast<Mob*>(mob)->vf51(context);
+}
+
+void DrawMob22(Eva::EmDrawContext* context, void* mob) {
+    if (mob) static_cast<Mob*>(mob)->vf53(context);
+}
+
+void DrawMob21(Eva::EmDrawContext* context, void* mob) {
+    if (mob) static_cast<Mob*>(mob)->vf52(context);
+}
+
+void DrawMob3(Eva::EmDrawContext* context, void* mob) {
+    if (mob) static_cast<Mob*>(mob)->vf49(context);
+}
+
+void MainSystem::DrawEffects(Eva::EmDrawContext* context) {
+    MainSystem* battle = GetInstancePtr();
+    if (battle->m_value6f28 == 1) return;
+    if (battle->m_db4a70) static_cast<MainSystemDb*>(battle->m_db4a70)->sub_1401f3650(context);
+    if (battle->m_session7c.Func0928D0()) reinterpret_cast<MainSystemSubD5E0Jobs*>(&battle->m_subd5e0)->sub_1401a1d10(context);
+}
+
+void MainSystem::DrawStageLast(Eva::EmDrawContext* context) {
+    MainSystem* battle = GetInstancePtr();
+    if (battle->m_value6f28 == 1) return;
+    if (battle->m_session7c.IsTimeStopMode() && battle->m_valued558 == 1) return;
+    if (!(~(battle->m_flags24 >> 13) & 1) || (battle->m_flags24 & 0x10000)) return;
+    reinterpret_cast<MainSystemStageJobs*>(battle->m_stage4a68)->sub_1402684b0(context);
+}
+
+// Everyone forgets the fighters that left.
+void MainSystem::ForgetMobs() {
+    const unsigned int count = m_left4a38.m_count0c;
+    if (count < 1) return;
+    for (unsigned int i = 0; i < count; ++i) m_left4a38.m_data00[i]->vf03(m_left4a38.m_data00[i]);
+    for (unsigned int i = 0; i < count; ++i) {
+        Mob* left = m_left4a38.m_data00[i];
+        const int index = left->m_index44;
+        for (int k = 0; k < 14; ++k) {
+            if (m_players3a58[k]) m_players3a58[k]->vf03(left);
+        }
+        NETWORK->sub_1401fdcf0(left);
+        Hit::GetInstancePtr()->ForgetMob(left);
+        reinterpret_cast<MainSystemSub4B40Jobs*>(&m_sub4b40)->sub_140174880(left);
+        reinterpret_cast<MainSystemSub4C80Jobs*>(&m_sub4c80)->sub_14017b3e0(left);
+        reinterpret_cast<MainSystemSub4D78Jobs*>(&m_sub4d78)->sub_14014fdf0(left);
+        reinterpret_cast<CombinationManager*>(&m_sub4dc8)->Forget(left);
+        VFX_JOBS->sub_140963930(&left->m_vfx9e0, -1, -1);
+        Shot::Manager::GetInstancePtr()->Update(left, 0);
+        m_heldDamage4b08[index] = 0.0f;
+    }
+}
+
+// Opens the pause when the window or the pad is lost.
+int MainSystem::IsPauseBlocked() {
+    if (sub_140155dd0()) return 0;
+    if (!Afx::IFramework::GetInstance()->vf52() && !(m_flags24 & 1)) {
+        PAUSE->sub_14016f0b0(9);
+        return 1;
+    }
+    const int lost = ao::System::GetInstance()->IsSystemUiActive();
+    if (lost && !(m_flags24 & 1)) {
+        if (!m_session7c.m_split2c && !m_session7c.m_value40 && !m_session7c.m_value44) {
+            Mob* mob = reinterpret_cast<CombinationBattle*>(this)->GetLocalMob();
+            if (mob) {
+                mob->GetPad();
+                m_pauseMobd180 = mob;
+                PAUSE->m_padf0 = 9;
+                PAUSE->sub_14016f0b0(9);
+                m_pauseScreend188 = 0;
+            }
+        } else {
+            Mob* mobs[2] = {GetScreenMob(0), GetScreenMob(1)};
+            const int count = m_session7c.m_value40 ? 1 : 2;
+            for (int i = 0; i < count; ++i) {
+                Mob* mob = mobs[i];
+                if (!mob || mob->GetControlKind()) continue;
+                const int pad = static_cast<MainSystemInputJobs*>(mob->GetPad())->m_pad130;
+                if (IsPadState(pad, 0) || pad == 8) {
+                    m_pauseMobd180 = mobs[i];
+                    const int used = GetInputPads(Common::InputMgr::GetInstancePtr())[i].m_pad00;
+                    PAUSE->m_padf0 = used;
+                    PAUSE->sub_14016f0b0(used);
+                    m_pauseScreend188 = i;
+                    break;
+                }
+            }
+        }
+    }
+    return lost;
+}
+
+// Someone who only watches changes the camera: over one fighter, over the other, or free.
+void MainSystem::UpdateWatching() {
+    if (!m_session7c.m_online30 || (m_flags24 & 1)) return;
+    if (!(m_flags24 & 0x20000)) {
+        Common::InputMgr::KeyConfig& keys = Common::InputMgr::GetInstancePtr()->GetScanKeys(0);
+        if ((sub_1402eef80(0x10000) == 1 || sub_1402ed9e0(reinterpret_cast<int*>(&keys)[7])) ) {
+            if (!sub_140155dd0()) return;
+            int first = -1;
+            int second = -1;
+            CheckSidesInline(&first, &second);
+            MainSystemVfxJobs* vfx = VFX_JOBS;
+            switch (m_watchModecbd0) {
+            case 0:
+                m_watchModecbd0 = 1;
+                WatchOnly(first);
+                break;
+            case 1:
+                m_watchModecbd0 = 2;
+                WatchOnly(second);
+                vfx->sub_140963930(&GetInstancePtr()->GetMob(first)->m_vfx9e0, 0x400, -1);
+                break;
+            case 2: {
+                m_watchModecbd0 = 0;
+                MainSystem* battle = GetInstancePtr();
+                Mob* mob = battle->GetMob(first);
+                Mob* other = battle->GetMob(second);
+                CameraManager::GetInstancePtr()->SetSubject(mob);
+                CameraManager::GetInstancePtr()->SetLocalTarget(other);
+                CameraManager::GetInstancePtr()->SetCamera(5, CameraFixed(0));
+                CameraManager::GetInstancePtr()->RemoveFlags(0x10);
+                vfx->sub_140963930(&GetInstancePtr()->GetMob(second)->m_vfx9e0, 0x400, -1);
+                break;
+            }
+            }
+        }
+    }
+    if (!m_session7c.m_online30) return;
+    if (!m_session7c.IsPlaying() && GetLocalKind() == 3) return;
+    const unsigned int frames = m_watchFramescbd4 + 1;
+    m_watchFramescbd4 = frames;
+    if (frames % 10) return;
+    m_watchFramescbd4 = 0;
+    for (unsigned int i = 0; i < 14; ++i) {
+        Mob* mob = GetInstancePtr()->GetMob(i);
+        if (!mob || !mob->IsFlag78Bit18()) continue;
+        Eva::EmVector target;
+        CameraManager::GetInstancePtr()->GetDefaultVector030(&target);
+        NeSystemCamera::GetInstancePtr()->Request(i, target.x, target.y, target.z);
+    }
+}
+
+void MainSystem::JobEvent(Job::HandlePrefix* job) {
+    if (m_state4a80) EVENT->sub_14018a170(Common::GetFrameDelta());
+}
+
+// What a player who only watches looks at next.
+struct MainSystemNextSubject {
+    void Select(int forward);                  // 0x140152ad0
+    CameraManager* m_camera00;
+    MainSystem* m_battle08;
+    Mob** m_local10;
+};
+
+void MainSystemNextSubject::Select(int forward) {
+    const int step = forward ? 1 : -1;
+    int index = m_camera00->GetSubject()->GetIndex();
+    for (int i = 0; i < 14; ++i) {
+        index += step;
+        index = index < 0 ? 13 : index;
+        index = index < 14 ? index : 0;
+        int leaving = 0;
+        if (g_14157f2b8->m_mode14 == 1 && m_battle08->m_players3a58[index] && g_1415681b8) {
+            MainSystemQuest* quest = g_1415681b8;
+            MainSystemCastView* cast = static_cast<MainSystemCastView*>(GetEventMob(m_battle08->m_players3a58[index]));
+            if (cast && cast->IsLeaving() && reinterpret_cast<MainSystemQuestJobs*>(quest)->sub_14007e850(CallEvent(cast, 0x2a8 / 8))) leaving = 1;
+        }
+        Mob* mob = m_battle08->m_players3a58[index];
+        if (!mob || mob == *m_local10) continue;
+        if (!m_battle08->IsSameSide((*m_local10)->GetIndex(), mob->GetIndex())) continue;
+        if (!m_battle08->Func156210((*m_local10)->GetIndex(), mob->GetIndex())) continue;
+        if (m_battle08->m_players3a58[index]->vf65() || leaving) continue;
+        m_camera00->SetSubject(m_battle08->m_players3a58[index]);
+        return;
+    }
+}
+
+// Job: moves the camera.
+void MainSystem::JobCamera(Job::HandlePrefix* job) {
+    CameraManager* camera = CameraManager::GetInstancePtr();
+    const float dt = Common::GetFrameDelta();
+    UpdateWatching();
+    if (!sub_140155dd0() && (m_flags24 & 1)) return;
+    if (m_value6f28) return;
+    int locked = 0;
+    int down = 0;
+    if (g_14157f2b8->m_mode14 == 1 && m_state4a80 && EVENT->m_kind34 == 1) locked = 1;
+    Mob* mob = GetLocalMob();
+    if (mob) {
+        const int state = mob->m_sub11d0.m_state3f0;
+        if (state == 0xf || state == 0x53 || state == 0x54) down = 1;
+        if (mob->vf62() && down && !camera->GetIndex(nullptr) && !locked) {
+            MainSystemHudCast* cast = HUD->sub_1401b4e20(0);
+            int shown = 0;
+            if (cast) {
+                switch (cast->GetValueC4()) {
+                case 1:
+                case 2:
+                    shown = 1;
+                    break;
+                }
+            }
+            if (!shown) {
+                MainSystemButton** pads = static_cast<MainSystemButton**>(mob->GetPad());
+                MainSystemNextSubject next = {camera, this, &mob};
+                if (!m_session7c.m_value44) {
+                    if (pads[1] && pads[1]->vf06()) next.Select(1);
+                    if (pads[0] && pads[0]->vf06()) next.Select(0);
+                    if (pads[5] && pads[5]->vf06()) camera->SetSubject(mob);
+                }
+            }
+            Mob* subject = camera->GetSubject();
+            if (subject) {
+                if (!Func156210(mob->m_index44, subject->m_index44)) camera->SetSubject(mob);
+                if (g_14157f2b8->m_mode14 == 1 && mob != subject && g_1415681b8) {
+                    MainSystemCastView* cast2 = static_cast<MainSystemCastView*>(GetEventMob(subject));
+                    if (cast2 && (cast2->m_flags2f8 & 0x80000)) camera->SetSubject(mob);
+                }
+            }
+        }
+    }
+    if (!m_session7c.IsTimeStopMode() && (!&m_sub58 || m_sub58.Func0431E0() == -1) && !m_session7c.m_value44 && mob && !mob->IsFlag78Bit18()) {
+        Mob* subject = camera->GetSubject();
+        if (subject && subject->m_index44 != mob->m_index44) camera->SetSubject(mob);
+    }
+    camera->Update(dt);
+    camera->Calculate();
+}
+
+// Job: a fighter acts and moves.
+void MainSystem::JobMove(Job::HandlePrefix* job) {
+    if (!sub_140155dd0() && (m_flags24 & 1)) return;
+    Mob* mob = static_cast<Mob*>(job->GetTarget());
+    if (!mob) return;
+    if (Func156120(mob)) {
+        if (m_session7c.IsTimeStopMode() == 1 && mob->GetValue6560()) {
+            const float dt = Common::GetFrameDelta();
+            mob->vf37(dt);
+            MainSystemAnimation* animation = static_cast<MainSystemAnimation*>(reinterpret_cast<void*>(mob->m_body4d8->vf104(-1)));
+            if (animation) animation->Calculate(dt * 60.0f);
+            mob->Action().AdvanceFrameVoid(dt);
+            if (mob->GetFpfValue()) FPF_Operator::ApplyLoaded(mob);
+        } else {
+            mob->vf38(0.0f);
+        }
+    } else {
+        const float dt = Common::GetFrameDelta();
+        mob->vf37(dt);
+        mob->vf38(dt);
+    }
+    if (!HUD->m_part1b160.sub_1401c75e0(mob->m_index44)) mob->vf42();
+}
+
+void MainSystem::JobAfterPose(Job::HandlePrefix* job) {
+    if (!sub_140155dd0() && (m_flags24 & 1)) return;
+    Mob* mob = static_cast<Mob*>(job->GetTarget());
+    if (!mob) return;
+    mob->vf41();
+    if (MISSIONS) MISSIONS->sub_140122490(mob);
+}
+
+void MainSystem::JobPose(Job::HandlePrefix* job) {
+    if (!sub_140155dd0() && (m_flags24 & 1)) return;
+    Mob* mob = static_cast<Mob*>(job->GetTarget());
+    if (!mob) return;
+    if (Func156120(mob)) {
+        mob->vf41();
+    } else {
+        mob->vf40();
+    }
+}
+
+// Job: fighters that hold each other move together.
+void MainSystem::JobGrabs(Job::HandlePrefix* job) {
+    if (!sub_140155dd0() && (m_flags24 & 1)) return;
+    for (int i = 0; i < 14; ++i) {
+        if (m_players3a58[i] && m_players3a58[i]->m_sub11d0.m_state3f0 == 0x33) m_players3a58[i]->m_sub_a10.MoveTogether();
+    }
+    for (int i = 0; i < 14; ++i) {
+        if (m_players3a58[i] && m_players3a58[i]->m_sub11d0.m_state3f0 == 0x34) reinterpret_cast<MainSystemMobA10*>(&m_players3a58[i]->m_sub_a10)->sub_14001f580();
+    }
+    for (int i = 0; i < 14; ++i) {
+        if (m_players3a58[i]) reinterpret_cast<MainSystemMobB10*>(&m_players3a58[i]->m_sub_b10)->sub_14010a280();
+    }
+}
+
+void MainSystem::JobAfterMove(Job::HandlePrefix* job) {
+    if (!sub_140155dd0() && (m_flags24 & 1)) return;
+    const float dt = Common::GetFrameDelta();
+    if (dt != 0.0f) {
+        Mob* mob = static_cast<Mob*>(job->GetTarget());
+        if (mob) mob->vf39(dt);
+    }
+}
+
+void MainSystem::JobControl(Job::HandlePrefix* job) {
+    if (!job) return;
+    if (!sub_140155dd0() && (m_flags24 & 1)) return;
+    Mob* mob = static_cast<Mob*>(job->GetTarget());
+    if (!mob) return;
+    MainSystemControl* control = m_controls3b40[static_cast<unsigned int>(mob->m_index44)];
+    if (!control) return;
+    if (!(m_session7c.IsTimeStopMode() && mob->GetValue6560()) && Func156120(mob)) return;
+    if (mob->IsRemote()) return;
+    control->vf03();
+}
+
+void MainSystem::JobStats(Job::HandlePrefix* job) {
+    reinterpret_cast<MainSystemStatsJobs*>(g_14157f0b8)->sub_140179f70();
+    reinterpret_cast<MainSystemStatsJobs*>(g_14157f0b8)->sub_14017a620();
+}
+
+// Job: moves what is shown over the picture.
+void MainSystem::JobHud(Job::HandlePrefix* job) {
+    if ((!&m_sub58 || m_sub58.Func0431E0() == -1) && !sub_140155dd0() && (m_flags24 & 1)) return;
+    if (!m_hud4a58) return;
+    CameraManager* manager = CameraManager::GetInstancePtr();
+    Eva::EmCamera* camera = manager->GetCamera();
+    if (!camera) return;
+    manager->GetIndex(nullptr);
+    const int local = m_session7c.GetLocalIndex();
+    if (static_cast<unsigned int>(local) >= 14 || !m_players3a58[local]) return;
+    if (!m_session7c.IsTimeStopMode() && !manager->GetSubject()) return;
+    const Eva::EmMatrix& projection = camera->GetProjectionMatrix();
+    const Eva::EmMatrix& view = camera->GetViewMatrix();
+    HUD->sub_1401b9290(Common::GetFrameDelta(), &projection, &view);
+    HUD->sub_1401b9fc0(Common::GetFrameDelta());
+    Mob* mob = m_players3a58[local];
+    if (mob) {
+        mob->m_flags78 &= ~0x80u;
+        MainSystemHudCast* cast = HUD->sub_1401b4e20(0);
+        if (cast) {
+            switch (cast->GetValueC4()) {
+            case 1:
+            case 2:
+                mob->m_flags78 |= 0x80;
+                break;
+            }
+        }
+    }
+    if (m_object4a60) {
+        const float dt = Common::GetFrameDelta();
+#define SUB4A60 (reinterpret_cast<MainSystemSub4A60Jobs*>(m_object4a60))
+        SUB4A60->sub_1401ec460(dt);
+        SUB4A60->sub_1401ec9e0(dt);
+        SUB4A60->sub_1401eb310(dt);
+        SUB4A60->sub_1401eb9b0(dt);
+        SUB4A60->sub_1401eb380(dt);
+        SUB4A60->sub_1401ec190(dt);
+        SUB4A60->sub_1401ec4e0(dt);
+    }
+}
+
+void MainSystem::JobDb(Job::HandlePrefix* job) {
+    if (m_db4a70) static_cast<MainSystemDb*>(m_db4a70)->sub_1401f4870(Common::GetFrameDelta());
+}
+
+static __forceinline void WatchMob(Mob* mob) {
+    CameraManager::GetInstancePtr()->SetSubject(mob);
+    CameraManager::GetInstancePtr()->SetLocalTarget(nullptr);
+    CameraManager::GetInstancePtr()->AddFlags(0x40, 0.0f, 0.0f);
+    CameraManager::GetInstancePtr()->SetCamera(0, CameraFixed(0x1999));
+    CameraManager::GetInstancePtr()->ResetDefault();
+    CameraManager::GetInstancePtr()->AddFlags(0x10, 0.0f, 0.0f);
+    CameraManager::GetInstancePtr()->Snap();
+}
+
+__forceinline void MainSystem::WatchOnly(int index) { WatchMob(GetInstancePtr()->GetMob(index)); }
+
+__forceinline void MainSystem::CheckSidesInline(int* first, int* second) {
+    if (!m_session7c.m_online30) return;
+    MainSystemRoom* room = g_141568310->GetRoom();
+    for (unsigned int i = 0; i < 14; ++i) {
+        switch (room->GetMemberKind(i)) {
+        case 1:
+            *first = i;
+            break;
+        case 2:
+            *second = i;
+            break;
+        }
+    }
+}
+
+static __forceinline void GetPostFxState(PostFx::PostFxStateMgrYebis* states, PostFx::PostFxState_Yebis& state, unsigned int screen) {
+    if (states->m_states && screen < states->m_screen_num) state = states->m_states[screen];
+}
+static __forceinline void SetPostFxState(PostFx::PostFxStateMgrYebis* states, const PostFx::PostFxState_Yebis& state, unsigned int screen) {
+    if (states->m_states && screen < states->m_screen_num) states->m_states[screen] = state;
+}
+
+// Ends a special attack during which the others stand still: the picture gets its colours back (GUESS).
+void MainSystem::EndSsp() {
+    m_flags24 &= ~0x100u;
+    m_moving4af8 = nullptr;
+    m_movingTime4af0 = 0.0f;
+    m_movingMask4b00 = 0;
+    PostFx::PostFxStateMgrYebis* states = PostFx::PostFxInterface::GetInstancePtr()->GetStateMgr();
+    if (!states) return;
+    const unsigned int count = states->m_screen_num;
+    PostFx::PostFxState_Yebis state;
+    for (unsigned int i = 0; i < count; ++i) {
+        GetPostFxState(states, state, i);
+        state.u08 = 0;
+        state.uc0 = 1.0f;
+        SetPostFxState(states, state, i);
+    }
+}
+
+// Job: the pads and the computer players of a frame, and the special attacks during which the others stand still.
+void MainSystem::JobInput(Job::HandlePrefix* job) {
+    for (int i = 0; i < 14; ++i) {
+        MainSystemControl* control = m_controls3b40[i];
+        if (control && !(control->m_mob08 && control->m_mob08->IsRemote())) m_controls3b40[i]->vf02();
+    }
+    for (int i = 0; i < 14; ++i) {
+        if (m_inputs3ad0[i]) reinterpret_cast<MainSystemInputJobs*>(m_inputs3ad0[i])->sub_1401fbe40();
+    }
+    for (int i = 0; i < 14; ++i) {
+        MainSystemControl* control = m_controls3b40[i];
+        if (!control || (control->m_mob08 && control->m_mob08->IsRemote()) || control->GetKind()) continue;
+        MainSystemInputJobs* input = m_controls3b40[i]->m_inputd48;
+        if (!input) continue;
+        for (int j = 0; j < 14; ++j) {
+            MainSystemInputJobs* other = reinterpret_cast<MainSystemInputJobs*>(m_inputs3ad0[j]);
+            if (input == other) {
+                other->sub_1401fbfe0();
+                break;
+            }
+        }
+    }
+    CameraManager* camera = CameraManager::GetInstancePtr();
+#define SSP_QUEUE (reinterpret_cast<MainSystemSub4B40Jobs*>(&m_sub4b40))
+    if (m_movingTime4af0 > 0.0f) {
+        if (!(m_flags24 & 0x100) && GetLocalMobInline() != m_moving4af8) {
+            CameraSsp* ssp = static_cast<CameraSsp*>(camera->GetSlot(3));
+            CameraSsp::StartParam param;
+            param.m_subject08 = m_players3a58[m_session7c.GetLocalIndex()];
+            param.m_target10 = m_moving4af8;
+            param.m_duration18 = static_cast<int>((m_movingTime4af0 - 20.0f) * 65536.0f);
+            ssp->Start(&param);
+            camera->BlendTo(ssp, CameraFixed(0xf0000));
+        }
+        PostFx::PostFxStateMgrYebis* states = PostFx::PostFxInterface::GetInstancePtr()->GetStateMgr();
+        if (states) {
+            PostFx::PostFxState_Yebis state;
+            unsigned int screen = 0;
+            if (m_session7c.m_split2c) {
+                unsigned int count = 1;
+                Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+                if (pass) {
+                    Common::GameRenderPassStateMgr* screens = pass->GetGRPStateMgr();
+                    if (screens) count = screens->GetRenderingScreenNum();
+                }
+                screen = static_cast<unsigned int>(m_moving4af8->m_index44) % count;
+            }
+            GetPostFxState(states, state, screen);
+            state.u08 = 1;
+            state.uc0 = m_movingTime4af0 > 60.0f ? 0.6f : 1.0f - m_movingTime4af0 * (0.4f / 60.0f);
+            SetPostFxState(states, state, screen);
+        }
+        const float frames = Common::GetFrameDelta() * 60.0f;
+        m_flags24 |= 0x100;
+        m_moving4b00 |= m_value4b04;
+        m_value4b04 = 0;
+        m_movingTime4af0 -= frames;
+    } else if (SSP_QUEUE->sub_1401745d0()) {
+        m_moving4af8 = SSP_QUEUE->sub_140174510();
+        m_movingTime4af0 = SSP_QUEUE->sub_140174550();
+        m_flags24 |= 0x100;
+        m_movingMask4b00 = 0;
+    } else if (m_flags24 & 0x100) {
+        EndSsp();
+        SSP_QUEUE->sub_140174500();
+        CameraSsp* ssp = static_cast<CameraSsp*>(camera->GetSlot(3));
+        ssp->Stop(0);
+    }
+    if (m_session7c.m_value44) camera->UpdatePhoto(Common::GetFrameDelta());
+}
+
+// Job: the light, the camera and the shadow of the scene.
+void MainSystem::JobScene(Job::HandlePrefix* job) {
+    Common::LightingInterface::GetInstancePtr()->Update();
+    Common::Scene* scene = Common::Scene::GetInstancePtr();
+    unsigned int screen = 0;
+    if (Common::GameRenderPass::GetInstancePtr()) screen = Common::GameRenderPass::GetInstancePtr()->GetDevidedScreenIndex();
+    CameraManager* camera = CameraManager::GetInstancePtr();
+    scene->SetMainCamera(camera->GetCamera(screen));
+    scene->SetMainPrevCamera(static_cast<Eva::EmCamera*>(camera->GetSystem08(screen)));
+    if (Common::IsLastFrameworkFrame()) {
+        MainSystemResources* resources = g_141568248;
+        if (resources) {
+            Common::ShadowParam shadow;
+            scene->GetShadowParam(shadow);
+            resources->sub_1402d4fa0(&shadow);
+        }
+    }
+}
+
+// Jobs: the stage goes on, unless all but one stand still.
+void MainSystem::JobStageOpen(Job::HandlePrefix* job) {
+    if (!(m_flags24 & 0x100)) {
+        MainSystemStageJobs* stage = static_cast<MainSystemStageJobs*>(job->GetTarget());
+        if (!stage) return;
+        void* section = Common::JobManager::GetInstancePtr()->GetSection(11);
+        if (section) stage->sub_14026bc70(section);
+    }
+}
+
+void MainSystem::JobStageFrame(Job::HandlePrefix* job) {
+    if (m_flags24 & 0x100) return;
+    MainSystemStageJobs* stage = static_cast<MainSystemStageJobs*>(job->GetTarget());
+    if (!stage) return;
+    if (stage->m_id928 == 42) {
+        JobScene(job);
+        stage->sub_14026abd0(job);
+    } else {
+        void* section = Common::JobManager::GetInstancePtr()->GetSection(20);
+        if (section) stage->sub_14026aad0(section);
+    }
+}
+
+struct MainSystemResultJobs {
+    void sub_140231940(float dt);
+};
+struct MainSystemMessages {
+    void sub_140194380(int kind, int index);
+};
+struct MainSystemTalk {
+    unsigned char unk000[0x204];
+    int m_state204;
+};
+struct MainSystemTalks {
+    MainSystemTalk* sub_140804860();
+};
+struct MainSystemClock {
+    void sub_14017ab30(int a, int b);
+};
+struct MainSystemSubD538Jobs {
+    void sub_14001f580();              // folded, does nothing
+};
+struct MainSystemSkillEntry {
+    unsigned char unk00[0x36];
+    short m_arg36;
+    short m_aura38;
+    short m_skills3a[3];
+};
+struct MainSystemTargetList {
+    int GetCount() const;                      // 0x1401131a0
+    const char* GetName() const;               // 0x14004b9b0
+};
+static inline MainSystemTargetList* GetTargets(void* cast) {
+    return reinterpret_cast<MainSystemTargetList*>(static_cast<unsigned char*>(cast) + 0x40);
+}
+int sub_1408159f0();
+// The screens of a battle with two players: whose picture shows which fighter (GUESS: names).
+struct MainSystemMobScreen {
+    unsigned char unk0000[0x2020];
+    Mob* m_other2020;
+    int m_state2028;
+    unsigned char unk202c[0x108];
+    int m_state2134;
+    unsigned char unk2138[8];
+    int m_shown2140;
+    int m_changed2144;
+};
+// The game tests the low byte of some masked flags.
+static inline unsigned char LowByte(const unsigned int& value) { return *reinterpret_cast<const unsigned char*>(&value); }
+static inline int IsHeldBit(Mob* mob) {
+    return LowByte(*reinterpret_cast<unsigned int*>(reinterpret_cast<unsigned char*>(mob) + 0x4b0) & 8);
+}
+
+__forceinline int MainSystem::GetLocalKindInline() {
+    MainSystemRoom* room = g_141568310->GetRoom();
+    return room->GetMemberKind(m_session7c.GetLocalIndex());
+}
+
+// Whether the clocks of the fight run (GUESS).
+__forceinline int MainSystem::IsRunning() {
+    if (!(m_flags24 & 0x40)) return 0;
+    if (!(m_session7c.m_online30 && !m_session7c.IsPlaying() && GetLocalKindInline() == 3) && (m_flags24 & 1)) return 0;
+    if (g_141568230 && g_141568230->IsDrawable()) return 0;
+    if (g_1415681e0 && g_1415681e0->GetPadIndex()) return 0;
+    if (g_1415681b8 && g_1415681b8->m_flagsc8.Is(2)) return 0;
+    return 1;
+}
+
+// Job: starts a frame.
+void MainSystem::JobUpdate(Job::HandlePrefix* job) {
+    m_pauseWanted4acc = 1;
+    const float dt = Common::GetFrameDelta();
+    reinterpret_cast<MainSystemClock*>(&m_sub58)->sub_14017ab30(1, 1);
+    Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+    if (pass && Common::IsLastFrameworkFrame()) pass->FlipDividedScreenFrame();
+    if (!sub_140155dd0() && (m_flags24 & 1)) return;
+    for (int i = 0; i < 14; ++i) {
+        if (!m_players3a58[i] || !m_players3a58[i]->vf62() || IsHeldBit(m_players3a58[i])) continue;
+        if (m_valued138) static_cast<MainSystemMessages*>(m_valued138)->sub_140194380(5, i);
+        for (int j = 0; j < 14; ++j) {
+            if (i != j && m_players3a58[j]) m_players3a58[j]->vf62();
+        }
+        m_watched3ac8 = m_players3a58[i];
+    }
+    for (int i = 0; i < 14; ++i) {
+        if (m_readyd56c[i] && m_objectd550) m_objectd550->sub_140190980();
+        m_readyd56c[i] = 0;
+    }
+    if (Common::Scene::GetInstancePtr()) Common::Scene::GetInstancePtr()->GetGrassActionManager().Update();
+    if (m_session7c.m_split2c) {
+        Mob* mobs[2] = {GetScreenMob(0), GetScreenMob(1)};
+        CameraManager::GetInstancePtr()->GetSubject();
+        for (int i = 0; i < 2; ++i) {
+            const int next = 1 - i;
+            Mob* mob = mobs[1 - next];
+            if (!mob || static_cast<unsigned int>(next) > 1) continue;
+            Mob* other = mobs[next];
+            if (!other || mob->vf62() || other->vf62()) continue;
+            MainSystemMobScreen* screen = reinterpret_cast<MainSystemMobScreen*>(mob);
+            if (other == mob) {
+                screen->m_state2134 = -1;
+                screen->m_other2020 = nullptr;
+                screen->m_state2028 = -1;
+                screen->m_shown2140 = 0;
+            } else {
+                screen->m_shown2140 = 1;
+                screen->m_changed2144 = 1;
+                screen->m_state2134 = 0;
+                screen->m_other2020 = other;
+                screen->m_state2028 = 0;
+            }
+        }
+    }
+    if (dt > 0.0f) {
+        SSP_QUEUE->sub_140174d70();
+        reinterpret_cast<MainSystemSub4C80Jobs*>(&m_sub4c80)->sub_14017b4f0(dt);
+        reinterpret_cast<MainSystemSub4D78Jobs*>(&m_sub4d78)->sub_140150100();
+        reinterpret_cast<MainSystemSub4DC8Jobs*>(&m_sub4dc8)->sub_14014f870();
+    }
+    if (m_session7c.Func0928D0()) EFFECT_JOBS->sub_14001f580(dt);
+    if (IsRunning() && m_portraits4ab8) reinterpret_cast<MainSystemPortraitJobs*>(m_portraits4ab8)->sub_140069db0(dt);
+    int talking = 0;
+    MainSystemTalks* talks = *reinterpret_cast<MainSystemTalks**>(reinterpret_cast<unsigned char*>(g_1415681b8) + 0x940);
+    if (talks) {
+        MainSystemTalk* talk = talks->sub_140804860();
+        if (talk) talking = talk->m_state204 == 2;
+    }
+    if (IsRunning() && !m_valued130 && !talking) {
+        reinterpret_cast<MainSystemInputMgr*>(Common::InputMgr::GetInstancePtr())->sub_1402f36d0();
+    } else {
+        reinterpret_cast<MainSystemInputMgr*>(Common::InputMgr::GetInstancePtr())->sub_1402f40e0();
+    }
+    if (m_objectd538) reinterpret_cast<MainSystemSubD538Jobs*>(m_objectd538)->sub_14001f580();
+    MainSystemSub4EF0Jobs* gauge = reinterpret_cast<MainSystemSub4EF0Jobs*>(&m_sub4ef0);
+    if (gauge) {
+        int ready[3];
+        for (unsigned int i = 0; i < 3; ++i) {
+            if (!i) continue;
+            const float time = m_sub58.sub_14017aad0();
+            ready[i] = gauge->sub_14016e5a0(i) && gauge->sub_14016e640(i, time) ? 1 : 0;
+            HUD->sub_1401b8670(i, ready[i]);
+        }
+        if (g_14157f2b8->m_mode14 == 1) {
+            MainSystemQuest* quest = g_1415681b8;
+            if (quest) {
+                for (int i = 0; i < 3; ++i) {
+                    if (!i || !ready[i] || m_valuesd52c[i]) continue;
+                    const int index = gauge->sub_14016e420(i);
+                    if (index == -1) continue;
+                    MainSystemCastView* cast = static_cast<MainSystemCastView*>(quest->GetListEntry(index));
+                    MainSystemCastView* own = quest->m_list960 ? static_cast<MainSystemCastView*>(reinterpret_cast<MainSystemQuestJobs*>(quest->m_list960)->sub_1407e3290()) : nullptr;
+                    if (!cast || !own) continue;
+                    const unsigned int flags = cast->m_flags2f8;
+                    const unsigned int ownFlags = own->m_flags2f8;
+                    const int side = CallEvent(own, 0x2b8 / 8);
+                    if (CallEvent(cast, 0x2b8 / 8) == side && !((flags >> 19) & 1) && !((ownFlags >> 19) & 1)) continue;
+                    if (gauge->sub_14016e610(i)) continue;
+                    const int skill = GetTargets(cast)->GetCount();
+                    int aura = 0;
+                    int arg = 0;
+                    int name = -1;
+                    void* file = g_141568308->sub_14086aa60(7);
+                    if (file) {
+                        const MainSystemSkillEntry* entry = reinterpret_cast<const MainSystemSkillEntry*>(sub_14085f180(file, skill));
+                        if (entry) {
+                            aura = entry->m_aura38;
+                            arg = entry->m_arg36;
+                            int language = sub_1408159f0();
+                            if (static_cast<size_t>(language) >= 3) language = 2;
+                            name = entry->m_skills3a[language];
+                        }
+                    }
+                    ShowSkill(i, name, arg);
+                    HUD->sub_1401b74e0(index, aura);
+                    gauge->sub_14016e720(i, 1);
+                }
+            }
+        }
+        m_valuesd52c[1] = ready[1];
+        m_valuesd52c[2] = ready[2];
+    }
+    if (m_flags24 & 0x20000) reinterpret_cast<MainSystemResultJobs*>(m_result4a88)->sub_140231940(dt);
+}
+
+#define NEXT_JOB(section, method)               \
+    {                                           \
+        MonitorLock lock(m_monitor);            \
+        ADD_JOB(section, method, nullptr);      \
+        GetJobs()->Remove(job);                 \
+    }
+
+// Job: ends the battle once everything has gone out (GUESS).
+void MainSystem::JobEnd(Job::HandlePrefix* job) {
+    m_flags24 |= 0x10;
+    if (LowByte(m_flags24 & 0x20)) NEXT_JOB(4, JobRestart);
+}
+
+struct MainSystemPairs {
+    float* sub_140195f20(int index) const;
+};
+struct MainSystemFileTableView {
+    unsigned char unk00[0x48];
+    MainSystemPairs* m_pairs48;
+};
+// Has the values of two motors or volumes per kind (GUESS).
+struct MainSystemLevels {
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05(int kind, float first, float second);
+    virtual void vf06();
+    virtual void vf07();
+    virtual void vf08();
+    virtual void vf09();
+};
+extern MainSystemLevels* g_141568228;
+static inline void SetLevels(MainSystemPairs* pairs, int index, int kind) {
+    const float* pair = pairs->sub_140195f20(index);
+    if (pair) g_141568228->vf05(kind, pair[0], pair[1]);
+}
+struct MainSystemRoomView {
+    int sub_1408506c0();
+};
+struct MainSystemVfxReady {
+    int sub_14019b3e0();
+};
+int sub_140818370();
+const char* sub_1404c03d0(const char* kind);
+int sub_140290000(const char* chara);
+static inline int GetListCount(MainSystemQuest* quest) {
+    if (!quest->m_list960) return 0;
+    return quest->m_list960->GetCount();
+}
+static inline int IsPart(void* part, int kind) { return CallEvent(part, 0x90 / 8) == kind; }
+
+// Job: once the files are there, builds the display and asks for the rest.
+void MainSystem::JobInit(Job::HandlePrefix* job) {
+    if (NETWORK->sub_1401fda40()) MainSystemNetworkJobs::sub_1401fd6d0();
+    if (!(m_flags24 & 2) && !reinterpret_cast<MainSystemPortraitFacesJobs*>(g_14157f978)->sub_14022f0d0()) return;
+    if (!reinterpret_cast<MainSystemFileTableJobs*>(g_141568318)->sub_1402957c0()) return;
+    if (!reinterpret_cast<MainSystemVfxReady*>(dat_141568368)->sub_14019b3e0()) return;
+    if (!(m_flags24 & 2)) {
+        m_hud4a58 = reinterpret_cast<MainSystemHud*>(XG_NEW HudCockpit);
+        if (m_hud4a58) {
+            for (int i = 0; i < 14; ++i) {
+                const int chara = m_session7c.m_players64[i].m_chara00;
+                if (chara < 0) continue;
+                HUD->sub_1401b80b0(chara);
+                MainSystemSkill* skill = sub_140262880(8, GetInstancePtr()->m_session7c.m_players64[i].m_skillSet44);
+                if (!skill) continue;
+                const short* charas = &skill->m_value46;
+                for (int j = 0; j < 3; ++j) {
+                    if (charas[j] >= 0) HUD->sub_1401b80b0(charas[j]);
+                }
+            }
+            MainSystemQuest* quest = g_1415681b8;
+            for (int i = 0; GetListCount(quest) > i; ++i) {
+                MainSystemCastView* cast = static_cast<MainSystemCastView*>(quest->GetListEntry(i));
+                if (!cast) continue;
+                if (quest->m_partA00 && IsPart(quest->m_partA00, 7) && !(cast->m_flags2f4 & 0x20)) continue;
+                HUD->sub_1401b80f0(GetTargets(cast)->GetName());
+            }
+            HUD->sub_1401b80f0("TRX");
+            std::list<int> charas = reinterpret_cast<MainSystemQuestJobs*>(quest)->sub_14080dbf0();
+            for (std::list<int>::iterator it = charas.begin(); it != charas.end(); ++it) HUD->sub_1401b80b0(*it);
+            if (sub_140818370()) {
+                const int kind = reinterpret_cast<MainSystemRoomView*>(g_141568310->GetRoom())->sub_1408506c0();
+                if (static_cast<unsigned int>(kind) <= 0x27) {
+                    const char name = static_cast<char>(kind);
+                    HUD->sub_1401b80b0(sub_140290000(sub_1404c03d0(&name)));
+                }
+            }
+            if (m_session7c.m_kind0c == 60) {
+                MainSystemRoom* room = g_141568310->GetRoom();
+                if (room) {
+                    int shown = room->Func850B40(0x8000);
+                    if (!shown) {
+                        switch (reinterpret_cast<MainSystemResetManager*>(room)->GetMode()) {
+                        case 9:
+                        case 10:
+                        case 12:
+                        case 13:
+                        case 17:
+                            shown = 1;
+                            break;
+                        }
+                    }
+                    if (shown) HUD->sub_1401b80f0("NP1");
+                }
+            }
+            HUD->sub_1401b5250("data/ui");
+            HUD->sub_1401b84f0(m_session7c.m_value40);
+            HUD->sub_1401b8490(m_session7c.m_value44);
+        }
+    } else {
+        HUD->sub_1401b84f0(m_session7c.m_value40);
+        HUD->sub_1401b8490(m_session7c.m_value44);
+        HUD->sub_1401b77a0();
+    }
+    if (!(m_flags24 & 2) && m_resources4a98) {
+        Common::SceneResourceManager::LoadParameter parameter;
+        parameter.type = 0;
+        m_resources4a98->Request(parameter);
+        parameter.type = 1;
+        parameter.index = m_session7c.m_kind0c;
+        m_resources4a98->Request(parameter);
+        parameter.type = 2;
+        m_resources4a98->Request(parameter);
+        parameter.type = 3;
+        parameter.index = -1;
+        m_resources4a98->Request(parameter);
+    }
+    if (!(m_flags24 & 2) && m_grass4aa8) m_grass4aa8->Load();
+    if (!(m_flags24 & 2)) {
+        for (int i = 0; i < 14; ++i) sub_140169d10(i, &m_session7c.m_players64[i]);
+    }
+    reinterpret_cast<MainSystemFileTableJobs*>(g_141568318)->sub_140294a80();
+    MainSystemPairs* pairs = reinterpret_cast<MainSystemFileTableView*>(g_141568318)->m_pairs48;
+    g_141568228->vf09();
+    SetLevels(pairs, 0, 3);
+    SetLevels(pairs, 1, 4);
+    SetLevels(pairs, 2, 5);
+    SetLevels(pairs, 3, 6);
+    SetLevels(pairs, 4, 7);
+    SetLevels(pairs, 5, 8);
+    MainSystemPhoto* photo = g_141568208;
+    if (photo) {
+        int offline = 1;
+        if (g_141568310->GetRoom()->Func850B40(1)) offline = 0;
+        int alone = m_session7c.m_split2c;
+        alone = alone == 0 ? offline : 0;
+        if (!alone) photo->sub_14001fa10();
+    }
+    if (m_object4ac0) reinterpret_cast<MainSystemSub4AC0Jobs*>(m_object4ac0)->sub_140534950("data", nullptr, nullptr);
+    NEXT_JOB(2, JobInitWait);
+}
+
+// Jobs: wait until the players of an online battle are ready.
+void MainSystem::JobSync(Job::HandlePrefix* job) {
+    EFFECT_JOBS->sub_1401a3780(Common::GetFrameDelta());
+    NEXT_JOB(2, JobSyncWait);
+}
+
+void MainSystem::JobSyncWait(Job::HandlePrefix* job) {
+    if (!EFFECT_JOBS->sub_1401a2850()) {
+        NETWORK->sub_1401fe410(3600);
+        if (NetworkErrorManager::GetInstancePtr()->IsDisconnected()) NEXT_JOB(2, JobSyncFail);
+    } else {
+        NETWORK->sub_1401fe390();
+        NEXT_JOB(2, JobSyncEnd);
     }
 }
 
