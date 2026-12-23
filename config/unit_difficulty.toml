@@ -6468,6 +6468,23 @@ discoveries = ["C709/C737/C738 metadata proves CutEffector and four derived RTTI
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Demo/CutTexture"
+band = 3
+reason = "two nested lists of items with strings, drawing and a file request (#2035)"
+deferred_reason = "Add: identical but for the home slot rbx is saved in (0x100, ours 0x108); a draw record by value gives the same. Draw: identical but for the place of one register save in the prologue. Update: retail reads the index after the null test of the textures, keeps a zero over both loops and gives the null of GetClock a move of its own. Request: retail expands the string constructor and destructor, ours calls both (the open case without a loop in docs/matching_idioms.md)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140387c00", "0x140387d40", "0x140387fa0", "0x140388160", "0x140388380", "0x140388490", "0x1403884c0", "0x140388760", "0x140388d10", "0x140388ec0", "0x140388f50", "0x140389000", "0x140389230"]
+scope_notes = "The methods of the class between its constructor and 0x1403892ac. Left out: the list and vector helpers 0x140387ba0, 0x140387c80 and 0x140387ce0. The callers in 0x14036e000-0x14036ec00 were not read, only the places of their calls."
+class_recovery = "partial"
+recovery_notes = "RTTI name, vtable with one slot, size 0x38; every member is typed. Names of methods and of the parts of an item are guesses. inline_level 2: DrawFullScreen is expanded in Draw although it is large. ~string is declared extern template as in Menu/LawDialog, which calls the same body 0x140020520."
+behavior = "The pictures a cutscene lays over the screen: requests data/demo/EMB/<name>.emb, makes its textures, adds a picture by name, draws it over the full screen or in its own size on a 1280 x 720 screen, and removes it after its frames or when the cut changes; a picture without a texture goes at once."
+elapsed_hours = 0.3
+iterations = 13
+discoveries = ["CutTexture is the receiver of the four attach functions of CutEffector: they walk the same list at +0x20 with the name at node +0x10 and the effects at node +0x88, and each of them is called 11 bytes before Update by the same four callers. The local view in CutEffector can be replaced later.", "The CutTexture* that CutEffector::Update gets is the draw record of an item (CutTextureDraw, item +0x20): position, uv, color and scale agree. The parameter type in CutEffector.h is a guess to correct with that unit.", "The class frees only the list nodes of the effects, not the effects."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Demo/Effects"
 band = 3
 reason = "loading and releasing effect files by stage, player and skill, with strings (#1969)"

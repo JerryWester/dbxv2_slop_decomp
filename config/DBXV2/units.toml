@@ -519,6 +519,25 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Demo/CutTexture"
+inline_level = 2
+functions = [
+  "0x140387c00",
+  "0x140387d40",
+  "0x140387fa0",
+  "0x140388160",
+  "0x140388380",
+  "0x140388490",
+  "0x1403884c0",
+  "0x140388760",
+  "0x140388d10",
+  "0x140388ec0",
+  "0x140388f50",
+  "0x140389000",
+  "0x140389230",
+]
+
+[[unit]]
 name = "Game/Demo/Effects"
 complete = false
 functions = [
