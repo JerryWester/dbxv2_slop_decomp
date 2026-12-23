@@ -11398,6 +11398,22 @@ scope_functions = ["0x1404aa380", "0x1404aa440", "0x1404aa4a0", "0x1404aa510", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/PhysChar"
+band = 4
+reason = "Issue #1823: the body of a lobby character in the physics world, Havok opaque. All but vf06 exact."
+scope_reviewed = false
+layout_known = true
+scope_notes = "Not claimed and not read, because they consist mostly of inlined Havok code: 0x1404b3950 (vf02, makes the objects), 0x1404b3fb0 (vf07), 0x1404b4a90, 0x1404b5020 (vf09), 0x1404b5120 (vf08). The Havok callees are only declared."
+class_recovery = "partial"
+recovery_notes = "vf06 (0x3ca against 0x396 bytes) has the behaviour and the calls of retail; retail keeps the velocity both in a register and on the stack, does not merge the three stores of the slope and holds a zero vector in a register. PhysCharLayoutFixer has only its destructor; slots 1 to 9 belong to PhysChar."
+behavior = "Creates and releases the body of a lobby character, puts it into the world or takes it out, sets its place and its limit at +0x90, and on every frame computes the state input (up, forward, step, ground, velocity) and hands the result to the physics world. Raises the vertical velocity by 3 while the character is airborne and sub_1404b4a90 reports a hit."
+elapsed_hours = 0.4
+iterations = 7
+discoveries = ["The unit has automatic inlining (inline_level 2): the destructor contains vf03 and vf03 contains sub_1404b4960.", "The map had cut 0x1404b36f0, 0x1404b3830 and 0x1404b4590 into fragments and merged 0x1404b4960 with vf05 at 0x1404b49b0.", "Three EmVector copies of the rows of mIdentity give the shuffles of sub_1404b36f0; reading the matrix by reference gives nine loads and a copy of the matrix also copies the fourth row.", "vf03 tests the proxy again after taking the body out, with a plain if; a helper that takes the pointer by reference changes the registers."]
+scope_functions = ["0x1404b33c0", "0x1404b3560", "0x1404b36b0", "0x1404b36f0", "0x1404b3830", "0x1404b3940", "0x1404b4590", "0x1404b4960", "0x1404b49b0", "0x1404b4a00", "0x1404b4a50"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/ILobbyChara"
 band = 4
 reason = "Issues #1691 (accessors, 49/56), #1711 (0x140489a30 to 0x14048fbf0, 88/101) and #1725 (0x140485ee0 to 0x140490a40, 102/130): the lobby character. The largest pending function has 0x9b1 bytes. 102/130 exact at inline_level 2."

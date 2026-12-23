@@ -3720,6 +3720,23 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/PhysChar"
+inline_level = 2
+functions = [
+    "0x1404b33c0",
+    "0x1404b3560",
+    "0x1404b36b0",
+    "0x1404b36f0",
+    "0x1404b3830",
+    "0x1404b3940",
+    "0x1404b4590",
+    "0x1404b4960",
+    "0x1404b49b0",
+    "0x1404b4a00",
+    "0x1404b4a50",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaShareStateBoostDash"
 complete = true
 functions = ["0x1404a21c0", "0x1404b5980", "0x1404b5a20", "0x1404b5a90", "0x1404b5b90"]
