@@ -430,6 +430,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/TtlBtlHudGenkiAtk"
+complete = false
+inline_level = 2
+functions = [
+  "0x14087db00", "0x14087e120", "0x14087e170", "0x14087e1e0",
+  "0x14087e240", "0x14087e2a0", "0x14087e3f0", "0x14087e490",
+  "0x14087e4d0", "0x14087e510", "0x14087e5c0", "0x14087e740",
+  "0x14087e7c0", "0x14087e850", "0x14087f110", "0x14087f280",
+  "0x14087f410", "0x14087f510", "0x14087f560", "0x14087f8d0",
+]
+
+[[unit]]
 name = "Game/Battle/TtlBtlHudProjection"
 complete = false
 functions = [

@@ -69,7 +69,7 @@ void TtlBattleMinigame_2::Start() {
     TtlBattleSystem* system = g_1415681c0;
     if ((logic->Func918FC0(0) || logic->Func918FC0(1)) && system != nullptr) {
         if (TtlBattleScene* scene = g_1415681c0->m_scene) scene->m_damage.SetView(Battle::TtlHudDamage::VIEW_BOARD);
-        if (TtlBattleScene* scene = g_1415681c0->m_scene) scene->m_genki.SetVisible(logic->GetSide() == 0);
+        if (TtlBattleScene* scene = g_1415681c0->m_scene) scene->m_genki.SetIsFirstSide(logic->GetSide() == 0);
         CollectTeams();
         TtlBattleLogic* rules = g_141581440;
         for (int team : m_teams) {
@@ -308,11 +308,11 @@ void TtlBattleMinigame_2::StateGrow() {
                         } else {
                             size = (std::min)(to, EaseOutCubic(time) * (to - from) + from);
                         }
-                        unsigned char before = hud.Func87E490(team);
+                        char before = hud.GetPercent(team);
                         hud.SetSize(team, size);
                         size *= s_vfx_scale;
                         Vfx::g_14158f3a8->SetScale(team + VFX_BALL, size);
-                        if (hud.Func87E490(team) != before) Menu::sub_1408a4a70(0x4f);
+                        if (hud.GetPercent(team) != before) Menu::sub_1408a4a70(0x4f);
                     }
                 }
             } else if (m_frame >= s_grow_end) {

@@ -3,6 +3,7 @@
 #include <vector>
 #include "Game/Battle/INetworkEvent.h"
 #include "Game/Battle/TtlBtlHudCmnDialog.h"
+#include "Game/Battle/TtlBtlHudGenkiAtk.h"
 #include "Game/Battle/TtlBtlHudHint.h"
 #include "Game/Battle/TtlBtlHudImage.h"
 #include "Game/Battle/TtlBtlHudMiniGame.h"
@@ -53,19 +54,6 @@ private:
     void* m_unk00[3];
     int m_open;  // +0x18
     int m_unk1c;
-};
-
-// The energy ball of each team.
-class TtlBtlHudGenkiAtk {
-public:
-    unsigned char Func87E490(int team);  // 0x14087e490
-    int IsReady();                       // 0x14087e510
-    void SetSize(int team, float size);  // 0x14087f110
-    void SetState(int state, int unk0);  // 0x14087f410
-    void SetVisible(int visible);        // folded: 0x140365150
-
-private:
-    unsigned char m_unk00[8];
 };
 
 class TtlHudTurn {
@@ -620,6 +608,7 @@ struct TtlBattleLogic {
     int IsSkipReady();               // 0x140918fb0
     int Func9195B0(int team);        // 0x1409195b0
     int Func9196C0(int team);        // 0x1409196c0
+    int Func9196E0(int team);        // 0x1409196e0
     int HasSpecialAttack(int mob);   // 0x1409198d0
     void SetSkipRequest(int unk0, int unk1);  // 0x140919d30
     void SetSkippable(int skippable);         // 0x140919d40
@@ -711,7 +700,6 @@ struct TtlBattleScene {
     Battle::TtlBtlHudMiniGame m_minigame;           // +0x26540
     Battle::TtlHudTeamBoard m_boards[2];            // +0x27100
     Battle::TtlBtlHudGenkiAtk m_genki;              // +0x27230
-    unsigned char m_unk27238[0x528];
     Battle::TtlBtlHudLoadVs m_load;                 // +0x27760
     unsigned char m_unk27768[0x8];
     Battle::TtlBtlHudPursuit m_command;             // +0x27770

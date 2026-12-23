@@ -2196,6 +2196,22 @@ elapsed_hours = 0.1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlBtlHudGenkiAtk"
+band = 4
+reason = "Claim #2123: 20 functions, vtable 0x14111d488; the largest has 0x8b8 bytes, a state switch with two vectors of strings."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14087db00..0x14087f9e9, from the vtable, the callers and the call lists two levels deep. The battle logic (0x140918480, 0x1409196e0) is only called."
+scope_functions = ["0x14087db00", "0x14087e120", "0x14087e170", "0x14087e1e0", "0x14087e240", "0x14087e2a0", "0x14087e3f0", "0x14087e490", "0x14087e4d0", "0x14087e510", "0x14087e5c0", "0x14087e740", "0x14087e7c0", "0x14087e850", "0x14087f110", "0x14087f280", "0x14087f410", "0x14087f510", "0x14087f560", "0x14087f8d0"]
+class_recovery = "partial"
+recovery_notes = "19/20 exact. Class name from the RTTI; the size 0x530 agrees with the member of HudCockpit. All other names are guesses, the names of the parts come from when the states show them."
+behavior = "The display of the Spirit Bomb minigame. 32 sprites each play from one frame to another. Per team there is a ball that opens, stays, grows full and closes, with the size in percent as three digits (tens and hundreds hidden while they would be zero) that move with the ball. A team with 100 percent gets a flash, and throws with a text (TB_GENKIPHASE_000); 001 or 002 is the result. A new state starts only when the animation of the last one is over, unless it is forced."
+elapsed_hours = 0.4
+discoveries = ["IsReady is written with one test and return in each case: SetState expands it that way, and in IsReady itself cl merges the tests.", "Two index arrays give a security cookie only as one array of two rows (16 bytes).", "A counter, an index and a pointer that all count up separately keep separate registers; an index made from the counter is merged."]
+deferred_reason = "ChangeState: all 546 instructions, only r14 and rbp are swapped in the text loop of STATE_THROW; three forms of the loop body tried."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlBtlHudHint"
 band = 2
 reason = "Claim #2097: 9 functions, vtable 0x14111d628; the largest has 0x116 bytes."
