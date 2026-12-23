@@ -1,4 +1,5 @@
 #include "Eva/EmMaterial.h"
+#include "Eva/EmMaterialImpl.h"
 #include "Eva/EmMatrixMath.h"
 #include "Eva/EmModel.h"
 #include "Eva/EmObject.h"
@@ -6,6 +7,11 @@
 #include <array>
 #include <math.h>
 #include <string.h>
+
+// Called in retail, not expanded (0x1800319a0).
+extern template void std::_Tree<std::_Tmap_traits<unsigned int, XG::Eva::IEmMaterialCallbackFunctor*,
+    std::greater<unsigned int>, std::allocator<std::pair<const unsigned int, XG::Eva::IEmMaterialCallbackFunctor*>>,
+    true>>::clear() noexcept;
 
 namespace XG {
 namespace Eva {
@@ -32,7 +38,7 @@ enum {
     PSB_MRT_DEPTH = 4,
 };
 
-// Pass numbers of EmGeDeviceContext::m_priority[2].
+// Pass numbers of EmGeDeviceContext::m_priority2.
 enum {
     PASS_BLEND_SORT = 5,
     PASS_BLEND = 6,
@@ -169,16 +175,16 @@ static __declspec(noinline) float calcViewDepth(const EmShaderContext* sc, const
 
 // Lifetime ---------------------------------------------------------------------
 
-EmMaterial::EmMaterial(void*) : m_name(), m_tech_name(), m_tech_config(), m_driver_flag() {
+EmMaterial::EmMaterial(void*) : m_name(), m_tech_name(), m_tech_config() {
     m_tech_index = (unsigned int)-1;
     m_unk74 = 0;
-    m_driver_flag.Clear();
     m_fvf_flag = 0;
+    m_driver_flag.Clear();
     ClearContextParameter();
-    m_priority[0] = (unsigned int)-1;
-    m_priority[1] = (unsigned int)-1;
-    m_priority[2] = (unsigned int)-1;
-    m_priority[3] = (unsigned int)-1;
+    m_priority0 = (unsigned int)-1;
+    m_priority1 = (unsigned int)-1;
+    m_priority2 = (unsigned int)-1;
+    m_priority3 = (unsigned int)-1;
     m_keep_blend = 1;
     m_saved_cull_mode = 2;
     m_saved_alpha_test_enable = 0;
@@ -239,10 +245,12 @@ EmResult EmMaterial::Create(const EMM_MATERIAL_INFO* info, int user) {
 EmResult EmMaterial::Create(const EMM_MATERIAL_INFO* info, const EMM_TECHNIQUE_CONFIG_HEAD* tech_config, int user) {
     EmResult result;
     const EMM_TECHNIQUE_CONFIG* config = nullptr;
-    int index = info->tech_config;
-    if (tech_config && index >= 0 && index < tech_config->count && tech_config->offsets[index])
-        config = reinterpret_cast<const EMM_TECHNIQUE_CONFIG*>(reinterpret_cast<const char*>(tech_config) +
-                                                               tech_config->offsets[index]);
+    if (tech_config) {
+        int index = info->tech_config;
+        if (index >= 0 && index < tech_config->count && tech_config->offsets[index])
+            config = reinterpret_cast<const EMM_TECHNIQUE_CONFIG*>(reinterpret_cast<const char*>(tech_config) +
+                                                                   tech_config->offsets[index]);
+    }
     if (config)
         result = Create(info->name, config->key_id, reinterpret_cast<const char*>(config) + config->key_offset,
                         config->key_size, user);
@@ -268,13 +276,24 @@ void EmMaterial::CopyMaterialInfo(const EMM_MATERIAL_INFO* info) {
         copyMaterialParam(&m_driver_chain, &m_context_param, &info->params[i]);
 }
 
+// The index of a named parameter, or -1. GUESS: names.
+static inline int findShaderParam(const char* name) {
+    for (int i = 0; i < 0x66; ++i)
+        if (!_stricmp(name, g_shader_param_info[i].name)) return i;
+    return -1;
+}
+
+static inline int findContextParam(const char* name) {
+    for (int i = 0; i < 26; ++i)
+        if (!_stricmp(name, g_context_parameter_names[i])) return i;
+    return -1;
+}
+
 __declspec(noinline) void EmMaterial::copyMaterialParam(EmShaderDriverChain* chain, EmContextParameter* param,
                                    const EMM_MATERIAL_PARAMETER* src) {
     if (src->kind == EMM_MATERIAL_PARAMETER::KIND_SHADER) {
-        int id;
-        for (id = 0; id < 0x66; ++id)
-            if (!_stricmp(src->name, g_shader_param_info[id].name)) break;
-        if (id >= 0x66 || id < 0) return;
+        int id = findShaderParam(src->name);
+        if (id < 0) return;
         if (src->type == EMM_MATERIAL_PARAMETER::TYPE_FLOAT) {
             for (IEmShaderDriverParam* driver = chain->m_params; driver; driver = driver->m_next)
                 driver->SetParameter((EmShaderParamId)id, &src->value.f, 1);
@@ -287,36 +306,15 @@ __declspec(noinline) void EmMaterial::copyMaterialParam(EmShaderDriverChain* cha
     }
     if (src->kind != EMM_MATERIAL_PARAMETER::KIND_CONTEXT) return;
 
-    int name;
-    for (name = 0; name < 26; ++name)
-        if (!_stricmp(src->name, g_context_parameter_names[name])) break;
-    if (name >= 26) return;
-
-    int value = src->value.i;
+    int name = findContextParam(src->name);
     switch (name) {
-    case 0: param->SetBackFaceEnable(value); break;
-    case 1: param->SetTwoSidedRenderEnable(value); break;
-    case 2:
-        param->SetAlphaTestEnable(1);
-        param->SetAlphaTestValue((unsigned char)value);
-        break;
-    case 3: param->SetAlphaBlendEnable(value); break;
-    case 4: param->SetAlphaBlendType((unsigned char)value); break;
-    case 5: param->SetZTestMaskEnable(value); break;
-    case 6: param->SetZWriteMaskEnable(value); break;
-    case 7: param->SetGlareEnable(value); break;
-    case 8: param->SetNoEdgeEnable(value); break;
-    case 9: param->SetShimmerEnable(value); break;
-    case 10: param->SetBlurEnable(value); break;
-    case 11: param->SetLowRezEnable(value); break;
-    case 12: param->SetLowRezSmokeEnable(value); break;
-    case 13: param->SetAlphaSortMaskEnable(value); break;
     case 14:
     case 15:
     case 16:
     case 17:
-        param->SetTextureFilterEnable(name - 14, 1);
-        param->SetTextureFilter(name - 14, (unsigned char)value);
+        name -= 14;
+        param->SetTextureFilterEnable(name, 1);
+        param->SetTextureFilter(name, (unsigned char)src->value.i);
         break;
     case 18:
     case 19:
@@ -325,10 +323,27 @@ __declspec(noinline) void EmMaterial::copyMaterialParam(EmShaderDriverChain* cha
         param->SetMipMapLodEnable(name - 18, 1);
         param->SetMipMapLod(name - 18, src->value.f);
         break;
-    case 22: param->m_animation_channel = value; break;
-    case 23: param->SetBillboardEnable(value); break;
-    case 24: param->SetBillboardType((unsigned char)value); break;
-    case 25: param->SetCustomFlag(value); break;
+    case 0: param->SetBackFaceEnable(src->value.i); break;
+    case 1: param->SetTwoSidedRenderEnable(src->value.i); break;
+    case 2:
+        param->SetAlphaTestEnable(1);
+        param->SetAlphaTestValue((unsigned char)src->value.i);
+        break;
+    case 3: param->SetAlphaBlendEnable(src->value.i); break;
+    case 4: param->SetAlphaBlendType((unsigned char)src->value.i); break;
+    case 5: param->SetZTestMaskEnable(src->value.i); break;
+    case 6: param->SetZWriteMaskEnable(src->value.i); break;
+    case 7: param->SetGlareEnable(src->value.i); break;
+    case 8: param->SetNoEdgeEnable(src->value.i); break;
+    case 9: param->SetShimmerEnable(src->value.i); break;
+    case 10: param->SetBlurEnable(src->value.i); break;
+    case 11: param->SetLowRezEnable(src->value.i); break;
+    case 12: param->SetLowRezSmokeEnable(src->value.i); break;
+    case 13: param->SetAlphaSortMaskEnable(src->value.i); break;
+    case 22: param->m_animation_channel = src->value.i; break;
+    case 23: param->SetBillboardEnable(src->value.i); break;
+    case 24: param->SetBillboardType((unsigned char)src->value.i); break;
+    case 25: param->SetCustomFlag(src->value.i); break;
     }
 }
 
@@ -360,29 +375,27 @@ void EmMaterial::CopyMaterial(const EmMaterial* other) {
 }
 
 void EmMaterial::ReflectMaterialOnSamplerDesc(GE::SamplerCreationDesc* desc, int sampler) const {
-    unsigned int bit = 1 << sampler;
-    if (m_context_param.m_texture_filter_mask & bit) {
-        unsigned int filter = m_context_param.m_texture_filter[sampler];
-        if (filter >= 4) filter = 4;
-        const TextureFilterDesc& entry = s_texture_filter[filter];
-        desc->filter_min = entry.filter_min;
+    if (m_context_param.IsTextureFilter(sampler)) {
+        unsigned char value = m_context_param.m_texture_filter[(unsigned int)sampler];
+        unsigned int filter = value < 4 ? value : 4;
+        int filter_mip = s_texture_filter[filter].filter_mip;
+        int filter_min = s_texture_filter[filter].filter_min;
+        desc->filter_min = filter_min;
         desc->filter_mag = 2;
-        desc->filter_mip = entry.filter_mip;
+        desc->filter_mip = filter_mip;
         desc->unk0c = 0;
-        if (entry.anisotropic) {
+        if (s_texture_filter[filter].anisotropic) {
             desc->filter_min = 2;
             desc->filter_mag = 2;
             desc->filter_mip = 2;
             desc->unk0c = 1;
         }
-        desc->max_anisotropy = 1 << m_context_param.m_texture_filter[sampler];
+        desc->max_anisotropy = m_context_param.GetAnisotropy(sampler);
     }
-    if (m_context_param.m_mip_map_lod_mask & bit) {
-        float lod = m_context_param.m_mip_map_lod[sampler];
-        if (lod < -1.0f)
-            lod = -1.0f;
-        else
-            lod = lod < 1.0f ? lod : 1.0f;
+    if (m_context_param.IsMipMapLod(sampler)) {
+        float value = m_context_param.GetMipMapLod(sampler);
+        float lod = -1.0f;
+        if (value >= lod) lod = value < 1.0f ? value : 1.0f;
         desc->mip_lod_bias = lod >= 0.0f ? lod * 15.96875f : lod * 16.0f;
     }
 }
@@ -406,11 +419,12 @@ int EmMaterial::GetParameter(EmShaderParamId id, float* values, int count) const
 // Callbacks --------------------------------------------------------------------
 
 int EmMaterial::RegisterCallback(EmMaterialCallbackId id, IEmMaterialCallbackFunctor* functor) {
-    if ((unsigned int)id > 3 || !functor) return 0;
+    if ((unsigned int)id > 3) return 0;
+    if (!functor) return 0;
     CallbackMap& callbacks = m_callbacks[id];
     CallbackMap::iterator it;
     for (it = callbacks.begin(); it != callbacks.end(); ++it)
-        if (it->second == functor) break;
+        if (functor == it->second) break;
     if (it != callbacks.end()) return 0;
     callbacks.insert(CallbackMap::value_type(functor->vf01(id), functor));
     return 1;
@@ -421,7 +435,7 @@ int EmMaterial::UnregisterCallback(EmMaterialCallbackId id, IEmMaterialCallbackF
     CallbackMap& callbacks = m_callbacks[id];
     CallbackMap::iterator it;
     for (it = callbacks.begin(); it != callbacks.end(); ++it)
-        if (it->second == functor) break;
+        if (functor == it->second) break;
     if (it == callbacks.end()) return 0;
     callbacks.erase(it);
     return 1;
@@ -437,17 +451,17 @@ void EmMaterial::callMaterialCallback(EmDrawContext* context, EmMaterialCallback
 // Drawing ----------------------------------------------------------------------
 
 void EmMaterial::SavePriority(EmDrawContext* context) {
-    m_priority[0] = context->m_ge_device_context.m_priority[0];
-    m_priority[1] = context->m_ge_device_context.m_priority[1];
-    m_priority[2] = context->m_ge_device_context.m_priority[2];
-    m_priority[3] = context->m_ge_device_context.m_priority[3];
+    m_priority0 = context->m_ge_device_context.m_priority[0];
+    m_priority1 = context->m_ge_device_context.m_priority[1];
+    m_priority2 = context->m_ge_device_context.m_priority[2];
+    m_priority3 = context->m_ge_device_context.m_priority[3];
 }
 
 void EmMaterial::LoadPriority(EmDrawContext* context) {
-    context->m_ge_device_context.m_priority[0] = m_priority[0];
-    context->m_ge_device_context.m_priority[1] = m_priority[1];
-    context->m_ge_device_context.m_priority[2] = m_priority[2];
-    context->m_ge_device_context.m_priority[3] = m_priority[3];
+    context->m_ge_device_context.m_priority[0] = m_priority0;
+    context->m_ge_device_context.m_priority[1] = m_priority1;
+    context->m_ge_device_context.m_priority[2] = m_priority2;
+    context->m_ge_device_context.m_priority[3] = m_priority3;
 }
 
 void EmMaterial::ApplyMaterial(EmDrawContext* context, unsigned int flags) {

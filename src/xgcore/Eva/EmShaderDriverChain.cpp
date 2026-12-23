@@ -1,5 +1,5 @@
 #include <string.h>
-#include "Eva/EmMaterial.h"
+#include "Eva/EmMaterialImpl.h"
 #include "Eva/EmMatrixMath.h"
 #include "Eva/EmShaderDriver.h"
 #include "GE/Device.h"
@@ -352,8 +352,6 @@ void EmShaderDriverGlobalElapsed_VS::Apply(EmDrawContext* context) {
 }
 
 // EmShaderDriverChain -----------------------------------------------------------
-
-EmShaderDriverChain::EmShaderDriverChain() : m_drivers(nullptr), m_params(nullptr) {}
 
 void EmShaderDriverChain::Create(const EmShaderDriverFlagSet& flags) {
     IEmShaderDriver* tail = nullptr;

@@ -57,10 +57,19 @@ enum EmShaderDriverPsId { };
 // Bit sets of the shader constants a technique uses.
 class XGCORE_API EmShaderDriverFlagSet {
 public:
-#if !defined(XGCORE_EXPORTS) && !defined(RENDERPASS_EXPORTS)
-    EmShaderDriverFlagSet();  // DBXV2 imports it; xgcore's own is trivial
+#ifdef XGCORE_EXPORTS
+    EmShaderDriverFlagSet() { Clear(); }
+#elif !defined(RENDERPASS_EXPORTS)
+    EmShaderDriverFlagSet();  // DBXV2 imports it
 #endif
-    void Clear() { memset(this, 0, sizeof(*this)); }
+    void Clear() {
+        m_matrix = 0;
+        m_global = 0;
+        m_vs[0] = 0;
+        m_vs[1] = 0;
+        m_ps[0] = 0;
+        m_ps[1] = 0;
+    }
 
     void SetEnableMatrixId(EmShaderDriverMatrixId id);
     int GetEnableMatrixId(EmShaderDriverMatrixId id) const;
@@ -303,6 +312,10 @@ public:
 };
 
 struct EmMaterialTechConfigInfo {
+#ifdef XGCORE_EXPORTS
+    EmMaterialTechConfigInfo() : has_key(0), key_id(0), hash() {}
+#endif
+
     unsigned int has_key;       // 0x00
     unsigned int key_id;        // 0x04
     unsigned char hash[0x10];   // 0x08
@@ -388,7 +401,12 @@ public:
     EmShaderDriverFlagSet m_driver_flag;       // 0x78
     EmContextParameter m_context_param;        // 0x90
     unsigned int m_fvf_flag;                   // 0xc0
-    unsigned int m_priority[4];                // 0xc4
+    // The priority of the draw context, kept by SavePriority. No array: the copy
+    // constructor (see EmMaterialImpl.h) copies them one by one.
+    unsigned int m_priority0;                  // 0xc4
+    unsigned int m_priority1;                  // 0xc8
+    unsigned int m_priority2;                  // 0xcc
+    unsigned int m_priority3;                  // 0xd0
     // Device state BeginContext replaced and EndContext puts back.
     int m_keep_blend;                          // 0xd4  setPriority asked to leave the blend state alone
     unsigned int m_saved_cull_mode;            // 0xd8

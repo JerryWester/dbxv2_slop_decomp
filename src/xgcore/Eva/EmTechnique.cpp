@@ -40,15 +40,8 @@ static inline void pushShaderCommand(EmDrawContext* context, unsigned int id, T*
 
 // ---- EmTechnique ----
 
-EmTechnique::EmTechnique(void*) {
-    memset(m_name, 0, sizeof(m_name));
-    m_unk28 = -1;
-    m_vs_index = -1;
-    m_ps_index = -1;
-    m_vertex_shader = nullptr;
-    m_pixel_shader = nullptr;
-    m_driver_flag.Clear();
-}
+EmTechnique::EmTechnique(void*)
+    : m_name(), m_unk28(-1), m_vs_index(-1), m_ps_index(-1), m_vertex_shader(nullptr), m_pixel_shader(nullptr) {}
 
 EmTechnique::~EmTechnique() {}
 
