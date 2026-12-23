@@ -131,7 +131,10 @@ struct BcmFile {
     unsigned int m_entriesOffset0c;   // +0x0c (>= 0x10)
 
     BcmEntry* GetRootEntry() {
-        if (m_entryCount08 <= 0 || m_entriesOffset0c < 0x10u) {
+        if (m_entryCount08 <= 0) {
+            return nullptr;
+        }
+        if (m_entriesOffset0c < 0x10u) {
             return nullptr;
         }
         return reinterpret_cast<BcmEntry*>(reinterpret_cast<unsigned char*>(this) + m_entriesOffset0c);

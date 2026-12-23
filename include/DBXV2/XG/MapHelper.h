@@ -10,7 +10,7 @@ class MapWorld;
 
 // The values of one key: a bit for each body that has one.
 struct MapPropertyTable {
-    bool Has(unsigned int index) const { return m_num > index && (m_bits[index >> 5] >> (index & 0x1f)) & 1; }
+    bool Has(int index) const { return m_num > static_cast<unsigned int>(index) && (m_bits[index >> 5] >> (index & 0x1f)) & 1; }
 
     void* m_unknown00;
     const unsigned int* m_bits;  // +0x08

@@ -604,6 +604,7 @@ void Hit::ForgetMob(Mob* mob) {
     for (int i = 0; i < m_attackCount0c; ++i) {
         if (m_attacks10[i].m_ownerMobSlot7c == mob->GetIndex()) {
             HitAttackVolume empty;
+            empty.m_isShotDC = 0;
             m_attacks10[i] = empty;
         }
     }
@@ -682,40 +683,37 @@ void Hit::SendNetHit(const HitResultEntry* entry) {
     NeHit::GetInstancePtr()->Request(targetSlot, data, 1);
 }
 
+namespace {
+// The place that a matrix moves a point to.
+inline Eva::EmVector TransformPoint(Eva::EmVector v, const Eva::EmMatrix& m) {
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.x), m.r[0]), _mm_mul_ps(_mm_set1_ps(v.y), m.r[1])),
+                                             _mm_mul_ps(_mm_set1_ps(v.z), m.r[2])),
+                                  m.r[3]));
+    return r;
+}
+}  // namespace
+
 // 0x140147f30
 void Hit::BuildShape(HitShape* out, const HitHavokShape* shape, const Eva::EmMatrix* xform) {
     switch (shape->m_shapeKind12) {
-    case 2: {
+    case 2:
         out->m_type00 = 0;
-        _mm_storeu_ps(&out->m_pos10.x, xform->r[3]);
+        reinterpret_cast<Eva::EmVector&>(out->m_pos10) = xform->Row(3);
         out->m_size20.x = shape->m_radius18;
         break;
-    }
     case 3: {
-        Eva::EmVector vA(shape->m_vertexA60[0], shape->m_vertexA60[1],
-                         shape->m_vertexA60[2], shape->m_vertexA60[3]);
-        Eva::EmVector vB(shape->m_vertexB70[0], shape->m_vertexB70[1],
-                         shape->m_vertexB70[2], shape->m_vertexB70[3]);
-
-        __m128 pA = _mm_add_ps(
-            _mm_add_ps(
-                _mm_add_ps(_mm_mul_ps(_mm_set1_ps(vA.x), xform->r[0]),
-                           _mm_mul_ps(_mm_set1_ps(vA.y), xform->r[1])),
-                _mm_mul_ps(_mm_set1_ps(vA.z), xform->r[2])),
-            xform->r[3]);
-
-        __m128 pB = _mm_add_ps(
-            _mm_add_ps(
-                _mm_add_ps(_mm_mul_ps(_mm_set1_ps(vB.x), xform->r[0]),
-                           _mm_mul_ps(_mm_set1_ps(vB.y), xform->r[1])),
-                _mm_mul_ps(_mm_set1_ps(vB.z), xform->r[2])),
-            xform->r[3]);
-
+        const Eva::EmVector a = TransformPoint(Eva::EmVector(shape->m_vertexA60[0], shape->m_vertexA60[1], shape->m_vertexA60[2],
+                                                             shape->m_vertexA60[3]), *xform);
+        const Eva::EmVector b = TransformPoint(Eva::EmVector(shape->m_vertexB70[0], shape->m_vertexB70[1], shape->m_vertexB70[2],
+                                                             shape->m_vertexB70[3]), *xform);
         out->m_type00 = 1;
-        _mm_storeu_ps(&out->m_pos10.x, pB);
+        reinterpret_cast<Eva::EmVector&>(out->m_pos10) = b;
         out->m_size20.x = shape->m_vertexA60[3];
-        _mm_storeu_ps(&out->m_axisX30.x, _mm_sub_ps(pA, pB));
-        _mm_storeu_ps(&out->m_axisY40.x, Eva::EmMathConst::vW.v);
+        Eva::EmVector axis;
+        _mm_store_ps(&axis.x, _mm_sub_ps(a.v, b.v));
+        reinterpret_cast<Eva::EmVector&>(out->m_axisX30) = axis;
+        reinterpret_cast<Eva::EmVector&>(out->m_axisY40) = Eva::EmMathConst::vW;
         break;
     }
     default:
@@ -864,12 +862,7 @@ int Hit::UnpackNetHitData(const HitData* src, HitResultEntry* dst) {
 const BcmEntry* Hit::LookupBcmEntry(Mob* attacker, int skillSlot, int entryIdx) {
     if (attacker != nullptr && entryIdx > -1) {
         if (Command* cmd = GetMobCommand(attacker)) {
-            BcmFile* bcm;
-            if (skillSlot != -1 && skillSlot != 9) {
-                bcm = cmd->m_skillBcmD58[skillSlot];
-            } else {
-                bcm = cmd->m_baseBcmD50;
-            }
+            BcmFile* bcm = skillSlot == -1 || skillSlot == 9 ? cmd->m_baseBcmD50 : cmd->m_skillBcmD58[skillSlot];
             if (bcm != nullptr) {
                 return &bcm->GetRootEntry()[entryIdx];
             }
