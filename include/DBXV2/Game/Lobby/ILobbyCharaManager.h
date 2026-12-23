@@ -125,6 +125,7 @@ struct LobbyEntry16 {
 
 class ILobbyCharaManager {
 public:
+    ILobbyCharaManager();  // 0x140497220
     virtual ~ILobbyCharaManager();
     virtual void Initialize(unsigned int capacity);               // slot 1
     virtual int IsValid() const;                                  // slot 2
@@ -182,6 +183,7 @@ public:
     std::vector<ILobbyChara*> m_vec500;             // +0x500..+0x517
     unsigned __int64 m_unk518;                      // +0x518
     XG::Monitor m_monitor;                          // +0x520..+0x547
+    unsigned char m_pad548[0x8];                    // +0x548..+0x54f by RTTI: the next base starts at +0x550
 };
 
 }  // namespace Lobby

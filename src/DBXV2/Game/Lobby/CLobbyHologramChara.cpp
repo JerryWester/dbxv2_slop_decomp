@@ -2,6 +2,7 @@
 
 #include "Game/Common/Chara.h"
 #include "Game/Lobby/CharaStateShareBase.h"
+#include "Job/Functor.h"
 
 namespace XG {
 namespace Job {
@@ -56,6 +57,12 @@ void CLobbyHologramChara::vf20() {
     bounds->m_max.y += *sub_1404aaa70() * 0.5f * scale;
     bounds->m_max.z += *sub_140458c50() * scale;
     m_flagsbe0 &= ~0x15u;
+}
+
+void CLobbyHologramChara::sub_1404a79a0() {
+    if (m_unk5a8 != nullptr) {
+        m_unk5a8->vf01(0.0f, 0);
+    }
 }
 
 }  // namespace Lobby

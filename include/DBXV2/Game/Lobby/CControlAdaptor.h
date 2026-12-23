@@ -12,6 +12,7 @@ public:
     CControlAdaptor();     // 0x1403b0ae0
     int sub_1403b0f70();   // 0x1403b0f70, +0x48 of the CControl of the lobby
     int sub_1403b1270();   // 0x1403b1270
+    int sub_1403b14c0();   // 0x1403b14c0
 };
 static_assert(sizeof(CControlAdaptor) == 0x8, "CControlAdaptor size");
 

@@ -1,6 +1,5 @@
 #pragma once
 #include "Game/Lobby/ILobbyChara.h"
-#include "Job/Functor.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -23,6 +22,8 @@ public:
     virtual void vf35(Eva::EmDrawContext* context) override;  // 0x1404a72b0 draws the model
 
     static void operator delete(void* p) { XG::HeapFree(p); }
+
+    void sub_1404a79a0();                                 // 0x1404a79a0 lets the model take over a changed scale
 
     unsigned int m_flagsbe0;        // +0xbe0 8: always plays motion 500
     float m_scalebe4;               // +0xbe4

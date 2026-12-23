@@ -11860,8 +11860,24 @@ recovery_notes = "Size and members +0xbe0..+0xc14 are typed; the block at +0xbec
 behavior = "Starts at scale 1; once the model is there it plays one of three standing motions (or motion 500), enters the scripted state and sets its bounds from radius, height and scale. Draws the model when it is visible."
 elapsed_hours = 0.3
 iterations = 6
-discoveries = ["Unlike ILobbyChara the unit matches with the default /Ob1.", "The scaled radius has to be assigned to m_center.w as a member: a helper with shuffles turns every vector copy of the function into movups/movdqu."]
-scope_functions = ["0x1404a7110", "0x1404a71f0", "0x1404a7260", "0x1404a72b0", "0x1404a77c0"]
+discoveries = ["0x1404a79a0, first listed with the manager, is a method of the character.", "Unlike ILobbyChara the unit matches with the default /Ob1.", "The scaled radius has to be assigned to m_center.w as a member: a helper with shuffles turns every vector copy of the function into movups/movdqu."]
+scope_functions = ["0x1404a7110", "0x1404a71f0", "0x1404a7260", "0x1404a72b0", "0x1404a77c0", "0x1404a79a0"]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CLobbyHologramManager"
+band = 3
+reason = "Issue #1809: the manager of the lobby holograms. All but the deleting destructor and ResetLooks exact."
+scope_reviewed = false
+layout_known = true
+scope_notes = "0x1404a8400, which creates a hologram, reaches the avatar entries through 0x1404a7310 and is left out, unread; so are the shared slots 6 and 14 (0x1404a6f80 belongs with CLobbyClosedPcManager)."
+class_recovery = "partial"
+recovery_notes = "All members from +0x550 to +0x6d0 are typed. Deleting destructor (90.9%, same size): retail reads the file through rcx, our compiler through rbx, with the release body inlined from vf03 or from helpers. ResetLooks: with a pointer that runs along the looks cl unrolls the loop as retail does, but keeps a second pointer for the scale; indexing, references to the colours and a method of the look do not unroll."
+behavior = "Loads ./data/stage/LBY/LBY.chp, keeps two looks (scale and colours) for the holograms and hands the chosen one to the scene (chara sub buffer 15) and to the characters, removes finished characters, names eight holograms, and shows or removes the effect at the place Hologram of the map."
+elapsed_hours = 0.6
+iterations = 24
+discoveries = ["The draw settings at +0x630 are a Common::CharaSubBufferDrawParam; the two looks hold the scale and the first 0x50 bytes of the same type.", "The unit is /Ob1: with automatic inlining Initialize, vf03 and the destructor take in the file object's members.", "A range test for an index is written index >= 0 && index <= 7 (cmp 7, ja); an unsigned compare with 8 gives cmp 8, jae."]
+scope_functions = ["0x1404a6fd0", "0x1404a7000", "0x1404a80c0", "0x1404a8130", "0x1404a8310", "0x1404a8350", "0x1404a85c0", "0x1404a8640", "0x1404a86a0", "0x1404a86c0", "0x1404a8730", "0x1404a87a0", "0x1404a88d0", "0x1404a8b20"]
 
 [[unit]]
 module = "DBXV2"
