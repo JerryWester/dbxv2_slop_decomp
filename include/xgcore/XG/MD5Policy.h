@@ -7,6 +7,9 @@ namespace XG {
 
 template<class T>
 struct HashKeyFragment {
+    HashKeyFragment() : data(), size(0) {}
+    HashKeyFragment(T data_, std::size_t size_) : data(data_), size(size_) {}
+
     T data;
     std::size_t size;
 };

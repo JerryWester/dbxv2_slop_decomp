@@ -9,13 +9,11 @@ namespace XG {
 namespace Eva {
 
 enum EmResult : int;
-struct EmTechniqueKeyFormat;
+class EmTechniqueKeyFormat;
 
 class XGCORE_API EmTechniqueNameMap {
 public:
     EmTechniqueNameMap();
-    EmTechniqueNameMap(const EmTechniqueNameMap& other);
-    EmTechniqueNameMap& operator=(const EmTechniqueNameMap& other);
     virtual ~EmTechniqueNameMap();
 
     static EmTechniqueNameMap* GetInstance();

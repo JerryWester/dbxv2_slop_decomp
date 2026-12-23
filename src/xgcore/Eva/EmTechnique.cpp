@@ -1,13 +1,23 @@
 #include "Eva/EmMaterial.h"
 #include "Eva/EmTechniqueNameMap.h"
 #include "Eva/EmShader.h"
+#include "Eva/EmTraceEngine.h"
 #include "XG/Heap.h"
 #include "XG/MD5Policy.h"
-#include <cstdint>
 #include <memory>
-#include <new>
 #include <string.h>
 #include <vector>
+
+namespace XG {
+namespace Eva {
+class EmTechniqueKeyFormat;
+}  // namespace Eva
+}  // namespace XG
+
+// Called in retail, not expanded.
+extern template void std::_Tree<std::_Tmap_traits<
+    unsigned int, XG::Eva::EmTechniqueKeyFormat*, std::less<unsigned int>,
+    std::allocator<std::pair<const unsigned int, XG::Eva::EmTechniqueKeyFormat*>>, false>>::clear() noexcept;
 
 namespace XG {
 namespace Eva {
@@ -371,60 +381,135 @@ void EmTechniqueContainer::ApplyPixelShader(EmDrawContext* context, int index) {
 
 // ---- EmTechniqueNameMap ----
 
-namespace {
+typedef std::array<unsigned char, 16> TechniqueKeyHash;
+typedef HashKeyFragment<const void*> TechniqueKeyFragment;
 
-using TechniqueKeyHash = std::array<unsigned char, 16>;
-
-struct TechniqueKeyEntry {
-    char name[32];
-    std::vector<unsigned char> key;
-};
-
+// The file of technique names (signature "#TAT"). All offsets of the header
+// count from its start, key_offset of an entry from the start of the entry.
 struct TechniqueKeyFileHeader {
-    std::uint32_t signature;
-    std::uint16_t byte_order;
-    std::uint16_t reserved06;
-    std::uint32_t reserved08;
-    std::uint32_t id;
-    std::uint32_t version;
-    std::uint32_t default_size;
-    std::uint32_t default_offset;
-    std::uint32_t entry_count;
-    std::uint32_t entries_offset;
+    unsigned int signature;       // 0x00
+    unsigned short byte_order;    // 0x04 0xfffe
+    unsigned short unk06;         // 0x06
+    unsigned int unk08;           // 0x08
+    unsigned int id;              // 0x0c
+    unsigned int version;         // 0x10
+    unsigned int default_size;    // 0x14
+    unsigned int default_offset;  // 0x18
+    unsigned int entry_count;     // 0x1c
+    unsigned int entries_offset;  // 0x20 one offset for each entry
 };
 
 struct TechniqueKeyFileEntry {
-    TechniqueKeyHash hash;
-    char name[32];
-    std::uint32_t key_size;
-    std::uint32_t key_offset;
+    TechniqueKeyHash hash;    // 0x00
+    char name[0x20];          // 0x10
+    unsigned int key_size;    // 0x30
+    unsigned int key_offset;  // 0x34
 };
 
-}  // namespace
+// GUESS: the names of the three classes below; the layouts are from the code.
 
-struct EmTechniqueKeyFormat {
-    unsigned int version;
-    std::vector<unsigned char> default_key;
-    std::multimap<TechniqueKeyHash, TechniqueKeyEntry> entries;
+// The name of a technique and the key it was made for.
+struct EmTechniqueKeyEntry {
+    EmTechniqueKeyEntry(const char* name_, const void* key_, unsigned int size_) : name(), key(), size(size_) {
+        strncpy(name, name_, sizeof(name) - 1);
+        unsigned char* copy = XG_NEW_ALIGNED(16) unsigned char[size_];
+        memcpy(copy, key_, size_);
+        key.reset(copy);
+    }
+
+    char name[0x20];                       // 0x00
+    std::unique_ptr<unsigned char[]> key;  // 0x20
+    unsigned int size;                     // 0x28
 };
 
-EmTechniqueNameMap::EmTechniqueNameMap() = default;
+// The pieces of a key that are hashed one after the other.
+struct EmTechniqueKeyFragments {
+    EmTechniqueKeyFragments() : count(0) {}
+    explicit EmTechniqueKeyFragments(unsigned int count_)
+        : fragments(XG_NEW_ALIGNED(16) TechniqueKeyFragment[count_]), count(count_) {}
+    EmTechniqueKeyFragments(EmTechniqueKeyFragments&& other)
+        : fragments(std::move(other.fragments)), count(other.count) {}
 
-EmTechniqueNameMap::EmTechniqueNameMap(const EmTechniqueNameMap& other) : EmTechniqueNameMap() {
-    for (const auto& format : other.m_formats) {
-        auto copy = std::make_unique<EmTechniqueKeyFormat>(*format.second);
-        m_formats.emplace(format.first, copy.get());
-        copy.release();
+    std::unique_ptr<TechniqueKeyFragment[]> fragments;  // 0x00
+    unsigned int count;                                 // 0x08
+};
+
+// The names of one key format: the hash of a key leads to the technique.
+class EmTechniqueKeyFormat {
+public:
+    typedef std::multimap<TechniqueKeyHash, EmTechniqueKeyEntry*, std::less<TechniqueKeyHash>,
+                          FixedSizeNodeAllocator<std::pair<const TechniqueKeyHash, EmTechniqueKeyEntry*>>>
+        EntryMap;
+
+    EmTechniqueKeyFormat(unsigned int version, const void* default_key, unsigned int default_size,
+                         unsigned int entry_count);
+    ~EmTechniqueKeyFormat();
+
+    int Add(const TechniqueKeyHash& hash, const char* name, const void* key, unsigned int size);
+    static EmTechniqueKeyFragments MakeFragments(const void* key, unsigned int size,
+                                                 const EmTechniqueKeyFormat& format, unsigned int& total_size);
+
+    unsigned int m_version;                          // 0x00
+    std::unique_ptr<unsigned char[]> m_default_key;  // 0x08 completes a key that is too short
+    unsigned int m_default_size;                     // 0x10
+    FixedSizeAllocator m_entry_pool;                 // 0x18
+    FixedSizeAllocator m_node_pool;                  // 0x70
+    EntryMap m_entries;                              // 0xc8
+};
+
+EmTechniqueKeyFormat::EmTechniqueKeyFormat(unsigned int version, const void* default_key, unsigned int default_size,
+                                           unsigned int entry_count)
+    : m_version(version),
+      m_default_size(default_size),
+      m_entry_pool(FixedSizeAllocatorDesc(sizeof(EmTechniqueKeyEntry), entry_count, 8), FixedSizeAllocatorPoolBuf()),
+      m_node_pool(FixedSizeAllocatorDesc(0x38, static_cast<size_t>(entry_count) + 2, 8), FixedSizeAllocatorPoolBuf()),
+      m_entries(std::less<TechniqueKeyHash>(), EntryMap::allocator_type(&m_node_pool)) {
+    unsigned char* copy = XG_NEW_ALIGNED(16) unsigned char[default_size];
+    memcpy(copy, default_key, default_size);
+    m_default_key.reset(copy);
+}
+
+EmTechniqueKeyFormat::~EmTechniqueKeyFormat() {
+    for (EntryMap::iterator it = m_entries.begin(); it != m_entries.end(); ++it) {
+        EmTechniqueKeyEntry* entry = it->second;
+        if (entry) {
+            entry->~EmTechniqueKeyEntry();
+            m_entry_pool.Deallocate(entry);
+        }
     }
 }
 
-EmTechniqueNameMap& EmTechniqueNameMap::operator=(const EmTechniqueNameMap& other) {
-    if (this != &other) {
-        EmTechniqueNameMap copy(other);
-        m_formats.swap(copy.m_formats);
+int EmTechniqueKeyFormat::Add(const TechniqueKeyHash& hash, const char* name, const void* key, unsigned int size) {
+    EmTechniqueKeyEntry* entry = nullptr;
+    if (name && key && size) {
+        void* memory = m_entry_pool.Allocate();
+        if (memory) entry = ::new (memory) EmTechniqueKeyEntry(name, key, size);
     }
-    return *this;
+    if (!entry) return 0;
+    m_entries.emplace(hash, entry);
+    return 1;
 }
+
+// The key itself and, if it is shorter than the default key, the rest of that.
+EmTechniqueKeyFragments EmTechniqueKeyFormat::MakeFragments(const void* key, unsigned int size,
+                                                            const EmTechniqueKeyFormat& format,
+                                                            unsigned int& total_size) {
+    if (!key || !size || size > format.m_default_size) return EmTechniqueKeyFragments();
+    unsigned int rest = format.m_default_size - size;
+    if (rest) {
+        EmTechniqueKeyFragments result(2);
+        result.fragments[0] = TechniqueKeyFragment(key, size);
+        result.fragments[1] = TechniqueKeyFragment(format.m_default_key.get() + size, rest);
+        total_size = size + rest;
+        return result;
+    }
+    EmTechniqueKeyFragments result(1);
+    result.fragments[0] = TechniqueKeyFragment(key, size);
+    total_size = size;
+    return result;
+}
+
+EmTechniqueNameMap::EmTechniqueNameMap() {}
 
 EmTechniqueNameMap::~EmTechniqueNameMap() { Release(); }
 
@@ -438,59 +523,30 @@ EmTechniqueNameMap* EmTechniqueNameMap::Instantiate(const char*, int, const char
 }
 
 EmResult EmTechniqueNameMap::CreateAdd(const void* data, unsigned int size, unsigned int* id) {
-    constexpr auto invalid_file = static_cast<EmResult>(-4);
-    constexpr auto unavailable = static_cast<EmResult>(-3);
-    if (!data || size < sizeof(TechniqueKeyFileHeader))
-        return invalid_file;
+    const unsigned char* base = static_cast<const unsigned char*>(data);
+    const TechniqueKeyFileHeader* header = static_cast<const TechniqueKeyFileHeader*>(data);
+    if (header->byte_order != 0xfffe) return (EmResult)-4;
+    const char signature[4] = {'#', 'T', 'A', 'T'};
+    if (header->signature != *reinterpret_cast<const unsigned int*>(signature)) return (EmResult)-4;
 
-    TechniqueKeyFileHeader header;
-    memcpy(&header, data, sizeof(header));
-    if (header.byte_order != 0xfffe || header.signature != 0x54415423)
-        return invalid_file;
-    if (header.default_offset > size || header.default_size > size - header.default_offset ||
-        header.entries_offset > size ||
-        header.entry_count > (size - header.entries_offset) / sizeof(std::uint32_t))
-        return invalid_file;
-
-    const auto* bytes = static_cast<const unsigned char*>(data);
-    try {
-        auto format = std::make_unique<EmTechniqueKeyFormat>();
-        format->version = header.version;
-        const auto* default_key = bytes + header.default_offset;
-        format->default_key.assign(default_key, default_key + header.default_size);
-        const auto* offsets = bytes + header.entries_offset;
-        for (unsigned int i = 0; i < header.entry_count; ++i) {
-            std::uint32_t offset;
-            memcpy(&offset, offsets + i * sizeof(offset), sizeof(offset));
-            if (offset > size || sizeof(TechniqueKeyFileEntry) > size - offset)
-                return invalid_file;
-
-            TechniqueKeyFileEntry entry;
-            memcpy(&entry, bytes + offset, sizeof(entry));
-            const auto remaining = size - offset;
-            if (!entry.key_size || entry.key_offset > remaining || entry.key_size > remaining - entry.key_offset)
-                return invalid_file;
-
-            auto it = format->entries.emplace(entry.hash, TechniqueKeyEntry{});
-            strncpy(it->second.name, entry.name, sizeof(entry.name) - 1);
-            const auto* key = bytes + offset + entry.key_offset;
-            it->second.key.assign(key, key + entry.key_size);
-        }
-
-        if (!m_formats.emplace(header.id, format.get()).second)
-            return unavailable;
-        format.release();
-    } catch (const std::bad_alloc&) {
-        return unavailable;
+    const unsigned char* default_key = base + header->default_offset;
+    std::unique_ptr<EmTechniqueKeyFormat> format(XG_NEW_ALIGNED(16) EmTechniqueKeyFormat(
+        header->version, default_key, header->default_size, header->entry_count));
+    if (!format) return (EmResult)-3;
+    const unsigned int* offsets = reinterpret_cast<const unsigned int*>(base + header->entries_offset);
+    for (unsigned int i = 0; i < header->entry_count; ++i) {
+        const TechniqueKeyFileEntry* entry = reinterpret_cast<const TechniqueKeyFileEntry*>(base + offsets[i]);
+        const unsigned char* key = reinterpret_cast<const unsigned char*>(entry) + entry->key_offset;
+        TechniqueKeyHash hash = entry->hash;
+        if (!format->Add(hash, entry->name, key, entry->key_size)) return (EmResult)-4;
     }
-    if (id)
-        *id = header.id;
-    return static_cast<EmResult>(0);
+    if (!m_formats.emplace(header->id, format.release()).second) return (EmResult)-3;
+    if (id) *id = header->id;
+    return (EmResult)0;
 }
 
 __declspec(noinline) void EmTechniqueNameMap::Release() {
-    for (const auto& format : m_formats)
-        delete format.second;
+    for (const auto& format : m_formats) delete format.second;
     m_formats.clear();
 }
 
@@ -498,67 +554,68 @@ void EmTechniqueNameMap::Finalize() { Release(); }
 
 unsigned int EmTechniqueNameMap::GetKeyFormatVersion(unsigned int id) const {
     std::map<unsigned int, EmTechniqueKeyFormat*>::const_iterator it = m_formats.find(id);
-    if (it != m_formats.end() && it->second) return it->second->version;
+    if (it != m_formats.end() && it->second) return it->second->m_version;
     return 0;
 }
 
-int EmTechniqueNameMap::QueryTechniqueName(const char** name, TechniqueKeyHash* hash,
-                                          unsigned int id, const void* data, unsigned int size) const {
-    if (!data || !size)
-        return 0;
-    auto found = m_formats.find(id);
-    if (found == m_formats.end() || !found->second)
-        return 0;
-    const auto& format = *found->second;
-    const auto full_size = format.default_key.size();
-    if (size > full_size)
-        return 0;
+int EmTechniqueNameMap::QueryTechniqueName(const char** name, TechniqueKeyHash* hash, unsigned int id,
+                                           const void* data, unsigned int size) const {
+    if (!data || !size) return 0;
+    std::map<unsigned int, EmTechniqueKeyFormat*>::const_iterator found = m_formats.find(id);
+    if (found == m_formats.end()) return 0;
+    EmTechniqueKeyFormat* format = found->second;
+    if (!format) return 0;
 
-    const HashKeyFragment<const void*> fragments[] = {
-        {data, size},
-        {format.default_key.data() + size, full_size - size},
-    };
-    const unsigned int count = size == full_size ? 1 : 2;
-    TechniqueKeyHash digest;
-    MD5Policy::HashFunction(fragments, count, digest);
-    if (hash)
-        *hash = digest;
-    const auto matches = format.entries.equal_range(digest);
-    for (auto it = matches.first; it != matches.second; ++it) {
-        const auto& entry = it->second;
-        if (entry.key.size() != full_size)
-            continue;
-        // After matching the hash and size, retail accepts a match on either fragment.
-        if (memcmp(entry.key.data(), data, size) == 0 ||
-            (count == 2 && memcmp(entry.key.data() + size, fragments[1].data, fragments[1].size) == 0)) {
-            *name = entry.name;
-            return 1;
+    EmTechniqueKeyFormat::EntryMap& entries = format->m_entries;
+    unsigned int total_size = 0;
+    EmTechniqueKeyFragments key = EmTechniqueKeyFormat::MakeFragments(data, size, *format, total_size);
+    if (!key.fragments) return 0;
+    TechniqueKeyHash digest = {};
+    MD5Policy::HashFunction(key.fragments.get(), key.count, digest);
+    if (hash) *hash = digest;
+    std::pair<EmTechniqueKeyFormat::EntryMap::iterator, EmTechniqueKeyFormat::EntryMap::iterator> range =
+        entries.equal_range(digest);
+    for (; range.first != range.second; ++range.first) {
+        const EmTechniqueKeyEntry* entry = range.first->second;
+        if (!entry || entry->size != total_size) continue;
+        const unsigned char* entry_key = entry->key.get();
+        size_t end = 0;
+        // One equal piece is enough, as the hash is the same.
+        for (unsigned int i = 0; i < key.count; ++i) {
+            const TechniqueKeyFragment& fragment = key.fragments[i];
+            size_t begin = end;
+            end += fragment.size;
+            if (end > entry->size) break;
+            if (memcmp(entry_key + begin, fragment.data, fragment.size) == 0) {
+                *name = entry->name;
+                return 1;
+            }
         }
     }
     return 0;
 }
 
-int EmTechniqueNameMap::QueryKeyData(const void** key, unsigned int* size, unsigned int id,
-                                   const char* name, const TechniqueKeyHash* hash) const {
-    if (!name)
-        return 0;
-    auto found = m_formats.find(id);
-    if (found == m_formats.end() || !found->second)
-        return 0;
+int EmTechniqueNameMap::QueryKeyData(const void** key, unsigned int* size, unsigned int id, const char* name,
+                                     const TechniqueKeyHash* hash) const {
+    if (!name) return 0;
+    std::map<unsigned int, EmTechniqueKeyFormat*>::const_iterator found = m_formats.find(id);
+    if (found == m_formats.end()) return 0;
+    EmTechniqueKeyFormat* format = found->second;
+    if (!format) return 0;
 
-    const auto& entries = found->second->entries;
-    auto first = entries.begin();
-    auto last = entries.end();
+    EmTechniqueKeyFormat::EntryMap& entries = format->m_entries;
+    EmTechniqueKeyFormat::EntryMap::iterator last = entries.end();
+    EmTechniqueKeyFormat::EntryMap::iterator it = entries.begin();
     if (hash) {
-        auto matches = entries.equal_range(*hash);
-        first = matches.first;
-        last = matches.second;
+        std::pair<EmTechniqueKeyFormat::EntryMap::iterator, EmTechniqueKeyFormat::EntryMap::iterator> range =
+            entries.equal_range(*hash);
+        it = range.first;
+        last = range.second;
     }
-    for (auto it = first; it != last; ++it) {
-        const auto& entry = it->second;
-        if (strncmp(entry.name, name, sizeof(entry.name)) == 0) {
-            *key = entry.key.data();
-            *size = static_cast<unsigned int>(entry.key.size());
+    for (; it != last; ++it) {
+        if (it->second && strncmp(it->second->name, name, sizeof(it->second->name)) == 0) {
+            *key = it->second->key.get();
+            *size = it->second->size;
             return 1;
         }
     }

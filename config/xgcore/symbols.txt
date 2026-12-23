@@ -2455,11 +2455,11 @@
 0x18005e3c0 0xfe ?Release@EmSamplerMemoryPool@Eva@XG@@QEAAXXZ kind=func  # exact
 0x18005e4c0 0xa6 ?SetSampler@EmSamplerMemoryPool@Eva@XG@@QEAAXPEAVEmDrawContext@23@W4ShaderStage@GE@3@II@Z kind=func  # exact
 0x18005e570 0x13d ??0?$EmHandlePool@VEmSampler@Eva@XG@@@Eva@XG@@QEAA@I@Z kind=func
-0x18005e6b0 0xac sub_18005e6b0 kind=func
-0x18005e760 0x19e sub_18005e760 kind=func
-0x18005e900 0x184 sub_18005e900 kind=func
-0x18005ea90 0xd6 sub_18005ea90 kind=func
-0x18005eb70 0xa4 sub_18005eb70 kind=func
+0x18005e6b0 0xac ??0EmTechniqueKeyEntry@Eva@XG@@QEAA@PEBDPEBXI@Z kind=func
+0x18005e760 0x19e ??0EmTechniqueKeyFormat@Eva@XG@@QEAA@IPEBXII@Z kind=func
+0x18005e900 0x184 ??1EmTechniqueKeyFormat@Eva@XG@@QEAA@XZ kind=func
+0x18005ea90 0xd6 ?Add@EmTechniqueKeyFormat@Eva@XG@@QEAAHAEBV?$array@E$0BA@@std@@PEBDPEBXI@Z kind=func
+0x18005eb70 0xa4 ??0EmTechniqueKeyFragments@Eva@XG@@QEAA@I@Z kind=func
 0x18005ec20 0x43 ??0EmTechnique@Eva@XG@@QEAA@PEAX@Z kind=leaf  # exact (export)
 0x18005ec70 0xb ??1EmTechnique@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x18005ec80 0x7f ?Create@EmTechnique@Eva@XG@@QEAA?AW4EmResult@23@PEBDHHHAEAVEmShaderDriverFlagSet@23@@Z kind=func  # exact
@@ -2501,7 +2501,7 @@
 0x1800601e0 0x77 ?Instantiate@EmTechnique@Eva@XG@@SAPEAV123@PEBDH0PEAX@Z kind=func  # exact
 0x180060260 0xd5 ?GetInstance@EmTechniqueContainer@Eva@XG@@SAPEAV123@XZ kind=func  # exact
 0x180060340 0x94 ?GetInstance@EmTechniqueNameMap@Eva@XG@@SAPEAV123@XZ kind=func  # exact
-0x1800603e0 0x10b sub_1800603e0 kind=func
+0x1800603e0 0x10b ?MakeFragments@EmTechniqueKeyFormat@Eva@XG@@SA?AUEmTechniqueKeyFragments@23@PEBXIAEBV123@AEAI@Z kind=func
 0x1800604f0 0x201 ?createAddVertexShader@Eva@XG@@YA?AW4EmResult@12@PEAXIPEBDPEAU?$EmPtrArray@VEmVertexShader@Eva@XG@@@12@@Z kind=func
 0x180060700 0x155 ?createAddPixelShader@Eva@XG@@YA?AW4EmResult@12@PEAXIPEBDPEAU?$EmPtrArray@VEmPixelShader@Eva@XG@@@12@@Z kind=func
 0x180060860 0x200 ?createAddComputeShader@Eva@XG@@YA?AW4EmResult@12@PEAXIPEBDPEAU?$EmPtrArray@VEmComputeShader@Eva@XG@@@12@@Z kind=func
