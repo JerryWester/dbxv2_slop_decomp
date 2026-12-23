@@ -6401,6 +6401,22 @@ discoveries = ["#1983: the callers (DArt menus, TalkWin, PopupRule, ItemList, Du
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TitlePopup"
+band = 2
+reason = "#1985: 7 functions, the largest with 368 bytes; strings copied as a block."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1985: RTTI names OggyBaseSe as the only parent, vtable 0x1410d4188. All functions from the constructor to vf09 (0x14060bd20-0x14060c2d6); the next function belongs to TitlePV. 0x14060bf90 (slot 17) was missing in symbols.txt."
+scope_functions = ["0x14060bd20", "0x14060be90", "0x14060bf50", "0x14060bf90", "0x14060bfe0", "0x14060c030", "0x14060c1a0"]
+class_recovery = "partial"
+recovery_notes = "#1985: all own virtual functions and the only other method are written and the layout is complete (0x2b0 bytes). The copy of the type at +0x1f4 is only written here; the meaning of the type and of the value at +0x4 of the content is unknown. The names of the methods, members and the content are guesses."
+behavior = "Popup of the title menu with a header and one or two entries, each with a title and a text. Open copies the content while the popup is closed, keeps the number of entries in range and creates the button guide; the movie gets the content once when its files are loaded. An event of the movie selects guide 104 or 167, another one closes the popup."
+elapsed_hours = 0.03
+iterations = 2
+discoveries = ["#1985: vf09 calls vf07 and vf08 of the parent directly, not through the vtable."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Network/CNetworkIfReward"
 band = 3
 reason = "#1204 / C-0075 / C-0087 / C-0088: actual class factory and destruction, two opaque owned storage members, private listener inheritance and exception cleanup; expanded lifetime ownership raises initial generated band2 to3."
