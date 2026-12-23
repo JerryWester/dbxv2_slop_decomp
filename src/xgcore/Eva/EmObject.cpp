@@ -9,6 +9,7 @@
 #include "Eva/EmDrawContext.h"
 #include "Eva/EmCamera.h"
 #include "Eva/EmMaterial.h"
+#include "Eva/EmPlacement.h"
 
 namespace XG {
 namespace Eva {
@@ -345,8 +346,6 @@ EmMaterialValue* EmObject::getMaterialValueList(int group) const {
 static inline char* alignHeap(char* p) {
     return reinterpret_cast<char*>((reinterpret_cast<unsigned long long>(p) + 0xf) & ~0xfull);
 }
-
-static inline unsigned long long alignSize(unsigned long long size) { return (size + 0xf) & ~0xfull; }
 
 unsigned long long EmObject::CalcHeapSize(const EmObjectShared* shared, unsigned int buffer_count) {
     unsigned int count = buffer_count + 3;
