@@ -4,6 +4,9 @@
 #include "XG/Heap.h"
 #include <algorithm>
 
+// Called in retail, not expanded.
+extern template void std::vector<XG::Drv::ActionKey*>::push_back(XG::Drv::ActionKey*&&);
+
 namespace XG {
 namespace Drv {
 
@@ -115,9 +118,8 @@ void Action::Update(int input_level, float delta, float repeat_delay, float repe
 
 void Action::Collect(std::vector<ActionKey*>& out) {
     out.clear();
-    for (std::vector<ActionKey>::iterator it = m_keys.begin(); it != m_keys.end(); ++it) {
-        ActionKey* key = &(*it);
-        out.push_back(key);
+    for (ActionKey& key : m_keys) {
+        out.push_back(&key);
     }
 }
 
