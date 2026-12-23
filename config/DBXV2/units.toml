@@ -1039,7 +1039,10 @@ functions = [
 
 [[unit]]
 name = "Game/Common/FileSystemAccess"
-functions = ["0x1402dc9f0", "0x1402dca30", "0x1402dca50", "0x1402dca80", "0x1402dcab0"]
+functions = [
+  "0x1402dc940", "0x1402dc9c0", "0x1402dc9f0", "0x1402dca30",
+  "0x1402dca50", "0x1402dca80", "0x1402dca90", "0x1402dcab0",
+]
 
 [[unit]]
 name = "Game/Common/FileBind"
@@ -1049,6 +1052,15 @@ functions = [
   "0x1402dcac0", "0x1402dcb20", "0x1402dcb80", "0x1402dcc10",
   "0x1402dcc70", "0x1402dcc80", "0x1402dcc90", "0x1402dccc0",
   "0x1402dccd0", "0x1402dcd00", "0x1402dcda0", "0x1402dcdf0",
+]
+
+[[unit]]
+name = "Game/Common/FileManager"
+complete = true
+functions = [
+  "0x1402dc400", "0x1402dc450", "0x1402dc500", "0x1402dc620",
+  "0x1402dc650", "0x1402dc660", "0x1402dc6f0", "0x1402dc7b0",
+  "0x1402dc840", "0x1402dc890", "0x1402dc920",
 ]
 
 [[unit]]

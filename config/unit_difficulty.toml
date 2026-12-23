@@ -17202,6 +17202,22 @@ iterations = 2
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/FileManager"
+band = 2
+reason = "#1862: 11 functions, the largest with 282 bytes, state changes and ownership."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1862: RTTI class on CProc<FileManager>, vtable 0x140fa8e68, instance pointer 0x141582ec0. 0x1402dc350 next to it is the allocation of a std::vector and not part of the class (unread). Slot 1 is the folded 0x1402a53c0. No function here handles keys, decryption or ownership."
+scope_functions = ["0x1402dc400", "0x1402dc450", "0x1402dc500", "0x1402dc620", "0x1402dc650", "0x1402dc660", "0x1402dc6f0", "0x1402dc7b0", "0x1402dc840", "0x1402dc890", "0x1402dc920"]
+class_recovery = "partial"
+recovery_notes = "#1862: 11/11 listed functions exact. Layout complete (0x1fe8 bytes); three of the six state words are only ever set. Names are guesses."
+behavior = "Start-up task that binds the data archives: collects the paths, starts the binder with the first frame, updates it until it has finished and then marks the archives as bound."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["#1862: 0x140043140 and 0x1400431e0 in StateBinding are the folded CProcBase::GetCount (+0x08) and Binder::IsRunning (+0x14)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/FileRequest"
 band = 3
 reason = "#542 historical per-class evidence; functions now compile under Game/Common/FileRequestManager. Previous class-scope measurements/claims retained below."
