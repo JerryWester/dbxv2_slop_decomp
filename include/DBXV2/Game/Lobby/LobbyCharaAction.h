@@ -41,9 +41,9 @@ struct LobbyCharaAction {
     void Start(int id);               // 0x1404916f0 GUESS: name
     void UpdateRepeat();              // 0x1404919b0 GUESS: name
     void CollectCancelRanges();       // 0x1404921f0 GUESS: name
-    void sub_140492ff0();             // 0x140492ff0
+    void sub_140492ff0();             // 0x140492ff0 starts the animations
     void ApplyTimeScale();            // 0x1404932a0 GUESS: name
-    void sub_140494380();             // 0x140494380
+    void sub_140494380();             // 0x140494380 finds a fixed repeated part
     void sub_1404914e0();             // 0x1404914e0 goes to the last frame
     int sub_140491590();              // 0x140491590 whether the last animation has ended
     int IsFinished();                 // 0x140491600 GUESS: name
@@ -57,16 +57,16 @@ struct LobbyCharaAction {
     void SetCollisionFlags();         // 0x140492e10 GUESS: name
     void Move();                      // 0x140493300 GUESS: name
     void SetStatusFlags();            // 0x140493590 GUESS: name
-    void sub_140493ac0();             // 0x140493ac0
-    void sub_140494040();             // 0x140494040
+    void sub_140493ac0();             // 0x140493ac0 pushes the loose parts
+    void sub_140494040();             // 0x140494040 runs the functions
 
     // The steps that ILobbyChara 0x14048f8c0 runs.
     void CheckAura();                 // 0x140492000 GUESS: name; without effect
     void CheckCamera();               // 0x1404920f0 GUESS: name; without effect
-    void sub_140492340();             // 0x140492340
+    void sub_140492340();             // 0x140492340 plays the effects
     void ShowParts();                 // 0x140493770 GUESS: name
-    void sub_1404938a0();             // 0x1404938a0
-    void sub_140493da0();             // 0x140493da0
+    void sub_1404938a0();             // 0x1404938a0 plays the screen effects
+    void sub_140493da0();             // 0x140493da0 plays the sounds
 
     void Reset();                     // 0x140491d10 GUESS: name
     const Battle::BacType00Animation* FindAnimation(int previous, int current);  // 0x140491aa0 GUESS: name

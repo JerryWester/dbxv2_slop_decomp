@@ -738,7 +738,7 @@ public:
     int m_unk9b0;                      // +0x9b0
     int m_unk9b4;                      // +0x9b4
     int m_unk9b8;                      // +0x9b8 -1: none
-    int m_unk9bc;                      // +0x9bc
+    float m_unk9bc;                    // +0x9bc GUESS: added to the height of the direction of an effect
     int m_unk9c0;                      // +0x9c0
     int m_unk9c4;                      // +0x9c4
     int m_unk9c8;                      // +0x9c8
