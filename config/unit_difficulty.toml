@@ -13747,8 +13747,9 @@ discoveries = [
   "Constructor: retail keeps the last loop over both arrays as a loop with one step per element, cl unrolls ours completely into 8-byte stores. An index, an unsigned index and two pointers gave the same.",
   "Draw: same size and order, only the registers of the alpha value and of the digit differ (xmm1/xmm0 against xmm2/xmm1). Four orders of the local values gave the same.",
   "Show: retail loads the flags into a register for both changes, cl changes ours twice in memory, and this and the array offset have their registers exchanged. One expression, a local value and a bit field gave the same.",
+  "Claim #1954: an unsigned char counter keeps the last loop of the constructor as retail has it. With m_restart168 set directly after the flags in Reset the constructor is exact, and Reset stays exact.",
 ]
-deferred_reason = "Constructor, Draw and Show are partial; see the discoveries."
+deferred_reason = "Draw and Show are partial; see the discoveries. The constructor is exact since #1954."
 
 [[unit]]
 module = "DBXV2"
@@ -13771,18 +13772,18 @@ module = "DBXV2"
 name = "Game/Battle/HudSub_09"
 band = 2
 reason = "#1940: nine functions2046B, full0xc8 numeric HUD member; five exact672B and four readable partials."
-deferred_reason = "Constructor272/313B uses an unrolled final initialization loop; Draw91.97%608/608B exchanges r12/r15 and member-load order; Show8.22%242/247B changes initialization branches/registers/spills; Update77.97%252/253B uses a counted loop rather than the static-table end address. No register or scheduling grind."
+deferred_reason = "Constructor exact since #1954 (it was 272/313B with an unrolled final initialization loop); Draw91.97%608/608B exchanges r12/r15 and member-load order; Show8.22%242/247B changes initialization branches/registers/spills; Update77.97%252/253B uses a counted loop rather than the static-table end address. No register or scheduling grind."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x1401d3b60", "0x1401d3c70", "0x1401d3cc0", "0x1401d3f20", "0x1401d3f90", "0x1401d3fc0", "0x1401d40d0", "0x1401d4190", "0x1401d4290"]
 scope_notes = "C723/C724/C726: nine core functions only; 0x1401d4390 and HudSub_29 helpers excluded. No RTTI/vtable in the owned constructor. Caller extent0xc8 and constructor/destructor bindings from HudCockpit; nine Sprite pointers, two nine-int arrays, flags/state/style, animation frame, two sets of three digits, comparison value and alpha. Extract only this placeholder into HudSub_09.h; preserve out-of-line lifetime boundaries and all caller matches."
 class_recovery = "partial"
-recovery_notes = "All nine behaviors implemented; five exact: destructor79B, Hide99B, Reset47B, SetCount260B, Bind187B. Two source compiles: first independent five methods with default inline level1; complete class uses inline_level2 for the observed Reset expansion, like the sibling HUD units. Complete layout known; names inferred. No existing unit flag changes. Actual owned native/source audit109886cases compares full guarded object/sprite state, traces, constructor return and FP flags; first audit fixture was corrected to retain the shared address of the static table end and adjacent69.0f operand, with no source behavior change."
+recovery_notes = "All nine behaviors implemented; six exact: constructor272B (#1954), destructor79B, Hide99B, Reset47B, SetCount260B, Bind187B. Two source compiles: first independent five methods with default inline level1; complete class uses inline_level2 for the observed Reset expansion, like the sibling HUD units. Complete layout known; names inferred. No existing unit flag changes. Actual owned native/source audit109886cases compares full guarded object/sprite state, traces, constructor return and FP flags; first audit fixture was corrected to retain the shared address of the static table end and adjacent69.0f operand, with no source behavior change."
 behavior = "Binds up to nine sprites. Splits the count and comparison into decimal digits with an upper clamp of999, preserving signed negative division; selects one of four styles by the original count. Draw omits zero leading digits and uses unsigned style-weighted frames. Show chooses either the first five or last four sprites; immediate Hide clears visibility, animated Hide starts at50. Update advances at60 frames per second and clamps stages at19,49 and69, marking hidden on completion while still finishing that update pass."
 elapsed_hours = 0.35
 iterations = 2
-blockers = ["Four functions retain compiler lowering/register differences; actual external Sprite/allocation/SDK/CRT/EH/error behavior is not executed or verified."]
-discoveries = ["C727-approved static node table0x140f87548,36B: nine entries. Its end0x140f8756c is also the69.0f animation operand. The owned Draw contains an eight-entry local switch table0x1401d3f00,32B. C713 direct FP operands read24B total; no original instance/global contents or external native bodies read.", "Audit109886cases: constructor3, destructor3584, Draw32256, Hide980, Reset3, SetCount400, Bind1260, Show840, Update70560. Includes all512 sprite-presence masks for cleanup, integer bounds and negative counts, nullable allocation, callbacks changing live pointers/flags/frame/digits, timing boundaries, infinities and NaNs under synthetic external contracts. All state/returns/traces/FP flags agree."]
+blockers = ["Three functions (four before #1954) retain compiler lowering/register differences; actual external Sprite/allocation/SDK/CRT/EH/error behavior is not executed or verified."]
+discoveries = ["C727-approved static node table0x140f87548,36B: nine entries. Its end0x140f8756c is also the69.0f animation operand. The owned Draw contains an eight-entry local switch table0x1401d3f00,32B. C713 direct FP operands read24B total; no original instance/global contents or external native bodies read.", "Audit109886cases: constructor3, destructor3584, Draw32256, Hide980, Reset3, SetCount400, Bind1260, Show840, Update70560. Includes all512 sprite-presence masks for cleanup, integer bounds and negative counts, nullable allocation, callbacks changing live pointers/flags/frame/digits, timing boundaries, infinities and NaNs under synthetic external contracts. All state/returns/traces/FP flags agree.", "Claim #1954: with an unsigned char counter cl keeps the last loop of the constructor as a loop, and the constructor is exact."]
 
 [[unit]]
 module = "DBXV2"
@@ -13901,13 +13902,13 @@ discoveries = ["#1928: sprite loops of these HUD classes: a combined test (parts
 module = "DBXV2"
 name = "Game/Battle/HudSub_39"
 band = 3
-reason = "Claim #1946: 7 functions, the largest with 654 and 387 bytes; a deque and an unordered_map."
+reason = "Claims #1946 and #1954: 8 functions, the largest with 654 and 387 bytes; a deque and an unordered_map."
 scope_reviewed = true
 layout_known = true
-scope_notes = "0x1401c8600..0x1401c8c8e, member of HudCockpit at +0x235b0, size 0x90. The constructor 0x1401c8330 is left out and unread: two of its callees (0x140859510, 0x140857200) use the save-system global. 0x1401c82f0, 0x1401c84d0, 0x1401c85b0, 0x1401c8c90, 0x1401c8e30, 0x1401c8e50 and 0x1401c8f00 are members of the standard containers."
-scope_functions = ["0x1401c8600", "0x1401c8690", "0x1401c8760", "0x1401c87d0", "0x1401c8820", "0x1401c89b0", "0x1401c8a00"]
+scope_notes = "0x1401c8600..0x1401c8c8e, member of HudCockpit at +0x235b0, size 0x90. The constructor 0x1401c8330 was added with #1954. It does not use the save-system global itself, but two of its callees do: 0x140859510 and 0x140857200 are only declared by address and are unread. 0x1401c82f0, 0x1401c84d0, 0x1401c85b0, 0x1401c8c90, 0x1401c8e30, 0x1401c8e50 and 0x1401c8f00 are members of the standard containers."
+scope_functions = ["0x1401c8330", "0x1401c8600", "0x1401c8690", "0x1401c8760", "0x1401c87d0", "0x1401c8820", "0x1401c89b0", "0x1401c8a00"]
 class_recovery = "partial"
-recovery_notes = "Layout and seven methods are written; the constructor is only declared. All names are guesses."
+recovery_notes = "Layout, constructor and seven methods are written. All names are guesses."
 behavior = "Queue of sounds for the battle display. A request has a cue, a kind and a time. It is dropped if it waited too long or if it repeats the last cue of its kind too early; the others are played one after the other with a pause of 0.1 between them."
 discoveries = [
   "The destructor is exact when the destructors of deque, list and vector and operator[] of the map are declared `extern template`; retail has each of them as a function of its own.",
@@ -13915,8 +13916,9 @@ discoveries = [
   "In Update the assignment to the map reads the original request, not the copy on the stack.",
   "What that test left in Update: the pair returned by emplace shares the stack slot of the copied request in retail (0x10 bytes less frame), and the two tests of the sound handle compare in memory. In Skip: the order of two moves. Left in Push: the registers of the two arguments and the player.",
   "The first cue is 110 in mode 1 of the battle and 157 in all others.",
+  "Constructor (#1954): the scale at +0x78 comes from the table 0x140f86c20 with six steps from 0 to 1; one unread function gives the index and another one the value of the member that enables the queue. A request waits 180 at most, and the same cue of a kind needs a pause of 5.",
 ]
-deferred_reason = "Push (73%), Skip (22%) and Update (15%) are partial, see the discoveries; the constructor needs a decision about the save system."
+deferred_reason = "Push (73%), Skip (22%) and Update (15%) are partial, see the discoveries."
 
 [[unit]]
 module = "DBXV2"

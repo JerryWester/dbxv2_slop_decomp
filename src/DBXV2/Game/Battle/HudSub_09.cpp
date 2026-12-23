@@ -18,7 +18,7 @@ HudSub_09::HudSub_09()
     memset(m_nodes, 0, sizeof(m_nodes));
     ReleaseSprites();
     Reset();
-    for (int i = 0; i < SPRITE_NUM; ++i) {
+    for (unsigned char i = 0; i < SPRITE_NUM; ++i) {
         m_active[i] = 0;
         m_nodes[i] = -1;
     }

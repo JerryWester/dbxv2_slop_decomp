@@ -24,6 +24,12 @@ struct HudSub_39Sounds {
 extern HudSub_39Sounds* g_14157fa70;
 extern Core::MainSystem* g_1415681c0;
 
+// Two settings, not reviewed. The second one selects the scale of the volume.
+int sub_140859510();
+unsigned int sub_140857200();
+
+const float HudSub_39::kScales[6] = {0.0f, 0.2f, 0.4f, 0.6f, 0.8f, 1.0f};
+
 inline void HudSub_39::Stop() {
     if (m_player00->m_handle00 != nullptr) {
         m_player00->m_handle00->StopWithReleaseTime(0);
@@ -32,11 +38,27 @@ inline void HudSub_39::Stop() {
     }
 }
 
+inline HudSub_39::Player::Player()
+    : m_handle00(nullptr), m_unknown08(0), m_unknown0c(0), m_maxWait10(180.0f), m_minPause14(5.0f), m_clock18(0.0f) {}
+
 inline HudSub_39::Player::~Player() {
     if (m_handle00 != nullptr) {
         m_handle00->StopWithReleaseTime(500);
         Menu::sub_140363bf0(m_handle00);
     }
+}
+
+HudSub_39::HudSub_39()
+    : m_bank70(-1),
+      m_volume74(1.0f),
+      m_scale78(0.0f),
+      m_applied7c(0.0f),
+      m_scale80(1.0f),
+      m_enabled84(0),
+      m_pause88(0.0f) {
+    m_enabled84 = sub_140859510();
+    m_scale78 = kScales[sub_140857200()];
+    m_player00 = std::unique_ptr<Player>(new Player);
 }
 
 HudSub_39::~HudSub_39() {

@@ -20,7 +20,7 @@ public:
         float time;
     };
 
-    HudSub_39();   // 0x1401c8330, not reviewed: its callees use the save system
+    HudSub_39();   // 0x1401c8330
     ~HudSub_39();  // 0x1401c8600
 
     void Push(int cue, int kind);         // 0x1401c8690
@@ -31,14 +31,18 @@ public:
 
 private:
     struct Player {
+        Player();
         ~Player();
 
         Sound::Handle* m_handle00;
-        int m_unknown08[2];
+        int m_unknown08;
+        int m_unknown0c;
         float m_maxWait10;   // older requests are dropped
         float m_minPause14;  // before the same cue of a kind is played again
         float m_clock18;
     };
+
+    static const float kScales[6];  // 0x140f86c20
 
     void Skip();  // 0x1401c8820, drops the requests that are not played
     void Play(int cue);

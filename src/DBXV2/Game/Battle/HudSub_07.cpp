@@ -32,7 +32,7 @@ HudSub_07::HudSub_07()
     memset(m_parts110, 0, sizeof(m_parts110));
     Release();
     Reset();
-    for (int i = 0; i < kSprites; ++i) {
+    for (unsigned char i = 0; i < kSprites; ++i) {
         m_digitsb8[i] = 0.0f;
         m_parts110[i] = -1;
     }
@@ -86,6 +86,7 @@ void HudSub_07::Draw() {
 
 void HudSub_07::Reset() {
     m_flags00 = kFlagHidden;
+    m_restart168 = 1;
     m_hits190 = 0;
     m_bestHits194 = 0;
     m_damage184 = 0;
@@ -93,7 +94,6 @@ void HudSub_07::Reset() {
     m_bestTotal18c = 0;
     m_hitsOver198 = 0;
     m_bestHitsOver19c = 0;
-    m_restart168 = 1;
     m_position170 = Eva::EmMathConst::vZero;
     m_alpha180 = 1.0f;
 }
