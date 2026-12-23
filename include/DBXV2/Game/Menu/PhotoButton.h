@@ -1,6 +1,6 @@
 #pragma once
 #include "Game/Menu/OggyBase.h"
-#include <string>
+#include <stdexcept>  // std::wstring without <string>, see docs/matching_idioms.md
 
 namespace XG { namespace Game { namespace Menu {
 // Button guide of the photo menus. RTTI names Menu::OggyBase as the only
