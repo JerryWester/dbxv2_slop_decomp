@@ -17,6 +17,31 @@ namespace Lobby {
 
 // A sound that waits for its start time. All names are guesses from use.
 struct LobbySoundRequest {
+    LobbySoundRequest() {
+        m_bank = 32;
+        m_keepPlaying = 0;
+        m_delay = 0.0f;
+        m_elapsed = 0.0f;
+        m_volume = 1.0f;
+        m_fadeScale = 1.0f;
+        m_spatial = 0;
+        m_position[0] = 0.0f;
+        m_position[1] = 0.0f;
+        m_position[2] = 0.0f;
+        m_unk30[0] = 0;
+        m_unk30[1] = 0;
+        m_unk38[0] = 0.0f;
+        m_unk38[1] = 0.0f;
+        m_rangeMin = 0.0f;
+        m_rangeMax = 3.0f;
+        m_name[0] = 0;
+        m_playMode = 0;
+        m_follow = 0;
+        m_followAxis = 0;
+        m_axisValue = 0.0f;
+        m_useRange = 0;
+    }
+
     int m_cue;                // +0x00
     int m_bank;               // +0x04
     int m_keepPlaying;        // +0x08, second argument of CreateHandle
@@ -27,7 +52,8 @@ struct LobbySoundRequest {
     float m_fadeScale;        // +0x1c
     int m_spatial;            // +0x20
     float m_position[3];      // +0x24
-    int m_unk30[4];           // +0x30
+    int m_unk30[2];           // +0x30
+    float m_unk38[2];         // +0x38
     float m_rangeMin;         // +0x40
     float m_rangeMax;         // +0x44
     char m_name[0x20];        // +0x48

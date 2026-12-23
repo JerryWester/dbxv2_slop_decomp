@@ -7074,8 +7074,9 @@ functions = [
 
 [[unit]]
 name = "Game/Lobby/VfxManager"
-complete = true
-functions = ["0x1404bbf30", "0x1404bc0c0", "0x1404bc440"]
+inline_level = 2
+complete = false
+functions = ["0x1404bbeb0", "0x1404bbf30", "0x1404bc010", "0x1404bc0b0", "0x1404bc0c0", "0x1404bc3b0", "0x1404bc3f0", "0x1404bc440", "0x1404bc480", "0x1404bc610", "0x1404bc760", "0x1404bc9a0", "0x1404bcb20", "0x1404bd0c0", "0x1404bd190", "0x1404bd280", "0x1404bd290", "0x1404bd2d0", "0x1404bd480", "0x1404bd4b0", "0x1404bd4c0", "0x1404bd4f0", "0x1404bd500", "0x1404bd510", "0x1404bd560", "0x1404bd570", "0x1404bd680"]
 
 [[unit]]
 name = "Game/Battle/PadVibration"
