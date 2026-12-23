@@ -11930,6 +11930,22 @@ scope_functions = ["0x1404a6fd0", "0x1404a7000", "0x1404a80c0", "0x1404a8130", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyObjectManager"
+band = 3
+reason = "Issue #1827: the manager that numbers the objects of the lobby. All eight functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Every member of the class that is not folded with another one. The accessors 0x140497950 and 0x140499720 are folded with those of ILobbyCharaManager and only declared. The callers 0x140431c80, 0x1403f35c0 and 0x140456750 were not read."
+class_recovery = "partial"
+recovery_notes = "The whole layout to 0x68 is typed. What the keys of the map at +0x28 stand for is not known."
+behavior = "Keeps up to a given number of lobby objects in a table of ids and pointers, and a map from a key to an id. Release drops both, Initialize makes room again."
+elapsed_hours = 0.15
+iterations = 3
+discoveries = ["CDataManager has a default constructor that clears its four members; the template now has a header of its own, because ILobbyObject.h and ILobbyChara.h cannot be included together.", "The map had cut 0x1404ac050 into three pieces."]
+scope_functions = ["0x1404abdc0", "0x1404abe70", "0x1404abee0", "0x1404abf60", "0x1404abfa0", "0x1404ac050", "0x1404ac190", "0x1404ac220"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CLobbyStatueChara"
 band = 3
 reason = "Issue #1815: the character shown as a statue in the lobby, sibling of CLobbyHologramChara. All but the job registration exact."

@@ -1,107 +1,13 @@
 #pragma once
 #include <list>
 #include <vector>
-#include "XG/Heap.h"
 #include "XG/Monitor.h"
+#include "Game/Lobby/CDataManager.h"
 #include "Game/Lobby/ILobbyNpc.h"
 
 namespace XG {
 namespace Game {
 namespace Lobby {
-
-namespace Utility {
-
-// Slot table: m_items[id] holds the object for an id, m_ids[0..m_count) lists the
-// live ids in insertion order. Every accessor is inlined into the owner's virtuals.
-template <class T>
-class CDataManager {
-public:
-    virtual ~CDataManager() { Release(); }
-
-    void Release() {
-        if (m_items) {
-            delete[] m_items;
-            m_items = nullptr;
-        }
-        if (m_ids) {
-            delete[] m_ids;
-            m_ids = nullptr;
-        }
-        m_capacity = 0;
-        m_count = 0;
-    }
-
-    void Initialize(unsigned int capacity) {
-        if (m_items) {
-            delete[] m_items;
-            m_items = nullptr;
-        }
-        if (m_ids) {
-            delete[] m_ids;
-            m_ids = nullptr;
-        }
-        m_count = 0;
-        m_capacity = capacity;
-        m_ids = XG_NEW unsigned int[m_capacity];
-        m_items = XG_NEW T*[m_capacity];
-        Clear();
-    }
-
-    void Clear() {
-        for (unsigned int i = 0; i < m_capacity; ++i) {
-            m_ids[i] = -1;
-            m_items[i] = nullptr;
-        }
-        m_count = 0;
-    }
-
-    int IsValid() const { return m_capacity > 0; }
-    unsigned int GetCapacity() const { return m_capacity; }
-    unsigned int GetCount() const { return m_count; }
-
-    int GetId(unsigned int index) const {
-        if (index < m_count) {
-            return m_ids[index];
-        }
-        return -1;
-    }
-
-    int IsExist(unsigned int id) const {
-        if (m_items != nullptr && id < m_capacity && m_items[id] != nullptr) {
-            return 1;
-        }
-        return 0;
-    }
-
-    T* Get(unsigned int id) const {
-        if (id != -1 && m_items != nullptr && id < m_capacity && m_items[id] != nullptr) {
-            return m_items[id];
-        }
-        return nullptr;
-    }
-
-    void Remove(unsigned int id) {
-        if (m_items != nullptr && id < m_capacity && m_items[id] != nullptr) {
-            m_items[id] = nullptr;
-            for (unsigned int i = 0; i < m_count; ++i) {
-                if (m_ids[i] == id) {
-                    for (unsigned int j = i + 1; j < m_count; ++j) {
-                        m_ids[j - 1] = m_ids[j];
-                    }
-                    break;
-                }
-            }
-            --m_count;
-        }
-    }
-
-    unsigned int m_capacity;  // +0x08 (parent +0x10)
-    unsigned int m_count;     // +0x0c (parent +0x14)
-    unsigned int* m_ids;             // +0x10 (parent +0x18)
-    T** m_items;              // +0x18 (parent +0x20)
-};
-
-}  // namespace Utility
 
 // Opaque STL container destructors (out-of-line in retail DBXV2):
 //   sub_14003e8b0 (vector<T*> body, also the _Vec of each hash map),

@@ -7,6 +7,7 @@
 #include "Afx/Profile.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Common/Message/TextDraw.h"
+#include "Game/Lobby/CLobbyObjectManager.h"
 #include "Game/Lobby/CMapAdaptor.h"
 
 namespace std {
@@ -54,18 +55,6 @@ private:
     unsigned char m_pad08[0x4060];
 };
 static_assert(sizeof(CLobbyObjNameView) == 0x4068, "CLobbyObjNameView size");
-
-// XG::Game::Lobby::CLobbyObjectManager, which numbers the objects.
-class CLobbyObjectManager : public CSingleton<CLobbyObjectManager> {
-public:
-    CLobbyObjectManager();                       // 0x1404abdc0
-    void sub_140499720(unsigned int id);         // 0x140499720 (folded) removes an object
-    int sub_140497950(ILobbyObject* object);     // 0x140497950 (folded) adds an object
-
-private:
-    unsigned char m_pad08[0x60];
-};
-static_assert(sizeof(CLobbyObjectManager) == 0x68, "CLobbyObjectManager size");
 
 // XG::Game::Lobby::CPhysicsManager.
 class CPhysicsManager : public CSingleton<CPhysicsManager> {
