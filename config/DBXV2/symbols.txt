@@ -12810,7 +12810,7 @@
 0x140288610 0x1b8 ?IsCompatiblePart@Chara@Common@Game@XG@@AEAAHHHH@Z kind=func
 0x1402887d0 0x160 ?UpdateToonFlags@Chara@Common@Game@XG@@AEAAXXZ kind=func
 0x140288930 0x110 ?RegisterModels@Chara@Common@Game@XG@@AEAAXXZ kind=func
-0x140288a40 0x9b6 sub_140288a40 kind=func
+0x140288a40 0x9b6 ?OnCreateAttachBody@Chara@Common@Game@XG@@AEAAXPEAUCharaWorld778@234@HPEBUCharaDataAttach@234@@Z kind=func  # #1932 guess
 0x140289400 0x154 ?CreateParts@Chara@Common@Game@XG@@AEAAXH@Z kind=func
 0x140289560 0x79 ?RefreshPartMaterials@Chara@Common@Game@XG@@AEAAXH@Z kind=func
 0x1402895e0 0xc8 ?SetSubBufferFlags@Chara@Common@Game@XG@@AEAAXPEAUToonFlags@234@H@Z kind=func
