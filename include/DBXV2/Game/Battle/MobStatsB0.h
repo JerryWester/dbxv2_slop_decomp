@@ -11,20 +11,28 @@ struct MobStatsB0 {
     void ResetAdditive();        // 0x14006a720
     void ResetMultiplicative();  // 0x14006ad30
 
-    // Factors of the damage and the stamina of a hit (GUESS: names).
-    float Func117E00(int index, int isEcho);            // sub_140117e00
-    float Func118080(int index, int slot, int isEcho);  // sub_140118080
-    float Func117F90(int index, int isEcho);            // sub_140117f90
-    float Func118220(int index, int slot, int isEcho);  // sub_140118220
-    float Func117F40();                                 // sub_140117f40
-    float Func117EF0();                                 // sub_140117ef0
-    int HasPartner();            // sub_140118440: m_partner300 >= 0 (GUESS)
-    class Mob* GetPartner();     // sub_1401183c0 (GUESS)
-    float Func17E80(int index);  // sub_140117e80
-    float Func18010(int index);  // sub_140118010
-    float Func181B0(int index);  // sub_1401181b0
-    float Func18350(int index);  // sub_140118350
-    void Func118470(int type, void* slots, int slotVal);  // 0x140118470
+    // Whether rule 7 of the quest runs (GUESS: name).
+    static int IsRule7();        // 0x140117db0
+
+    // Factors of the damage and the stamina of a hit (GUESS: names). The ones with
+    // isEcho are for a target, the others for an attacker; m_boost178 adds a rate of
+    // its own to one side.
+    float Func117E00(int index, int isEcho);            // 0x140117e00
+    float Func17E80(int index);                         // 0x140117e80
+    float Func117EF0();                                 // 0x140117ef0
+    float Func117F40();                                 // 0x140117f40
+    float Func117F90(int index, int isEcho);            // 0x140117f90
+    float Func18010(int index);                         // 0x140118010
+    float Func118080(int index, int slot, int isEcho);  // 0x140118080
+    float Func181B0(int index);                         // 0x1401181b0
+    float Func118220(int index, int slot, int isEcho);  // 0x140118220
+    float Func18350(int index);                         // 0x140118350
+    class Mob* GetPartner();     // 0x1401183c0 (GUESS: name)
+    int HasPartner();            // 0x140118440 (GUESS: name)
+    void Func118450();           // 0x140118450, turns m_value068 into a count of hundreds and puts 100 there
+    // players is the list of local players and may be null; keepLevel leaves the level as it is.
+    void Func118470(int level, void* players, int keepLevel);  // 0x140118470, sets the level
+    void ClearBoost();           // 0x1401184e0 (GUESS: name)
 
     // Loaded skills: 0-3 super, 4-5 ultimate, 6 evasive, 7 blast, 8 awoken.
     struct SkillData {
@@ -60,6 +68,10 @@ struct MobStatsB0 {
     };
     const Skill* GetSkills() const { return reinterpret_cast<const Skill*>(m_unknown178 + 0x40); }  // Mob+0x268
 
+    // 1 boosts its attacks, 2 changes what it takes, 0 for none (GUESS).
+    int GetBoostKind() const { return *reinterpret_cast<const int*>(m_unknown178); }  // Mob+0x228
+    void SetBoostKind(int kind) { *reinterpret_cast<int*>(m_unknown178) = kind; }
+
     void SetSkillRate(int slot, float rate) {
         float value = 0.0f;
         if (rate >= 0.0f) {
@@ -85,14 +97,17 @@ struct MobStatsB0 {
     float m_kiGainScale3c;  // +0x03c; Mob+0xec
     float m_staminaScale40;  // +0x040; Mob+0xf0; scales the stamina its hits take while bit4 is set
     float m_damageScale44;  // +0x044; Mob+0xf4; scales damage taken while bit4 of m_flags00 is set
-    unsigned char m_pad48[0x04];  // +0x048
+    int m_baseLevel48;  // +0x048; level before the online scale
     int m_level04c;  // +0x04c; Mob+0xfc; GetBoostedFactor scales with it (GUESS: name)
     float m_value50;  // +0x050; Mob+0x100; current health (Mob::Damage); preserved by vf61 across sub_1400c9a20
     float m_factor054;  // +0x054; Mob+0x104; maximum health
     float m_recoverable058;  // +0x058; Mob+0x108; share of the damage taken that can be recovered
     float m_ki05c;  // +0x05c; Mob+0x10c; ki, EventCastMob vf42 writes its cast value here
     float m_maxKi060;  // +0x060; Mob+0x110; maximum ki
-    unsigned int m_unknown064[0x4];  // +0x064
+    unsigned int m_unknown064;  // +0x064
+    float m_value068;  // +0x068; Mob+0x118
+    unsigned int m_unknown06c;  // +0x06c
+    int m_count070;  // +0x070; Mob+0x120
     float m_factor074;  // +0x074
     int m_base78;  // +0x078; Mob+0x128; vf28 base value
     int m_base7c;  // +0x07c; Mob+0x12c; vf29 base value
