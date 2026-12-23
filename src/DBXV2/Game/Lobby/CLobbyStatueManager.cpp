@@ -89,14 +89,18 @@ void CLobbyStatueManager::Initialize(unsigned int capacity) {
     for (int i = 0; i < 2; ++i) {
         m_scale598[i] = m_params700.m_scale00[i];
     }
-    Common::CharaSubBufferDrawParam param;
-    Common::Scene::GetInstancePtr()->SetCharaSubBufferDrawType(param, static_cast<Common::Scene::CharaSubBufferDrawType>(6));
+    {
+        Common::CharaSubBufferDrawParam param;
+        Common::Scene::GetInstancePtr()->SetCharaSubBufferDrawType(param, static_cast<Common::Scene::CharaSubBufferDrawType>(6));
+    }
     for (int i = 0; i < 18; ++i) {
         m_entries610[i].m_entry = nullptr;
     }
-    _FILETIME now;
-    GetTickTimeUTC(now);
-    ConvertDateTime(now, dat_14158b838);
+    {
+        _FILETIME now;
+        GetTickTimeUTC(now);
+        ConvertDateTime(now, dat_14158b838);
+    }
     SetProc(&CLobbyStatueManager::ProcWaitForMap);
 }
 
@@ -188,10 +192,10 @@ void CLobbyStatueManager::ProcLoadParams() {
         Battle::ResetCharacterFile(&m_paramFile6d0, 0);
         Battle::SetCharacterFile(&m_paramFile6d0, 0, nullptr, 0, 0x80);
         m_unk6f0 = 1;
-        for (int i = 0; i < 2; ++i) {
-            m_scale598[i] = m_params700.m_scale00[i];
-        }
         for (int i = 0; i < 4; ++i) {
+            if (i < 2) {
+                m_scale598[i] = m_params700.m_scale00[i];
+            }
             m_places5a0[i].m_changed0c = 1;
         }
         SetProc(&CLobbyStatueManager::ProcWaitForLeaving);
