@@ -490,6 +490,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/PopupUlt"
+complete = true
+inline_level = 2
+functions = [
+  "0x140676de0", "0x140676f50", "0x140677020", "0x140677050",
+  "0x140677070", "0x140677080", "0x1406770a0", "0x1406770b0",
+  "0x1406770f0", "0x1406775c0",
+]
+
+[[unit]]
 name = "Game/Menu/TitlePopup"
 complete = true
 inline_level = 2

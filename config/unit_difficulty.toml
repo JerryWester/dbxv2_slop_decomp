@@ -6433,6 +6433,22 @@ discoveries = ["#1983: the callers (DArt menus, TalkWin, PopupRule, ItemList, Du
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PopupUlt"
+band = 3
+reason = "#1987: 10 functions; Open (1224 bytes) assigns eight strings and expands one of the assignments."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1987: RTTI names OggyBaseSe and, at +0x1f0, HudMessageListener as the parents; vtables 0x1410e34e0 and 0x1410e3578. All functions from the constructor to vf09. 0x140676f40 is the compiler's adjustor thunk of the deleting destructor and is not listed. 0x140677640, 0x1406777b0 and 0x140677890 after it are called by other code only and were not read."
+scope_functions = ["0x140676de0", "0x140676f50", "0x140677020", "0x140677050", "0x140677070", "0x140677080", "0x1406770a0", "0x1406770b0", "0x1406770f0", "0x1406775c0"]
+class_recovery = "partial"
+recovery_notes = "#1987: both vtables and the layout are complete (0x324 bytes, padded to 0x330). The meaning of the last value of the content (+0x38, slot 9 of the movie) is unknown. All method and member names except the virtual slots are guesses."
+behavior = "Popup of the battle display with a heading, three entries with the markup of a button each, and a note. It waits as a message listener until the observer lets it show, refuses others while it is open, and tells which entry was picked. The movie closes after a choice or a request from outside."
+elapsed_hours = 0.1
+iterations = 13
+discoveries = ["#1987: std::wstring::assign(text, wcslen(text)) with inline_level 2 gives the fully expanded assignment including _Reallocate_for, while operator=(const wchar_t*) in the same function stays a call of 0x14019d500 through the extern template declaration. Other units defer functions for this form (MakeTextKey, LevelUp::SetLevels, TtlShopPopup::vf18).", "#1987: a choice between two texts written as if/else with an assignment in both branches keeps the jump of retail; the conditional operator and a later replacement of a null pointer give cmov.", "#1987: the local table of texts needs a scope of its own, so that its stack slot is reused by the temporary strings of the last loop. That loop needs kEntryNum as its limit; with _countof the counter stays 32 bits wide."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TitlePopup"
 band = 2
 reason = "#1985: 7 functions, the largest with 368 bytes; strings copied as a block."
