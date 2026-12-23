@@ -13786,6 +13786,38 @@ discoveries = ["C727-approved static node table0x140f87548,36B: nine entries. It
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudMessage"
+band = 3
+reason = "#1944: 14 functions, the largest with 691 bytes; a deque of strings, a lock and sprite states."
+deferred_reason = "#1944: Clear and deque::pop_front have an exception frame around the string destructor in retail; with the destructor declared extern cl leaves the frame out, without it cl expands the destructor in UpdateMessage, which is exact now. Add: retail expands the assignment from a wide string, cl calls it."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1944: class from the RTTI, member of HudCockpit at +0x218f0, 0x100 bytes. The functions 0x1401d8150-0x1401d8e82, among them the destructor, _Growmap and pop_front of the deque."
+scope_functions = ["0x1401d8150", "0x1401d8220", "0x1401d8320", "0x1401d83c0", "0x1401d8480", "0x1401d8490", "0x1401d8570", "0x1401d8600", "0x1401d8690", "0x1401d8870", "0x1401d8940", "0x1401d89e0", "0x1401d8b80", "0x1401d8bd0"]
+class_recovery = "partial"
+recovery_notes = "#1944: all bodies are written, 11 exact. The class name and the base come from the RTTI, the other names are guesses."
+behavior = "Message lines of the battle display. Add queues a line under a lock and asks the observer for the turn. When the turn comes, the next line opens with frames 0 to 5, stays for five time units or until another display asks, and closes with frames 101 to 108."
+elapsed_hours = 0.21
+discoveries = ["#1944: two source files: only then the base constructor and destructor stay calls while the deleting destructor expands the destructor of its own class (inline level 2)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/HudMessageObserver"
+band = 3
+reason = "#1944: 12 functions, the largest with 458 bytes; two vectors of listeners and requests."
+deferred_reason = "#1944: Update: cl turns the loop over the listeners into a counted one, retail compares the pointer; tried range for, iterators with and without a kept end, for_each and an inline helper."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1944: HudMessageListener (0x20 bytes, base of HudMessage, HudUltMessage and PopupUlt) and HudMessageObserver (0x38 bytes, member of HudCockpit at +0x21b48), both from the RTTI. The functions 0x1401d8e90-0x1401d9571, among them the growing of the request vector. 0x1401d9580 and 0x1401d9640 are STL code."
+scope_functions = ["0x1401d8e90", "0x1401d9060", "0x1401d90a0", "0x1401d91b0", "0x1401d91c0", "0x1401d9240", "0x1401d9290", "0x1401d92f0", "0x1401d9360", "0x1401d9370", "0x1401d93c0", "0x1401d94a0"]
+class_recovery = "partial"
+recovery_notes = "#1944: all bodies are written, 11 exact. The class names come from the RTTI, the other names are guesses."
+behavior = "Keeps the message displays from covering each other: a display that wants to show something puts a request to the observer; the observer asks all other displays, and if none refuses, it grants the oldest request and removes it."
+elapsed_hours = 0.21
+discoveries = ["#1944: the table pointer is written twice in the constructor of HudMessageListener because it delegates to a second constructor.", "#1944: a default constructor of the request and single assignments after it give the store order of retail in SetWaiting."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_11"
 band = 3
 reason = "#1929: 13 functions, the largest with 1079 bytes; sprites, one table and matrix code."

@@ -6518,6 +6518,27 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HudMessage"
+complete = false
+inline_level = 2
+functions = [
+  "0x1401d8150", "0x1401d8220", "0x1401d8320", "0x1401d83c0",
+  "0x1401d8480", "0x1401d8490", "0x1401d8570", "0x1401d8600",
+  "0x1401d8690", "0x1401d8870", "0x1401d8940", "0x1401d89e0",
+  "0x1401d8b80", "0x1401d8bd0",
+]
+
+[[unit]]
+name = "Game/Battle/HudMessageObserver"
+complete = false
+inline_level = 2
+functions = [
+  "0x1401d8e90", "0x1401d9060", "0x1401d90a0", "0x1401d91b0",
+  "0x1401d91c0", "0x1401d9240", "0x1401d9290", "0x1401d92f0",
+  "0x1401d9360", "0x1401d9370", "0x1401d93c0", "0x1401d94a0",
+]
+
+[[unit]]
 name = "Game/Battle/HudSub_07"
 complete = false
 inline_level = 2

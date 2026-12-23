@@ -4,6 +4,7 @@
 #include "Game/Battle/CharacterFileTable.h"
 #include "Game/Battle/HudCutinKo.h"
 #include "Game/Battle/HudCutinSspEnemy.h"
+#include "Game/Battle/HudMessage.h"
 #include "Game/Battle/HudSub_07.h"
 #include "Game/Battle/HudSub_09.h"
 #include "Game/Battle/HudSub_11.h"
@@ -58,9 +59,9 @@ struct HudSub_26 { HudSub_26(); ~HudSub_26(); unsigned char m_data[0x4c0]; };  /
 struct HudSub_27 { HudSub_27(); ~HudSub_27(); unsigned char m_data[0xd0]; };  // sub_1401cbd40
 struct HudSub_28 { HudSub_28(); ~HudSub_28(); unsigned char m_data[0x120]; };  // sub_1401ae990
 struct HudSub_29 { HudSub_29(); ~HudSub_29(); unsigned char m_data[0x1a40]; };  // sub_1401d4cf0
-struct HudSub_30 { HudSub_30(); ~HudSub_30(); unsigned char m_data[0x100]; };  // XG::Game::Battle::HudMessage::HudMessage_ctor_or_dtor_2
+typedef HudMessage HudSub_30;
 struct HudSub_31 { HudSub_31(); ~HudSub_31(); unsigned char m_data[0x158]; };  // XG::Game::Battle::HudUltMessage::HudUltMessage_ctor_or_dtor_2
-struct HudSub_32 { HudSub_32(); ~HudSub_32(); unsigned char m_data[0x38]; };  // XG::Game::Battle::HudMessageObserver::HudMessageObserver_ctor_or_dtor_1
+typedef HudMessageObserver HudSub_32;
 typedef HudText HudSub_33;
 struct HudSub_34 { HudSub_34(); ~HudSub_34(); unsigned char m_data[0x590]; };  // sub_1401d08e0
 struct HudSub_35 { HudSub_35(); ~HudSub_35(); unsigned char m_data[0xa0]; };  // sub_1401b2680
