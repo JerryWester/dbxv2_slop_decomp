@@ -71,14 +71,20 @@ a search loop, but calls it when `if (kind != 9 || chara == -1) continue;` stand
 before the search. If retail expands and ours calls, look at the tests around the
 call before trying other forms of the call.
 
-**Expanded without a loop because of the element type:** many texts of the game are
-`std::basic_string<unsigned short>`, not `std::wstring`
-(`Game/Common/Message/Utf16String.h`). For `unsigned short` cl expands
+**Expanded without a loop, with `unsigned short` as the element type:** for
+`std::basic_string<unsigned short>` (`Game/Common/Message/Utf16String.h`) cl expands
 `assign(pointer, count)` and its reallocation outside a loop as well; for `wchar_t`
-and `char16_t` it calls them. The shared `assign(pointer)` at 0x140158980 is byte for
-byte the one of `unsigned short`. `Menu/OptionForGallery::AddItem` went from 0% to
-exact with nothing but the type (#2136). Try this first where retail expands an
-assignment and ours calls it, but do not change units that are exact already.
+and `char16_t` it calls them. With nothing but this type `OptionForGallery::AddItem`,
+`OptionForStandAlone::AddItem` and `MakeTextKey` of `MenuTrainingHud` and
+`MenuPhotoSettingsHud` went from under 1% to exact (#2136, #2142, #2143, #2145), and the
+shared `assign(pointer)` at 0x140158980 is byte for byte the one of `unsigned short`.
+
+This does not prove that the game uses the type. One and the same argument, the string
+for the constructor of `CmnGuideWindow`, is built through 0x1401ba050 in `MenuOption` and
+`Result` (as cl does for `wchar_t`) and through 0x140158980 in `LobbyMenu` and
+`TtlBtlHudResult` (#2144). The form goes with the file; what sets it there is open. Use the
+type only for private members and locals of a unit with this difference, not in
+interfaces between units.
 
 ## Loops, Comparisons & Call Boundaries
 
