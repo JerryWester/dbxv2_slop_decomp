@@ -5078,6 +5078,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Event/TtlBattleTurnBeginning"
+complete = true
+functions = [
+  "0x1408fda00", "0x1408fda50", "0x1408fdb30", "0x1408fdcf0",
+  "0x1408fdd50", "0x1408fdda0", "0x1408fde50", "0x1408fdf40",
+  "0x1408fdfd0", "0x1408fe050", "0x1408fe160", "0x1408fe1a0",
+  "0x1408fe4e0", "0x1408fe600", "0x1408fe670", "0x1408fe6e0",
+  "0x1408fe720", "0x1408fe7e0", "0x1408fe850", "0x1408fea00",
+  "0x1408fea90",
+]
+
+[[unit]]
 name = "Game/Event/TtlPhaseMain"
 complete = true
 functions = [

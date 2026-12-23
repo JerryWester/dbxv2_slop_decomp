@@ -83,6 +83,34 @@ public:
     void Clear();                  // folded: 0x140706c30
 };
 
+// Text in the middle of the screen.
+class TtlHudAnnounce {
+public:
+    int IsBusy();                    // 0x140873cf0
+    void Show(int text, int unk1);  // 0x140873d60
+
+private:
+    void* m_unk00[1];
+};
+
+class TtlHudTurn {
+public:
+    void Func8961E0(int unk0);  // 0x1408961e0
+    void Func8963F0();          // 0x1408963f0
+
+private:
+    void* m_unk00[1];
+};
+
+class TtlBtlHudHint {
+public:
+    int Func87FC80();  // 0x14087fc80, whether it opens
+    int IsFinished();  // folded: 0x1403a6290
+
+private:
+    void* m_unk00[1];
+};
+
 // The movie while the battle loads.
 class TtlBtlHudLoadVs {
 public:
@@ -329,6 +357,8 @@ void Func8A2B10(float unk0, float unk1, float unk2);  // 0x1408a2b10
 void Func8A4340(int unk0);                       // 0x1408a4340
 void Func89F110(Battle::Mob* mob, int unk1);     // 0x14089f110
 void Func89F560(int mob);                        // 0x14089f560
+void Func89D5C0(int unk0, int unk1);             // 0x14089d5c0
+void Func89F2B0(int mob, int unk1);              // 0x14089f2b0
 void Func89F810(int unk0);                       // 0x14089f810
 
 // An action of a figure that takes place between the parts of a turn.
@@ -380,7 +410,9 @@ struct TtlTeam {
     float GetStartSize();                  // folded: 0x1402a6b50
     float GetSize();                       // folded: 0x14017c470
     int IsFirst();                         // folded: 0x14007ce70
+    void Func90CE60(int unk0, int unk1);   // 0x14090ce60
     int Func90CFE0();                      // 0x14090cfe0
+    int Func90D000();                      // 0x14090d000
     void Func90D020();                     // 0x14090d020
 };
 
@@ -419,13 +451,19 @@ struct TtlBattleLogic {
     TtlLoadState* Func918AB0();      // 0x140918ab0
     TtlTeam* GetTeam(int team);      // 0x140918ad0
     int GetScore(int team);          // 0x140918bc0
+    int Func918F00(int unk0);        // 0x140918f00
     int Func918FC0(int team);        // 0x140918fc0
     void SetWinner(int team);        // 0x140919d60
     void Func91A5D0();               // 0x14091a5d0
+    void Func91A710();               // 0x14091a710
     void Func91AD20();               // 0x14091ad20
     void Func91B1C0();               // 0x14091b1c0
+    std::deque<TtlEventAction> TakeActions();  // 0x14091b1e0
+    void Func91B3D0();               // 0x14091b3d0
     void CollectDamages(int team, std::vector<TtlDamage>* damages);  // 0x14091bcf0
     int GetSide();                   // folded: 0x140043140
+    int Func433D0();                 // folded: 0x1400433d0
+    void Func43410(int unk0);        // folded: 0x140043410
 };
 extern TtlBattleLogic* g_141581440;
 
@@ -436,12 +474,17 @@ struct TtlBattleScene {
     void Func1B8FC0();                    // 0x1401b8fc0
     void Func1B8FE0();                    // 0x1401b8fe0
     void Func1B9170();                    // 0x1401b9170
+    void Func1B91B0(int unk0, int unk1);  // 0x1401b91b0
 
-    unsigned char m_unk00000[0x23cb0];
+    unsigned char m_unk00000[0x23a60];
+    Battle::TtlHudAnnounce m_announce;    // +0x23a60
+    unsigned char m_unk23a68[0x248];
     Battle::TtlHudDamage m_damage;        // +0x23cb0
     unsigned char m_unk23cb1[0xd0f];
     Battle::TtlHudTimer m_timer;          // +0x249c0
-    unsigned char m_unk249c1[0xdf];
+    unsigned char m_unk249c1[0x9f];
+    Battle::TtlHudTurn m_turn;            // +0x24a60
+    unsigned char m_unk24a68[0x38];
     Battle::TtlHudWindow m_window;        // +0x24aa0
     unsigned char m_unk24aa1[0x1a9f];
     Battle::TtlBtlHudMiniGame m_minigame;  // +0x26540
@@ -453,6 +496,8 @@ struct TtlBattleScene {
     Battle::TtlBtlHudImage m_image;        // +0x27ab0
     unsigned char m_unk27ab8[0x1b8];
     Battle::TtlBtlHudTeamDecision m_team_decision;  // +0x27c70
+    unsigned char m_unk27c78[0x30];
+    Battle::TtlBtlHudHint m_hint;          // +0x27ca8
 };
 
 struct TtlFadeTimer {

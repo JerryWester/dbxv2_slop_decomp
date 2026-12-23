@@ -12198,6 +12198,20 @@ deferred_reason = "9/11 exact. StateOpening: rax and rdx are swapped in the dequ
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/TtlBattleTurnBeginning"
+band = 4
+reason = "Claim #1828: 21 functions, a state machine with two vtables (0x141128c80, 0x141128cb8); the largest have 0x435, 0x339 and 0x1b0 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408fda00..0x1408feec4. Start calls 0x14091b1e0, which reaches the save system three levels down; it is declared by address and its body was not read. No other call reaches the save system, items, sessions or the net service within two levels."
+scope_functions = ["0x1408fda00", "0x1408fda50", "0x1408fdb30", "0x1408fdcf0", "0x1408fdd50", "0x1408fdda0", "0x1408fde50", "0x1408fdf40", "0x1408fdfd0", "0x1408fe050", "0x1408fe160", "0x1408fe1a0", "0x1408fe4e0", "0x1408fe600", "0x1408fe670", "0x1408fe6e0", "0x1408fe720", "0x1408fe7e0", "0x1408fe850", "0x1408fea00", "0x1408fea90"]
+class_recovery = "partial"
+recovery_notes = "Class name and bases from the RTTI, all other names are guesses. 0x1408fdcf0 (End) and 0x1408fdd50 (Finish) are also used by TtlBattleTurnEnding, probably folded. The HUD classes at +0x23a60, +0x24a60 and +0x27ca8 of the scene are only known by their calls. Open: what the check of the two teams (0x14090d000) stands for."
+behavior = "First part of a turn: sets the time for the turn, takes the queue of actions and sorts it into those of kind 0 and all others. In the first turn it also resets the camera, the light and the first figure of both teams and fades in. It announces the turn, waits for a hint if one opens, plays the first and then the second actions (figures with skill 26 lose their second ones), and then shows an effect in two steps for each team that qualifies."
+discoveries = ["TtlFigure* in a local before HasSkill, and the logic object in a local before the element is read, gives the load order of StateNextAction and also the registers further down.", "The flag that ends the first actions is only set when second actions follow, as in TtlBattleMinigame_1."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlPhaseMain"
 band = 2
 reason = "Claim #1768: four methods of the main phase of the figure battles, the largest 0x1c1 bytes."
