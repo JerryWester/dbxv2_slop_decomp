@@ -10,21 +10,12 @@ namespace XG {
 // GUESS: hook name. The original call uses the folded three-byte empty body
 // at 0x14001f580, also used by an unrelated state method with a different ABI.
 void ObserveIkCast(const Eva::EmVector& start, const Eva::EmVector& end, int value);
-// GUESS: helper name. This records the three-pointer/returned-output ABI of
-// 0x14030b230; its standalone homogeneous transform remains outside this TU.
-Eva::EmVector* TransformIkVector4(const Eva::EmVector& input, Eva::EmVector& output,
-                                const Eva::EmMatrix& matrix);
-
-static inline float SqrtScalar(float value) {
-    return _mm_cvtss_f32(_mm_sqrt_ss(_mm_set_ss(value)));
-}
-
 static inline Eva::EmVector TransformIkPoint(const Eva::EmVector& point,
                                           const Eva::EmMatrix& matrix) {
     Eva::EmVector result;
     result.v = _mm_add_ps(
-        _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(point.y), matrix.r[1]),
-                              _mm_mul_ps(_mm_set1_ps(point.x), matrix.r[0])),
+        _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(point.x), matrix.r[0]),
+                              _mm_mul_ps(_mm_set1_ps(point.y), matrix.r[1])),
                    _mm_mul_ps(_mm_set1_ps(point.z), matrix.r[2])), matrix.r[3]);
     return result;
 }
@@ -57,37 +48,37 @@ void IkBone::BuildTarget(const Eva::Skeleton* skeleton, const Eva::EmMatrix& mat
     switch (m_target_mode) {
     case 1:
         world = TransformIkPoint(local, matrix);
-        target.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(m_target.v, world.v), _mm_set1_ps(weight)), world.v);
+        target = Scale(m_target - world, weight) + world;
         break;
     case 2:
-        target.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(m_target.v, local.v), _mm_set1_ps(weight)), local.v);
+        target = Scale(m_target - local, weight) + local;
         target = TransformIkPoint(target, matrix);
         break;
     case 3:
         world = TransformIkPoint(local, matrix);
-        target.v = _mm_add_ps(world.v, _mm_mul_ps(m_target.v, _mm_set1_ps(weight)));
+        target = world + Scale(m_target, weight);
         break;
     case 4:
-        target.v = _mm_add_ps(local.v, _mm_mul_ps(m_target.v, _mm_set1_ps(weight)));
+        target = local + Scale(m_target, weight);
         target = TransformIkPoint(target, matrix);
         break;
     case 5:
         world = TransformIkPoint(local, matrix);
-        target.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(m_target.v, world.v), _mm_set1_ps(weight)), world.v);
+        target = Scale(m_target - world, weight) + world;
         FixTarget(skeleton, matrix, target);
         break;
     case 6:
-        target.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(m_target.v, local.v), _mm_set1_ps(weight)), local.v);
+        target = Scale(m_target - local, weight) + local;
         target = TransformIkPoint(target, matrix);
         FixTarget(skeleton, matrix, target);
         break;
     case 7:
         world = TransformIkPoint(local, matrix);
-        target.v = _mm_add_ps(world.v, _mm_mul_ps(m_target.v, _mm_set1_ps(weight)));
+        target = world + Scale(m_target, weight);
         FixTarget(skeleton, matrix, target);
         break;
     case 8:
-        target.v = _mm_add_ps(local.v, _mm_mul_ps(m_target.v, _mm_set1_ps(weight)));
+        target = local + Scale(m_target, weight);
         target = TransformIkPoint(target, matrix);
         FixTarget(skeleton, matrix, target);
         break;
@@ -99,35 +90,49 @@ void IkBone::BuildTarget(const Eva::Skeleton* skeleton, const Eva::EmMatrix& mat
 
 void IkBone::FixTarget(const Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix,
                        Eva::EmVector& target) {
-    Eva::EmVector base;
-    TransformIkVector4(skeleton->GetNodeGlobalMatrix(m_root_node).Row(3), base, matrix);
-    Eva::EmVector delta;
-    delta.v = _mm_sub_ps(target.v, base.v);
-    float vertical = delta.y;
+    Eva::EmVector flat;
+    sub_14030b230(skeleton->GetNodeGlobalMatrix(m_root_node).Row(3), flat, matrix);
+    const Eva::EmVector base = flat;
+    const Eva::EmVector delta = target - base;
+    // The same without the height.
+    flat.x = delta.x;
+    flat.z = delta.z;
+    flat.w = delta.w;
     Eva::EmVector end;
     Eva::EmVector* transformed =
-        TransformIkVector4(skeleton->GetNodeGlobalMatrix(m_end_node).Row(3), end, matrix);
-    Eva::EmVector span;
-    span.v = _mm_sub_ps(transformed->v, base.v);
-    float length_squared = (span.y * span.y + span.x * span.x) + span.z * span.z;
-    float length = SqrtScalar(length_squared);
+        sub_14030b230(skeleton->GetNodeGlobalMatrix(m_end_node).Row(3), end, matrix);
+    const float length_squared = LengthSquared(*transformed - base);
+    const float length = sqrtf(length_squared);
+    const float vertical = delta.y;
     if (vertical >= length) {
         target = base;
-        target.y = base.y + length;
+        target.y += length;
     } else if (!(vertical > -length)) {
         target = base;
-        target.y = base.y - length;
+        target.y -= length;
     } else {
-        float horizontal = SqrtScalar(delta.z * delta.z + delta.x * delta.x);
-        delta.y = 0.0f;
-        float radius = SqrtScalar(length_squared - vertical * vertical);
-        // This square-root magnitude is nonnegative. The original branch
-        // skips normalization for both zero and unordered (NaN) values.
-        if (horizontal > 0.0f) {
-            delta.v = _mm_mul_ps(delta.v, _mm_set1_ps(1.0f / horizontal));
-        }
-        target.v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(radius), delta.v), base.v);
+        flat.y = 0.0f;
+        const float horizontal = sqrtf(delta.z * delta.z + delta.x * delta.x);
+        const float radius = sqrtf(length_squared - vertical * vertical);
+        if (horizontal != 0.0f) flat = Scale(flat, 1.0f / horizontal);
+        target = Scale(flat, radius) + base;
         target.y += vertical;
+    }
+}
+
+// GUESS: name. The ray goes from above the point down to it, or below it.
+inline void IkBone::MakeRay(const Eva::EmVector& point, unsigned int below, Eva::EmVector& start,
+                            Eva::EmVector& end) const {
+    start.x = point.x;
+    start.y = point.y + m_cast_up;
+    start.z = point.z;
+    start.w = point.w;
+    end.x = point.x;
+    end.y = point.y;
+    end.z = point.z;
+    end.w = point.w;
+    if (below) {
+        end.y -= m_cast_down;
     }
 }
 
@@ -144,19 +149,14 @@ float IkBone::ResolveHeight(void* context, unsigned int mode, unsigned int lower
         return m_height;
     }
 
+    Eva::EmVector start;
+    Eva::EmVector end;
     Eva::EmVector reference = target;
-    Eva::EmVector start = target;
-    Eva::EmVector end = target;
-    float baseline = target.y - m_offset;
-    reference.y = baseline;
-    start.y = baseline + m_cast_up;
-    end.y = baseline;
-    if (upper) {
-        end.y -= m_cast_down;
-    }
+    reference.y -= m_offset;
+    MakeRay(reference, upper, start, end);
     float best_delta = -9.0f;
     int flags = CastRay(context, start, end,
-                        (baseline - start.y) / (end.y - start.y), mode, reference);
+                        (reference.y - start.y) / (end.y - start.y), mode, reference);
     float candidate = reference.y + m_offset;
     if (flags) {
         ObserveIkCast(start, end, -1);
@@ -170,17 +170,10 @@ float IkBone::ResolveHeight(void* context, unsigned int mode, unsigned int lower
 
     if (second) {
         reference = *second;
-        start = *second;
-        end = *second;
-        baseline = second->y - second_offset;
-        reference.y = baseline;
-        start.y = baseline + m_cast_up;
-        end.y = baseline;
-        if (upper) {
-            end.y -= m_cast_down;
-        }
+        reference.y -= second_offset;
+        MakeRay(reference, upper, start, end);
         if (CastRay(context, start, end,
-                    (baseline - start.y) / (end.y - start.y), mode, reference)) {
+                    (reference.y - start.y) / (end.y - start.y), mode, reference)) {
             if (lower || !(reference.y > second->y)) {
                 float delta = reference.y + second_offset - second->y;
                 flags |= 2;
@@ -208,8 +201,8 @@ float IkBone::ResolveHeight(void* context, unsigned int mode, unsigned int lower
 int IkBone::Solve(const Eva::EmMatrix& root, const Eva::EmMatrix& middle, const Eva::EmMatrix& end,
                   const Eva::EmVector& target, Eva::EmMatrix* new_root, Eva::EmMatrix* new_middle,
                   Eva::EmMatrix* new_end) {
-    const Eva::EmVector root_position = root.Row(3);
     const Eva::EmVector middle_position = middle.Row(3);
+    const Eva::EmVector root_position = root.Row(3);
     const Eva::EmVector upper = middle_position - root_position;
     const Eva::EmVector lower = end.Row(3) - middle_position;
     const float upper_squared = LengthSquared(upper);

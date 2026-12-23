@@ -48,6 +48,8 @@ private:
     void InitializeHeight(const Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix, float weight);  // 0x14030d4e0
     void BuildTarget(const Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix,
                      Eva::EmVector& target, float weight);
+    inline void MakeRay(const Eva::EmVector& point, unsigned int below, Eva::EmVector& start,
+                        Eva::EmVector& end) const;
     float ResolveHeight(void* context, unsigned int mode, unsigned int lower,
                         unsigned int upper, const Eva::EmVector& target,
                         unsigned int* hit, const Eva::EmVector* second, float second_offset);
