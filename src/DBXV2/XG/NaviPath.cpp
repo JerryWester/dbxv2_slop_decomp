@@ -5,16 +5,11 @@
 
 #include <cmath>
 
+#include "XG/NaviMath.h"
+
 namespace XG {
 
-using Eva::EmVector;
-
 namespace {
-
-inline EmVector ToVector(const NaviVertex& v) { return EmVector(v.x, v.y, v.z, 0.0f); }
-
-inline float LengthSquared(const EmVector& v) { return v.y * v.y + v.x * v.x + v.z * v.z; }
-inline float Length(const EmVector& v) { return sqrtf(v.y * v.y + v.x * v.x + v.z * v.z); }
 
 // The middle of a triangle.
 inline EmVector GetCenter(const NaviPolygon* polygon, const NaviVertex* vertices) {
@@ -23,31 +18,6 @@ inline EmVector GetCenter(const NaviPolygon* polygon, const NaviVertex* vertices
     const NaviVertex& c = vertices[polygon->vertices[2]];
     return EmVector((a.x + b.x + c.x) * (1.0f / 3.0f), (a.y + b.y + c.y) * (1.0f / 3.0f),
                     (a.z + b.z + c.z) * (1.0f / 3.0f), 0.0f);
-}
-
-// The left operand is copied and then changed in place, like an operator-=.
-inline EmVector Add(const EmVector& a, const EmVector& b) {
-    EmVector r = a;
-    r.v = _mm_add_ps(r.v, b.v);
-    return r;
-}
-
-inline EmVector Sub(const EmVector& a, const EmVector& b) {
-    EmVector r = a;
-    r.v = _mm_sub_ps(r.v, b.v);
-    return r;
-}
-
-inline EmVector Scale(const EmVector& v, float s) {
-    EmVector r = v;
-    r.v = _mm_mul_ps(r.v, _mm_set1_ps(s));
-    return r;
-}
-
-inline EmVector Scale(float s, const EmVector& v) {
-    EmVector r;
-    r.v = _mm_mul_ps(_mm_set1_ps(s), v.v);
-    return r;
 }
 
 // Side cut by the triangle's other two sides, by the side the path came in through.
@@ -61,10 +31,6 @@ inline bool operator!=(const EmVector& a, const EmVector& b) {
 // On which side of the line from origin to b a point lies, seen from above.
 inline float GetSideOf(const EmVector& origin, const EmVector& a, const EmVector& b) {
     return (b.z - origin.z) * (a.x - origin.x) - (b.x - origin.x) * (a.z - origin.z);
-}
-
-inline EmVector Cross(const EmVector& a, const EmVector& b) {
-    return EmVector(b.z * a.y - b.y * a.z, b.x * a.z - b.z * a.x, b.y * a.x - b.x * a.y, a.w);
 }
 
 inline float Dot(const EmVector& a, const EmVector& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
@@ -297,7 +263,7 @@ int NaviPath::Search(int nearest) {
         to.y += m_height_down;
         float rate = fabsf(m_height_up / (m_height_up - m_height_down));
         EmVector point;
-        m_start_polygon = m_mesh->FindPolygon(this, &from, &to, m_height, m_radius, -m_height_up, &rate, &point);
+        m_start_polygon = m_mesh->FindPolygon(this, &from, m_height_up - m_height_down, m_height, m_radius, -m_height_up, &rate, &point);
         m_flags &= ~kFlag_StartOnMesh;
         if (m_start_polygon) {
             EmVector on_mesh = Add(from, Scale(Sub(to, from), rate));
@@ -321,7 +287,7 @@ int NaviPath::Search(int nearest) {
         to.y += m_height_down;
         float rate = fabsf(m_height_up / (m_height_up - m_height_down));
         EmVector point;
-        m_goal_polygon = m_mesh->FindPolygon(this, &from, &to, height, m_radius, -m_height_up, &rate, &point);
+        m_goal_polygon = m_mesh->FindPolygon(this, &from, m_height_up - m_height_down, height, m_radius, -m_height_up, &rate, &point);
         m_flags &= ~kFlag_GoalOnMesh;
         if (m_goal_polygon) {
             EmVector on_mesh = Add(from, Scale(Sub(to, from), rate));
@@ -612,7 +578,7 @@ float NaviPath::GetDistance(const EmVector& position) const {
     return Length(Sub(*previous, m_goal)) + distance;
 }
 
-void NaviPath::SetAreaEnabled(const void* area, int enable) {
+void NaviPath::SetAreaEnabled(const char* area, int enable) {
     std::vector<const NaviPolygon*> polygons;
     m_mesh->CollectPolygons(area, &polygons);
     // The original takes the mesh object itself for its data here, unlike everywhere else.
@@ -710,8 +676,8 @@ void NaviPath::SetWeightOnlyAround(const EmVector& center, float radius, float w
     const NaviMeshData* data = m_mesh->data;
     const NaviPolygon* polygon = data->GetPolygons();
     const NaviVertex* vertices = data->GetVertices();
-    std::vector<Node>::iterator node = m_nodes.begin();
     int num = data->polygon_num;
+    std::vector<Node>::iterator node = m_nodes.begin();
     for (int i = 0; i < num; ++i, ++polygon, ++node) {
         float value = LengthSquared(Sub(GetCenter(polygon, vertices), center)) <= radius_squared ? weight : 0.0f;
         if (value != node->weight) {

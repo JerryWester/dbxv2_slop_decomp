@@ -26,6 +26,8 @@ struct NaviPolygon {
     };
 
     int IsOpen() const { return ~flags & kFlag_Closed; }
+    // 0x14034cc70: whether the other polygon shares a side.
+    int IsNeighbor(const struct NaviMesh* mesh, const NaviPolygon* other) const;
 
     unsigned int flags;          // +0x00
     float cost;                  // +0x04
@@ -33,7 +35,7 @@ struct NaviPolygon {
     unsigned short unknown0e;
     Edge edges[3];               // +0x10
     float edge_distances[3];     // +0x34, between the middles of two sides
-    unsigned char unknown40[0x10];
+    float plane[4];              // +0x40, the normal and the distance
     unsigned int link_offset;    // +0x50, from the start of the mesh data; links leave the mesh surface
 };
 static_assert(sizeof(NaviPolygon) == 0x54, "NaviPolygon");
@@ -52,9 +54,55 @@ struct NaviLink {
 };
 static_assert(sizeof(NaviLink) == 0x10, "NaviLink");
 
+struct NaviMeshData;
+struct NaviMesh;
+
+// The polygons of an area with a name.
+struct NaviArea {
+    const char* GetName(const NaviMeshData* data) const {
+        return reinterpret_cast<const char*>(data) + name_offset;
+    }
+
+    unsigned int name_offset;  // +0x00, from the start of the mesh data
+    unsigned int list_offset;  // +0x04, a number and the indices of the polygons, short
+};
+
+// A node of the tree over the mesh: a leaf holds polygons, another node cuts
+// the space with an upright plane.
+struct NaviTreeNode {
+    enum { kFlag_Leaf = 1 };
+
+    struct Split {
+        float x, y, z, distance;    // +0x04
+        unsigned int front_offset;  // +0x14, from the start of the mesh data
+        unsigned int back_offset;   // +0x18
+    };
+    struct Leaf {
+        short num;                  // +0x04
+        short unknown06;
+        unsigned short indices[1];  // +0x08
+    };
+
+    unsigned int flags;  // +0x00
+    union {
+        Split split;
+        Leaf leaf;
+    };
+};
+
 struct NaviMeshData {
+    const char* GetName() const {
+        return name_offset ? reinterpret_cast<const char*>(this) + name_offset : nullptr;
+    }
+    const NaviArea* GetAreas() const {
+        return reinterpret_cast<const NaviArea*>(reinterpret_cast<const char*>(this) + area_offset);
+    }
     const NaviPolygon* GetPolygons() const {
         return reinterpret_cast<const NaviPolygon*>(reinterpret_cast<const char*>(this) + polygon_offset);
+    }
+    const NaviPolygon* GetPolygon(int index) const {
+        return reinterpret_cast<const NaviPolygon*>(reinterpret_cast<const char*>(this) + index * sizeof(NaviPolygon) +
+                                                    polygon_offset);
     }
     const NaviVertex* GetVertices() const {
         return reinterpret_cast<const NaviVertex*>(reinterpret_cast<const char*>(this) + vertex_offset);
@@ -63,27 +111,71 @@ struct NaviMeshData {
         return (reinterpret_cast<size_t>(polygon) - polygon_offset - reinterpret_cast<size_t>(this)) / sizeof(NaviPolygon);
     }
 
-    int unknown00;
+    unsigned int name_offset;     // +0x00
     int polygon_num;              // +0x04
     unsigned int polygon_offset;  // +0x08
     int unknown0c;
     unsigned int vertex_offset;  // +0x10
     int unknown14;
     unsigned int link_offset;  // +0x18
+    int area_num;              // +0x1c
+    unsigned int area_offset;  // +0x20
+    int unknown24;
+    unsigned int tree_offset;  // +0x28, since version 0x20100 of the file
 };
 
 class NaviPath;
 
 struct NaviMesh {
-    // 0x14034b490, called only: collects the polygons of an area.
-    void CollectPolygons(const void* area, std::vector<const NaviPolygon*>* out) const;
-    // 0x14034bea0, called only: the polygon below a point.
-    const NaviPolygon* FindPolygon(const NaviPath* path, const Eva::EmVector* from, const Eva::EmVector* to,
-                                   float height, float radius, float drop, float* rate, Eva::EmVector* nearest) const;
-    // 0x14034c710, called only.
-    int IsOnMesh(const NaviPath* path, const Eva::EmVector* from, const Eva::EmVector* to, int mode) const;
+    NaviMesh(const NaviMeshData* mesh_data, unsigned int version) : data(mesh_data), tree(nullptr) {
+        if (version >= 0x20100) {
+            tree = reinterpret_cast<const NaviTreeNode*>(reinterpret_cast<const char*>(mesh_data) + mesh_data->tree_offset);
+        }
+    }
+
+    const char* GetName() const { return data->GetName(); }
+
+    // 0x14034b490: collects the polygons of an area.
+    void CollectPolygons(const char* area, std::vector<const NaviPolygon*>* out) const;
+    // 0x14034b580: the polygon a line meets first, or the one nearest to it.
+    const NaviPolygon* FindPolygonOnLine(const NaviPath* path, const Eva::EmVector* from, const Eva::EmVector* to,
+                                         float radius, float tolerance, float offset, float* rate,
+                                         Eva::EmVector* nearest, int side) const;
+    // 0x14034bea0: the polygon below a point.
+    const NaviPolygon* FindPolygon(const NaviPath* path, const Eva::EmVector* from, float length, float radius,
+                                   float tolerance, float offset, float* rate, Eva::EmVector* nearest) const;
+    // 0x14034c610: the leaves of the tree around a point.
+    void CollectLeaves(const Eva::EmVector* point, float radius, std::vector<const NaviTreeNode*>* out,
+                       const NaviTreeNode* node) const;
+    // 0x14034c710: whether a line meets the mesh.
+    int IsOnMesh(const NaviPath* path, const Eva::EmVector* from, const Eva::EmVector* to, int side) const;
 
     const NaviMeshData* data;  // +0x00
+    const NaviTreeNode* tree;  // +0x08
+};
+static_assert(sizeof(NaviMesh) == 0x10, "NaviMesh");
+
+// The meshes of a file.
+class NaviMeshFile {
+public:
+    struct Header {
+        unsigned int magic;         // +0x00, GUESS
+        unsigned int version;       // +0x04
+        int unknown08[2];
+        int mesh_num;               // +0x10
+        unsigned int table_offset;  // +0x14, the offsets of the meshes
+    };
+
+    explicit NaviMeshFile(const Header* file);     // 0x14034b2e0
+    ~NaviMeshFile();                               // 0x14034b3e0
+    NaviMesh* FindMesh(const char* name) const;    // 0x14034b410
+    void Clear();                                  // 0x14034cd00
+
+private:
+    void Load(const Header* file);
+
+    const Header* m_file;               // +0x00
+    std::vector<NaviMesh*> m_meshes;    // +0x08
 };
 
 // RTTI: NaviPath : NaviPathLayoutFixer, which has only the destructor.
@@ -198,7 +290,7 @@ public:
     virtual int GetPointIndex() const;                                // folded, 0x140156500
     virtual const Eva::EmVector& GetLastPoint() const;                // 0x14034e960
     virtual float GetDistance(const Eva::EmVector& position) const;   // 0x14034e520
-    virtual void SetAreaEnabled(const void* area, int enable);        // 0x14034f7e0
+    virtual void SetAreaEnabled(const char* area, int enable);        // 0x14034f7e0
     virtual int IsNodeEnabled(int index) const;                       // 0x14034f290
     virtual int IsPolygonEnabled(const NaviPolygon* polygon) const;   // 0x14034f2e0
     virtual void SetWeightAround(const Eva::EmVector& center, float radius, float weight);  // 0x14034f5e0

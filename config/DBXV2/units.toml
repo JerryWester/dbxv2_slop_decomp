@@ -4851,6 +4851,15 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/NaviMesh"
+complete = false
+functions = [
+  "0x14034b2e0", "0x14034b3e0", "0x14034b410", "0x14034b490",
+  "0x14034b580", "0x14034bea0", "0x14034c610", "0x14034c710",
+  "0x14034cc70", "0x14034cd00",
+]
+
+[[unit]]
 name = "XG/NaviPath"
 complete = false
 functions = [

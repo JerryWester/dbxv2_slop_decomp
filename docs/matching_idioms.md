@@ -151,6 +151,9 @@ Earlier versions of this page explained the same difference with
   `for (auto it = found->second.begin(), end = found->second.end(); it != end; ++it)`
   with `T*& x = *it;` as its first line. `*it` without the name gives a counted loop.
   Four functions of `Demo/Sound` match with it (#2254).
+- **The end of a vector read before its beginning:** declare it first,
+  `for (auto end = v.end(), it = v.begin(); it != end; ++it)`. A range-based `for` and
+  the usual order read the beginning first (`XG/NaviMesh`, two functions exact, #2261).
 - **Iterator load order:**
   Caching `auto it = v.begin(); auto end = v.end();` before a loop reproduces
   `[rcx+0]` before `[rcx+8]` load ordering (seen in `VfxManager`).
