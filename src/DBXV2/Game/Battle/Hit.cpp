@@ -3,15 +3,40 @@
 #include <float.h>
 #include <math.h>
 
+#include "Game/Battle/Core/BtlStats.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobStateUtil.h"
+#include "XG/HavokWorld.h"
+#include "XG/MapBodyInfo.h"
 #include "XG/MapHelper.h"
+#include "XG/MapNode.h"
 
 const XG::Game::Battle::MobHitTable* MobFindHitTable(const void* file, int id);  // sub_1400c82a0
 
 namespace XG {
 namespace Game {
 namespace Battle {
+
+// May throw: AddSensor and AddAttack unlock in a cleanup around it.
+template <class T>
+void QueueHavokCommand(HitHavokWorld* world, int hitId, Hit* owner,
+                       void (Hit::*cb)(void*, void*, T*), T* payload);   // 0x140145440
+
+// Of the physics library or on top of it. By address where the body was not read.
+void sub_1403085b0(MapPhysicsWorld* world);  // carries out what was queued for the bodies
+typedef void (*HitBodyCallback)();           // not called here
+// GUESS: puts the bodies of `map` that are not in `used` back into the pool.
+void sub_140145a20(Hit** self, std::vector<uint32_t>* used, std::unordered_map<uint32_t, uint32_t>* map, HitBodyCallback callback);
+void sub_14014a7a0();
+void sub_14014a6d0();
+void sub_140c9ae10(const void* bodies, MapBodyId body, MapBodyInfo* info);  // fills the description of a body
+// All bodies that touch the shape at that place.
+int FindOverlaps(MapPhysicsWorld* world, void* shape, const Eva::EmMatrix* matrix, int filter, std::vector<uint32_t>* hits);  // 0x14030ab40
+void SetBodyShape(HitHavokWorld* world, MapBodyId body, void* shape);                       // 0x140c9e430
+void SetBodyPosition(HitHavokWorld* world, MapBodyId body, const MapVector4& pos, int arg4);  // 0x140c9c1e0
+void sub_140c9e590(MapPhysicsWorld* world, MapBodyId body, int layer, int arg4);
+void sub_14013e5f0(void* bodies, MapBodyId body, unsigned short key, HitAttackVolume* const* value);  // attaches a value
+void NormalizeVector(Eva::EmVector* v);  // 0x140077b10
 
 namespace {
 
@@ -82,15 +107,37 @@ extern int g_hitResetFlag;                          // 0x141580bc4
 
 void HavokLockWorld();                              // sub_140ab7f80
 void HavokUnlockWorld();                            // sub_140ab7fe0
-void ApplyImpulse_14032AE30(void* target, const float* impulse, void* targetPlus180, int flag); // sub_14032ae30
 int BcmGetEntryIndex(const void* bcmFile, const void* bcmEntry); // sub_140195e60
 void PackFloat16(uint16_t* dst, const float* src, int count);    // sub_1400bb620
-void QueueHavokCommand(HitHavokWorld* world, int hitId, Hit* owner,
-                       void (Hit::*cb)(void*), void* payload);   // 0x140145440
 void ClearPhantomMapHelper(Hit** selfPtr, std::unordered_map<uint32_t, uint32_t>* map); // 0x140145c50
 void ClearPhantomVecHelper(Hit** selfPtr, std::vector<uint32_t>* vec);                  // 0x140145d40
 int GetLocalTeamFlag_140092050(void* teamInfo);     // nt_training_qol_140092050
 }
+
+const unsigned short kHitVolumeKey = 0x66;  // the key of a body that holds its volume
+
+inline MapPhysicsWorld* GetPhysics(HitHavokWorld* world) { return reinterpret_cast<MapPhysicsWorld*>(world); }
+inline void* GetBodies(HitHavokWorld* world) { return reinterpret_cast<uint8_t*>(world) + 0x10; }
+inline MapBodyId GetId(uint32_t value) {
+    MapBodyId id{MapBodyId::NoInit()};
+    id.value = value;
+    return id;
+}
+inline bool IsSimulated(const MapPhysicsWorld* world, MapBodyId body) {
+    return world->IsBody(body.value & 0xffffff, body.value) && world->m_bodies[body.value & 0xffffff].m_unknown78 + 1 != 0;
+}
+inline MapVector4 ToPhysics(const HitVec4& v) {
+    MapVector4 r;
+    r.v = _mm_setr_ps(v.x, v.y, v.z, 0.0f);
+    return r;
+}
+
+struct HitBodyPair {
+    uint32_t m_first;
+    uint32_t m_second;
+};
+
+using Eva::EmVector;
 
 // Inline helper matching the IEEE-754 half-to-float unpack in UnpackNetHitData.
 inline float UnpackFloat16(uint16_t h) {
@@ -192,10 +239,9 @@ void Hit::AddAttack(const HitAttackVolume& attack, int fillFromMob) {
                     local.m_bcmEntryIndexA0 = BcmGetEntryIndex(
                         cmd->m_bufferedResultEA0.m_bcmFile08, cmd->m_bufferedResultEA0.m_bcmEntry10);
                 }
-                int slot = ((cmd->m_bufferedResultEA0.m_flags00 >> 8) & 0xf) - 1;
-                if (slot == 0) {
-                    slot = -1;
-                }
+                const int skill = (cmd->m_bufferedResultEA0.m_flags00 >> 8) & 0xf;  // 0 for none
+                int slot = -1;
+                if (skill != 0) slot = skill - 1;
                 local.m_skillSlotA4 = slot;
             }
             local.m_damageScaleA8 = mob->vf28();
@@ -203,12 +249,11 @@ void Hit::AddAttack(const HitAttackVolume& attack, int fillFromMob) {
     }
 
     XG::MonitorLock lock(m_attackLockE010);
-    if (m_attackCount0c < 256) {
-        m_attacks10[m_attackCount0c] = local;
-        QueueHavokCommand(m_havokWorld42098, attack.m_hitId74, this,
-                          &Hit::OnAttackCommandCallback, &m_attacks10[m_attackCount0c]);
-        ++m_attackCount0c;
-    }
+    if (m_attackCount0c >= 256) return;
+    m_attacks10[m_attackCount0c] = local;
+    QueueHavokCommand(m_havokWorld42098, attack.m_hitId74, this,
+                      &Hit::OnAttackCommandCallback, &m_attacks10[m_attackCount0c]);
+    ++m_attackCount0c;
 }
 
 // 0x140146350
@@ -234,11 +279,9 @@ void Hit::QueueHitResult(int category, const HitResultEntry& entry) {
 
 // 0x140146520
 void Hit::FlushImpulses() {
-    std::vector<HitQueuedImpulse>::iterator end = m_impulses42080.end();
-    for (std::vector<HitQueuedImpulse>::iterator it = m_impulses42080.begin(); it != end; ++it) {
-        void* target = it->m_target00;
-        ApplyImpulse_14032AE30(target, it->m_impulse10,
-                               reinterpret_cast<uint8_t*>(target) + 0x180, 0);
+    for (HitQueuedImpulse& impulse : m_impulses42080) {
+        MapNode* node = impulse.m_node00;
+        node->ApplyImpulse(&impulse.m_impulse10, reinterpret_cast<const Eva::EmVector*>(reinterpret_cast<uint8_t*>(node) + 0x180), 0);
     }
     m_impulses42080.clear();
 }
@@ -254,6 +297,113 @@ void Hit::ProcessReceivedNetHits() {
         std::memset(&entry, 0, sizeof(entry));
         if (UnpackNetHitData(&(*it), &entry) != 0) {
             QueueHitResult(GetHitLayerCategory(entry.m_defenderLayer34), entry);
+        }
+    }
+}
+
+// 0x140146710. Runs between two steps of the physics world: moves the body of an attack or makes it.
+void Hit::OnAttackCommandCallback(void*, void*, HitAttackVolume* attack) {
+    if (attack == nullptr) return;
+    HitHavokWorld* world = m_havokWorld42098;
+    HitAttackVolume* value = attack;
+    if (world == nullptr || attack->m_hitId74 == -1) return;
+    MapBodyId body{MapBodyId::NoInit()};
+    const uint32_t& id = reinterpret_cast<const uint32_t&>(attack->m_hitId74);
+    std::unordered_map<uint32_t, uint32_t>::iterator found = m_attackMap42130.find(id);
+    if (found != m_attackMap42130.end()) {
+        body.value = found->second;
+        if (!IsSimulated(GetPhysics(world), body)) {
+            sub_140c80c50(GetPhysics(world), &body, 1, 1, 0);
+        }
+        if (attack->GetUpdates() & HIT_ATTACK_NEW_SHAPE) {
+            if (void* shape = CreateShape(attack)) {
+                SetBodyShape(m_havokWorld42098, body, shape);
+                sub_140ab7e60(shape);
+            }
+        }
+        if (attack->GetUpdates() & HIT_ATTACK_NEW_LAYER) {
+            sub_140c9e590(GetPhysics(m_havokWorld42098), body, attack->m_layer78, 0);
+        }
+        if (attack->GetUpdates() & HIT_ATTACK_NEW_OWNER) {
+            sub_14013e5f0(GetBodies(m_havokWorld42098), body, kHitVolumeKey, &value);
+        }
+        const MapVector4 pos = ToPhysics(attack->m_shape00.m_pos10);
+        SetBodyPosition(m_havokWorld42098, body, pos, 0);
+        sub_14013e5f0(GetBodies(m_havokWorld42098), body, kHitVolumeKey, &value);
+        m_vec420a0.push_back(body.value);
+        return;
+    }
+    void* shape = CreateShape(attack);
+    if (shape == nullptr) return;
+    HitAttackVolume* volume = attack;
+    if (m_vec420d0.empty()) {
+        body = CreateBody(shape, attack);
+    } else {
+        // One that an earlier attack does not need any more.
+        body.value = m_vec420d0.back();
+        m_vec420d0.pop_back();
+        sub_140c9e590(GetPhysics(m_havokWorld42098), body, attack->m_layer78, 0);
+        SetBodyShape(m_havokWorld42098, body, shape);
+        const MapVector4 pos = ToPhysics(attack->m_shape00.m_pos10);
+        SetBodyPosition(m_havokWorld42098, body, pos, 0);
+    }
+    if (body.IsValid()) {
+        sub_140c80c50(GetPhysics(m_havokWorld42098), &body, 1, 1, 0);
+        sub_14013e5f0(GetBodies(m_havokWorld42098), body, kHitVolumeKey, &volume);
+    }
+    m_attackMap42130.insert(std::make_pair(id, body.value));
+    m_vec420a0.push_back(body.value);
+    sub_140ab7e60(shape);
+}
+
+// 0x140146d90. Each pair of attacks that overlap in this frame, in both directions.
+void Hit::ResolveOverlaps(float) {
+    if (m_attackCount0c == 0) return;
+    sub_1403085b0(GetPhysics(m_havokWorld42098));
+    if (m_havokWorld42098 != nullptr) {
+        Hit* self = this;
+        sub_140145a20(&self, &m_vec420a0, &m_attackMap42130, &sub_14014a7a0);
+        sub_140145a20(&self, &m_vec420b8, &m_sensorMap42170, &sub_14014a6d0);
+    }
+    std::vector<HitBodyPair> pairs;
+    for (const uint32_t& id : m_vec420a0) {
+        const MapPhysicsWorld* world = GetPhysics(m_havokWorld42098);
+        if (!world->IsBody(id & 0xffffff, id)) continue;
+        Eva::EmMatrix matrix = Eva::EmMathConst::mIdentity;
+        const __m128* transform = reinterpret_cast<const __m128*>(&world->m_bodies[id & 0xffffff]);
+        const __m128 row0 = _mm_loadu_ps(&transform[0].m128_f32[0]);
+        const __m128 row1 = _mm_loadu_ps(&transform[1].m128_f32[0]);
+        const __m128 row2 = _mm_loadu_ps(&transform[2].m128_f32[0]);
+        const __m128 row3 = _mm_loadu_ps(&transform[3].m128_f32[0]);
+        matrix.r[0] = _mm_setr_ps(row0.m128_f32[0], row0.m128_f32[1], row0.m128_f32[2], row0.m128_f32[3]);
+        matrix.r[1] = _mm_setr_ps(row1.m128_f32[0], row1.m128_f32[1], row1.m128_f32[2], row1.m128_f32[3]);
+        matrix.r[2] = _mm_setr_ps(row2.m128_f32[0], row2.m128_f32[1], row2.m128_f32[2], row2.m128_f32[3]);
+        matrix.r[3] = _mm_setr_ps(row3.m128_f32[0], row3.m128_f32[1], row3.m128_f32[2], row3.m128_f32[3]);
+        void* shape;
+        int filter;
+        {
+            MapBodyInfo info;
+            sub_140c9ae10(GetBodies(m_havokWorld42098), GetId(id), &info);
+            shape = info.m_shape;
+            filter = info.m_unknown10;
+        }
+        std::vector<uint32_t> hits;
+        if (FindOverlaps(GetPhysics(m_havokWorld42098), shape, &matrix, filter, &hits)) {
+            for (const uint32_t& hit : hits) {
+                HitBodyPair pair = {id, hit};
+                pairs.push_back(pair);
+            }
+        }
+    }
+    for (std::vector<HitBodyPair>::iterator it = pairs.begin(); it != pairs.end(); ++it) {
+        ResolveHitOverlap(it->m_first, it->m_second);
+        // The other direction, unless it is in the list as well.
+        std::vector<HitBodyPair>::iterator other = pairs.begin();
+        for (; other != pairs.end(); ++other) {
+            if (other->m_first == it->m_second && other->m_second == it->m_first) break;
+        }
+        if (other == pairs.end()) {
+            ResolveHitOverlap(it->m_second, it->m_first);
         }
     }
 }
@@ -712,21 +862,20 @@ int Hit::UnpackNetHitData(const HitData* src, HitResultEntry* dst) {
 
 // 0x140148ec0
 const BcmEntry* Hit::LookupBcmEntry(Mob* attacker, int skillSlot, int entryIdx) {
-    if (attacker == nullptr || entryIdx <= -1) {
-        return nullptr;
+    if (attacker != nullptr && entryIdx > -1) {
+        if (Command* cmd = GetMobCommand(attacker)) {
+            BcmFile* bcm;
+            if (skillSlot != -1 && skillSlot != 9) {
+                bcm = cmd->m_skillBcmD58[skillSlot];
+            } else {
+                bcm = cmd->m_baseBcmD50;
+            }
+            if (bcm != nullptr) {
+                return &bcm->GetRootEntry()[entryIdx];
+            }
+        }
     }
-    Command* cmd = GetMobCommand(attacker);
-    if (cmd == nullptr) {
-        return nullptr;
-    }
-    BcmFile* bcm = (skillSlot == -1 || skillSlot == 9)
-                       ? cmd->m_baseBcmD50
-                       : cmd->m_skillBcmD58[skillSlot];
-    if (bcm == nullptr) {
-        return nullptr;
-    }
-    BcmEntry* base = bcm->GetRootEntry();
-    return &base[entryIdx];
+    return nullptr;
 }
 
 // 0x140148f30
@@ -816,10 +965,6 @@ int Hit::CheckBdmNot22(const HitResultEntry* entry) {
 
 namespace {
 
-using Eva::EmVector;
-
-const unsigned short kHitVolumeKey = 0x66;  // the key of a body that holds its volume
-
 inline const EmVector& Vec(const HitVec4& v) { return reinterpret_cast<const EmVector&>(v); }
 
 inline EmVector Sub(const EmVector& a, const EmVector& b) {
@@ -864,6 +1009,7 @@ inline EmVector Rotate(EmVector v, const HitShape& basis) {
                      _mm_mul_ps(_mm_set1_ps(v.z), Vec(basis.m_axisZ50).v));
     return r;
 }
+inline float Min(float a, float b) { return a < b ? a : b; }
 inline float Clamp(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
 inline void SetHitPos(EmVector* out, const EmVector& v) {
@@ -1070,6 +1216,74 @@ void Hit::ResolveHitOverlap(const uint32_t& defenderBody, const uint32_t& attack
     }
     if (defender->m_onHitCallback80 != nullptr) {
         defender->m_onHitCallback80(defender->m_callbackUserData88, &entry);
+    }
+}
+
+// 0x14014a0a0. A fighter runs into an object of the map: it is pushed or breaks later.
+void Hit::DispatchHavokOverlap(const uint32_t* sensorBody, const uint32_t* mapBody) {
+    MapNode* node = static_cast<MapNode*>(GetBodyNode(GetPhysics(m_havokWorld42098), *mapBody));
+    if (node == nullptr) return;
+    HitSensorVolume* sensor = nullptr;
+    const unsigned int index = *sensorBody & 0xffffff;
+    if (HitSensorVolume** value = m_havokWorld42098->m_properties98.Find<HitSensorVolume*>(index, kHitVolumeKey)) {
+        sensor = *value;
+    }
+    Mob* mob = sensor != nullptr ? sensor->m_mob78 : nullptr;
+    MapBodyInfo sensorInfo;
+    sub_140c9ae10(GetBodies(m_havokWorld42098), GetId(*sensorBody), &sensorInfo);
+    MapBodyInfo mapInfo;
+    sub_140c9ae10(GetBodies(m_havokWorld42098), GetId(*mapBody), &mapInfo);
+    if (mob != nullptr && mapInfo.m_unknown10 == 9 && mob->m_mode40 != 1 && mob->m_mode40 != 2) return;
+    if (node->m_flags & 0x400000) return;
+    if (node->m_breakable != 0 && node->m_break_time <= 0.0f) {
+        node->m_flags |= 0x10000000;
+        if (mob != nullptr && g_hitResetFlag == 0) {
+            Core::BtlStats::GetInstancePtr()->Add8E8(mob->m_index44);
+        }
+        g_hitResetFlag = 1;
+    }
+    if (mapInfo.m_motion_type != 2) return;
+
+    HitMapContact contact;
+    contact.m_unk28 = nullptr;
+    const EmVector sensorPos(sensorInfo.m_position.x, sensorInfo.m_position.y, sensorInfo.m_position.z, sensorInfo.m_position.w);
+    const EmVector mapPos(mapInfo.m_position.x, mapInfo.m_position.y, mapInfo.m_position.z, mapInfo.m_position.w);
+    SetHitPos(&contact.m_pos00, sensorPos);
+    contact.m_dir10 = Sub(mapPos, sensorPos);
+    Normalize(&contact.m_dir10);
+    contact.m_filter20 = mapInfo.m_unknown10;
+    contact.m_unk24 = *reinterpret_cast<const int*>(mapInfo.m_unknown20);
+
+    // How hard the object is pushed; from 10 on the impulse grows with it, up to 100.
+    float strength = 0.0f;
+    const uint8_t* data = reinterpret_cast<const uint8_t*>(node->m_data);
+    if (node->m_breakable != 0) {
+        if (data != nullptr && node->m_data->m_break_offset != 0) {
+            strength = *reinterpret_cast<const float*>(data + node->m_data->m_break_offset + 0xc);
+        }
+    } else if (data != nullptr && node->m_data->m_move_offset != 0) {
+        strength = *reinterpret_cast<const float*>(data + node->m_data->m_move_offset + 0xc);
+    }
+    EmVector impulse = contact.m_dir10;
+    if (strength > 10.0f) {
+        strength = Min(strength, 100.0f);
+        impulse = Mul(strength, impulse);
+    }
+    if (sensor == nullptr) return;
+    std::vector<HitQueuedImpulse>::iterator it = m_impulses42080.begin();
+    for (; it != m_impulses42080.end(); ++it) {
+        if (it->m_node00 == node) break;
+    }
+    if (it == m_impulses42080.end()) {
+        m_impulses42080.push_back(HitQueuedImpulse(node, impulse));
+    } else {
+        // One push for each object and frame, in the middle of all directions.
+        it->m_impulse10 = Add(it->m_impulse10, impulse);
+        NormalizeVector(&it->m_impulse10);
+        it->m_impulse10 = Mul(strength, it->m_impulse10);
+    }
+    if (sensor->m_callback80 != nullptr) {
+        sensor->m_callback80(sensor->m_callbackUserData88, reinterpret_cast<const HitResultEntry*>(&contact));
     }
 }
 

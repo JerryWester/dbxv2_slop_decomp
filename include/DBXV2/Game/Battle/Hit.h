@@ -199,7 +199,7 @@ struct HitSensorVolume {
     ~HitSensorVolume() {}
 
     HitShape m_shape00;             // +0x00..+0x6f
-    int m_hitId70;                  // +0x70 (-1 when inactive)
+    unsigned int m_hitId70;         // +0x70 (-1 when inactive)
     int m_pad74;                    // +0x74
     Mob* m_mob78;                   // +0x78 owning defender mob
     void (*m_callback80)(void*, const HitResultEntry*);  // +0x80
@@ -210,6 +210,13 @@ struct HitSensorVolume {
     int m_pad9c;                    // +0x9c
 };
 static_assert(sizeof(HitSensorVolume) == 0xa0, "HitSensorVolume size");
+
+// What changed in the volume of a body that already exists (HitAttackVolume +0xd4).
+enum HitAttackUpdate {
+    HIT_ATTACK_NEW_SHAPE = 1,
+    HIT_ATTACK_NEW_LAYER = 2,
+    HIT_ATTACK_NEW_OWNER = 4,
+};
 
 // 0xe0-byte hitbox / attack volume registered per frame (max 256 in Hit).
 struct HitAttackVolume {
@@ -227,6 +234,7 @@ struct HitAttackVolume {
         m_shotIndexBC = -1;
     }
     ~HitAttackVolume() {}
+    uint32_t GetUpdates() const { return reinterpret_cast<const uint32_t&>(m_padD4); }
 
     HitShape m_shape00;             // +0x00..+0x6f
     int m_priority70;               // +0x70 (-1 default; higher overwrites in QueueHitResult)
@@ -255,7 +263,7 @@ struct HitAttackVolume {
     uint16_t m_unkCE;               // +0xce
     uint16_t m_unkD0;               // +0xd0 (0xffff in ctor)
     uint16_t m_padD2;               // +0xd2
-    uint16_t m_padD4;               // +0xd4
+    uint16_t m_padD4;               // +0xd4, with the next one HitAttackUpdate flags, see GetUpdates
     uint16_t m_padD6;               // +0xd6
     int16_t m_unkD8;                // +0xd8 (-1 default)
     int16_t m_targetMobSlotDA;      // +0xda (-1 = any target, 0xe = invalid/none, >=0 = restricted to slot)
@@ -356,11 +364,24 @@ static_assert(sizeof(HitDataWire) == sizeof(HitData), "HitDataWire size");
 
 // 0x20-byte queued physics impulse flushed by Hit::FlushImpulses (0x140146520).
 struct HitQueuedImpulse {
-    void* m_target00;      // +0x00 (passed to sub_14032ae30 along with target+0x180)
+    HitQueuedImpulse() {}
+    HitQueuedImpulse(MapNode* node, const Eva::EmVector& impulse) : m_node00(node), m_impulse10(impulse) {}
+
+    MapNode* m_node00;     // +0x00
     void* m_pad08;         // +0x08
-    float m_impulse10[4];  // +0x10
+    Eva::EmVector m_impulse10;  // +0x10
 };
 static_assert(sizeof(HitQueuedImpulse) == 0x20, "HitQueuedImpulse size");
+
+// What the callback of a sensor gets when the fighter touches an object of the map.
+struct HitMapContact {
+    Eva::EmVector m_pos00;  // +0x00, of the fighter
+    Eva::EmVector m_dir10;  // +0x10, to the object
+    int m_filter20;         // +0x20
+    int m_unk24;            // +0x24
+    void* m_unk28;          // +0x28
+};
+static_assert(sizeof(HitMapContact) == 0x30, "HitMapContact size");
 
 // Opaque Havok physics world wrapper stored at Hit +0x42098.
 struct HitHavokWorld {
@@ -462,8 +483,12 @@ public:
     void ClearHavokPhantoms();                                 // 0x14014a630
 
     // Internal Havok overlap & phantom management callbacks (not yet matched).
-    void OnAttackCommandCallback(void* arg);                   // 0x140146710
-    void OnSensorCommandCallback(void* arg);                   // 0x140146ae0
+    // The first arguments are not used; GUESS: their types.
+    void OnAttackCommandCallback(void* arg1, void* arg2, HitAttackVolume* attack);  // 0x140146710
+    void OnSensorCommandCallback(void* arg1, void* arg2, HitSensorVolume* sensor);  // 0x140146ae0
+    void ResolveOverlaps(float dt);                            // 0x140146d90
+    void* CreateShape(const HitAttackVolume* attack);          // 0x140149160, a counted object of the library
+    MapBodyId CreateBody(void* shape, const HitAttackVolume* attack);  // 0x140148be0
     void DispatchHavokOverlap(const uint32_t* bodyA, const uint32_t* bodyB); // 0x14014a0a0
 
 private:

@@ -446,7 +446,6 @@ struct MainSystemStage {
     void sub_14026b630(float dt);
 };
 struct MainSystemHit {
-    void sub_140146d90(float dt);
     void sub_140147890();
 };
 struct MainSystemSubCBD8View {
@@ -723,9 +722,9 @@ void JobCallbackUpdateSys::Call() {
     if (battle->m_flags24 & 0x100) return;
     const float dt = Common::GetFrameDelta();
     if (dt > 0.0f) {
-        MainSystemHit* hit = reinterpret_cast<MainSystemHit*>(Hit::GetInstancePtr());
+        Hit* hit = Hit::GetInstancePtr();
         if (hit) {
-            hit->sub_140146d90(dt);
+            hit->ResolveOverlaps(dt);
             MainSystemSubCBD8View* part = reinterpret_cast<MainSystemSubCBD8View*>(reinterpret_cast<unsigned char*>(battle) + 0xcbd8);
             if (part) part->sub_140171540(dt);
         }
