@@ -1,5 +1,5 @@
 #pragma once
-#include <string>
+#include <stdexcept>  // std::string without <string>, see docs/matching_idioms.md
 #include <vector>
 #include "Eva/EmMath.h"
 #include "XG/Heap.h"

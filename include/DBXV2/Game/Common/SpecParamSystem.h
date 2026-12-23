@@ -2,7 +2,7 @@
 #include "Game/Common/CharaCustomDefault.h"
 #include "Game/Common/CharaCustomSpec.h"
 #include "XG/Singleton.h"
-#include <string>
+#include <stdexcept>  // std::string; <string> itself changes what cl expands in FinishFiles
 
 namespace XG { namespace Game {
 namespace Battle {

@@ -554,13 +554,6 @@ void SpecParamSystem::SetupStats(Battle::MobStatsB0* stats, const Battle::Core::
     stats->m_factor2fc = spec.valuec4;
 }
 
-static inline const char* FindCode(const CharaCodeTable::Entry* entries, long long count, int chara) {
-    for (long long i = 0; i < count; ++i) {
-        if (entries[i].id == chara) return entries[i].name;
-    }
-    return nullptr;
-}
-
 void SpecParamSystem::FinishFiles() {
     m_baseSpecs10 = static_cast<PscHeader*>(GetFile(FILE_BASE_SPECS));
     FixupPscHeader(m_baseSpecs10);
@@ -587,15 +580,22 @@ void SpecParamSystem::FinishFiles() {
     if (table) {
         const CharaCodeTable::Entry* entries = table->GetEntries();
         if (entries) {
-            int count = table->count;
+            const int count = table->count;
             for (unsigned int i = 0; i < num; ++i) {
-                const CodeRow row = section->sub_1406614d0()[static_cast<int>(i)].row;
-                if (row.kind != 9 || row.chara == -1) continue;
-                // Without a name the row is skipped.
-                const char* name = FindCode(entries, count, row.chara);
-                if (!name) continue;
-                m_codes80[i].name.assign(name, std::strlen(name));
-                m_codes80[i].value20 = row.value;
+                const CodeRecord record = section->sub_1406614d0()[static_cast<int>(i)];
+                const int kind = record.row.kind;
+                const int chara = record.row.chara;
+                const int value = record.row.value;
+                if (kind == 9 && chara != -1) {
+                    for (int j = 0; count > j; ++j) {
+                        const CharaCodeTable::Entry* entry = &entries[j];
+                        if (entry->id == chara) {
+                            m_codes80[i].name = entry->name;
+                            m_codes80[i].value20 = value;
+                            break;
+                        }
+                    }
+                }
             }
         }
     }
