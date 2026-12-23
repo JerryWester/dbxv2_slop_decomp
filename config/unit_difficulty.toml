@@ -2615,6 +2615,7 @@ behavior = "UTF-8 to wide text and back, markup characters to entities, copies a
 discoveries = [
   "#2133: 5/11 exact. 0x1402ab100 needs append for the first three entities and an operator+= that is not expanded for the two quotes, as in Battle/HudCockpit.",
   "0x1402ab3c0 knows only %ls. Two percent signs are copied as two, and the second may be written one place behind the buffer.",
+  "#2141, #2163: with std::basic_string<unsigned short> as result and two inline helpers around the Windows calls (a null buffer makes the count 0) 0x1402aad60 is exact. That type is not proven for the interface: exact callers in other units need std::wstring. The helpers alone, with std::wstring, do not expand assign (5.30%). A local of the other type would need a second string or a cast, and the game fills the result directly.",
 ]
 deferred_reason = "0x1402aad60 and 0x1402ab680: the game expands assign(pointer, count) with its reallocation, cl calls it; construction from the pointer, with a length, and inline_level 2 were tried. 0x1402aaf50 and 0x1402ab850: cl doubles the tail behind the free of the copy. 0x1402ab5d0: the game keeps count - 1 twice, in two registers. 0x1402ab3c0: registers and the place of the counter's increment."
 
