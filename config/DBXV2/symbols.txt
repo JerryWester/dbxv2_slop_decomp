@@ -13756,7 +13756,7 @@
 0x1402b29a9 0x4b frag_1402b29a9 kind=frag
 0x1402b29f4 0x6 frag_1402b29f4 kind=frag
 0x1402b2a00 0x1fe sub_1402b2a00 kind=func
-0x1402b2c00 0xce XG::Game::Common::CmnDemoActor::CmnDemoActor_ctor_or_dtor_1 kind=func  # guess
+0x1402b2c00 0xce ??0CmnDemoActor@Common@Game@XG@@QEAA@H@Z kind=func  # source alias, claim #1894
 0x1402b2cd0 0x50 ??_GCmnDemoActor@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402b2d20 0x1ef sub_1402b2d20 kind=func
 0x1402b2f10 0x64 sub_1402b2f10 kind=func
@@ -13767,7 +13767,7 @@
 0x1402b3140 0xe sub_1402b3140 kind=leaf
 0x1402b3150 0x4 shared_vfunc_1402B3150 kind=leaf  # guess
 0x1402b3160 0x8 sub_1402b3160 kind=leaf
-0x1402b3170 0xd6 sub_1402b3170 kind=func
+0x1402b3170 0xd6 ?sub_1402b3170@CmnDemoActor@Common@Game@XG@@QEAAXXZ kind=func  # source alias, claim #1894
 0x1402b3250 0x27 sub_1402b3250 kind=func
 0x1402b3280 0x48 sub_1402b3280 kind=func
 0x1402b32c8 0x3f frag_1402b32c8 kind=frag

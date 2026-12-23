@@ -388,6 +388,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CmnDemoActor"
+complete = false
+functions = [
+  "0x1402b2c00",
+  "0x1402b2cd0",
+  "0x1402b3170",
+]
+
+[[unit]]
 name = "Game/Common/CmnDemoPlayer"
 complete = false
 functions = [
