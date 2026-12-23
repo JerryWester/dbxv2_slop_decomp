@@ -40,6 +40,31 @@ false `noexcept`, or replacement STL internals.
   needs the full EH-state frame (e.g., `Result`), use real `std::wstring` members
   rather than opaque `0x20` byte arrays with declared destructors.
 
+### Expanded or called string assignment
+
+cl 19.16 expands `basic_string::assign(pointer, count)` together with its
+reallocation when the function itself calls it **inside a loop**. The rule was
+found with scratch files and holds at `/Ob1` and `/Ob2`, for `char` and
+`wchar_t`, and for `append(pointer, count)` too:
+
+- **Expanded:** `text.assign(source, wcslen(source))` in a `for` or `while`
+  body. For a string built in the loop, construct it empty and assign after
+  that: `const char* file = files[i]; std::string path; path.assign(file, strlen(file));`
+  (constructor of `Menu/OptionForStandAlone`, #1991, exact; `path = file` or a
+  constructor argument gave a call).
+- **Called with a count:** the same call outside a loop, and `operator=` or a
+  constructor from a pointer anywhere. Both only expand down to
+  `assign(pointer, count)`.
+- **Called with the pointer alone:** `text = source` in a file that declares
+  `extern template basic_string<wchar_t>& basic_string<wchar_t>::assign(const wchar_t*);`
+  in namespace `std`.
+- One function can hold both forms: `Menu/PopupUlt::Open` (#1987, exact) clears
+  each text with the first form and sets it with the third in the same loop.
+
+Some retail functions have the expanded form without a loop, for example
+`MenuTrainingHud::MakeTextKey` and `OptionForStandAlone::AddItem`. What causes
+it there is still open; do not add a loop that the logic does not need.
+
 ## Loops, Comparisons & Call Boundaries
 
 - **Unsigned vs. signed vector size comparison:**
