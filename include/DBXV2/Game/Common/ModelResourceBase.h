@@ -133,8 +133,8 @@ protected:
     // GUESS: names, from the callers.
     void SetDefaultToonFlags(int toon, int unk);             // 0x14029ea30
     int BuildFilePath(std::string* path, const char* name, const char* file);  // 0x14029ea80, 0: no file
-    // Builds the path of a numbered file from the name and a character. 0: no file
-    int BuildNumberedFilePath(std::string* path, const char* name, int number, int chara);  // 0x14029ede0
+    // Builds the path of a numbered file from the name and a body part. 0: no file
+    int BuildNumberedFilePath(std::string* path, const char* name, int number, int part);  // 0x14029ede0
     void ClearCustomProfile();
 
     Battle::CharacterFileTable m_files;            // +0x008

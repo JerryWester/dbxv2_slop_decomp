@@ -14,10 +14,11 @@ extern template basic_string<char>& basic_string<char>::assign(const char*);  //
 
 namespace XG {
 namespace Game {
+const char* GetCharaPartName(int part);  // 0x14028ff40 "Face_base" to "Boots"
+
 namespace Common {
 void InvertMatrix(Eva::EmMatrix* out, const Eva::EmMatrix* matrix);  // 0x140096320
 void sub_140032a20(char* out, const char* format, ...);  // 0x140032a20 sprintf
-const char* sub_14028ff40(int chara);                    // 0x14028ff40 the code of a character
 
 // GUESS: names.
 static const char* s_lod_suffixes[4] = {"", "_LOD01", "_LOD02", "_LOD03"};
@@ -331,10 +332,10 @@ int ModelResourceBase::BuildFilePath(std::string* path, const char* name, const 
     return 1;
 }
 
-// "data/chara/<name>/<name>_<number>_<character>", the number with three or
+// "data/chara/<name>/<name>_<number>_<body part>", the number with three or
 // four digits.
-int ModelResourceBase::BuildNumberedFilePath(std::string* path, const char* name, int number, int chara) {
-    if (number < 0 || chara < 0) return 0;
+int ModelResourceBase::BuildNumberedFilePath(std::string* path, const char* name, int number, int part) {
+    if (number < 0 || part < 0) return 0;
     const int ones = number % 10;
     const int tens = number % 100 / 10;
     const int hundreds = number % 1000 / 100;
@@ -351,7 +352,7 @@ int ModelResourceBase::BuildNumberedFilePath(std::string* path, const char* name
     path->append("_");
     path->append(digits);
     path->append("_");
-    path->append(sub_14028ff40(chara));
+    path->append(GetCharaPartName(part));
     return 1;
 }
 
