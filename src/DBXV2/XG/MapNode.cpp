@@ -116,13 +116,6 @@ void sub_140c9d270(MapPhysicsWorld* physics, MapBodyId body, const MapVector4& p
                    float time);
 const MapNode::Attachment::Resource* sub_140311090(const MapNodeResource* resource, int index);
 MapEventData* sub_14033d830(const void* data);
-void sub_14033cdc0(MapNode::Attachment* attachment, void* arg2, void* arg3, void* arg4, void* arg5);
-void sub_14033d090(MapNode::Attachment* attachment, void* arg2, void* arg3, const EmMatrix* matrix, void* arg5,
-                   void* arg6, void* arg7, int arg8, int arg9);
-void sub_14033d210(MapNode::Attachment* attachment, void* arg2, void* arg3, void* arg4, const EmMatrix* matrix,
-                   const EmVector* scale, void* arg7);
-void sub_14033d580(MapNode::Attachment* attachment, void* arg2, const EmMatrix* matrix, void* arg4, void* arg5,
-                   int arg6);
 
 int sub_140312040(const EmMatrix* a, const EmMatrix* b, float tolerance);  // equal
 void sub_140337450(MapObject* object, MapNode* node);
@@ -155,7 +148,10 @@ static void RemoveSlot(MapPhysicsWorld* physics, int event, MapBodyId body, MapN
 }
 
 void MapNode::CreateAttachments(void* arg1, void* arg2, void* arg3, void* arg4) {
-    for (int i = 0; i < m_attachment_num; ++i) sub_14033cdc0(&m_attachments[i], arg1, arg2, arg3, arg4);
+    for (int i = 0; i < m_attachment_num; ++i) {
+        m_attachments[i].Create(static_cast<MapShapeParts*>(arg1), static_cast<std::vector<Attachment*>*>(arg2),
+                                static_cast<const MapNamedMaterials*>(arg3), static_cast<const MapMaterialTags*>(arg4));
+    }
 }
 
 void MapNode::PlaceAttachments(void* arg1, void* arg2, const EmMatrix* matrix, void* arg4, void* arg5, void* arg6,
@@ -165,7 +161,8 @@ void MapNode::PlaceAttachments(void* arg1, void* arg2, const EmMatrix* matrix, v
         if (data) arg8 = data->m_unknown08;
     }
     for (int i = 0; i < m_attachment_num; ++i) {
-        sub_14033d090(&m_attachments[i], arg1, arg2, matrix, arg4, arg5, arg6, arg7, arg8);
+        m_attachments[i].Place(arg1, arg2, matrix, static_cast<const MapNamedMaterials*>(arg4),
+                               static_cast<const MapMaterialTags*>(arg5), arg6, arg7, arg8);
     }
     for (MapNode* child = m_child; child; child = child->m_next) {
         EmMatrix world = Multiply(child->m_to_parent, *matrix);
@@ -179,7 +176,8 @@ void MapNode::QueryAttachments(void* arg1, const EmMatrix* matrix, void* arg3, v
         if (data) arg5 = data->m_unknown08;
     }
     for (int i = 0; i < m_attachment_num; ++i) {
-        sub_14033d580(&m_attachments[i], arg1, matrix, arg3, arg4, arg5);
+        m_attachments[i].Query(static_cast<MapShapeParts*>(arg1), matrix, static_cast<const MapNamedMaterials*>(arg3),
+                               static_cast<const MapMaterialTags*>(arg4), arg5);
     }
     for (MapNode* child = m_child; child; child = child->m_next) {
         EmMatrix world = Multiply(child->m_to_parent, *matrix);
@@ -199,7 +197,9 @@ void MapNode::CreateScaledAttachments(void* arg1, void* arg2, void* arg3, const 
     EmMatrix scaled = MultiplyRows(MultiplyRows(m_local, scaling), Invert(m_local));
     EmVector node_scale(GetLength(scaled.Row(0)), GetLength(scaled.Row(1)), GetLength(scaled.Row(2)), 1.0f);
     for (int i = 0; i < m_attachment_num; ++i) {
-        sub_14033d210(&m_attachments[i], arg1, arg2, arg3, &world, &node_scale, arg6);
+        m_attachments[i].CreateScaled(static_cast<MapShapeParts*>(arg1), static_cast<std::vector<Attachment*>*>(arg2),
+                                      static_cast<const MapNamedMaterials*>(arg3), &world, &node_scale,
+                                      static_cast<const MapMaterialTags*>(arg6));
     }
 }
 

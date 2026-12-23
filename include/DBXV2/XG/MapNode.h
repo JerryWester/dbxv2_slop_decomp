@@ -5,6 +5,7 @@
 // slot; all member and method names are GUESSES. Havok objects stay opaque.
 #include <cstddef>
 #include <string>
+#include <vector>
 
 #include "Eva/EmMath.h"
 #include "XG/MapCallbackFunctor.h"
@@ -91,6 +92,9 @@ struct MapConstraintTable {
 };
 
 struct MapActionTable;  // opaque
+struct MapNamedMaterials;
+struct MapMaterialTags;
+struct MapShapeParts;
 struct MapMaterialTable;
 struct MapMotionPropertiesTable;
 
@@ -177,7 +181,9 @@ struct MapEventData {
 };
 
 struct MapNodeAttachmentData {
-    unsigned char m_unknown00[8];
+    unsigned int m_layer;  // +0x00, bits 0 to 5
+    short m_material;      // +0x04, index of the name of a material
+    unsigned char m_unknown06[2];
 };
 // GUESS: names. A node whose type is not 0 moves (flag 0x100000).
 struct MapNodeMoveData {
@@ -278,19 +284,35 @@ struct MapUpdateResult {
 class MapNode {
 public:
     // Something attached to the node; found by index.
+    // GUESS: a collision shape. Its methods are in XG/MapAttachment.cpp.
     struct Attachment {
         struct Resource {
             void* m_unknown00;
             const int* m_data;  // +0x08, a record of the map file
+            void* GetShape() const { return m_shape; }
+
+            void* m_shape;      // +0x10, counted object of the physics library
         };
 
         Attachment();       // 0x14033cda0
         ~Attachment() {}
         void Initialize(const Resource* resource, const MapNodeAttachmentData* data, MapNode* node);  // 0x14033d820
+        // Add the shape at the place of the node to `parts` and this to `attachments`.
+        void Create(MapShapeParts* parts, std::vector<Attachment*>* attachments, const MapNamedMaterials* materials,
+                    const MapMaterialTags* tags);  // 0x14033cdc0
+        void CreateScaled(MapShapeParts* parts, std::vector<Attachment*>* attachments,
+                          const MapNamedMaterials* materials, const Eva::EmMatrix* matrix, const Eva::EmVector* scale,
+                          const MapMaterialTags* tags);  // 0x14033d210
+        void Place(void* arg1, void* arg2, const Eva::EmMatrix* matrix, const MapNamedMaterials* materials,
+                   const MapMaterialTags* tags, void* arg6, int arg7, int layer);  // 0x14033d090
+        // -1 as the layer takes the one of the map file.
+        void Query(MapShapeParts* parts, const Eva::EmMatrix* matrix, const MapNamedMaterials* materials,
+                   const MapMaterialTags* tags, int layer);  // 0x14033d580
 
         MapNode* m_node;             // +0x00
         const Resource* m_resource;  // +0x08
-        unsigned char m_unknown10[0x10];
+        const MapNodeAttachmentData* m_data;  // +0x10
+        short m_index;               // +0x18, in the list of parts, 0x7fff before
     };
 
     // GUESS: names of the four calls that go to every attachment.
