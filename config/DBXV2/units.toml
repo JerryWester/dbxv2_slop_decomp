@@ -4669,6 +4669,14 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/MapData"
+complete = false
+functions = [
+  "0x14030eef0", "0x14030ef60", "0x14030f080", "0x14030f2a0",
+  "0x14030f400", "0x14030f660",
+]
+
+[[unit]]
 name = "XG/MapEvent"
 complete = false
 functions = [

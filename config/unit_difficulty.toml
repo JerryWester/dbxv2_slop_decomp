@@ -10113,6 +10113,21 @@ deferred_reason = "GetBodies: three registers are exchanged and x and y are load
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapData"
+band = 3
+reason = "Loader for the data of a map file (magic FMP), six functions without calls to the outside. Largest body 0x25f bytes. Claim #2272."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14030eef0 and 0x14030ef60 to 0x14030f660. The functions just before them, 0x14030ebe0, 0x14030ec60 and 0x14030ed40, belong to ikRigidBodyRayHitCollectorCCW and are not part of this unit: by RTTI it derives from hknpAllHitsCollector, whose declarations are missing as for XG/MapAllHitCollector (#360). Their bodies were not read."
+scope_functions = ["0x14030eef0", "0x14030ef60", "0x14030f080", "0x14030f2a0", "0x14030f400", "0x14030f660"]
+class_recovery = "partial"
+recovery_notes = "2/6 exact: MapData::Resolve and MapDataCell::Resolve. No RTTI, all names are guesses. The records are known as far as they hold references; what the fields mean is mostly open."
+behavior = "After loading, turns every reference in a map file from a distance to the beginning of the file into a distance to the record that holds it: properties, shapes, objects with their parts and trees, and motions. Only for version 2.9; the first letter of the magic then changes, so that it is done once."
+discoveries = ["The counts are read once into locals before each loop; a member in the loop condition gives another loop.", "The two magics are compared in memory. A union of text and number does that; a cast of a string or of a constant array is folded."]
+deferred_reason = "The four others have the operations of the game in other registers. MapDataProperties: indexed loops are worse than pointers. MapDataMotion: the innermost loop counts up to the number in the game, cl counts down for all three ways to compute the number. MapDataObject: only the register for the file and the null join of the shape groups differ. Four forms of the shared reference helper give the same code. Next step: another user of the same helper that shows its form."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapEvent"
 band = 4
 reason = "Claim #1785: 23 functions, the largest 0xb5c bytes (AddAttachmentAction). Second pass in #1853: 13/24 with DefaultPhantomCallback, no new match. Third pass in #2243: 14/24 with AddAttachmentAction."
