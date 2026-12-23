@@ -2150,6 +2150,22 @@ discoveries = ["#1255 attempt1 natural defaultOb1: vf0183 exact, G60 calls auxil
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlBtlHudPursuit"
+band = 2
+reason = "20 functions of up to 0x32c bytes: a state machine over 13 sprites and five buttons; claim #2028"
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14088c4b0..0x14088d867, from the vtable 0x14111e3a8, the callers and the call lists. No function reaches the save system, items or sessions within two levels."
+scope_functions = ["0x14088c4b0", "0x14088c7e0", "0x14088c840", "0x14088c8e0", "0x14088ca90", "0x14088caa0", "0x14088cab0", "0x14088cae0", "0x14088cb10", "0x14088cb20", "0x14088cc00", "0x14088cd70", "0x14088cea0", "0x14088cee0", "0x14088cf90", "0x14088d170", "0x14088d350", "0x14088d3a0", "0x14088d590", "0x14088d600"]
+class_recovery = "partial"
+recovery_notes = "The layout and all 20 functions are written. The names of the members and methods are guesses. Who sets the flag at +0x14, which hides the buttons, is not known."
+behavior = "The row of five buttons of a pursuit attack: it opens, shows which button is due, marks hits and misses (a miss ends the rest), finishes and closes. The pictures follow the kind of input device. A count runs before the start."
+iterations = 7
+discoveries = ["A loop over the buttons takes the second member that the source writes as the base of its addresses; the order frame, node, state gives the pointer to the node as in retail.", "The declaration order of the locals of a drawing loop decides the registers: position, icon, sprite, node, frame, visible is exact."]
+deferred_reason = "16/20 exact. Judge calls JudgeButton where cl expands it at inline_level 2; without that level the deleting destructor would not match. JudgeButton (same size): the load of the sprite is two instructions later. Setup (0x1d4 against 0x1c9): retail computes the address of the button from the index in every step, cl steps a pointer; a helper with the index and references were tried. Show (same size): a register for zero and another base for the hit flag."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlBtlHudPursuitTimer"
 band = 2
 reason = "13 functions of up to 0x15e bytes: a countdown of five sprites; claim #2024"

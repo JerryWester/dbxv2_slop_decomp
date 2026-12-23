@@ -411,6 +411,18 @@ inline_level = 2
 functions = ["0x140873040", "0x140873090", "0x140873170"]
 
 [[unit]]
+name = "Game/Battle/TtlBtlHudPursuit"
+complete = false
+inline_level = 2
+functions = [
+  "0x14088c4b0", "0x14088c7e0", "0x14088c840", "0x14088c8e0",
+  "0x14088ca90", "0x14088caa0", "0x14088cab0", "0x14088cae0",
+  "0x14088cb10", "0x14088cb20", "0x14088cc00", "0x14088cd70",
+  "0x14088cea0", "0x14088cee0", "0x14088cf90", "0x14088d170",
+  "0x14088d350", "0x14088d3a0", "0x14088d590", "0x14088d600",
+]
+
+[[unit]]
 name = "Game/Battle/TtlBtlHudPursuitTimer"
 complete = false
 inline_level = 2
