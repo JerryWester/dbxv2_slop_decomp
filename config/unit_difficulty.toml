@@ -2451,7 +2451,7 @@ layout_known = true
 scope_notes = "All functions right after CharaImage that take this object."
 scope_functions = ["0x1402a1fe0", "0x1402a2290", "0x1402a22b0", "0x1402a22c0"]
 class_recovery = "partial"
-recovery_notes = "No RTTI, so all names are guesses. 0x28 bytes; +0x04 is not read here. MobSub63F0 (Mob.h, one more member), ActorChara::Aura (Actor.h) and LobbyCharaUnkadc (ILobbyChara.h) are views of the same object."
+recovery_notes = "No RTTI, so all names are guesses. 0x28 bytes; +0x04 is not read here. MobSub63F0 (Mob.h, one more member) is a view of the same object."
 behavior = "Turns the eyes of a character: moves the picture of both pupils (TexScrl0U and TexScrl0V of eight eye materials of model 2) from one of nine directions to another within a number of frames at 60 per second, and ends the gaze after a second number of frames. The size of the eyes from slot 170 scales the way by 1.25 across and 1 / 0.7 in height. The direction at the end is not checked against the size of the tables."
 
 [[unit]]
@@ -2464,7 +2464,7 @@ layout_known = true
 scope_notes = "The functions right before CharaImage. 0x1402a0900, which also takes this object, is left out and not read."
 scope_functions = ["0x1402a0790", "0x1402a07b0", "0x1402a0800", "0x1402a08c0", "0x1402a08e0"]
 class_recovery = "partial"
-recovery_notes = "No RTTI, so all names are guesses. 0x10 bytes. That the owned object holds an XG::IkCharacter follows from the call lists only. Its functions 0x14029f090, 0x14029f0a0, 0x14029f0f0 and 0x1402a0280 are declared and not read. MobObj11B8, MobNew11B8 (Battle), LobbyCharaUnk600 and DrCharaPart2 are views of the same object."
+recovery_notes = "No RTTI, so all names are guesses. 0x10 bytes. That the owned object holds an XG::IkCharacter follows from the call lists only. Its functions 0x14029f090, 0x14029f0a0, 0x14029f0f0 and 0x1402a0280 are declared and not read. MobObj11B8 and MobNew11B8 (Mob.h, Mob.cpp) are views of the same object."
 behavior = "Owns the inverse kinematics of a character: creates it for a model, switches it on and off, and starts it again after the character was placed somewhere."
 
 [[unit]]

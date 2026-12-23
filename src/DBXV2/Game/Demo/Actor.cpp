@@ -49,7 +49,6 @@ extern Common::AvatarDataManager* g_141568240;
 int sub_140290000(const char* code);  // character code to id
 int sub_1402900c0(int chara);         // nonzero for created characters
 namespace Demo {
-void sub_1402a1fe0(Common::IChara* chara, ActorChara::Aura* aura);
 
 namespace {
 inline Job::QueuePrefix* GetSection(int section) {
@@ -578,8 +577,8 @@ void ActorChara::Move(float delta) {
         if (m_chara08->vf162() != -1) {
             m_chara08->vf02(0.0f);
             m_chara08->vf03(0.0f);
-            sub_1402a1fe0(m_chara08, &m_aura60);
-            m_aura60.Advance(0.0f);
+            Common::ApplyGaze(m_chara08, &m_gaze60);
+            m_gaze60.Advance(0.0f);
             UpdateEyeColor(0.0f);
         }
     }
@@ -763,14 +762,14 @@ void Actor::StartMorph(int index, const Morph& morph) {
     slot.m_morph48->m_time14 = 0.0f;
 }
 
-void ActorChara::StartAura(int a, int b, int c, int frames, int fade) {
-    m_aura60.m_active00 = 1;
-    m_aura60.m_unknown04 = a;
-    m_aura60.m_unknown08 = b;
-    m_aura60.m_unknown0c = c;
-    m_aura60.m_frames1c = m_aura60.m_time18 = static_cast<float>(frames);
-    m_aura60.m_fade20 = static_cast<float>(fade);
-    m_aura60.m_unknown24 = 0;
+void ActorChara::StartGaze(int a, int from, int to, int frames, int fade) {
+    m_gaze60.m_active00 = 1;
+    m_gaze60.m_unk04 = a;
+    m_gaze60.m_from08 = from;
+    m_gaze60.m_to0c = to;
+    m_gaze60.m_frames1c = m_gaze60.m_time18 = static_cast<float>(frames);
+    m_gaze60.m_hold20 = static_cast<float>(fade);
+    m_gaze60.m_elapsed24 = 0.0f;
 }
 
 void ActorChara::StartEyeColor(const Eva::EmColor32& from, const Eva::EmColor32& to, int frames) {
@@ -952,8 +951,8 @@ void ActorChara::Animate(float delta) {
         m_chara08->vf02(delta);
         m_chara08->vf03(delta);
     }
-    sub_1402a1fe0(m_chara08, &m_aura60);
-    m_aura60.Advance(delta);
+    Common::ApplyGaze(m_chara08, &m_gaze60);
+    m_gaze60.Advance(delta);
     UpdateEyeColor(delta);
 }
 

@@ -5,6 +5,7 @@
 #include <algorithm>
 #include "Eva/EmMath.h"
 #include "Game/Battle/DemoResult.h"
+#include "Game/Common/CharaIk.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Common/ScrFade.h"
 
@@ -47,8 +48,6 @@ public:
     virtual void vf51(int mode, float value);
 };
 
-struct DrCharaPart2;
-void sub_1402a08e0(DrCharaPart2* part, int value);
 
 // A battle character (Battle system slot).
 class DrChara {
@@ -91,7 +90,7 @@ public:
     unsigned char m_unknown3b4[0x4d8 - 0x3b4];
     DrCharaPart* m_part4d8;
     unsigned char m_unknown4e0[0x11b8 - 0x4e0];
-    DrCharaPart2* m_part11b8;
+    Common::CharaIk* m_part11b8;
     unsigned char m_unknown11c0[0x27c4 - 0x11c0];
     int m_unk27c4;
 };
@@ -373,7 +372,7 @@ void DrPlaceChara::operator()(DrChara* chara, EmVector& pos, const EmVector& dir
         chara->m_part4d8->vf51(0, 0.0f);
     }
     if (chara->m_part11b8) {
-        sub_1402a08e0(chara->m_part11b8, 1);
+        chara->m_part11b8->SetDisabled(1);
     }
 }
 
@@ -877,7 +876,7 @@ void DemoResult::PlaceTeams() {
             chara->m_part4d8->vf51(0, 0.0f);
         }
         if (chara->m_part11b8) {
-            sub_1402a08e0(chara->m_part11b8, 1);
+            chara->m_part11b8->SetDisabled(1);
         }
     }
 }

@@ -70,10 +70,10 @@ inline void CharaShareStateRideBoost::StopEffects() {
 }
 
 inline void CharaShareStateRideBoost::MarkBoosting() {
-    if (m_chara->m_unk600 != nullptr && m_chara->m_unk600->m_unk08 != nullptr) {
-        LobbyCharaUnk600::Item* item = *m_chara->m_unk600->m_unk08;
+    if (m_chara->m_unk600 != nullptr && m_chara->m_unk600->m_holder08 != nullptr) {
+        Common::CharaIkBody* item = m_chara->m_unk600->m_holder08->m_body00;
         if (item != nullptr) {
-            item->m_unk254 = 1;
+            item->m_restart254 = 1;
         }
     }
 }

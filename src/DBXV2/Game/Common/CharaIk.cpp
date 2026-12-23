@@ -22,18 +22,18 @@ void CharaIk::Setup(IChara* chara, int kind) {
         delete m_holder08;
         m_holder08 = nullptr;
     }
-    m_holder08 = new (nullptr, -1, nullptr) Holder;
+    m_holder08 = new (nullptr, -1, nullptr) CharaIkHolder;
     m_holder08->Setup(chara);
-    if (kind == 1) ChangeIkState(m_holder08->m_state00);
+    if (kind == 1) m_holder08->m_body00->UseCollision1E();
     Restart();
 }
 
 void CharaIk::Restart() {
-    if (m_holder08 != nullptr) m_holder08->m_state00->m_restart254 = 1;
+    if (m_holder08 != nullptr) m_holder08->m_body00->m_restart254 = 1;
 }
 
-void CharaIk::SetEnable(int enable) {
-    if (m_holder08 != nullptr && m_holder08->m_state00 != nullptr) m_holder08->m_state00->m_enable04 = enable;
+void CharaIk::SetDisabled(int disabled) {
+    if (m_holder08 != nullptr && m_holder08->m_body00 != nullptr) m_holder08->m_body00->m_disabled04 = disabled;
 }
 
 }  // namespace Common

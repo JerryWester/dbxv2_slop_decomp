@@ -8,8 +8,8 @@ class IChara;
 
 // Where the eyes of a character look, and the way there: the pictures of the
 // pupils move over the eyeballs. The class has no RTTI. GUESS: all names.
-// Fighters (Battle::MobSub63F0 adds one member), the actors of a cutscene
-// (ActorChara::Aura) and the lobby characters (LobbyCharaUnkadc) hold one.
+// Fighters (Battle::MobSub63F0 adds one member), the actors of a cutscene and
+// the lobby characters hold one.
 struct CharaGaze {
     // Nine directions: right, ahead and left in the picture, for up, level
     // and down.

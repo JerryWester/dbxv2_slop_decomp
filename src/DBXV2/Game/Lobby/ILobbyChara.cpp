@@ -655,11 +655,11 @@ void ILobbyChara::PlayAction(int id, int force, int keepSounds) {
         m_unk860 = Eva::EmMathConst::vZero;
         m_unk870 = Eva::EmMathConst::vZero;
     }
-    m_unkadc.sub_1402a2290();
-    if (m_unk600 != nullptr && m_unk600->m_unk08 != nullptr) {
-        LobbyCharaUnk600::Item* item = *m_unk600->m_unk08;
+    m_gaze_adc.Reset();
+    if (m_unk600 != nullptr && m_unk600->m_holder08 != nullptr) {
+        Common::CharaIkBody* item = m_unk600->m_holder08->m_body00;
         if (item != nullptr) {
-            item->m_unk10 = 0;
+            item->m_free_feet10 = 0;
         }
     }
     m_action630.Start(id);
@@ -1391,15 +1391,15 @@ void ILobbyChara::sub_140489a30(int enabled) {
     }
 }
 
-void ILobbyChara::sub_140489a70(int arg1, int arg2, int arg3, int arg4, int arg5) {
-    m_unkadc.m_active00 = 1;
-    m_unkadc.m_unk04 = arg1;
-    m_unkadc.m_unk08 = arg2;
-    m_unkadc.m_unk0c = arg3;
-    m_unkadc.m_unk18 = static_cast<float>(arg4);
-    m_unkadc.m_unk1c = static_cast<float>(arg4);
-    m_unkadc.m_unk20 = static_cast<float>(arg5);
-    m_unkadc.m_unk24 = 0;
+void ILobbyChara::StartGaze(int arg1, int from, int to, int frames, int hold) {
+    m_gaze_adc.m_active00 = 1;
+    m_gaze_adc.m_unk04 = arg1;
+    m_gaze_adc.m_from08 = from;
+    m_gaze_adc.m_to0c = to;
+    m_gaze_adc.m_time18 = static_cast<float>(frames);
+    m_gaze_adc.m_frames1c = static_cast<float>(frames);
+    m_gaze_adc.m_hold20 = static_cast<float>(hold);
+    m_gaze_adc.m_elapsed24 = 0.0f;
 }
 
 void ILobbyChara::sub_140489ad0(int kind, const Eva::EmVector* move, const Eva::EmVector* accel, float elapsed) {
@@ -1644,9 +1644,9 @@ void ILobbyChara::vf20() {
         m_unk618->sub_140499a80();
     }
     if (m_unk600 != nullptr) {
-        m_unk600->sub_1402a0800(m_unk5a8, 0);
+        m_unk600->Setup(m_unk5a8, 0);
         if (m_unk39c != 0) {
-            m_unk600->sub_1402a08e0(1);
+            m_unk600->SetDisabled(1);
         }
     }
     if ((m_unk39c == 0 || m_unk3a0 == 3) && m_unk5c0 != nullptr) {

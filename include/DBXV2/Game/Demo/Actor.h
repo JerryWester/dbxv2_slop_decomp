@@ -6,6 +6,7 @@
 #include "Eva/EmMath.h"
 #include "Eva/EmSprite.h"
 #include "DynToon/DynToonRUController.h"
+#include "Game/Common/CharaGaze.h"
 #undef interface  // a macro of the Windows headers, a member name in Job/Helper.h
 #include "Job/Functor.h"
 #include "XG/Monitor.h"
@@ -25,20 +26,9 @@ struct FileHeader;
 
 // One character of a cutscene. GUESS: all names.
 struct ActorChara {
-    // The same class as Battle::MobSub63F0 without its last member.
-    struct Aura {
-        Aura() { Reset(); }
-        void Reset();                // 0x1402a2290, called only
-        void Advance(float seconds);  // 0x1402a22c0, called only
-        int m_active00;
-        int m_unknown04;
-        int m_unknown08;
-        int m_unknown0c;
-        int m_unknown10[2];
-        float m_time18;
-        float m_frames1c;
-        float m_fade20;
-        int m_unknown24;
+    // Where the eyes look.
+    struct Gaze : Common::CharaGaze {
+        Gaze() { Reset(); }
     };
     // The colours of the eye materials before the first change.
     struct Unknown108 {
@@ -157,7 +147,7 @@ struct ActorChara {
     void SetLook(int mode, Common::IChara* target, int node, const Eva::EmVector& place, float speed,
                  unsigned int flags);                  // 0x140372d30
     void StartFade(int num, float from, float to, int frames);           // 0x140372e40
-    void StartAura(int a, int b, int c, int frames, int fade);           // 0x140372f70
+    void StartGaze(int a, int from, int to, int frames, int fade);           // 0x140372f70
     void StartEyeColor(const Eva::EmColor32& from, const Eva::EmColor32& to, int frames);  // 0x140372fc0
     void SetShake(int part, const Unknown200& shake);  // 0x140373000, 10: all parts
     void SetEyes(const Unknown190& eyes);              // 0x1403733a0
@@ -186,7 +176,7 @@ struct ActorChara {
     float m_rotation_z48;
     int m_unknown4c;  // not set by the constructor
     Eva::EmVector m_position50;
-    Aura m_aura60;
+    Gaze m_gaze60;
     int m_fade_num88;
     float m_fade_from8c;
     float m_fade90;  // the last value

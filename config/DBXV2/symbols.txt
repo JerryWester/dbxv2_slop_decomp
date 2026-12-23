@@ -13216,7 +13216,7 @@
 0x1402a07b0 0x46 ??1CharaIk@Common@Game@XG@@QEAA@XZ kind=func
 0x1402a0800 0xbd ?Setup@CharaIk@Common@Game@XG@@QEAAXPEAVIChara@234@H@Z kind=func
 0x1402a08c0 0x17 ?Restart@CharaIk@Common@Game@XG@@QEAAXXZ kind=leaf
-0x1402a08e0 0x15 ?SetEnable@CharaIk@Common@Game@XG@@QEAAXH@Z kind=leaf
+0x1402a08e0 0x15 ?SetDisabled@CharaIk@Common@Game@XG@@QEAAXH@Z kind=leaf
 0x1402a0900 0x22 sub_1402a0900 kind=func
 0x1402a0922 0x20 frag_1402a0922 kind=frag
 0x1402a0942 0x1d3 frag_1402a0942 kind=frag
@@ -17200,7 +17200,7 @@
 0x140372e7c 0x38 frag_140372e7c kind=frag
 0x140372eb4 0x6 frag_140372eb4 kind=frag
 0x140372ec0 0xaf ?StartMorph@Actor@Demo@Game@XG@@QEAAXHAEBUMorph@1234@@Z kind=func  # #1997 guess
-0x140372f70 0x41 ?StartAura@ActorChara@Demo@Game@XG@@QEAAXHHHHH@Z kind=leaf  # #1997 guess
+0x140372f70 0x41 ?StartGaze@ActorChara@Demo@Game@XG@@QEAAXHHHHH@Z kind=leaf  # #1997 guess
 0x140372fc0 0x34 ?StartEyeColor@ActorChara@Demo@Game@XG@@QEAAXAEBUEmColor32@Eva@4@0H@Z kind=leaf  # #1997 guess
 0x140373000 0x2f8 ?SetShake@ActorChara@Demo@Game@XG@@QEAAXHAEBUUnknown200@1234@@Z kind=leaf  # #1997 guess
 0x140373300 0xa ?SetWorld@Actor@Demo@Game@XG@@QEAAXPEAUCharaWorld778@Common@34@@Z kind=func  # #1997 guess
@@ -21569,7 +21569,7 @@
 0x140489960 0x74 sub_140489960 kind=func
 0x1404899e0 0x45 ?sub_1404899e0@ILobbyChara@Lobby@Game@XG@@QEAAXXZ kind=leaf
 0x140489a30 0x39 ?sub_140489a30@ILobbyChara@Lobby@Game@XG@@QEAAXH@Z kind=leaf
-0x140489a70 0x53 ?sub_140489a70@ILobbyChara@Lobby@Game@XG@@QEAAXHHHHH@Z kind=leaf
+0x140489a70 0x53 ?StartGaze@ILobbyChara@Lobby@Game@XG@@QEAAXHHHHH@Z kind=leaf
 0x140489ad0 0x108 ?sub_140489ad0@ILobbyChara@Lobby@Game@XG@@QEAAXHPEBUEmVector@Eva@4@0M@Z kind=func
 0x140489bd8 0xa frag_140489bd8 kind=frag
 0x140489be2 0x118 frag_140489be2 kind=frag

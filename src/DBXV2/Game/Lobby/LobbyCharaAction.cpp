@@ -24,7 +24,6 @@ const XG::Game::Battle::BacTypeList* sub_1400bdfe0(const XG::Game::Battle::BacFi
 const void* sub_140195cf0(const XG::Game::Battle::BacTypeList* list, const XG::Game::Battle::BacFile* bac);
 int sub_1400bdc10(int previous, int current, const XG::Game::Battle::BacItemHeader* item, int end);
 int sub_14001fa10(const XG::Game::Battle::BacItemHeader* item);  // folded, returns 1
-void sub_1402a02a0(void* object, int kind, int enable);
 }
 
 int sub_140290000(const char* code);  // character code to id
@@ -765,7 +764,7 @@ void LobbyCharaAction::MoveEyes() {
             continue;
         }
         if (trigger == BAC_TRIGGER_ENTER || trigger == BAC_TRIGGER_ENTER_AND_EXIT) {
-            m_chara->sub_140489a70(item->m_faceType08, item->m_arg0c, item->m_arg0e, item->m_arg10, item->m_arg14);
+            m_chara->StartGaze(item->m_faceType08, item->m_arg0c, item->m_arg0e, item->m_arg10, item->m_arg14);
         }
     }
 }
@@ -777,10 +776,10 @@ void LobbyCharaAction::SetCollisionFlags() {
     }
     const BacType0CTargetColFlags* item = static_cast<const BacType0CTargetColFlags*>(sub_140195cf0(list, m_bac48));
     int frame = GetFrame();
-    LobbyCharaUnk600::Item* target = nullptr;
-    LobbyCharaUnk600* owner = m_chara->m_unk600;
-    if (owner != nullptr && owner->m_unk08 != nullptr) {
-        target = *owner->m_unk08;
+    Common::CharaIkBody* target = nullptr;
+    Common::CharaIk* owner = m_chara->m_unk600;
+    if (owner != nullptr && owner->m_holder08 != nullptr) {
+        target = owner->m_holder08->m_body00;
     }
     for (int i = 0; i < list->m_count02; ++i, ++item) {
         int trigger = CheckCondition(m_previousFrame60, frame, &item->m_hdr, m_endFrame8c);
@@ -791,15 +790,15 @@ void LobbyCharaAction::SetCollisionFlags() {
             if ((item->m_flags08 & 1) != 0) m_chara->m_flags3b4 |= 8;
             if ((item->m_flags08 & 2) != 0) m_chara->m_flags3b4 |= 4;
             if (target != nullptr) {
-                if ((item->m_flags08 & 4) != 0) sub_1402a02a0(target, 0, 1);
-                if ((item->m_flags08 & 8) != 0) sub_1402a02a0(target, 1, 1);
+                if ((item->m_flags08 & 4) != 0) target->SetFootFree(0, 1);
+                if ((item->m_flags08 & 8) != 0) target->SetFootFree(1, 1);
             }
         } else {
             if ((item->m_flags08 & 1) != 0) m_chara->m_flags3b4 &= ~8u;
             if ((item->m_flags08 & 2) != 0) m_chara->m_flags3b4 &= ~4u;
             if (target != nullptr) {
-                if ((item->m_flags08 & 4) != 0) sub_1402a02a0(target, 0, 0);
-                if ((item->m_flags08 & 8) != 0) sub_1402a02a0(target, 1, 0);
+                if ((item->m_flags08 & 4) != 0) target->SetFootFree(0, 0);
+                if ((item->m_flags08 & 8) != 0) target->SetFootFree(1, 0);
             }
         }
     }

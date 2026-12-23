@@ -4,6 +4,8 @@
 #include <vector>
 #include "Eva/EmMath.h"
 #include "Eva/EmRandom.h"
+#include "Game/Common/CharaGaze.h"
+#include "Game/Common/CharaIk.h"
 #include "Game/Lobby/CharaAi.h"
 #include "Game/Lobby/LobbyCharaAction.h"
 
@@ -171,23 +173,6 @@ struct LobbyWater {
     unsigned char m_data[0x10];  // GUESS: size
 };
 
-// GUESS: name. What ILobbyChara +0x600 points to; only this chain is known.
-struct LobbyCharaUnk600 {
-    struct Item {
-        unsigned char m_pad000[0x10];
-        int m_unk10;   // +0x10
-        unsigned char m_pad014[0x240];
-        int m_unk254;  // +0x254 set to 1 on every frame of a ride boost
-    };
-
-    ~LobbyCharaUnk600();                                  // 0x1402a07b0
-    void sub_1402a0800(Common::IChara* model, int arg2);  // 0x1402a0800
-    void sub_1402a08e0(int arg);                          // 0x1402a08e0
-
-    void* m_unk00;
-    Item** m_unk08;  // +0x08
-};
-
 // GUESS: name. ILobbyChara +0x618.
 struct LobbyCharaUnk618 {
     ~LobbyCharaUnk618();   // 0x140499a20
@@ -264,22 +249,6 @@ struct LobbyCharaBounds {
     Eva::EmVector m_min;     // +0x10
     Eva::EmVector m_max;     // +0x20
 };
-
-// GUESS: name. ILobbyChara +0xadc; its reset is shared with Battle.
-struct LobbyCharaUnkadc {
-    void sub_1402a2290();  // 0x1402a2290
-
-    int m_active00;
-    int m_unk04;
-    int m_unk08;
-    int m_unk0c;
-    unsigned char m_pad10[0x8];
-    float m_unk18;
-    float m_unk1c;
-    float m_unk20;
-    int m_unk24;
-};
-static_assert(sizeof(LobbyCharaUnkadc) == 0x28, "LobbyCharaUnkadc size");
 
 // GUESS: name. ILobbyChara +0x9d0, and a copy at +0xa10.
 struct LobbyCharaUnk9d0 {
@@ -555,7 +524,7 @@ public:
     void sub_140489a30(int enabled);                          // 0x140489a30 an effect on or off
     void GetRotation(Eva::EmMatrix* out) const;  // 0x140491360 GUESS: name
     int sub_14001fa10();  // 0x14001fa10 (folded), returns 1; asked by the conditions of an action
-    void sub_140489a70(int arg1, int arg2, int arg3, int arg4, int arg5);  // 0x140489a70
+    void StartGaze(int arg1, int from, int to, int frames, int hold);  // 0x140489a70
     void sub_14048a490(const LobbyMoveStep* step, float elapsed);  // 0x14048a490 moves by the root motion of the action
     void sub_14048b1d0(const LobbyCharaUnkb30& place, int arg2, int arg3, int arg4);  // 0x14048b1d0
     void sub_14048b250();                                     // 0x14048b250
@@ -680,7 +649,7 @@ public:
     unsigned char m_vfxOwner5c8[0x18]; // +0x5c8 another owner given to the Vfx manager
     unsigned char m_vfxOwner5e0[0x18]; // +0x5e0 the owner given to the Vfx manager
     LobbyCharaUnk5f8* m_unk5f8;                    // +0x5f8
-    LobbyCharaUnk600* m_unk600;        // +0x600
+    Common::CharaIk* m_unk600;        // +0x600
     CharaAi* m_follow608;              // +0x608 GUESS: an AI follows with it, others have none
     CharaRide* m_ride610;              // +0x610
     LobbyCharaUnk618* m_unk618;        // +0x618
@@ -756,7 +725,7 @@ public:
     int m_unkab4;                      // +0xab4
     int m_unkab8;                      // +0xab8 1, 2: no root motion
     unsigned char m_padabc[0x20];      // +0xabc
-    LobbyCharaUnkadc m_unkadc;         // +0xadc
+    Common::CharaGaze m_gaze_adc;       // +0xadc
     float m_unkb04;                    // +0xb04
     int m_unkb08;                      // +0xb08
     int m_unkb0c;                      // +0xb0c
