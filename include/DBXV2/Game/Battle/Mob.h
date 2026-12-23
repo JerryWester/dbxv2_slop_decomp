@@ -881,7 +881,7 @@ public:
 // Physics character owned at Mob +0x4e0 (0x120 bytes).
 class PhysVarChar : public PhysChar {
 public:
-    PhysVarChar(void* world, class Mob* owner);  // 0x140141040
+    PhysVarChar(void* world, class Mob* owner);  // 0x140141070
     virtual ~PhysVarChar();
     int vf01() override;  // 1 keeps a list of bodies, 2 is asked for them
     void Activate() override;  // slot 2 (GUESS: name)

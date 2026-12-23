@@ -5843,7 +5843,7 @@
 0x140140340 0x16 ?SetPos@PhysChar@Battle@Game@XG@@QEAAXAEBUEmVector@Eva@4@@Z kind=leaf
 0x140140360 0x433 ?IsBlocked@PhysChar@Battle@Game@XG@@QEAAHAEBUEmVector@Eva@4@@Z kind=func
 0x1401407a0 0xef ?vf11@PhysChar@Battle@Game@XG@@UEAAPEAXXZ kind=func
-0x140140890 0x213 hkGeometry::hkGeometry_ctor_or_dtor_1 kind=func  # guess
+0x140140890 0x213 ?MakeCylinder@PhysChar@Battle@Game@XG@@QEAAPEAXMMMMM@Z kind=func  # name is a guess, from its callers in Battle::PhysChar
 0x140140ad0 0x9 ?GetLayers@PhysChar@Battle@Game@XG@@QEAAHH@Z kind=leaf
 0x140140ae0 0x28 ?IsPartOn@PhysChar@Battle@Game@XG@@QEAAHH@Z kind=leaf
 0x140140b10 0x58 ?OnContact@PhysChar@Battle@Game@XG@@QEAAXAEBUPhysCharInputEvent@234@AEBUPhysCharContactEvent@234@@Z kind=func
@@ -21557,7 +21557,7 @@
 0x140488b80 0x3e ?vf29@ILobbyChara@Lobby@Game@XG@@UEAAHXZ kind=func
 0x140488bc0 0x72 ?sub_140488bc0@ILobbyChara@Lobby@Game@XG@@QEAAHXZ kind=func
 0x140488c40 0xd ?sub_140488c40@ILobbyChara@Lobby@Game@XG@@QEBAHXZ kind=leaf
-0x140488c50 0x128 XG::Game::Lobby::ILobbyChara::vf34 kind=func  # guess
+0x140488c50 0x128 ?vf34@ILobbyChara@Lobby@Game@XG@@UEAAHH@Z kind=func
 0x140488d80 0x7 ?sub_140488d80@ILobbyChara@Lobby@Game@XG@@QEBAHXZ kind=leaf
 0x140488d90 0x6d ?sub_140488d90@ILobbyChara@Lobby@Game@XG@@QEAAHXZ kind=func
 0x140488e00 0x15 ?IsTalking@ILobbyChara@Lobby@Game@XG@@QEAAHXZ kind=leaf
@@ -21703,7 +21703,7 @@
 0x14048fbb0 0x20 ?sub_14048fbb0@ILobbyChara@Lobby@Game@XG@@QEAAXM@Z kind=leaf
 0x14048fbd0 0x15 ?sub_14048fbd0@ILobbyChara@Lobby@Game@XG@@QEAAXM@Z kind=leaf
 0x14048fbf0 0xdf ?sub_14048fbf0@ILobbyChara@Lobby@Game@XG@@QEAAXXZ kind=func
-0x14048fcd0 0x233 sub_14048fcd0 kind=func
+0x14048fcd0 0x233 ?sub_14048fcd0@ILobbyChara@Lobby@Game@XG@@QEAAXXZ kind=func
 0x14048ff10 0x67 ?sub_14048ff10@ILobbyChara@Lobby@Game@XG@@QEAAXXZ kind=func
 0x14048ff77 0xe0 frag_14048ff77 kind=frag
 0x140490057 0x165 frag_140490057 kind=frag

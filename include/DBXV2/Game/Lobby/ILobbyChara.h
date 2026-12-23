@@ -259,7 +259,9 @@ struct LobbyCharaUnk518 {
     unsigned char m_pad10[0xc0];
     int m_unkd0;       // +0xd0 GUESS: the id of the character
     int m_unkd4;       // +0xd4
-    unsigned char m_padd8[0x88];
+    unsigned char m_padd8[0x44];
+    int m_unk11c;      // +0x11c GUESS: the level of detail it has
+    unsigned char m_pad120[0x40];
     int m_unk160;      // +0x160
 };
 
@@ -544,12 +546,14 @@ public:
     void LookAway(const float& elapsed);
     void sub_14048dbc0(float elapsed);                        // 0x14048dbc0
     void sub_14048f930();                                     // 0x14048f930 whether it can be seen
+    void sub_14048fcd0();                                     // 0x14048fcd0 changes the level of detail
     void sub_14048ff10();                                     // 0x14048ff10
     int sub_140490a40();                                      // 0x140490a40
     void sub_1404aa5d0();                                     // 0x1404aa5d0 slot 2 of ILobbyObject
     float* sub_140458c50();                                   // 0x140458c50 GUESS: the radius
     float* sub_1404aaa70();                                   // 0x1404aaa70 GUESS: the height
     LobbyCharaBounds* sub_1404aaa80();                        // 0x1404aaa80
+    float* sub_1404aaa90();                                   // 0x1404aaa90 GUESS: the distance to the camera
     int* sub_1404aabf0();                                     // 0x1404aabf0
     void sub_1404aafb0(const int& value);                     // 0x1404aafb0
     void sub_1404aafd0(float value);                          // 0x1404aafd0

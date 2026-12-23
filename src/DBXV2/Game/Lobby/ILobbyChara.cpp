@@ -47,11 +47,17 @@ int sub_1404a4bc0(const Eva::EmVector* move, const Eva::EmVector* normal);    //
 class CConfig : public CSingleton<CConfig> {
 public:
     CConfig();  // 0x1403d0da0
+    int sub_14029dfa0();                  // 0x14029dfa0 (folded) GUESS: whether models may be simplified
+    float sub_1403d0e80(bool is_second);  // 0x1403d0e80 GUESS: where the second or third level begins
 
     unsigned char m_pad08[0x74];
     int m_unk7c;  // +0x7c whether characters outside of the view are left out
     int m_unk80;  // +0x80 and those behind the map
-    unsigned char m_pad84[0xac];
+    unsigned char m_pad84[0x10];
+    float m_unk94;  // +0x94 GUESS: players further away are hidden
+    unsigned char m_pad98[0x54];
+    int m_unkec;  // +0xec whether the level of detail is used
+    unsigned char m_padf0[0x40];
 };
 static_assert(sizeof(CConfig) == 0x130, "CConfig size");
 
@@ -114,12 +120,15 @@ public:
     int sub_1401088d0();                          // 0x1401088d0 an id
     int sub_1401088e0();                          // 0x1401088e0 an id
     int sub_140498be0();                          // 0x140498be0 an id
+    int sub_140499360(const ILobbyCharaData* data);  // 0x140499360
+    int sub_140499410();                          // 0x140499410 (folded)
     int sub_1404993b0(const int& id);             // 0x1404993b0
     int sub_1404993e0(const ILobbyCharaData* data);  // 0x1404993e0
     int sub_140499490(const ILobbyCharaData* data);  // 0x140499490
 };
 
 int sub_1404a58e0(int id);  // 0x1404a58e0
+float sub_14004b940();      // 0x14004b940 (folded) the seconds since the last frame
 
 extern void* dat_1415880a0;        // with it all maps allow the same
 extern VfxSystem1* g_vfx_sys1;      // dat_141568368
@@ -1089,6 +1098,48 @@ int ILobbyChara::sub_140488bc0() {
 }
 
 int ILobbyChara::sub_140488c40() const { return m_unk3a0 == 4; }
+
+int ILobbyChara::vf34(int arg) {
+    Common::IChara* model = m_unk5a8;
+    if (model == nullptr) {
+        return 0;
+    }
+    if ((m_flags3c4 & 1) != 0) {
+        return 0;
+    }
+    if ((m_flags3c4 & 0x80) != 0) {
+        return 0;
+    }
+    if ((m_flags3c4 & 0x400) != 0) {
+        return 0;
+    }
+    if (m_unk3b0 != 2 && m_unk3b0 != 3) {
+        return 0;
+    }
+    if ((m_flags3c8 & 0x100) == 0) {
+        if (m_unk39c != 0 && *sub_1404aabf0() == 0) {
+            return 0;
+        }
+        if (m_unk3a0 == 3) {
+            const CConfig* config = CConfig::GetInstance();
+            const float* distance = sub_1404aaa90();
+            if (*distance >= config->m_unk94) {
+                return 0;
+            }
+            if ((m_flags3c8 & LOBBY_CHARA_NO_CAMERA_STICK) != 0) {
+                return 0;
+            }
+        }
+        if (arg != 0) {
+            CLobbyCharaManager* manager = CLobbyCharaManager::GetInstance();
+            int near_slot = m_data510 != nullptr && manager->sub_140499360(m_data510) != 0;
+            if (model->vf108(CameraManager::GetInstance()->GetCamera(), 1.0f, 0, near_slot) != 0) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
 
 int ILobbyChara::sub_140488d80() const { return m_unkb14; }
 
@@ -2383,6 +2434,58 @@ void ILobbyChara::sub_14048fbf0() {
         }
         sub_1404aa550();
         m_flags3b4 |= 0x20000;
+    }
+}
+
+void ILobbyChara::sub_14048fcd0() {
+    CLobbyCharaManager* manager = CLobbyCharaManager::GetInstance();
+    CConfig* config = CConfig::GetInstance();
+    if (m_data510 == nullptr || sub_1404a58e0(m_data510->m_id) == 0) {
+        return;
+    }
+    if (config->sub_14029dfa0() == 0 || config->m_unkec == 0) {
+        return;
+    }
+    float second = config->sub_1403d0e80(false);
+    float third = config->sub_1403d0e80(true);
+    Common::CharaLodParam param;
+    param.camera = CameraManager::GetInstance()->GetCamera();
+    param.interval = 0.0f;
+    param.distance[0] = 0.0f;
+    param.flags = 0x100;
+    param.distance[1] = second;
+    param.distance[2] = third;
+    int is_changed = 0;
+    int level = m_unk518->m_unk11c;
+    if (IsOnCurrentMap() != 0 && m_unka94 == 0 && manager->sub_140499410() != 0) {
+        if (m_unk9c4 != level) {
+            is_changed = 1;
+        }
+    }
+    switch (m_unk9c4) {
+    case 1:
+        param.flags |= 2;
+        break;
+    case 2:
+        param.flags |= 4;
+        break;
+    case 3:
+        param.flags |= 8;
+        break;
+    }
+    if (is_changed != 0) {
+        Common::IChara* model = m_unk5a8;
+        if (model->vf08(param, sub_14004b940()) != 0 && m_unk3b0 == 2) {
+            m_unk3b0 = 3;
+        }
+    } else if (m_unk3b0 == 3) {
+        Common::IChara* model = m_unk5a8;
+        if (model->vf08(param, sub_14004b940()) == 0) {
+            m_flags3b4 |= 0x20000;
+            m_flags3b4 &= ~0x40000;
+            m_unk3b0 = 2;
+            vf30(sub_14004b940());
+        }
     }
 }
 
