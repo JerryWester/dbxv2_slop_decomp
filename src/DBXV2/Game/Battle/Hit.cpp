@@ -1,5 +1,13 @@
 #include "Game/Battle/Hit.h"
+
+#include <float.h>
+#include <math.h>
+
 #include "Game/Battle/Mob.h"
+#include "Game/Battle/MobStateUtil.h"
+#include "XG/MapHelper.h"
+
+const XG::Game::Battle::MobHitTable* MobFindHitTable(const void* file, int id);  // sub_1400c82a0
 
 namespace XG {
 namespace Game {
@@ -16,6 +24,10 @@ struct HitBattleManager {
 
     uint8_t m_pad00[0x7c];
     uint8_t m_teamInfo7c[0x39dc];
+    Mob* GetMob(int slot) {
+        return static_cast<unsigned int>(slot) < 14 ? m_mobs3a58[slot] : nullptr;
+    }
+
     Mob* m_mobs3a58[14];       // +0x3a58
     uint8_t m_pad3ac8[0xfa0];
     void* m_unk4a68;           // +0x4a68
@@ -800,6 +812,255 @@ int Hit::CheckBdmNot22(const HitResultEntry* entry) {
         }
     }
     return 1;
+}
+
+namespace {
+
+using Eva::EmVector;
+
+const unsigned short kHitVolumeKey = 0x66;  // the key of a body that holds its volume
+
+inline const EmVector& Vec(const HitVec4& v) { return reinterpret_cast<const EmVector&>(v); }
+
+inline EmVector Sub(const EmVector& a, const EmVector& b) {
+    EmVector r;
+    r.v = _mm_sub_ps(a.v, b.v);
+    return r;
+}
+inline EmVector Mul(float t, const EmVector& a) {
+    EmVector r;
+    r.v = _mm_mul_ps(_mm_set1_ps(t), a.v);
+    return r;
+}
+inline EmVector Add(const EmVector& a, const EmVector& b) {
+    EmVector r;
+    r.v = _mm_add_ps(a.v, b.v);
+    return r;
+}
+inline EmVector Cross(const EmVector& a, const EmVector& b) {
+    return EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
+}
+inline float Dot(const EmVector& a, const EmVector& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+inline float LengthSquared(const EmVector& v) { return v.y * v.y + v.x * v.x + v.z * v.z; }
+inline float Length(const EmVector& v) { return sqrtf(LengthSquared(v)); }
+// The game also has this one as a function of its own (0x140077b10).
+__forceinline float Normalize(EmVector* v) {
+    EmVector n;
+    n.v = v->v;
+    const float length = Length(n);
+    if (length != 0.0f) v->v = _mm_mul_ps(n.v, _mm_set1_ps(1.0f / length));
+    return length;
+}
+inline bool IsZero(const EmVector& v) {
+    const EmVector& zero = Eva::EmMathConst::vZero;
+    return !(v.x != zero.x || v.y != zero.y || v.z != zero.z || v.w != zero.w);
+}
+inline EmVector Rotate(EmVector v, const HitShape& basis) {
+    EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.y), Vec(basis.m_axisY40).v),
+                                _mm_mul_ps(_mm_set1_ps(v.x), Vec(basis.m_axisX30).v)),
+                     _mm_mul_ps(_mm_set1_ps(v.z), Vec(basis.m_axisZ50).v));
+    return r;
+}
+inline float Clamp(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+inline void SetHitPos(EmVector* out, const EmVector& v) {
+    out->x = v.x;
+    out->y = v.y;
+    out->z = v.z;
+    out->w = v.w;
+}
+
+}  // namespace
+
+// 0x140149390. Both ids are bodies of attack volumes: the one that is hit, and the one that hits.
+void Hit::ResolveHitOverlap(const uint32_t& defenderBody, const uint32_t& attackerBody) {
+    HitAttackVolume* defender = nullptr;
+    unsigned int index = defenderBody & 0xffffff;
+    if (HitAttackVolume** value = m_havokWorld42098->m_properties98.Find<HitAttackVolume*>(index, kHitVolumeKey)) {
+        defender = *value;
+    }
+    HitAttackVolume* attacker = nullptr;
+    index = attackerBody & 0xffffff;
+    if (HitAttackVolume** value = m_havokWorld42098->m_properties98.Find<HitAttackVolume*>(index, kHitVolumeKey)) {
+        attacker = *value;
+    }
+    if (defender == nullptr || attacker == nullptr) return;
+    if (defender->m_layer78 == HIT_LAYER_NONE || attacker->m_layer78 == HIT_LAYER_NONE) return;
+    if (!(defender->m_hitFlagsB4 & 0x40000) && !(attacker->m_hitFlagsB4 & 0x40000)) {
+        int selfOnly = 0;
+        if ((defender->m_hitFlagsB4 & 0x8000) || (attacker->m_hitFlagsB4 & 0x8000)) selfOnly = 1;
+        const int defenderSlot = defender->m_ownerMobSlot7c;
+        const int attackerSlot = attacker->m_ownerMobSlot7c;
+        if (selfOnly) {
+            if (defenderSlot != attackerSlot) return;
+        } else {
+            if (defenderSlot == attackerSlot) return;
+        }
+    }
+    if (defender->m_targetMobSlotDA == 0xe || attacker->m_targetMobSlotDA == 0xe) return;
+    if (defender->m_targetMobSlotDA >= 0 && attacker->m_ownerMobSlot7c != defender->m_targetMobSlotDA) return;
+    if (attacker->m_targetMobSlotDA >= 0 && defender->m_ownerMobSlot7c != attacker->m_targetMobSlotDA) return;
+
+    HitBattleManager* manager = g_battleManager;
+    Mob* defenderMob = nullptr;
+    Mob* attackerMob = nullptr;
+    if (manager != nullptr) {
+        if (MobStateUtil::IsMobIndex(defender->m_ownerMobSlot7c)) {
+            defenderMob = manager->GetMob(defender->m_ownerMobSlot7c);
+        }
+        if (MobStateUtil::IsMobIndex(attacker->m_ownerMobSlot7c)) {
+            attackerMob = manager->GetMob(attacker->m_ownerMobSlot7c);
+        }
+    }
+
+    __declspec(align(16)) HitResultEntry entry;
+    std::memset(&entry, 0, sizeof(entry));
+    EmVector& dir = entry.GetHitDir();
+    const EmVector& defenderPos = defenderMob ? defenderMob->GetPos1a70() : EmVector(Vec(defender->m_shape00.m_pos10));
+    const EmVector& attackerPos = attackerMob ? attackerMob->GetPos1a70() : EmVector(Vec(attacker->m_shape00.m_pos10));
+    dir = Sub(defenderPos, attackerPos);
+    if (attacker->m_isShotDC == 1 && LengthSquared(Sub(defenderPos, attackerPos)) <= FLT_MIN) {
+        dir = Sub(Vec(defender->m_shape00.m_pos10), Vec(attacker->m_shape00.m_pos10));
+    }
+    Normalize(&dir);
+    // Where the volumes touch, on the surface of the first.
+    const HitShape& shape = defender->m_shape00;
+    const HitShape& other = attacker->m_shape00;
+    EmVector& pos = entry.GetHitPos();
+    switch (shape.m_type00) {
+    case 0: {
+        EmVector dir = Sub(Vec(other.m_pos10), Vec(shape.m_pos10));
+        Normalize(&dir);
+        SetHitPos(&pos, Add(Vec(shape.m_pos10), Mul(shape.m_size20.x, dir)));
+        break;
+    }
+    case 1: {
+        EmVector dist = Sub(Vec(other.m_pos10), Vec(shape.m_pos10));
+        EmVector axis = Sub(Vec(shape.m_axisX30), Vec(shape.m_axisY40));
+        switch (other.m_type00) {
+        case 0: {
+            const float half = Normalize(&axis) * 0.5f;
+            const float t = Clamp(Dot(axis, dist), -half, half);
+            EmVector point = Add(Vec(shape.m_pos10), Mul(t, axis));
+            EmVector dir = Sub(Vec(other.m_pos10), point);
+            Normalize(&dir);
+            pos = Add(pos, Add(Mul(shape.m_size20.x, dir), point));
+            break;
+        }
+        case 1: {
+            EmVector otherAxis = Sub(Vec(other.m_axisX30), Vec(other.m_axisY40));
+            pos.v = Vec(shape.m_pos10).v;
+            EmVector normal = Cross(axis, otherAxis);
+            if (!IsZero(normal)) {
+                const float length = Length(axis);
+                float t = Dot(Cross(dist, otherAxis), normal) / LengthSquared(normal);
+                t = Clamp(t, -Length(dist) / length, Length(Vec(shape.m_axisX30)) / length);
+                pos = Add(pos, Mul(t, axis));
+            }
+            break;
+        }
+        default: {
+            EmVector point;
+            point.v = Vec(shape.m_pos10).v;
+            if (!IsZero(axis)) {
+                Normalize(&axis);
+                point = Add(point, Mul(Dot(axis, dist), axis));
+            }
+            SetHitPos(&pos, Mul(0.5f, Add(point, Vec(other.m_pos10))));
+            break;
+        }
+        }
+        break;
+    }
+    case 2: {
+        EmVector dist = Sub(Vec(other.m_pos10), Vec(shape.m_pos10));
+        EmVector extent = Rotate(Vec(shape.m_size20), shape);
+        EmVector offset(Clamp(dist.x, -extent.x, extent.x), Clamp(dist.y, -extent.y, extent.y),
+                        Clamp(dist.z, -extent.z, extent.z), 1.0f);
+        SetHitPos(&pos, Add(Vec(shape.m_pos10), offset));
+        break;
+    }
+    default:
+        pos = Vec(shape.m_pos10);
+        break;
+    }
+    dir.w = 1.0f;
+
+    if (defenderMob != nullptr &&
+        (defenderMob->m_mode40 == 1 || defenderMob->m_mode40 == 2 || defenderMob->GetFormKind() == 0xc)) {
+        const EmVector& center = attackerMob ? attackerMob->GetCenterPos() : EmVector(Vec(attacker->m_shape00.m_pos10));
+        entry.GetHitPos() = Vec(attacker->m_shape00.m_pos10);
+        dir = Sub(center, Vec(attacker->m_shape00.m_pos10));
+        Normalize(&dir);
+        dir.w = 1.0f;
+    }
+
+    entry.GetAttackPos() = Vec(attacker->m_shape00.m_pos10);
+    entry.m_priority30 = defender->m_priority70;
+    entry.m_defenderLayer34 = defender->m_layer78;
+    entry.m_attackerLayer38 = attacker->m_layer78;
+    entry.m_defender40 = defenderMob;
+    entry.m_attacker48 = attackerMob;
+    entry.m_hitId50 = attacker->m_hitId74;
+    entry.m_defenderUserPtr58 = defender->m_userPtr90;
+    entry.m_attackerUserPtr60 = attacker->m_userPtr90;
+    entry.m_bdmFile68 = ResolveBdmFile(attackerMob, attacker->m_bdmBank98, attacker->m_skillSlotA4,
+                                       attacker->m_shotOwnerB8, attacker->m_shotIndexBC);
+    if (entry.m_bdmFile68 != nullptr) {
+        entry.m_bdmEntry70 =
+            reinterpret_cast<const BdmEntry*>(MobFindHitTable(entry.m_bdmFile68, attacker->m_bdmEntryId9c));
+        if (attackerMob != nullptr) {
+            entry.m_bcmEntry78 = LookupBcmEntry(attackerMob, attacker->m_skillSlotA4, attacker->m_bcmEntryIndexA0);
+        }
+    } else if (attackerMob != nullptr) {
+        return;
+    }
+    entry.m_skillSlot80 = attacker->m_skillSlotA4;
+    entry.m_damageScale84 = attacker->m_damageScaleA8;
+    entry.m_unk88 = attacker->m_unkAC;
+    entry.m_unk8a = attacker->m_unkAE;
+    entry.m_unk8c = attacker->m_unkB0;
+    entry.m_unk8e = attacker->m_unkB2;
+    entry.m_hitFlags90 = attacker->m_hitFlagsB4;
+    entry.m_bdmBank9c = attacker->m_bdmBank98;
+    entry.m_bdmEntryIdA0 = attacker->m_bdmEntryId9c;
+    entry.m_bcmEntryIndexA4 = attacker->m_bcmEntryIndexA0;
+    entry.m_shotOwnerA8 = attacker->m_shotOwnerB8;
+    entry.m_shotIndexAC = attacker->m_shotIndexBC;
+    entry.m_bsaEntryIndexB0 = attacker->m_bsaEntryIndexC0;
+    entry.m_bsaHitboxIndexB4 = attacker->m_bsaHitboxIndexC4;
+    entry.m_unkB8 = attacker->m_unkC8;
+    entry.m_unkBC = attacker->m_unkCC;
+    entry.m_unkC0 = attacker->m_unkD0;
+    entry.m_unkBE = attacker->m_unkCE;
+    entry.m_unkC2 = defender->m_unkD8;
+    entry.m_isShotD8 = attacker->m_isShotDC;
+    if (entry.m_defenderLayer34 == HIT_LAYER_SPECIAL_2A && entry.m_attackerLayer38 == HIT_LAYER_GUARD_ENEMY) {
+        entry.m_isGuardSpecial94 = 1;
+        if (defender->m_hitFlagsB4 & 0x4000) entry.m_isGuardFlag98 = 1;
+    }
+    if (attackerMob != nullptr && (attackerMob->m_flags5c & 0x10)) {
+        entry.m_altBcmEntryC8 =
+            LookupBcmEntry(attackerMob, attackerMob->GetOverrideSlot(), attackerMob->GetOverrideValue1e4());
+        entry.m_altSkillSlotD0 = attackerMob->GetOverrideSlot();
+        entry.m_altBcmIndexD4 = attackerMob->GetOverrideValue1e4();
+    } else {
+        entry.m_altBcmEntryC8 = nullptr;
+        entry.m_altSkillSlotD0 = -1;
+        entry.m_altBcmIndexD4 = -1;
+    }
+
+    // The machine of the attacker decides, or this one when both fighters are remote.
+    if ((entry.m_attacker48 != nullptr && entry.m_attacker48->IsLocal()) ||
+        (entry.m_defender40 != nullptr && entry.m_attacker48 != nullptr && entry.m_defender40->IsRemote() &&
+         entry.m_attacker48->IsRemote()) ||
+        CheckBdmNot22(&entry) == 0) {
+        GetInstancePtr()->QueueHitResult(GetHitLayerCategory(entry.m_defenderLayer34), entry);
+    }
+    if (defender->m_onHitCallback80 != nullptr) {
+        defender->m_onHitCallback80(defender->m_callbackUserData88, &entry);
+    }
 }
 
 // 0x140149350
