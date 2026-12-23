@@ -855,7 +855,8 @@ functions = [
 
 [[unit]]
 name = "Game/Common/Chat/LogScrollView"
-complete = false
+complete = true
+inline_level = 2
 functions = [
   "0x1402a2300", "0x1402a2450", "0x1402a2500", "0x1402a2700",
   "0x1402a2720", "0x1402a2820", "0x1402a2880", "0x1402a28e0",
