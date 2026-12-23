@@ -114,6 +114,7 @@ public:
     void Stop(const char* name, int releaseMs);                          // 0x140444860
     void Update(const float& dt, const Eva::EmVector& position, const Eva::EmVector& forward);  // 0x140444970
     int GetBankE4() const;  // 0x140044390, folded with other getters of +0xe4
+    int sub_1403d0e70() const;  // 0x1403d0e70, folded; the bank of the pets
 
 private:
     typedef std::unordered_map<std::string, LobbySoundPlaying> PlayingMap;

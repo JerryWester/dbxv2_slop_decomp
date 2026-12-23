@@ -2,6 +2,7 @@
 #include <deque>
 #include <vector>
 #include "Game/Battle/INetworkEvent.h"
+#include "Game/Battle/TtlHudCommandSkip.h"
 #include "Game/Common/Procedure/Single.h"
 #include "Game/Common/TtlFigureAction.h"
 #include "Game/TtlSystemLogicRandom.h"
@@ -12,6 +13,7 @@
 // HUD classes and of the sync units come from the RTTI, all others are guesses.
 namespace XG {
 namespace Game {
+class TtlMessageData;
 namespace Common {
 class CmnCharaResource;
 class CharaAnimation;
@@ -191,16 +193,6 @@ private:
     void* m_unk00[19];
 };
 static_assert(sizeof(TtlHudTeamBoard) == 0x98, "element size");
-
-// The button that skips the fight.
-class TtlHudSkipGuide {
-public:
-    void Show();  // 0x140875500
-    void Hide();  // 0x140875530
-
-private:
-    void* m_unk00[1];
-};
 
 // The list of the actions that take place, and the card of the current one.
 class TtlHudActionList {
@@ -760,7 +752,10 @@ struct TtlBattleLogic {
     int Func918420();                // 0x140918420
     TtlBoard* GetBoard();            // 0x140918400
     static int GetMobIndex(int team);  // 0x140918450
+    // The type below is wrong, but TtlPhaseMain still uses it: this is the same
+    // function as GetMessageData.
     Common::CmnCharaResource* GetCharaResource();  // 0x140918480
+    TtlMessageData* GetMessageData();              // 0x140918480
     float GetSyncTime();             // 0x1409184b0
     int Func918710();                // 0x140918710
     static int GetOffset(int position);  // 0x140918720
@@ -812,8 +807,8 @@ struct TtlBattleScene {
     unsigned char m_unk23a68[0x88];
     Battle::TtlHudButtonGuide m_guide;              // +0x23af0
     unsigned char m_unk23af8[0x18];
-    Battle::TtlHudSkipGuide m_skip_guide;           // +0x23b10
-    unsigned char m_unk23b18[0x198];
+    Battle::TtlHudCommandSkip m_skip_guide;         // +0x23b10
+    unsigned char m_unk23c70[0x40];
     Battle::TtlHudDamage m_damage;                  // +0x23cb0
     unsigned char m_unk23cb1[0x17f];
     Battle::TtlHudBlocker m_blocker;                // +0x23e30

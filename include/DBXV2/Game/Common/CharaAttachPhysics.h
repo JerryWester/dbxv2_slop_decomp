@@ -53,9 +53,11 @@ struct CharaAttachPhysics : CharaPartModel {
     void Stop(int deferred);                                 // 0x1403549e0
     // Brings the bodies along with the model: `rate` is the number of updates per second.
     void Update(float rate, int deferred);                   // 0x1403553c0
-    // Takes the nodes from the bodies.
-    void UpdateNodes(int arg);                               // 0x140355c80
-    void UpdateNodes(Eva::Skeleton* skeleton, int arg);      // 0x140355c90
+    // Takes the nodes from the bodies that move freely, within the limits of each body. With
+    // `follow` a body keeps its place to the body of the parent node, wherever that node is.
+    // Returns whether a node was set.
+    int UpdateNodes(int follow);                             // 0x140355c80
+    int UpdateNodes(Eva::Skeleton* skeleton, int follow);    // 0x140355c90
     // Puts the bodies where the nodes are.
     void MoveToNodes(int deferred);                          // 0x140357600
 

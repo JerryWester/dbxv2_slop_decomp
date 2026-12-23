@@ -36,6 +36,8 @@ public:
     int FindModel();  // 0x1404ae750 (GUESS: name) looks the model up again; 0: there is none
 
 private:
+    friend class CharaPet;
+
     CharaPet* m_pet;        // +0x08
     Vfx::Object* m_object;  // +0x10 the model
 };

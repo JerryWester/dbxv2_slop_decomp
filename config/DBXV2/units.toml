@@ -259,7 +259,7 @@ functions = [
   "0x1403544f0", "0x1403547d0", "0x140354860", "0x140354950",
   "0x1403549e0", "0x140354ad0",
   "0x14034fe30", "0x140354bc0", "0x140354e20", "0x1403553c0",
-  "0x140355c80", "0x140357600",
+  "0x140355c80", "0x140355c90", "0x140357600",
 ]
 
 [[unit]]
@@ -504,6 +504,14 @@ functions = [
   "0x1402d0c30", "0x1402d0dc0", "0x1402d0e50", "0x1402d0f50",
   "0x1402d0f70", "0x1402d0fb0", "0x1402d1040", "0x1402d10f0",
   "0x1402d1160", "0x1402d11c0", "0x1402d14a0", "0x1402d1510",
+  "0x1402d2370", "0x1402d2700", "0x1402d2fa0", "0x1402d4290",
+]
+
+[[unit]]
+name = "Game/Common/SceneShaderParamRecord"
+complete = false
+functions = [
+  "0x1402d4300", "0x1402d4a50", "0x1402d4a70",
 ]
 
 [[unit]]
@@ -3622,7 +3630,7 @@ functions = [
 name = "XG/MapBreakOffModifier"
 complete = false
 functions = [
-  "0x140310420",
+  "0x1403103a0", "0x140310420",
 ]
 
 [[unit]]
@@ -3664,6 +3672,14 @@ functions = [
   "0x1403420a0", "0x1403429d0", "0x140343be0", "0x1403456e0",
   "0x140345740", "0x140345770", "0x1403460b0", "0x140346490",
   "0x140346c20", "0x14034a330",
+]
+
+[[unit]]
+name = "XG/MapHelper"
+complete = false
+functions = [
+  "0x14030f730", "0x14030f7f0", "0x14030f9c0", "0x14030fa20",
+  "0x14030fa50", "0x14030fb20",
 ]
 
 [[unit]]
@@ -4763,6 +4779,15 @@ complete = true
 functions = ["0x1403791b0", "0x140379220"]
 
 [[unit]]
+name = "Game/Demo/SceneParam"
+complete = false
+functions = [
+  "0x140380050", "0x1403800c0", "0x1403800f0", "0x140380100",
+  "0x140380160", "0x1403802d0", "0x140380340", "0x140380440",
+  "0x140380460", "0x1403804b0",
+]
+
+[[unit]]
 name = "Game/Event/Archive"
 complete = true
 functions = [
@@ -5723,8 +5748,34 @@ functions = ["0x14027bd40", "0x14027ca50", "0x14027cd30", "0x14027cdb0", "0x1402
 
 [[unit]]
 name = "Game/Lobby/CharaPet"
-complete = true
-functions = ["0x14049a5b0", "0x14049a930"]
+functions = [
+    "0x14049a5b0",
+    "0x14049a930",
+    "0x14049ad40",
+    "0x14049ad50",
+    "0x14049ad60",
+    "0x14049aea0",
+    "0x14049aec0",
+    "0x14049aed0",
+    "0x14049af40",
+    "0x14049afb0",
+    "0x14049bcf0",
+    "0x14049be30",
+    "0x14049bf60",
+    "0x14049c0a0",
+    "0x14049c8b0",
+    "0x14049ce40",
+    "0x14049cfc0",
+    "0x14049d0d0",
+    "0x14049d130",
+    "0x14049d1a0",
+    "0x14049d6e0",
+    "0x14049d770",
+    "0x14049d7f0",
+    "0x14049f580",
+    "0x14049f5e0",
+    "0x14049f6f0",
+]
 
 [[unit]]
 name = "Game/Lobby/CharaRide"
@@ -7254,6 +7305,23 @@ complete = false
 functions = ["0x1404c6090", "0x1404c60c0", "0x1404c60d0", "0x1404c6120", "0x1404c6290", "0x1404c63b0", "0x1404c6450", "0x1404c6490", "0x1404c64f0", "0x1404c6540", "0x1404c6550", "0x1404c6650", "0x1404c6660", "0x1404c6670", "0x1404c66b0", "0x1404c6750", "0x1404c6800", "0x1404c6810", "0x1404c6a40", "0x1404c6af0", "0x1404c6ba0", "0x1404c6bb0"]
 
 [[unit]]
+name = "Game/Menu/DArtIllustSearchMenu"
+complete = false
+functions = [
+  "0x1404c6bd0", "0x1404c6c10", "0x1404c6c60", "0x1404c6ee0",
+  "0x1404c70d0", "0x1404c72c0", "0x1404c7440", "0x1404c7520",
+  "0x1404c78c0", "0x1404c7a00", "0x1404c7d90", "0x1404c7e60",
+  "0x1404c7ff0", "0x1404c8020", "0x1404c8050", "0x1404c80f0",
+  "0x1404c8250", "0x1404c82a0", "0x1404c82f0", "0x1404c8340",
+  "0x1404c83d0", "0x1404c84c0", "0x1404c8530", "0x1404c8560",
+  "0x1404c8590", "0x1404c8600", "0x1404c8950", "0x1404c89a0",
+  "0x1404c8b20", "0x1404c8ca0", "0x1404c8fc0", "0x1404c9050",
+  "0x1404c9160", "0x1404c9290", "0x1404c9dc0", "0x1404c9f60",
+  "0x1404ca340", "0x1404ca750", "0x1404ca7d0", "0x1404ca860",
+  "0x1404ca980",
+]
+
+[[unit]]
 name = "Game/Menu/DArtIllustSlideshow"
 complete = true
 inline_level = 2
@@ -7894,6 +7962,16 @@ name = "Game/Menu/MenuPhotoSettingsHud"
 functions = ["0x1407ae070", "0x1407ae160", "0x1407ae1e0", "0x1407ae1f0", "0x1407ae210", "0x1407ae240", "0x1407ae2b0", "0x1407ae2f0", "0x1407ae300", "0x1407ae480", "0x1407ae670"]
 
 [[unit]]
+name = "Game/Battle/TtlHudCommandSkip"
+inline_level = 2
+functions = [
+  "0x140874eb0", "0x140874f80", "0x140874fd0", "0x140875030",
+  "0x140875090", "0x1408752d0", "0x140875360", "0x140875380",
+  "0x140875500", "0x140875530", "0x140875580", "0x140875590",
+  "0x140875780", "0x140875840",
+]
+
+[[unit]]
 name = "Game/Battle/TtlLoadVsCore"
 complete = false
 functions = ["0x140881360", "0x140881850", "0x140881890", "0x1408821c0"]
@@ -8219,4 +8297,3 @@ functions = [
   "0x14090cd30", "0x14090cd50", "0x14090cd60", "0x14090cd80",
   "0x14090cda0",
 ]
-

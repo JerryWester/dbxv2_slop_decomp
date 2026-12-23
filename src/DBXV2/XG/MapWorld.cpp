@@ -10,6 +10,7 @@
 #include "Job/Functor.h"
 #include "XG/Heap.h"
 #include "XG/MapFile.h"
+#include "XG/MapHelper.h"
 #include "XG/Monitor.h"
 
 // Last: a Windows macro in them breaks Job/Helper.h.
@@ -46,8 +47,6 @@ MapObject* sub_14033a370(MapObjectList* list, int index, MapWorld* world);
 void sub_14033b880(void* animation, float time);
 
 extern int g_1415877c8;  // set while the map files are owned by someone else
-void sub_14030fa50(MapPhysicsWorld* physics, MapBodyId body, void* user_data, int arg4, int arg5);
-void sub_14030fb20(const char* path, char** name, const char** world_name);  // splits "world/name"
 MapObject* sub_1403322e0(MapObject* source, const char* name, int arg);      // a copy
 int sub_140336cd0(MapObject* object, int node);
 int sub_1403372a0(MapObject* object, int node);
@@ -262,6 +261,23 @@ void MapWorld::ResetMatrix() {
     m_matrix.Row(1) = EmMathConst::mIdentity.Row(1);
     m_matrix.Row(2) = EmMathConst::mIdentity.Row(2);
     m_matrix.Row(3) = EmMathConst::mIdentity.Row(3);
+}
+
+inline void MapWorld::DestroyAll(int deferred) {
+    int count = static_cast<int>(g_141587a58.size());
+    if (deferred) {
+        for (int i = 0; i < count; ++i) {
+            MapWorld* world = g_141587a58[i];
+            if (world) world->m_flags |= 0x8000000;
+        }
+    } else {
+        for (int i = 0; i < count; ++i) {
+            MapWorld* world = g_141587a58[i];
+            if (world) delete world;
+        }
+        g_141587a58.clear();
+        g_141587a40.clear();
+    }
 }
 
 // Forgets the maps that are still loaded and makes room for `count` maps.
@@ -659,7 +675,7 @@ MapObject* MapWorld::FindObjectByPath(const char* path, MapWorld** world) {
     if (path) {
         char* name = nullptr;
         const char* world_name = nullptr;
-        sub_14030fb20(path, &name, &world_name);
+        SplitMapPath(path, &name, &world_name);
         if (world_name) {
             *world = Find(world_name, 0);
             if (!*world) {
@@ -679,7 +695,7 @@ MapObject* MapWorld::FindObjectByPath(const char* path, MapWorld** world, MapObj
     if (path) {
         char* name = nullptr;
         const char* world_name = nullptr;
-        sub_14030fb20(path, &name, &world_name);
+        SplitMapPath(path, &name, &world_name);
         if (world_name) {
             *world = Find(world_name, 0);
             if (!*world) {
@@ -736,7 +752,7 @@ int MapWorld::Restart() {
             info.m_shape = m_shape;
             info.m_unknown28 = 0;
             m_body = m_physics->AddBody(info, 2, 0);
-            sub_14030fa50(m_physics, m_body, this, 0, 0);
+            SetBodyOwner(m_physics, m_body, this, nullptr, 0);
         }
         int i = 0;
         for (; i < num; ++i) {
