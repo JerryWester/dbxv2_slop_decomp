@@ -7897,6 +7897,16 @@ name = "Game/Menu/MenuPhotoSettingsHud"
 functions = ["0x1407ae070", "0x1407ae160", "0x1407ae1e0", "0x1407ae1f0", "0x1407ae210", "0x1407ae240", "0x1407ae2b0", "0x1407ae2f0", "0x1407ae300", "0x1407ae480", "0x1407ae670"]
 
 [[unit]]
+name = "Game/Battle/TtlHudCommandSkip"
+inline_level = 2
+functions = [
+  "0x140874eb0", "0x140874f80", "0x140874fd0", "0x140875030",
+  "0x140875090", "0x1408752d0", "0x140875360", "0x140875380",
+  "0x140875500", "0x140875530", "0x140875580", "0x140875590",
+  "0x140875780", "0x140875840",
+]
+
+[[unit]]
 name = "Game/Battle/TtlLoadVsCore"
 complete = false
 functions = ["0x140881360", "0x140881850", "0x140881890", "0x1408821c0"]
