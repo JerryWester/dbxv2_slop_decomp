@@ -5,6 +5,7 @@
 #include "Eva/EmMath.h"
 #include "XG/MapCallbackFunctor.h"
 #include "XG/MapNode.h"
+#include "XG/MapResource.h"
 
 namespace XG {
 
@@ -27,20 +28,6 @@ class Skeleton;
 namespace GE { class VertexBuffer; }
 namespace Game { namespace Common { struct CharaAttachPhysics; } }
 namespace Job { struct HandlePrefix; }
-
-// What is drawn once for all objects that share it.
-class MapModelNode;
-
-// Holds the materials of a part of a model. Opaque but for the container.
-struct MapModelMaterials {
-    Eva::EmTextureContainer* GetTextures() const { return m_textures; }
-
-    unsigned char m_unknown00[0x18];
-    union {
-        Eva::EmMaterialContainer* m_container;  // +0x18
-        Eva::EmTextureContainer* m_textures;    // +0x18
-    };
-};
 
 // A part of a model that can be drawn or hidden by itself. GUESS: names.
 struct MapModelPart {
@@ -241,7 +228,7 @@ public:
     int AddToShadow(MapShadow* shadow, float height);  // 0x140319cf0
     Eva::EmMaterialContainer* GetMaterials(int part) const {
         if (part >= m_materials.size() || !m_materials[part]) return nullptr;
-        return m_materials[part]->m_container;
+        return m_materials[part]->m_materials;
     }
     MapModelNode* GetNode(unsigned int index) const { return index < m_nodes.size() ? m_nodes[index] : nullptr; }
 
@@ -265,13 +252,13 @@ public:
 
     MapObject* m_object;                           // +0x000, the object it was made for
     std::vector<MapModelNode*> m_nodes;            // +0x008
-    std::vector<MapModelMaterials*> m_materials;   // +0x020
-    MapModelMaterials* m_unknown038;               // +0x038
+    std::vector<MapMaterialResource*> m_materials; // +0x020
+    MapTextureResource* m_textures;              // +0x038
     MapModelNode* m_node;  // +0x040, drawn instead of the single nodes in the second pass
-    MapModelMaterials* m_motions[2];               // +0x048, by channel. GUESS: type
+    MapMotionResource* m_motions[2];               // +0x048, by channel. GUESS: type
     std::vector<Eva::EmObject*> m_eva_objects;     // +0x058
     std::vector<Eva::Skeleton*> m_skeletons;       // +0x070
-    MapModelMaterials* m_physics_data;             // +0x088. GUESS: type
+    MapDataResource* m_physics_data;               // +0x088. GUESS: type
     Game::Common::CharaAttachPhysics* m_physics;   // +0x090
     Eva::EmObject* m_draw_object;                  // +0x098, drawn as a whole
     Eva::Skeleton* m_draw_skeleton;                // +0x0a0, drawn as a whole
@@ -390,7 +377,7 @@ public:
     const char* GetSourceText() const;                         // 0x140335980
     Eva::EmMaterialContainer* GetMaterials(int index) const;   // 0x1403359e0
     Eva::EmObject* GetEvaObject(int index) const;              // 0x140335a30
-    Eva::EmMaterialContainer* GetMaterials5a90(int index) const;  // 0x140335a90
+    Eva::EmTextureContainer* GetTextures(int index) const;         // 0x140335a90
     int GetInstance(const MapShapeId& shape, void** instance) const;   // 0x140336d20
     int GetInstance(unsigned int key, void** instance) const;          // 0x140336db0
     int GetInstanceMatrix(int index, Eva::EmMatrix& matrix) const;     // 0x140336e80

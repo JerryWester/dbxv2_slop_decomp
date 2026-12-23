@@ -38,7 +38,7 @@ private:
     friend class Skeleton;
     friend struct SkeletonWalk;
     template <class Traits> friend class ModelRenderer;
-    friend Model* DuplicateModel(Model* model);
+    friend XGCORE_API Model* DuplicateModel(Model* model);
     friend Model* sub_1800a99b0(ModelCore* core);
     explicit Model(ModelCore* core);
     Model(const Model&) = delete;

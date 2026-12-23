@@ -47,6 +47,7 @@ class XGCORE_API ModelMesh {
 public:
     int GetNodeIndex(unsigned int index) const;
     void SetNodeIndex(unsigned int index, int node_index);
+    unsigned int GetNodeNum() const;
 
     ModelMeshCore* core;
     unsigned int node_count;
@@ -66,6 +67,7 @@ class XGCORE_API ModelMeshGroup {
 
 public:
     ~ModelMeshGroup() noexcept(false);
+    unsigned int GetMeshNum() const;
     const ModelMesh* GetMesh(unsigned int index) const;
     const ModelMeshGroupCore* GetCore() const;
 

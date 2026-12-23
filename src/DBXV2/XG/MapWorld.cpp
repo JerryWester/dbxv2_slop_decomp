@@ -36,7 +36,6 @@ void sub_140308290(MapPhysicsWorld* world);
 int sub_140309f50(int arg);
 void sub_140309230(EmMatrix* out, const EmMatrix* matrix);  // inverse of a rigid transform
 int sub_1403311b0(const EmMatrix& a, const EmMatrix& b);   // equal
-void sub_140323960(MapModelNode* node);
 void sub_140333950(MapObject* object, int arg);
 void sub_140338ac0(MapObject* object, const EmMatrix& matrix, int arg);
 void sub_140339090(MapObject* object, void* animation, float rate, int arg3, int arg4, int arg5);
@@ -50,7 +49,6 @@ extern int g_1415877c8;  // set while the map files are owned by someone else
 void sub_14030fa50(MapPhysicsWorld* physics, MapBodyId body, void* user_data, int arg4, int arg5);
 void sub_14030fb20(const char* path, char** name, const char** world_name);  // splits "world/name"
 MapObject* sub_1403322e0(MapObject* source, const char* name, int arg);      // a copy
-void sub_140323360(MapModelNode* node);
 int sub_140336cd0(MapObject* object, int node);
 int sub_1403372a0(MapObject* object, int node);
 void sub_140337650(MapObject* object, int arg2, int arg3, int arg4);
@@ -318,7 +316,7 @@ void MapWorld::StartAnimation(MapJobQueue* queue, void* animation, void* arg3) {
     for (int i = 0; i < count; ++i) {
         MapWorld* world = g_141587a58[i];
         if (world && !world->m_unknown384) {
-            std::for_each(world->m_nodes.begin(), world->m_nodes.end(), [](MapModelNode* node) { sub_140323960(node); });
+            std::for_each(world->m_nodes.begin(), world->m_nodes.end(), [](MapModelNode* node) { node->SwapDraws(); });
         }
     }
 }
@@ -713,7 +711,7 @@ MapWorld* MapWorld::Find(const char* name, int first) {
 
 void MapWorld::ClearDrawLists() {
     std::vector<MapModelNode*>::iterator end = m_nodes.end();
-    std::for_each(m_nodes.begin(), end, [](MapModelNode* node) { sub_140323360(node); });
+    std::for_each(m_nodes.begin(), end, [](MapModelNode* node) { node->ClearDraws(); });
     m_draw_lists390 = DrawLists();
 }
 
@@ -826,11 +824,11 @@ void MapWorld::Sort(int pass) {
         m_draw_num390 = 0;
         for (DrawLists::value_type& entry : m_draw_lists390) entry.second.clear();
         std::vector<MapModelNode*>::iterator end = m_nodes.end();
-        std::for_each(m_nodes.begin(), end, [](MapModelNode* node) { node->m_draw_num390 = 0; });
+        std::for_each(m_nodes.begin(), end, [](MapModelNode* node) { node->m_draw_nums[0] = 0; });
     } else if (pass == 1) {
         m_draw_num3a0 = 0;
         m_draw_lists3a0.clear();
-        for (MapModelNode* node : m_nodes) node->m_draw_num3a0 = 0;
+        for (MapModelNode* node : m_nodes) node->m_draw_nums[1] = 0;
     }
     std::vector<MapObject*>::iterator end = m_objects.end();
     unsigned short id = 1;
@@ -857,7 +855,7 @@ void MapWorld::Sort(int pass) {
                 for (int i = 0; i < num; ++i) {
                     MapModelNode* node = model->GetNode(i);
                     if (node && sub_140336cd0(object, i) > 0) {
-                        ++node->m_draw_num390;
+                        ++node->m_draw_nums[0];
                         key.node = node;
                         DrawLists::iterator found = last;
                         if (!key.animation) found = m_draw_lists390.find(key);
@@ -871,7 +869,7 @@ void MapWorld::Sort(int pass) {
             } else if (pass == 1) {
                 int num = static_cast<int>(model->m_lod_distances.size());
                 if (model->m_node) {
-                    ++model->m_node->m_draw_num3a0;
+                    ++model->m_node->m_draw_nums[1];
                     key.node = model->m_node;
                     m_draw_lists3a0[key].push_back(object);
                     m_draw_lists3a0[key].push_back(nullptr);
@@ -883,7 +881,7 @@ void MapWorld::Sort(int pass) {
                         if (node && sub_1403372a0(object, i) > 0) {
                             DrawLists::iterator last = m_draw_lists3a0.end();
                             DrawLists::iterator found = last;
-                            ++node->m_draw_num3a0;
+                            ++node->m_draw_nums[1];
                             key.node = node;
                             if (!key.animation) found = m_draw_lists3a0.find(key);
                             std::vector<MapObject*>& list =
@@ -910,7 +908,7 @@ void MapWorld::Sort(int pass) {
             }
             if (node) {
                 if (pass == 0) {
-                    ++node->m_draw_num390;
+                    ++node->m_draw_nums[0];
                     float blend = model->m_channels[0].unknown10;
                     MapDrawKey key;
                     key.node = node;
@@ -922,7 +920,7 @@ void MapWorld::Sort(int pass) {
                     m_draw_num390 = 1;
                     object->m_in_draw_list390 = 1;
                 } else if (pass == 1) {
-                    ++node->m_draw_num3a0;
+                    ++node->m_draw_nums[1];
                     float blend = model->m_channels[0].unknown10;
                     MapDrawKey key;
                     key.node = node;
@@ -969,24 +967,24 @@ void MapWorld::Clear() {
         if (entry) delete entry;
     }
     m_nodes.clear();
-    count = static_cast<int>(m_unknown2a0.size());
+    count = static_cast<int>(m_textures.size());
     for (int i = 0; i < count; ++i) {
-        MapResource2a0* entry = m_unknown2a0[i];
+        MapTextureResource* entry = m_textures[i];
         if (entry) delete entry;
     }
-    m_unknown2a0.clear();
-    count = static_cast<int>(m_unknown2b8.size());
+    m_textures.clear();
+    count = static_cast<int>(m_materials.size());
     for (int i = 0; i < count; ++i) {
-        MapResource2b8* entry = m_unknown2b8[i];
+        MapMaterialResource* entry = m_materials[i];
         if (entry) delete entry;
     }
-    m_unknown2b8.clear();
-    count = static_cast<int>(m_unknown2d0.size());
+    m_materials.clear();
+    count = static_cast<int>(m_motions.size());
     for (int i = 0; i < count; ++i) {
-        MapResource2d0* entry = m_unknown2d0[i];
+        MapMotionResource* entry = m_motions[i];
         if (entry) delete entry;
     }
-    m_unknown2d0.clear();
+    m_motions.clear();
     if (m_file) {
         if (!g_1415877c8) delete m_file;
         m_file = nullptr;

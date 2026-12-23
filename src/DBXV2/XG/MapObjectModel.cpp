@@ -118,17 +118,13 @@ void sub_140096320(EmMatrix* out, const EmMatrix* matrix);  // general inverse
 void sub_14027b100(Eva::Skeleton* skeleton, const MapSkeletonDraw* draw);
 int sub_140342b10(int kind);  // the bit of a material flag
 int sub_140342b30(Eva::EmDrawContext* context, Eva::EmMaterialContainer* container, int arg3);
-void sub_14031b9d0(MapObjectModel* model, const std::vector<MapModelNode*>& nodes, MapResource2a0* textures,
-                   const std::vector<MapResource2b8*>& materials, MapModelNode* draw_node, MapResource2d0* motion0,
-                   MapResource2d0* motion1, MapResource2b8* physics, const void* record);
-void sub_140323430(void* resource);  // drops a reference
-std::string sub_140321b70(const std::string& name);  // the name of a node without its suffix. GUESS
-int sub_140323480(MapModelNode* node, const char* name);  // index of a bone, -1 for none
+void sub_14031b9d0(MapObjectModel* model, const std::vector<MapModelNode*>& nodes, MapTextureResource* textures,
+                   const std::vector<MapMaterialResource*>& materials, MapModelNode* draw_node, MapMotionResource* motion0,
+                   MapMotionResource* motion1, MapDataResource* physics, const void* record);
 void sub_140318ce0(EmMatrix* out, const Eva::EmVector* plane);  // the mirror image at a plane
 int sub_14033add0(const Eva::EmVector& center, const Eva::EmVector& arg2, float radius, float arg4);
 int sub_14033af40(const Eva::EmVector& center, float radius, float arg3);  // is a sphere out of view. GUESS
 int sub_14033b1b0(const MapModelPart& part, float arg2);
-void sub_140323940(MapModelNode* node, void* object, const EmMatrix& matrix);  // moves its EmObject
 
 static inline void SetPhysicsMatrix(Game::Common::CharaAttachPhysics* physics, const EmMatrix& matrix) {
     Game::Battle::SetAttachmentMatrix(reinterpret_cast<Game::Battle::FpfAttachment*>(physics), &matrix);
@@ -217,7 +213,7 @@ MapObjectModel::MapObjectModel() {
     m_nodes.clear();
     m_materials.clear();
     m_node = nullptr;
-    m_unknown038 = nullptr;
+    m_textures = nullptr;
     m_motions[0] = nullptr;
     m_motions[1] = nullptr;
     m_eva_objects.clear();
@@ -274,8 +270,8 @@ void MapObjectModel::BindNodes(MapObject* object, int node_num) {
         MapModelNode* model = m_nodes[i];
         for (int k = 0; MapNode* node = object->sub_140337380(k); ++k) {
             std::string name;
-            name = sub_140321b70(node->m_name->c_str());
-            int bone = sub_140323480(model, name.c_str());
+            name = MapModelNode::StripName(node->m_name->c_str());
+            int bone = model->FindNode(name.c_str());
             if (bone != -1) {
                 std::vector<NodeBone>& bones = m_node_bones[i];
                 if (!HasBone(bones, bone)) {
@@ -289,12 +285,12 @@ void MapObjectModel::BindNodes(MapObject* object, int node_num) {
                 }
             }
         }
-        sub_140323940(model, model->m_unknown18, m_matrix);
+        model->SetMatrix(model->m_object, m_matrix);
         if (MapModelNode* draw_node = m_node) {
             for (int k = 0; MapNode* node = object->sub_140337380(k); ++k) {
                 std::string name;
-                name = sub_140321b70(node->m_name->c_str());
-                int bone = sub_140323480(draw_node, name.c_str());
+                name = MapModelNode::StripName(node->m_name->c_str());
+                int bone = draw_node->FindNode(name.c_str());
                 if (bone != -1 && !HasBone(m_draw_bones, bone)) {
                     NodeBone entry;
                     entry.node = k;
@@ -305,7 +301,7 @@ void MapObjectModel::BindNodes(MapObject* object, int node_num) {
                     if (object->sub_140337380(k)->m_flags & 0x100000) m_unknown1b8 |= 0x20;
                 }
             }
-            sub_140323940(draw_node, draw_node->m_unknown18, m_matrix);
+            draw_node->SetMatrix(draw_node->m_object, m_matrix);
         }
     }
 }
@@ -318,7 +314,7 @@ void MapObjectModel::StartPhysics(int arg) {
 int MapObjectModel::AddToShadow(MapShadow* shadow, float height) {
     m_unknown1b8 &= ~0x200;
     if (m_nodes.size() == 0) return 0;
-    if (m_nodes[0]->m_unknown18) return shadow->addObject(m_eva_objects[0], 2.5f, height);
+    if (m_nodes[0]->m_object) return shadow->addObject(m_eva_objects[0], 2.5f, height);
     return shadow->addObject(m_skeletons[0], m_matrix, 2.5f, height);
 }
 
@@ -332,7 +328,7 @@ void MapObjectModel::CreatePhysics(MapPhysicsWorld* physics) {
     if (physics && m_physics_data && m_skeletons.size() && m_skeletons[0]) {
         m_physics = MAP_NEW Game::Common::CharaAttachPhysics(
             reinterpret_cast<Game::Common::CharaWorld778*>(physics), m_skeletons[0], 0, 0, 0);
-        m_physics->Setup(m_physics_data->m_container, 1.0f, 0);
+        m_physics->Setup(m_physics_data->m_content, 1.0f, 0);
         SetPhysicsMatrix(m_physics, m_matrix);
     }
 }
@@ -378,11 +374,11 @@ void MapObjectModel::DrawObjects(Eva::EmDrawContext* context, int flags, const f
         if (!SelectGroups(m_eva_objects[node], node)) continue;
         std::vector<SavedMaterial> saved;
         if (flags & 0x8100) {
-            int masked = sub_140342b30(context, m_materials[node]->m_container, 1) && m_unknown038;
+            int masked = sub_140342b30(context, m_materials[node]->m_materials, 1) && m_textures;
             if (masked && !custom) continue;
             if (custom) {
                 context->SetMaterialEnable(0);
-                context->SetTextureContainer(m_unknown038->GetTextures());
+                context->SetTextureContainer(m_textures->GetTextures());
                 context->SetTextureEnable(1);
                 context->GetGeDeviceContext()->SetCullMode(static_cast<Eva::EmCullMode>(0));
             } else {
@@ -390,14 +386,14 @@ void MapObjectModel::DrawObjects(Eva::EmDrawContext* context, int flags, const f
                 context->SetMaterialEnable(0);
             }
         } else {
-            if (m_unknown038) {
-                context->SetTextureContainer(m_unknown038->m_textures);
+            if (m_textures) {
+                context->SetTextureContainer(m_textures->m_textures);
                 context->SetTextureEnable(1);
             } else {
                 context->SetTextureEnable(0);
             }
             if (m_materials.size() > 0) {
-                Eva::EmMaterialContainer* container = m_materials[node]->m_container;
+                Eva::EmMaterialContainer* container = m_materials[node]->m_materials;
                 context->SetMaterialContainer(container);
                 context->SetMaterialEnable(1);
                 if (!(flags & 0x10000) && sub_140342b30(context, container, 0)) continue;
@@ -460,7 +456,7 @@ void MapObjectModel::DrawObjects(Eva::EmDrawContext* context, int flags, const f
             m_eva_objects[node]->Draw(context, static_cast<Eva::EmObjectConfig::DrawMode>(0));
         }
         if (saved.size()) {
-            Eva::EmMaterialContainer* container = m_materials[node]->m_container;
+            Eva::EmMaterialContainer* container = m_materials[node]->m_materials;
             int num = static_cast<int>(saved.size());
             for (int i = 0; i < num; ++i) {
                 const SavedMaterial& old = saved[i];
@@ -504,11 +500,11 @@ void MapObjectModel::DrawSkeletons(Eva::EmDrawContext* context, int flags, const
         if (!instances && !SelectGroups(m_skeletons[node], node) && !(m_object->m_flags & 0xc000)) continue;
         Eva::EmMaterialContainer* copy = nullptr;
         if (flags & 0x8100) {
-            int masked = sub_140342b30(context, m_materials[node]->m_container, 1) && m_unknown038;
+            int masked = sub_140342b30(context, m_materials[node]->m_materials, 1) && m_textures;
             if (masked && !custom) continue;
             if (custom) {
                 context->SetMaterialEnable(0);
-                context->SetTextureContainer(m_unknown038->GetTextures());
+                context->SetTextureContainer(m_textures->GetTextures());
                 context->SetTextureEnable(1);
                 context->GetGeDeviceContext()->SetCullMode(static_cast<Eva::EmCullMode>(0));
             } else {
@@ -516,14 +512,14 @@ void MapObjectModel::DrawSkeletons(Eva::EmDrawContext* context, int flags, const
                 context->SetMaterialEnable(0);
             }
         } else {
-            if (m_unknown038) {
-                context->SetTextureContainer(m_unknown038->m_textures);
+            if (m_textures) {
+                context->SetTextureContainer(m_textures->m_textures);
                 context->SetTextureEnable(1);
             } else {
                 context->SetTextureEnable(0);
             }
             if (m_materials.size() > 0) {
-                Eva::EmMaterialContainer* container = m_materials[node]->m_container;
+                Eva::EmMaterialContainer* container = m_materials[node]->m_materials;
                 context->SetMaterialContainer(container);
                 context->SetMaterialEnable(1);
                 if (!(flags & 0x10000) && sub_140342b30(context, container, 0)) continue;
@@ -592,28 +588,28 @@ void MapObjectModel::DrawSkeletons(Eva::EmDrawContext* context, int flags, const
 // Collects the resources that the record names from the lists of the map.
 void MapObjectModel::Setup(MapWorld* world, const MapModelData* data) {
     std::vector<MapModelNode*> nodes;
-    std::vector<MapResource2b8*> materials;
+    std::vector<MapMaterialResource*> materials;
     int num = data->m_num;
     if (num > 1) {
         for (int i = 0; i < num; ++i) {
             MapModelNode* node = MapWorld::GetItem(world->m_nodes, data->GetNodes()[i]);
             nodes.push_back(node);
-            MapResource2b8* material = MapWorld::GetItem(world->m_unknown2b8, data->GetMaterials()[i]);
+            MapMaterialResource* material = MapWorld::GetItem(world->m_materials, data->GetMaterials()[i]);
             materials.push_back(material);
         }
     } else {
         MapModelNode* node = MapWorld::GetItem(world->m_nodes, data->m_nodes);
-        MapResource2b8* material = MapWorld::GetItem(world->m_unknown2b8, data->m_materials);
+        MapMaterialResource* material = MapWorld::GetItem(world->m_materials, data->m_materials);
         if (node) nodes.push_back(node);
         if (material) materials.push_back(material);
     }
     const void* record = nullptr;
     if (data->m_flags & 0x40) record = world->m_data->GetRecord60(data->m_motions[0]);
-    MapResource2d0* motion = record ? nullptr : MapWorld::GetItem(world->m_unknown2d0, data->m_motions[0]);
-    sub_14031b9d0(this, nodes, MapWorld::GetItem(world->m_unknown2a0, data->m_textures), materials,
+    MapMotionResource* motion = record ? nullptr : MapWorld::GetItem(world->m_motions, data->m_motions[0]);
+    sub_14031b9d0(this, nodes, MapWorld::GetItem(world->m_textures, data->m_textures), materials,
                   MapWorld::GetItem(world->m_nodes, data->m_draw_node), motion,
-                  MapWorld::GetItem(world->m_unknown2d0, data->m_motions[1]),
-                  MapWorld::GetItem(world->m_unknown2e8, data->m_physics), record);
+                  MapWorld::GetItem(world->m_motions, data->m_motions[1]),
+                  MapWorld::GetItem(world->m_physics_data, data->m_physics), record);
     if (num > 1) {
         for (int i = 0; i < num; ++i) m_lod_distances.push_back(data->GetDistances()[i]);
     } else if (data->m_distances) {
@@ -623,7 +619,7 @@ void MapObjectModel::Setup(MapWorld* world, const MapModelData* data) {
     }
     m_unknown1b8 = 0;
     if (data->m_flags & 1) m_unknown1b8 |= 1;
-    if ((data->m_flags & 2) && m_unknown038) m_unknown1b8 |= 2;
+    if ((data->m_flags & 2) && m_textures) m_unknown1b8 |= 2;
     if (data->m_flags & 4) m_unknown1b8 |= 4;
     m_channels[0].flags = (data->m_flags >> 4) & 1;
     m_channels[0].speed = data->m_speeds[0];
@@ -645,7 +641,7 @@ void MapObjectModel::DrawParts(Eva::EmDrawContext* context, int flags, void* arg
                                void* arg6) {
     if (m_nodes.size() == 0 || (m_unknown1b8 & 0x400)) return;
     context->SetFrustumCullingEnable(m_unknown1b8 & 0x800, nullptr, nullptr);
-    if (m_nodes[0]->m_unknown18) {
+    if (m_nodes[0]->m_object) {
         DrawObjects(context, flags, static_cast<const float*>(arg3), static_cast<const MapMaterialState*>(arg4), custom);
     } else {
         DrawSkeletons(context, flags, static_cast<const float*>(arg3), static_cast<const MapMaterialState*>(arg4), custom,
@@ -721,14 +717,14 @@ void MapObjectModel::DrawSkeleton(Eva::EmDrawContext* context, int textures, voi
 // 0 for a model of EmObjects, 1 for one of skeletons, -1 for an empty one.
 int MapObjectModel::GetNodeKind() const {
     if (m_nodes.size() == 0) return -1;
-    return m_nodes[0]->m_unknown18 == nullptr;
+    return m_nodes[0]->m_object == nullptr;
 }
 
 int MapObjectModel::GetDrawKind() const {
     if (m_draw_object) return 0;
     if (m_draw_skeleton) return 1;
     if (m_nodes.size() == 0) return -1;
-    return m_nodes[0]->m_unknown18 == nullptr;
+    return m_nodes[0]->m_object == nullptr;
 }
 
 int MapObjectModel::HasAnimation() const { return m_clips[0].GetNum() || m_clips[1].GetNum(); }
@@ -825,7 +821,7 @@ void MapObjectModel::MoveMirrored(MapObject* object) {
         Multiply(matrix, object->m_matrix, mirror);
         object = m_object;
     }
-    void* is_object = m_nodes[0]->m_unknown18;
+    void* is_object = m_nodes[0]->m_object;
     int num = static_cast<int>(m_node_bones.size());
     if (is_object) {
         for (int i = 0; i < num; ++i) {
@@ -1215,13 +1211,13 @@ void MapObjectModel::Release() {
     for (unsigned int i = 0; i < m_skeletons.size(); ++i) delete m_skeletons[i];
     if (m_draw_object) m_draw_object->Uninstantiate();
     delete m_draw_skeleton;
-    for (unsigned int i = 0; i < m_nodes.size(); ++i) sub_140323430(m_nodes[i]);
-    if (m_node) sub_140323430(m_node);
-    for (unsigned int i = 0; i < m_materials.size(); ++i) sub_140323430(m_materials[i]);
-    if (m_unknown038) sub_140323430(m_unknown038);
-    if (m_motions[0]) sub_140323430(m_motions[0]);
-    if (m_motions[1]) sub_140323430(m_motions[1]);
-    if (m_physics_data) sub_140323430(m_physics_data);
+    for (unsigned int i = 0; i < m_nodes.size(); ++i) m_nodes[i]->RemoveRef();
+    if (m_node) m_node->RemoveRef();
+    for (unsigned int i = 0; i < m_materials.size(); ++i) m_materials[i]->RemoveRef();
+    if (m_textures) m_textures->RemoveRef();
+    if (m_motions[0]) m_motions[0]->RemoveRef();
+    if (m_motions[1]) m_motions[1]->RemoveRef();
+    if (m_physics_data) m_physics_data->RemoveRef();
     m_nodes.clear();
     m_eva_objects.clear();
     m_skeletons.clear();
@@ -1231,7 +1227,7 @@ void MapObjectModel::Release() {
     m_clips[1].Clear();
     m_materials.clear();
     m_node = nullptr;
-    m_unknown038 = nullptr;
+    m_textures = nullptr;
     m_motions[0] = nullptr;
     m_motions[1] = nullptr;
     m_physics_data = nullptr;

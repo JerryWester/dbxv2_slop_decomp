@@ -662,10 +662,10 @@ Eva::EmObject* MapObject::GetEvaObject(int index) const {
     return m_models[index].m_eva_objects[0];
 }
 
-Eva::EmMaterialContainer* MapObject::GetMaterials5a90(int index) const {
+Eva::EmTextureContainer* MapObject::GetTextures(int index) const {
     if (index < 0 || index >= m_model_num) return nullptr;
-    MapModelMaterials* materials = m_models[index].m_unknown038;
-    return materials ? materials->m_container : nullptr;
+    MapTextureResource* textures = m_models[index].m_textures;
+    return textures ? textures->m_textures : nullptr;
 }
 
 // The index of the instance a child shape belongs to, or -1.
