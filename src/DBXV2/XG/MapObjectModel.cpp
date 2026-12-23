@@ -20,6 +20,10 @@
 #include "Eva/ModelGeometryGroup.h"
 #include "Eva/EmMaterial.h"
 #include "Eva/EmMaterialContainer.h"
+#include "Eva/EmModel.h"
+#include "Eva/EmMotion.h"
+#include "Eva/ModelGeometry.h"
+#include "Eva/ModelMeshGroup.h"
 #include "Eva/Skeleton.h"
 #include "Eva/SkeletonWalk.h"
 #include "Game/Common/System/RenderSettings.h"
@@ -66,10 +70,7 @@ struct SavedMaterial {
 void sub_140096320(EmMatrix* out, const EmMatrix* matrix);  // general inverse
 int sub_140342b10(int kind);  // the bit of a material flag
 int sub_140342b30(Eva::EmDrawContext* context, Eva::EmMaterialContainer* container, int arg3);
-void sub_14031b9d0(MapObjectModel* model, const std::vector<MapModelNode*>& nodes, MapTextureResource* textures,
-                   const std::vector<MapMaterialResource*>& materials, MapModelNode* draw_node, MapMotionResource* motion0,
-                   MapMotionResource* motion1, MapDataResource* physics, const void* record);
-void sub_140318ce0(EmMatrix* out, const Eva::EmVector* plane);  // the mirror image at a plane
+void MakeMirror(EmMatrix* out, const Eva::EmVector* plane);  // 0x140318ce0
 int sub_14033add0(const Eva::EmVector& center, const Eva::EmVector& arg2, float radius, float arg4);
 int sub_14033af40(const Eva::EmVector& center, float radius, float arg3);  // is a sphere out of view. GUESS
 int sub_14033b1b0(const MapModelPart& part, float arg2);
@@ -178,7 +179,7 @@ MapObjectModel::MapObjectModel() {
     m_center = Eva::EmMathConst::vW;
     m_radius = 10.0f;
     m_unknown274 = 1.0f;
-    m_unknown290 = Eva::EmMathConst::vZero;
+    m_local_center = Eva::EmMathConst::vZero;
     m_mirror_flags = 0;
     _mm_storeu_ps(&m_mirror_plane.x, _mm_setzero_ps());
 }
@@ -552,10 +553,12 @@ void MapObjectModel::Setup(MapWorld* world, const MapModelData* data) {
         if (node) nodes.push_back(node);
         if (material) materials.push_back(material);
     }
-    const void* record = nullptr;
-    if (data->m_flags & 0x40) record = world->m_data->GetRecord60(data->m_motions[0]);
+    const MapMotionData* record = nullptr;
+    if (data->m_flags & 0x40) {
+        record = static_cast<const MapMotionData*>(world->m_data->GetRecord60(data->m_motions[0]));
+    }
     MapMotionResource* motion = record ? nullptr : MapWorld::GetItem(world->m_motions, data->m_motions[0]);
-    sub_14031b9d0(this, nodes, MapWorld::GetItem(world->m_textures, data->m_textures), materials,
+    Load(nodes, MapWorld::GetItem(world->m_textures, data->m_textures), materials,
                   MapWorld::GetItem(world->m_nodes, data->m_draw_node), motion,
                   MapWorld::GetItem(world->m_motions, data->m_motions[1]),
                   MapWorld::GetItem(world->m_physics_data, data->m_physics), record);
@@ -730,7 +733,7 @@ void MapObjectModel::Update(MapObject* object) {
     EmMatrix matrix = object->m_matrix;
     EmMatrix mirror;
     if (m_mirror_flags & 1) {
-        sub_140318ce0(&mirror, &m_mirror_plane);
+        MakeMirror(&mirror, &m_mirror_plane);
         Multiply(matrix, object->m_matrix, mirror);
         object = m_object;
     } else {
@@ -763,7 +766,7 @@ void MapObjectModel::MoveMirrored(MapObject* object) {
     EmMatrix matrix = object->m_matrix;
     if (m_mirror_flags & 1) {
         EmMatrix mirror;
-        sub_140318ce0(&mirror, &m_mirror_plane);
+        MakeMirror(&mirror, &m_mirror_plane);
         Multiply(matrix, object->m_matrix, mirror);
         object = m_object;
     }
@@ -811,7 +814,7 @@ void MapObjectModel::TestView() {
             }
             return;
         }
-    } else if (!sub_14033add0(m_center, m_unknown280, m_radius, 0.0f)) {
+    } else if (!sub_14033add0(m_center, m_half_size, m_radius, 0.0f)) {
         return;
     }
     m_unknown1b8 |= 0x700;
@@ -1186,6 +1189,477 @@ void MapObjectModel::Release() {
     m_unknown1b8 &= 0xf;
     m_channels[0].Reset();
     m_channels[1].Reset();
+}
+
+
+// The mirror image at a plane with a normal of length 1.
+void MakeMirror(EmMatrix* out, const Eva::EmVector* plane) {
+    const float x = plane->x, y = plane->y, z = plane->z, w = plane->w;
+    const float x2 = x * -2.0f;
+    const float y2 = y * -2.0f;
+    const float z2 = z * -2.0f;
+    out->m[0][0] = 1.0f - 2.0f * x * x;
+    out->m[0][1] = x * y2;
+    out->m[0][2] = x * z2;
+    out->m[0][3] = 0.0f;
+    out->m[1][0] = y * x2;
+    out->m[1][1] = 1.0f - 2.0f * y * y;
+    out->m[1][2] = y * z2;
+    out->m[1][3] = 0.0f;
+    out->m[2][0] = z * x2;
+    out->m[2][1] = z * y2;
+    out->m[2][2] = 1.0f - 2.0f * z * z;
+    out->m[2][3] = 0.0f;
+    out->m[3][0] = w * x2;
+    out->m[3][1] = w * y2;
+    out->m[3][2] = w * z2;
+    out->m[3][3] = 1.0f;
+}
+
+// Collects the parts of a model while it is loaded: geometry under nodes of one name belongs together.
+struct MapModelPartList {
+    struct Name {
+        std::string m_name;
+        int m_part;
+    };
+
+    MapModelPartList(std::vector<MapModelPart>* parts, int node_num) : m_parts(parts), m_node_num(node_num) {}
+
+    int Add(const char* name, int node, int bone, int group) {
+        for (auto it = m_names.begin(); it != m_names.end(); ++it) {
+            if (it->m_name == name) {
+                int index = it->m_part;
+                std::vector<short>& groups = (*m_parts)[index].m_groups[node];
+                for (auto known = groups.begin(); known != groups.end(); ++known) {
+                    if (*known == static_cast<short>(group)) return index;
+                }
+                groups.push_back(static_cast<short>(group));
+                return index;
+            }
+        }
+        int index = static_cast<int>(m_parts->size());
+        Name entry;
+        entry.m_part = index;
+        entry.m_name = name;
+        m_names.push_back(entry);
+        MapModelPart part;
+        part.m_flags = 0;
+        part.m_node = static_cast<short>(node);
+        part.m_bone = static_cast<short>(bone);
+        part.m_groups.resize(m_node_num);
+        part.m_groups[node].push_back(static_cast<short>(group));
+        m_parts->push_back(part);
+        return index;
+    }
+
+    std::vector<MapModelPart>* m_parts;
+    std::vector<Name> m_names;
+    int m_node_num;
+};
+
+void MapObjectModel::Load(const std::vector<MapModelNode*>& nodes, MapTextureResource* textures,
+                          const std::vector<MapMaterialResource*>& materials, MapModelNode* draw_node,
+                          MapMotionResource* motion0, MapMotionResource* motion1, MapDataResource* physics,
+                          const MapMotionData* motion_data) {
+    Release();
+    MapModelPartList list(&m_model_parts, static_cast<int>(nodes.size()));
+    m_nodes = nodes;
+    for (unsigned int i = 0; i < m_nodes.size(); ++i) {
+        if (!m_nodes[i]) continue;
+        ++m_nodes[i]->m_ref_num;
+        if (m_nodes[i]->m_object) {
+            m_eva_objects.push_back(m_nodes[i]->CreateObject());
+        } else {
+            m_skeletons.push_back(m_nodes[i]->CreateSkeleton());
+        }
+        for (const MapModelNode::Part& source : m_nodes[i]->m_parts) {
+            const auto end = m_lod_groups.end();
+            auto group = m_lod_groups.begin();
+            for (; group != end; ++group) {
+                if (source.m_name == group->m_name) break;
+            }
+            if (group != end) {
+                for (unsigned int k = 0; k < source.m_geometry.size(); ++k) {
+                    int geometry = source.m_geometry[k].m_group;
+                    int node = source.m_geometry[k].m_node;
+                    int index = list.Add(MapModelNode::StripName(m_nodes[i]->GetNodeName(node)).c_str(), i, node, geometry);
+                    group->m_parts.push_back(static_cast<short>(index));
+                }
+            }
+            if (i == 0 && group == end) {
+                MapModelGroup added;
+                added.m_name = source.m_name.c_str();
+                for (unsigned int k = 0; k < source.m_geometry.size(); ++k) {
+                    int geometry = source.m_geometry[k].m_group;
+                    int node = source.m_geometry[k].m_node;
+                    int index = list.Add(MapModelNode::StripName(m_nodes[0]->GetNodeName(node)).c_str(), 0, node, geometry);
+                    added.m_parts.push_back(static_cast<short>(index));
+                }
+                m_lod_groups.push_back(added);
+            }
+        }
+    }
+    m_textures = textures;
+    if (textures) ++textures->m_ref_num;
+    m_materials = materials;
+    for (unsigned int i = 0; i < m_materials.size(); ++i) {
+        if (!m_materials[i]) continue;
+        ++m_materials[i]->m_ref_num;
+        if (m_nodes[i]->m_object) {
+            if (m_eva_objects[i]) m_eva_objects[i]->AssignMaterial(m_materials[i]->m_materials);
+        } else if (m_skeletons[i]) {
+            m_skeletons[i]->GetModel(0)->AssignMaterial(m_materials[i]->m_materials, 0);
+            if (m_textures) m_skeletons[i]->GetModel(0)->AssignTexture(m_textures->m_textures, 0);
+        }
+    }
+    m_node = draw_node;
+    if (draw_node) {
+        ++draw_node->m_ref_num;
+        if (m_node->m_object) {
+            m_draw_object = m_node->CreateObject();
+        } else {
+            m_draw_skeleton = m_node->CreateSkeleton();
+        }
+    }
+    m_motion_nodes.resize(m_nodes.size());
+    m_motions[0] = motion0;
+    m_motions[1] = motion1;
+    for (int i = 0; i < 2; ++i) {
+        if (m_motions[i]) {
+            ++m_motions[i]->m_ref_num;
+            Eva::EmMotion* motion = Eva::EmMotion::Instantiate(nullptr, -1, nullptr, static_cast<Eva::EMA_MOTIONTYPE>(-1));
+            motion->Create(static_cast<const Eva::EMA_HEADER*>(m_motions[i]->m_data));
+            m_clips[i].SetMotion(motion);
+            if (motion->GetType() == 3 && m_skeletons.size() > 0) {
+                for (unsigned int k = 0; k < m_materials.size(); ++k) {
+                    if (m_materials[k] && m_skeletons[k]) {
+                        Eva::EmMaterialContainer* container =
+                            Eva::EmMaterialContainer::Instantiate(nullptr, -1, nullptr, nullptr);
+                        container->Create(static_cast<const Eva::EMM_HEADER*>(m_materials[k]->m_data),
+                                          m_materials[k]->GetPath());
+                        m_skeletons[k]->GetModel(0)->AssignMaterial(container, 1);
+                    }
+                }
+            }
+        } else if (i == 0 && motion_data) {
+            m_clips[0].SetData(motion_data);
+            for (unsigned int k = 0; k < m_nodes.size(); ++k) {
+                if (!m_nodes[k]) continue;
+                if (m_nodes[k]->m_object) {
+                    m_clips[0].BindNodes(m_eva_objects[k], m_motion_nodes[k]);
+                } else {
+                    m_clips[0].BindNodes(m_skeletons[k], m_motion_nodes[k]);
+                }
+            }
+        }
+    }
+    if (physics) {
+        ++physics->m_ref_num;
+        m_physics_data = physics;
+    }
+}
+
+// Moves both animations on. Returns 1 and 2 for a channel that has come to its end, 4 when nodes have moved.
+int sub_1403205e0(MapObjectModel* model, MapObject* object, float dt, int deferred) {
+    int events = 0;
+    for (int i = 0; i < 2; ++i) {
+        MapMotion& clip = model->m_clips[i];
+        MapObjectModel::Channel& channel = model->m_channels[i];
+        const int bit = 1 << i;
+        int kind = clip.GetKind();
+        if (kind == -1) continue;
+        float weight = 0.0f;
+        if (dt > 0.0f && !(channel.flags & 0x30000)) {
+            float last = clip.GetFrameCount(channel.clip) - 1.0f;
+            float frame = dt * channel.speed + channel.frame;
+            if (frame >= last) {
+                if (channel.next_clip == -1) {
+                    frame = last > 0.0f ? frame - floorf(frame / last) * last : 0.0f;
+                } else if (channel.next_clip < -1) {
+                    frame = last;
+                    channel.flags &= ~0x20000;
+                    channel.flags |= 0x10000;
+                    events |= bit;
+                } else {
+                    channel.clip = channel.next_clip;
+                    channel.next_clip = -1;
+                    frame = 0.0f;
+                }
+            } else if (frame <= 0.0f) {
+                if (channel.next_clip == -1) {
+                    frame = last > 0.0f ? frame + ceilf(fabsf(frame) / last) * last : 0.0f;
+                } else if (channel.next_clip < -1) {
+                    frame = 0.0f;
+                    channel.flags &= ~0x20000;
+                    channel.flags |= 0x10000;
+                    events |= bit;
+                } else {
+                    channel.clip = channel.next_clip;
+                    channel.next_clip = -1;
+                    frame = 0.0f;
+                }
+            }
+            channel.frame = frame;
+            if (channel.unknown10 > 0.0f) {
+                if (channel.unknown10 <= dt) {
+                    channel.unknown10 = 0.0f;
+                    weight = 1.0f;
+                } else {
+                    weight = dt / channel.unknown10;
+                    channel.unknown10 -= dt;
+                }
+            } else {
+                weight = 1.0f;
+            }
+        }
+        if ((channel.flags & 0x30000) == 0x20000) continue;
+        int moved = 0;
+        const float frame = model->GetFrame(i);
+        if (channel.clip != model->m_clips[i].GetId()) {
+            clip.SetId(channel.clip);
+            clip.SetFrame(frame);
+            moved = 4;
+        } else if (frame != model->m_clips[i].GetFrame()) {
+            clip.SetFrame(frame);
+            moved = 4;
+        }
+        clip.Calculate(weight);
+        int num = static_cast<int>(model->m_nodes.size());
+        if (model->m_eva_objects.size() > 0) {
+            if (kind != 0) {
+                for (int k = 0; k < num; ++k) clip.ApplyMaterial(model->m_eva_objects[k]);
+            } else {
+                for (int k = 0; k < num; ++k) model->m_eva_objects[k]->SetBaseMatrix(object->m_matrix);
+                clip.Apply(model->m_eva_objects, model->m_motion_nodes);
+                const std::vector<MapObjectModel::NodeBone>& bones = model->m_node_bones[0];
+                int bone_num = static_cast<int>(bones.size());
+                for (int k = 0; k < bone_num; ++k) {
+                    if (MapNode* node = object->sub_140337380(bones[k].node)) {
+                        EmMatrix matrix;
+                        const int bone = bones[k].bone;
+                        model->m_eva_objects[0]->GetGlobalMatrix(matrix, bone);
+                        node->MoveBodies(&matrix, dt, deferred);
+                    }
+                }
+                events |= moved;
+            }
+        } else {
+            if (kind != 0) {
+                for (int k = 0; k < num; ++k) clip.ApplyMaterial(model->m_skeletons[k]);
+            } else {
+                clip.Apply(model->m_skeletons, model->m_motion_nodes);
+                for (int k = 0; k < num; ++k) model->m_skeletons[k]->CalcNodeSkinMatrices(0);
+                const std::vector<MapObjectModel::NodeBone>& bones = model->m_node_bones[0];
+                int bone_num = static_cast<int>(bones.size());
+                for (int k = 0; k < bone_num; ++k) {
+                    if (MapNode* node = object->sub_140337380(bones[k].node)) {
+                        EmMatrix matrix =
+                            Multiply(model->m_skeletons[0]->GetNodeGlobalMatrices()[bones[k].bone], object->m_matrix);
+                        node->MoveBodies(&matrix, dt, deferred);
+                    }
+                }
+                events |= moved;
+            }
+        }
+    }
+    return events;
+}
+
+// Lets the bones of the physics model follow and moves it by the time of a frame.
+void sub_140320c10(MapObjectModel* model, float dt, int follow, int deferred) {
+    if (Game::Common::CharaAttachPhysics* physics = model->m_physics) {
+        float rate = dt > 0.0f ? 1.0f / dt : 0.0f;
+        physics->UpdateNodes(follow);
+        physics->Update(rate, deferred);
+    }
+}
+
+// Which of the floats of a box make up each of its corners.
+static const signed char s_box_corners[8 * 3] = {0, 1, 2, 0, 1, 6, 0, 5, 2, 0, 5, 6, 4, 1, 2, 4, 1, 6, 4, 5, 2, 4, 5, 6};
+
+// An offset of 0 is an empty slot.
+template <class T>
+static inline const T* FromOffset(const void* base, unsigned int offset) {
+    return offset ? reinterpret_cast<const T*>(static_cast<const char*>(base) + offset) : nullptr;
+}
+
+// A box that grows with what is put into it.
+struct MapModelBounds {
+    MapModelBounds() {
+        m_low.v = _mm_setr_ps(100000.0f, 100000.0f, 100000.0f, 0.0f);
+        m_high.v = _mm_setr_ps(-100000.0f, -100000.0f, -100000.0f, 0.0f);
+    }
+    void Add(__m128 low, __m128 high) {
+        m_low.v = _mm_min_ps(m_low.v, low);
+        m_high.v = _mm_max_ps(m_high.v, high);
+    }
+    // The eight corners of a box in the space of a node: low x, y, z and high x, y, z with one float between.
+    void AddBox(const float* box, const EmMatrix& matrix) {
+        const signed char* corner = s_box_corners;
+        for (int i = 0; i < 8; ++i, corner += 3) {
+            const __m128 v = _mm_setr_ps(box[corner[0]], box[corner[1]], box[corner[2]], 0.0f);
+            __m128 place = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.m128_f32[0]), matrix.r[0]),
+                                                            _mm_mul_ps(_mm_set1_ps(v.m128_f32[1]), matrix.r[1])),
+                                                 _mm_mul_ps(_mm_set1_ps(v.m128_f32[2]), matrix.r[2])),
+                                      matrix.r[3]);
+            Add(place, place);
+        }
+    }
+    void AddPart(const MapModelPart& part) {
+        __m128 center = _mm_setr_ps(part.m_x, part.m_y, part.m_z, 0.0f);
+        __m128 half = _mm_setr_ps(part.m_half_x, part.m_half_y, part.m_half_z, 0.0f);
+        Add(_mm_sub_ps(center, half), _mm_add_ps(center, half));
+    }
+    Eva::EmVector GetCenter() const {
+        Eva::EmVector result;
+        result.v = _mm_mul_ps(_mm_set1_ps(0.5f), _mm_add_ps(m_high.v, m_low.v));
+        return result;
+    }
+    Eva::EmVector GetHalf() const {
+        Eva::EmVector result;
+        result.v = _mm_mul_ps(_mm_set1_ps(0.5f), _mm_sub_ps(m_high.v, m_low.v));
+        return result;
+    }
+
+    Eva::EmVector m_low;
+    Eva::EmVector m_high;
+};
+
+static inline void SetBounds(MapModelPart& part, const MapModelBounds& bounds) {
+    Eva::EmVector center = bounds.GetCenter();
+    Eva::EmVector half = bounds.GetHalf();
+    part.m_x = center.x;
+    part.m_y = center.y;
+    part.m_z = center.z;
+    part.m_half_x = half.x;
+    part.m_half_y = half.y;
+    part.m_half_z = half.z;
+    part.m_radius = sqrtf(half.y * half.y + half.x * half.x + half.z * half.z);
+}
+
+static inline Eva::EmVector ToLocal(const Eva::EmVector& point, const EmMatrix& matrix) {
+    Eva::EmVector result;
+    result.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(point.y), matrix.r[1]),
+                                                _mm_mul_ps(_mm_set1_ps(point.x), matrix.r[0])),
+                                     _mm_mul_ps(_mm_set1_ps(point.z), matrix.r[2])),
+                          matrix.r[3]);
+    return result;
+}
+
+void MapObjectModel::CalcBounds() {
+    if (!(m_unknown1b8 & 0x1000)) return;
+    const auto last = m_model_parts.end();
+    if (m_eva_objects.size() > 0) {
+        for (auto it = m_model_parts.begin(); it != last; ++it) {
+            MapModelPart& part = *it;
+            Eva::EmObject* object = m_eva_objects[part.m_node];
+            const Eva::EMO_HEADER* header = object->GetResource();
+            const Eva::EMO_MODEL_GROUP_HEAD* groups = reinterpret_cast<const Eva::EMO_MODEL_GROUP_HEAD*>(
+                reinterpret_cast<const char*>(header) + header->model_group_offset);
+            const Eva::EMO_MODEL_GROUP* group = groups->GetGroup(object->GetNodeList()[part.m_bone].unk06);
+            MapModelBounds bounds;
+            int model_num = group->model_count;
+            EmMatrix matrix;
+            if (!m_nodes[part.m_node]->m_has_bones) {
+                object->GetGlobalMatrix(matrix, part.m_bone);
+                for (int i = 0; i < model_num; ++i) {
+                    const Eva::EMG_HEADER* model = FromOffset<Eva::EMG_HEADER>(group, group->model_offset[i]);
+                    int mesh_group_num = model->mesh_group_count;
+                    for (int j = 0; j < mesh_group_num; ++j) bounds.AddBox(&model->GetMeshGroup(j)->info.min_x, matrix);
+                }
+            } else {
+                for (int i = 0; i < model_num; ++i) {
+                    const Eva::EMG_HEADER* model = FromOffset<Eva::EMG_HEADER>(group, group->model_offset[i]);
+                    int mesh_group_num = model->mesh_group_count;
+                    for (int j = 0; j < mesh_group_num; ++j) {
+                        const Eva::EMG_MESH_GROUP* mesh_group = model->GetMeshGroup(j);
+                        int no_bones = 1;
+                        for (int k = 0, mesh_num = mesh_group->mesh_count; k < mesh_num; ++k) {
+                            const Eva::EMG_MESH* mesh = mesh_group->GetMesh(k, nullptr);
+                            int bone_num = mesh->bone_count;
+                            for (int b = 0; b < bone_num; ++b) {
+                                no_bones = 0;
+                                object->GetGlobalMatrix(matrix, mesh->GetBones()[b]);
+                                bounds.AddBox(&mesh_group->info.min_x, matrix);
+                            }
+                        }
+                        if (no_bones) {
+                            object->GetGlobalMatrix(matrix, part.m_bone);
+                            bounds.AddBox(&mesh_group->info.min_x, matrix);
+                        }
+                    }
+                }
+            }
+            SetBounds(part, bounds);
+        }
+    } else if (m_skeletons.size() > 0) {
+        for (auto it = m_model_parts.begin(); it != last; ++it) {
+            MapModelPart& part = *it;
+            const Eva::Skeleton* skeleton = m_skeletons[part.m_node];
+            const Eva::Model* model = skeleton->GetModel(0);
+            MapModelBounds bounds;
+            EmMatrix matrix = Multiply(skeleton->GetNodeGlobalMatrices()[part.m_bone], m_matrix);
+            for (short index : part.m_groups[part.m_node]) {
+                const Eva::ModelGeometryGroup* group = model->GetGeometryGroup(index);
+                if (!group) continue;
+                int geometry_num = group->GetGeometryNum();
+                for (int i = 0; i < geometry_num; ++i) {
+                    const Eva::ModelGeometry* geometry = group->GetGeometry(i);
+                    const float* core = reinterpret_cast<const float*>(geometry->GetCore());
+                    if (!m_nodes[part.m_node]->m_has_bones) {
+                        bounds.AddBox(core + 4, matrix);
+                        continue;
+                    }
+                    int no_bones = 1;
+                    int mesh_group_num = geometry->GetMeshGroupNum();
+                    for (int j = 0; j < mesh_group_num; ++j) {
+                        const Eva::ModelMeshGroup* mesh_group = geometry->GetMeshGroup(j);
+                        int mesh_num = mesh_group->GetMeshNum();
+                        for (int k = 0; k < mesh_num; ++k) {
+                            const Eva::ModelMesh* mesh = mesh_group->GetMesh(k);
+                            int bone_num = mesh->GetNodeNum();
+                            for (int b = 0; b < bone_num; ++b) {
+                                no_bones = 0;
+                                int bone = mesh->GetNodeIndex(b);
+                                matrix = Multiply(skeleton->GetNodeGlobalMatrices()[bone], m_matrix);
+                                bounds.AddBox(core + 4, matrix);
+                            }
+                        }
+                        if (no_bones) {
+                            matrix = Multiply(skeleton->GetNodeGlobalMatrices()[part.m_bone], m_matrix);
+                            bounds.AddBox(core + 4, matrix);
+                        }
+                    }
+                }
+            }
+            SetBounds(part, bounds);
+        }
+    }
+    for (MapModelGroup& group : m_lod_groups) {
+        MapModelBounds bounds;
+        for (auto it = group.m_parts.begin(); it != group.m_parts.end(); ++it) bounds.AddPart(m_model_parts[*it]);
+        Eva::EmVector center = bounds.GetCenter();
+        Eva::EmVector half = bounds.GetHalf();
+        group.m_x = center.x;
+        group.m_y = center.y;
+        group.m_z = center.z;
+        group.m_radius = sqrtf(half.y * half.y + half.x * half.x + half.z * half.z);
+    }
+    if (m_model_parts.size() > 0) {
+        MapModelBounds bounds;
+        for (const MapModelPart& part : m_model_parts) bounds.AddPart(part);
+        Eva::EmVector center = bounds.GetCenter();
+        Eva::EmVector half = bounds.GetHalf();
+        m_center = center;
+        m_half_size = half;
+        m_radius = sqrtf(half.y * half.y + half.x * half.x + half.z * half.z);
+        m_local_center = ToLocal(m_center, m_inverse);
+    } else {
+        m_center.v = m_matrix.r[3];
+        m_half_size.v = _mm_setr_ps(m_radius, m_radius, m_radius, 0.0f);
+        m_local_center = Eva::EmMathConst::vZero;
+    }
+    m_unknown1b8 &= ~0x1000;
 }
 
 }  // namespace XG

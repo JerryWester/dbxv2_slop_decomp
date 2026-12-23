@@ -87,6 +87,8 @@ public:
     float GetFrameCount() const;           // 0x1403291f0
     void SetFrame(float frame);            // 0x140329b40
     void SetId(int id);                    // 0x140329b60
+    int GetId() const { return m_id; }
+    float GetFrame() const { return m_frame; }
     // Goes over from the motion before to this one, 1 is all of this one.
     void Calculate(float weight);          // 0x140328e20
 

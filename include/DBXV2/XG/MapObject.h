@@ -36,7 +36,7 @@ struct MapModelPart {
     short m_node;                            // +0x04, index of the model node
     short m_bone;                            // +0x06, index in the skeleton
     float m_x, m_y, m_z;                     // +0x08, middle of the part
-    unsigned char m_unknown14[0xc];
+    float m_half_x, m_half_y, m_half_z;      // +0x14, half of its size
     float m_radius;                          // +0x20
     std::vector<std::vector<short>> m_groups;  // +0x28, model groups by level of detail
 };
@@ -46,7 +46,7 @@ static_assert(sizeof(MapModelPart) == 0x40, "MapModelPart");
 struct MapModelGroup {
     float m_x, m_y, m_z;              // +0x00, middle of the group
     float m_radius;                   // +0x0c
-    unsigned char m_unknown10[8];
+    const char* m_name;               // +0x10, that of the node, not owned
     std::vector<void*> m_unknown18;   // +0x18, the element type is a guess
     std::vector<short> m_parts;       // +0x30, part indices
 };
@@ -164,6 +164,11 @@ public:
         return frame;
     }
     void Setup(MapWorld* world, const MapModelData* data);  // 0x14031c730
+    // Takes the resources over and makes the objects, skeletons, parts and groups.
+    void Load(const std::vector<MapModelNode*>& nodes, MapTextureResource* textures,
+              const std::vector<MapMaterialResource*>& materials, MapModelNode* draw_node, MapMotionResource* motion0,
+              MapMotionResource* motion1, MapDataResource* physics, const MapMotionData* motion_data);  // 0x14031b9d0
+    void CalcBounds();  // 0x14031efd0, of all parts and groups, when flag 0x1000 asks for it
     int IsUnknownB9a0() const;  // 0x14031b9a0
     int IsUnknownB9b0() const;  // 0x14031b9b0
     int IsUnknownB9c0() const;  // 0x14031b9c0
@@ -258,7 +263,7 @@ public:
     Channel m_channels[2];  // +0x180
     unsigned int m_unknown1b8;      // +0x1b8, flags
     std::vector<std::vector<NodeBone>> m_node_bones;  // +0x1c0, by model node
-    std::vector<std::vector<int>> m_unknown1d8;       // +0x1d8, the element type is a guess
+    std::vector<std::vector<short>> m_motion_nodes;   // +0x1d8, the bones that the data of the first channel moves, by model node
     std::vector<NodeBone> m_draw_bones;               // +0x1f0, of m_node
     int m_node_index;             // +0x208, level of detail; -1 for none, -2 if the parts have their own
     std::vector<float> m_lod_distances;  // +0x210
@@ -269,8 +274,8 @@ public:
     float m_radius;               // +0x270
     float m_unknown274;           // +0x274
     unsigned char m_unknown278[8];
-    Eva::EmVector m_unknown280;   // +0x280
-    Eva::EmVector m_unknown290;   // +0x290
+    Eva::EmVector m_half_size;    // +0x280
+    Eva::EmVector m_local_center;  // +0x290, the middle in the space of the model
     unsigned int m_mirror_flags;  // +0x2a0, 1 for a mirror image, 6 for the mode
     unsigned char m_unknown2a4[0xc];
     Eva::EmVector m_mirror_plane;  // +0x2b0
