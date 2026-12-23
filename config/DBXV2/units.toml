@@ -134,6 +134,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Demo/VfxOwner"
+complete = false
+inline_level = 2 # #1847/C714: deleting wrapper60->70B exact; preserve both exact node queries
+functions = ["0x14036fce0", "0x140389c30", "0x140389c50", "0x140389db0", "0x140389e00", "0x140389e50", "0x140389ef0"]
+
+[[unit]]
 name = "Job/Helper"
 complete = true
 functions = ["0x140153b80", "0x140153c00"]

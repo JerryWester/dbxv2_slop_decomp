@@ -17784,13 +17784,14 @@
 0x140389bb0 0x36 frag_140389bb0 kind=frag
 0x140389be6 0x3d frag_140389be6 kind=frag
 0x140389c23 0x7 frag_140389c23 kind=frag
-0x140389c50 0x22 shared_vfunc_140389C50 kind=func  # guess
+0x140389c30 0x16 ?vf17@VfxOwner@Demo@Game@XG@@UEAAPEAXXZ kind=leaf # C710/C712 Demo VfxOwner slot17, null prefix and nonnull tail path proven
+0x140389c50 0x22 ?vf10@VfxOwner@Demo@Game@XG@@UEAAXAEAUEmVector@Eva@4@@Z kind=func  # guess
 0x140389c72 0x121 frag_140389c72 kind=frag
 0x140389d93 0x1a frag_140389d93 kind=frag
-0x140389db0 0x44 XG::Game::Demo::VfxOwner::vf07 kind=func  # guess
-0x140389e00 0x45 XG::Game::Demo::VfxOwner::vf09 kind=func  # guess
-0x140389e50 0x98 XG::Game::Demo::VfxOwner::vf13 kind=func  # guess
-0x140389ef0 0x22 shared_vfunc_140389EF0 kind=func  # guess
+0x140389db0 0x44 ?GetNodeLocalPosition@VfxOwner@Demo@Game@XG@@UEAAXAEAUEmVector@Eva@4@I@Z kind=func  # guess
+0x140389e00 0x45 ?vf09@VfxOwner@Demo@Game@XG@@UEAAXPEAXI@Z kind=func  # guess
+0x140389e50 0x98 ?GetMotionStep@VfxOwner@Demo@Game@XG@@UEAA?AUEffectSfix32@Vfx@34@XZ kind=func  # guess
+0x140389ef0 0x22 ?vf11@VfxOwner@Demo@Game@XG@@UEAAXAEAUEmVector@Eva@4@@Z kind=func  # guess
 0x140389f12 0x12e frag_140389f12 kind=frag
 0x14038a040 0x1a frag_14038a040 kind=frag
 0x14038a060 0x3c sub_14038a060 kind=func
@@ -74125,3 +74126,4 @@
 0x140f6bda0 0x8 ??_7IEmVfxOwner@Eva@XG@@6B@ kind=data # C698/#1806 owned deleting wrapper installs base vptr; contents unchanged/unread
 0x140f6be50 0x8 ??_7IVfxOwner@Vfx@Game@XG@@6B@ kind=data # C698/#1806 owned destructor installs own vptr; 17 pure/source-default gap retained
 0x14157f980 0x8 ?instance@?1??Instance@?$Singleton@VManager@Pe@Game@XG@@@XG@@CAAEAPEAVManager@Pe@Game@3@XZ@4PEAV4563@EA kind=data # GUESS C702/#1806: captured singleton passed as this to Pe::Manager::Detach; existing Singleton header; contents unread
+0x140fd7230 0x8 ??_7VfxOwner@Demo@Game@XG@@6B@ kind=data # C709/C710 own Demo VfxOwner vptr identity; 22 slot addresses reviewed, folded definitions remain external
