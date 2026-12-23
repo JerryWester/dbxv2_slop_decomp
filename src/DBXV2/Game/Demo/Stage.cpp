@@ -330,7 +330,7 @@ Stage::Stage()
 __forceinline void Stage::ReleaseImpl() {
     Clear();
     m_main.Release();
-    for (int i = 0; i < kAreas; ++i) m_areas[i].Release();
+    for (int i = 0; i < sizeof(m_areas) / sizeof(m_areas[0]); ++i) m_areas[i].Release();
     m_ready18 = 0;
     m_unknown1c = 0;
     m_unknown20 = 1;
@@ -414,12 +414,13 @@ void Stage::Setup() {
     if (m_ready18) return;
     SetMapEventCallback(OnMapEvent);
     if (m_main.m_file10) CreateArea(&m_main);
-    for (int i = 0; i < kAreas; ++i) {
+    for (int i = 0; i < sizeof(m_areas) / sizeof(m_areas[0]); ++i) {
         Area& area = m_areas[i];
         if (area.m_file10) CreateArea(&area);
     }
-    SetupArea(&m_main, GetActiveWorld());
-    for (int i = 0; i < kAreas; ++i) {
+    MapWorld* active_world = GetActiveWorld();
+    SetupArea(&m_main, active_world);
+    for (int i = 0; i < sizeof(m_areas) / sizeof(m_areas[0]); ++i) {
         Area& area = m_areas[i];
         SetupArea(&area, area.m_world08);
     }
@@ -433,7 +434,7 @@ void Stage::Setup() {
 int Stage::IsReady() {
     if (m_main.m_file10 && !m_main.m_file10->vf10()) return 0;
     if (m_main.m_shader20 && !m_main.m_shader20->IsLoaded()) return 0;
-    for (int i = 0; i < kAreas; ++i) {
+    for (int i = 0; i < sizeof(m_areas) / sizeof(m_areas[0]); ++i) {
         if (m_areas[i].m_file10 && !m_areas[i].m_file10->vf10()) return 0;
         if (m_areas[i].m_shader20 && !m_areas[i].m_shader20->IsLoaded()) return 0;
     }
@@ -443,9 +444,9 @@ int Stage::IsReady() {
         return 0;
     }
     PrepareArea(&m_main, 27);
-    for (int i = 0; i < kAreas; ++i) PrepareArea(&m_areas[i], i + 28);
+    for (int i = 0; i < sizeof(m_areas) / sizeof(m_areas[0]); ++i) PrepareArea(&m_areas[i], i + 28);
     if (m_main.m_world08 && !sub_140346590(m_main.m_world08)) return 0;
-    for (int i = 0; i < kAreas; ++i) {
+    for (int i = 0; i < sizeof(m_areas) / sizeof(m_areas[0]); ++i) {
         if (m_areas[i].m_world08 && !sub_140346590(m_areas[i].m_world08)) return 0;
     }
     return 1;
@@ -488,7 +489,7 @@ void Stage::Load(const FileHeader* file) {
     } else {
         for (int i = 0; i < kAreas; ++i) names[i] = nullptr;
     }
-    for (int i = 0; i < kAreas; ++i) LoadArea(&m_areas[i], names[i], 1);
+    for (int i = 0; i < sizeof(m_areas) / sizeof(m_areas[0]); ++i) LoadArea(&m_areas[i], names[i], 1);
 }
 
 void Stage::Area::Release() {
@@ -598,8 +599,7 @@ void Stage::SelectArea(int index, int force) {
     StageDemoSystem* system = g_1415681e0;
     Common::SceneShaderParam* param = Common::SceneShaderParam::GetInstancePtr();
     const int bank = index >= 0;
-    int map = 0;
-    if (index >= 0) map = index + 28;
+    const int map = index < 0 ? 0 : index + 28;
     const int changed = force ? 1 : m_area2c != index;
     m_area2c = index;
     if (bank) {
