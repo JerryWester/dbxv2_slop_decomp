@@ -8,6 +8,7 @@
 #include "Game/Battle/MobGrab.h"
 #include "Game/Battle/MobHitEffect.h"
 #include "Game/Battle/MobTarget.h"
+#include "Game/Battle/PhysChar.h"
 #include "Game/Lobby/CharaPet.h"
 #include "Game/Battle/MobCharacterFiles.h"
 #include "XG/Heap.h"
@@ -876,24 +877,18 @@ public:
 
 // Object at Mob +0x4e0, owned and deleted through its virtual destructor.
 // Physics character owned at Mob +0x4e0 (0x120 bytes).
-class PhysVarChar {
+class PhysVarChar : public PhysChar {
 public:
     PhysVarChar(void* world, class Mob* owner);  // 0x140141040
     virtual ~PhysVarChar();
-    virtual int vf01();  // 1 keeps a list of bodies, 2 is asked for them
-    virtual void Activate();  // slot 2 (GUESS: name)
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();  // called by Mob::vf21
-    virtual void vf06(int* frames);  // slot 6; vf39 passes the frame count
-    virtual void vf07();
-    virtual void Deactivate();  // slot 8 (GUESS: name)
-    virtual void vf09();  // slot 9; vf19 calls it after setting Mob +0x78 bit 0
-    Eva::EmVector GetPos();             // sub_14013efe0
-    void* GetBody();                    // 0x14013eff0
-    void SnapToGround();                // sub_140140130 (GUESS: name)
-    void SetPos(const Eva::EmVector& pos);  // sub_140140340
-    void SetRadius(float value);        // sub_1401402f0 (GUESS: name)
+    int vf01() override;  // 1 keeps a list of bodies, 2 is asked for them
+    void Activate() override;  // slot 2 (GUESS: name)
+    void vf03() override;
+    void vf04() override;
+    void vf05() override;  // called by Mob::vf21
+    void vf06(int* frames) override;  // slot 6; vf39 passes the frame count
+    void vf07() override;
+    void* vf10() override;
     void Func141230(int value);         // sub_140141230
     void Func1412C0(int value);         // sub_1401412c0
     void Func141240(int value);         // sub_140141240
@@ -903,25 +898,9 @@ public:
     void GetBodyIds(std::vector<unsigned int>* out);  // sub_140141440 (GUESS: name)
     struct Shape { unsigned char m_pad00[0x50]; int m_priority50; unsigned char m_pad54[0x04]; };
     struct Shapes { Shape* m_entries00; };
-    const Shapes* GetShapes() const { return *reinterpret_cast<Shapes* const*>(m_padF4 + 0x0c); }
-    const std::vector<unsigned int>& BodyIds() const { return *reinterpret_cast<const std::vector<unsigned int>*>(m_padF4 + 0x14); }
-    unsigned char m_pad08[0x80];
-    float m_value88;  // +0x88
-    unsigned char m_pad8c[0x24];
-    float m_groundHeightb0;  // +0xb0
-    float m_ceilingHeightb4;  // +0xb4
-    unsigned __int64 m_groundFlagsb8;  // +0xb8
-    MobVec4 m_upc0;  // +0xc0
-    unsigned char m_padd0[0x04];
-    int m_hasFloord4;  // +0xd4
-    float m_floorHeightd8;  // +0xd8
-    int m_onGrounddc;  // +0xdc
-    unsigned char m_pade0[0x04];
-    float m_stepe4;  // +0xe4
-    int m_slidinge8;  // +0xe8 (GUESS: name)
-    int m_wallec;  // +0xec (GUESS: name)
-    int m_valueF0;  // +0xf0; vf39 toggles body slot 53 by it
-    unsigned char m_padF4[0x1c];
+    const Shapes* GetShapes() const { return *reinterpret_cast<Shapes* const*>(m_pad100); }
+    const std::vector<unsigned int>& BodyIds() const { return *reinterpret_cast<const std::vector<unsigned int>*>(m_pad100 + 0x08); }
+    unsigned char m_pad100[0x10];
     int m_value110;  // +0x110, read by the quest mob cast (vf51)
     unsigned char m_pad114[0x0c];
 };
