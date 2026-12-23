@@ -344,3 +344,12 @@ Each point names one unit as evidence:
   `ja`. With `i < end` the compare uses the count instead of the last index
   (`HudSub_02::Draw`; the range test is as in retail, but the function is still
   partial because two registers are exchanged).
+- **A scaled vector that is added to a point**: `Scale(EmVector v, float s)` with
+  the vector by value, `_mm_set1_ps(s)` as the first factor, `_mm_load_ps(&v.x)`
+  as the second and `_mm_store_ps` into the result. The product then lands in the
+  register of the scale and the vector keeps its own. The addition starts with a
+  copy of the point (`EmVector r = a; r.v = _mm_add_ps(r.v, b.v);`). Eight other
+  forms gave the registers exchanged (`AIBehaviorMove::DashAndAttack`, exact).
+- **`if`/`else` with an assignment of one of two table addresses** loads the
+  address of the `if` side first; the conditional operator loads them in the
+  other order (`MobAction::GetActionTableId`, exact).
