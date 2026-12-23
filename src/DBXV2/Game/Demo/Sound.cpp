@@ -22,11 +22,13 @@ struct SoundClock {
     float m_frame;
 };
 struct SoundOwner {
+    SoundClock* GetClock() const { return m_clock; }
+
     unsigned char m_unknown00[0x80];
     SoundClock* m_clock;
 };
 struct SoundService {
-    SoundClock* GetClock() const { return m_owner ? m_owner->m_clock : nullptr; }
+    SoundClock* GetClock() const { return m_owner ? m_owner->GetClock() : nullptr; }
 
     unsigned char m_unknown00[0x18];
     SoundOwner* m_owner;
@@ -68,7 +70,8 @@ int SoundPlayer::IsPrepared(int type) {
     if (static_cast<unsigned int>(type) >= NUM_TYPES) return 0;
     auto found = m_handles.find(type);
     if (found != m_handles.end()) {
-        for (Sound::Handle* handle : found->second) {
+        for (auto it = found->second.begin(), end = found->second.end(); it != end; ++it) {
+            Sound::Handle* handle = *it;
             if (handle && !handle->IsPastStatusOne()) return 0;
         }
     }
@@ -79,7 +82,8 @@ void SoundPlayer::SetPaused(int type, int paused, int fade_ms) {
     if (static_cast<unsigned int>(type) >= NUM_TYPES) return;
     auto found = m_handles.find(type);
     if (found != m_handles.end()) {
-        for (Sound::Handle*& handle : found->second) {
+        for (auto it = found->second.begin(), end = found->second.end(); it != end; ++it) {
+            Sound::Handle*& handle = *it;
             if (handle) handle->SetPaused(paused, fade_ms);
         }
     }
@@ -100,17 +104,20 @@ void SoundPlayer::Play(int type, int cue) {
 void SoundPlayer::Release() {
     for (int i = 0; i < NUM_TYPES; ++i) {
         auto found = m_handles.find(i);
-        if (found == m_handles.end()) continue;
-        for (Sound::Handle*& handle : found->second) {
-            if (handle) {
-                handle->StopWithReleaseTime(500);
-                Menu::sub_140363bf0(handle);
-                handle = nullptr;
+        if (found != m_handles.end()) {
+            for (auto it = found->second.begin(), end = found->second.end(); it != end; ++it) {
+                Sound::Handle*& handle = *it;
+                if (handle) {
+                    handle->StopWithReleaseTime(500);
+                    Menu::sub_140363bf0(handle);
+                    handle = nullptr;
+                }
             }
+            HandleList& handles = found->second;
+            handles.clear();
+            g_1415681f0->ReleaseBank(s_banks[i]);
+            m_prepared[i] = -1;
         }
-        found->second.clear();
-        g_1415681f0->ReleaseBank(s_banks[i]);
-        m_prepared[i] = -1;
     }
     Common::ReleaseFile(m_file);
     m_file = nullptr;
@@ -120,7 +127,8 @@ void SoundPlayer::StopAll() {
     for (int i = 0; i < NUM_TYPES; ++i) {
         auto found = m_handles.find(i);
         if (found == m_handles.end()) continue;
-        for (Sound::Handle*& handle : found->second) {
+        for (auto it = found->second.begin(), end = found->second.end(); it != end; ++it) {
+            Sound::Handle*& handle = *it;
             if (handle) handle->StopWithReleaseTime(0);
         }
         m_prepared[i] = -1;
@@ -129,14 +137,14 @@ void SoundPlayer::StopAll() {
 }
 
 void SoundPlayer::CreateHandles() {
-    for (unsigned int i = 0; i < NUM_TYPES; ++i) {
-        if (m_handles.find(static_cast<int>(i)) != m_handles.end()) continue;
+    for (int i = 0; i < NUM_TYPES; ++i) {
+        if (m_handles.find(i) != m_handles.end()) continue;
         HandleList handles;
         handles.reserve(s_num_handles[i]);
         for (unsigned int j = 0; j < s_num_handles[i]; ++j) {
             handles.push_back(Sound::CreateHandle(s_banks[i], 0));
         }
-        m_handles.insert(HandleMap::value_type(static_cast<int>(i), handles));
+        m_handles.insert(HandleMap::value_type(i, handles));
     }
 }
 
@@ -144,7 +152,8 @@ void SoundPlayer::Stop(int type, int release_ms) {
     if (static_cast<unsigned int>(type) >= NUM_TYPES) return;
     auto found = m_handles.find(type);
     if (found != m_handles.end()) {
-        for (Sound::Handle*& handle : found->second) {
+        for (auto it = found->second.begin(), end = found->second.end(); it != end; ++it) {
+            Sound::Handle*& handle = *it;
             if (handle) handle->StopWithReleaseTime(release_ms);
         }
     }
@@ -170,7 +179,8 @@ void SoundPlayer::Update(float delta) {
 Sound::Handle*& SoundPlayer::FindHandle(int type, int cue) {
     auto found = m_handles.find(type);
     if (found != m_handles.end()) {
-        for (Sound::Handle*& handle : found->second) {
+        for (auto it = found->second.begin(), end = found->second.end(); it != end; ++it) {
+            Sound::Handle*& handle = *it;
             if (!handle) continue;
             if (cue != -1) {
                 if (cue == handle->GetPlaybackLow()) return handle;
