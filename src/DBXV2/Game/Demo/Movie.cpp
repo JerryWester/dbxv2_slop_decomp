@@ -37,6 +37,18 @@ inline Stage* GetStage() {
 
 }  // namespace
 
+CutMovie::CutMovie()
+    : m_isRequested(0), m_isWaiting(0), m_isPlaying(0), m_isPaused(0), m_stageValue(0), m_mode(0), m_smallScene(-1),
+      m_player(0) {}
+
+CutMovie::~CutMovie() { Release(); }
+
+void CutMovie::Draw(Eva::EmDrawContext* context) {
+    if (m_isRequested && m_isPlaying && m_mode == MODE_FULL_SCREEN) {
+        Movie::MainSystem::GetInstancePtr()->Draw(context);
+    }
+}
+
 int CutMovie::IsLoaded() {
     Movie::MainSystem* movie = Movie::MainSystem::GetInstancePtr();
     if (!m_isRequested) {
