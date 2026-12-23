@@ -17707,6 +17707,18 @@ deferred_reason = "vf14 (0x75 vs 0xd6): cl expands ShowBackground here, retail c
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/EditPalette"
+band = 3
+reason = "#2352: 13 functions, the largest the constructor with 0x15e bytes; a vector and two short loops."
+scope_reviewed = false
+layout_known = true
+scope_notes = "#2352: vtable 0x1410af4a0; slots 14, 15 and 17 are folded with those of PartnerCustomizePalette, slot 9 with EditList::vf09 (written here, not listed). Left out: 0x1405087c0 and 0x140508960, because their callees 0x140618350 and 0x1406185e0 are not identified and sit beside a function that uses the save global (coordinator's decision); 0x140508890 and 0x1405088a0, whose class is not known."
+class_recovery = "partial"
+recovery_notes = "#2352: 12/13 exact. GetEnabledRowNum 20.69% (0.46 aligned): retail counts the address of the entry down beside the row, ours computes it from the index each time; a helper for the test and a pointer to the entry were tried. GUESS: ToEntry, an inline helper that the methods share with GetEntryIndex, because the code exists as a function and expanded, as well as all names. The members 0x1f0, 0x1f8 and 0x204 (slot 114 of the movie) are not understood."
+behavior = "Colour palette of the avatar edit menus (AVATAR_PALLET.iggy): 25 entries in eight kinds, each with a colour file; tells the colour of a row as 0xrrggbb (the fourth colour of the record for entry 5, the first otherwise), the number of rows of a kind and the selection made in the movie."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/FesGeneralReception"
 band = 3
 reason = "#465 highest-ranked untouched prospective exploration queue_rank1187/band3/effort14.34/low after #464 release. All6 functions1009 bytes match with original v141, physical identities and full runtime unwind/EH verified after4 evidence-driven compiles."

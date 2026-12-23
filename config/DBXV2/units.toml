@@ -9392,6 +9392,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/EditPalette"
+complete = false
+functions = [
+  "0x1405084a0", "0x140508600", "0x140508660", "0x140508680",
+  "0x1405086b0", "0x1405086d0", "0x1405086f0", "0x140508720",
+  "0x140508790", "0x1405087a0", "0x1405087b0", "0x140508870",
+  "0x1405088b0",
+]
+
+[[unit]]
 name = "Game/Menu/FesGeneralReception"
 complete = true
 functions = ["0x1405130d0", "0x140513320", "0x1405132d0", "0x1405132c4", "0x140513390", "0x1405147e0"]
