@@ -11848,6 +11848,23 @@ scope_functions = ["0x140483870", "0x140483970", "0x1404839c0", "0x140483a30", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyHologramChara"
+band = 3
+reason = "Issue #1805: the character shown as a hologram in the lobby. All but the job registration exact."
+scope_reviewed = false
+layout_known = true
+scope_notes = "0x1404a7310 and 0x1404a79c0/0x1404a7a50 (avatar entries) and 0x1404a74d0, 0x1404a76b0, 0x1404a7cb0 (lobby camera) are left out and were not read."
+blockers = ["RegisterJob (0x1404a7110) needs the base Job::Helper at +0x360 in ILobbyChara.h, which waits for #1710: with a second base a member pointer has 16 bytes, as in retail; with the present single base it has 8."]
+class_recovery = "partial"
+recovery_notes = "Size and members +0xbe0..+0xc14 are typed; the block at +0xbec is only known to be cleared. Slots 10, 34, 35 and 52 of the vtable are shared with CLobbyStatueChara."
+behavior = "Starts at scale 1; once the model is there it plays one of three standing motions (or motion 500), enters the scripted state and sets its bounds from radius, height and scale. Draws the model when it is visible."
+elapsed_hours = 0.3
+iterations = 6
+discoveries = ["Unlike ILobbyChara the unit matches with the default /Ob1.", "The scaled radius has to be assigned to m_center.w as a member: a helper with shuffles turns every vector copy of the function into movups/movdqu."]
+scope_functions = ["0x1404a7110", "0x1404a71f0", "0x1404a7260", "0x1404a72b0", "0x1404a77c0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TrainingEvent"
 band = 3
 reason = "Issue #421: DBXV2 prospective exploration rank 1192 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TrainingEvent 557B, ??_GTrainingEvent 60B; 617/617 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."

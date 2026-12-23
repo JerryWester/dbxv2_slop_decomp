@@ -4822,6 +4822,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyHologramChara"
+functions = [
+    "0x1404a7110",
+    "0x1404a71f0",
+    "0x1404a7260",
+    "0x1404a72b0",
+    "0x1404a77c0",
+]
+
+[[unit]]
 name = "Game/System/UserLog/Detail/RichPresenceServer"
 functions = [
   "0x14086b880", "0x14086b8e0", "0x14086b920", "0x14086b9e0",
