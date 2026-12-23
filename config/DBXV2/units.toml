@@ -635,6 +635,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Demo/Movie"
+inline_level = 2
+complete = false
+functions = [
+  "0x140379be0", "0x140379ca0", "0x14037a040", "0x14037a070",
+  "0x14037a0d0", "0x14037a220", "0x14037a290", "0x14037a340",
+  "0x14037a3a0", "0x14037a450",
+]
+
+[[unit]]
 name = "Game/Demo/PostEffect"
 inline_level = 2
 complete = false

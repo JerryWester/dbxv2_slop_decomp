@@ -7,6 +7,7 @@ namespace Demo {
 
 class CutTexture;
 class SceneParam;
+class Stage;
 struct FileHeader;
 
 // GUESS: all names of this header besides Player, which the RTTI of its job
@@ -34,7 +35,9 @@ public:
 
     unsigned char m_unknown00[0x80];
     CutsceneFile* m_file;      // +0x80
-    unsigned char m_unknown88[0x30];
+    unsigned char m_unknown88[8];
+    Stage* m_stage;            // +0x90
+    unsigned char m_unknown98[0x20];
     SceneParam* m_sceneParam;  // +0xb8
     CutTexture* m_cutTexture;  // +0xc0
     Caption* m_caption;        // +0xc8
