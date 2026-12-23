@@ -15709,11 +15709,11 @@
 0x140312040 0x297 sub_140312040 kind=leaf
 0x1403122e0 0xd99 sub_1403122e0 kind=func
 0x140313110 0x194e sub_140313110 kind=func
-0x140314a60 0x18c sub_140314a60 kind=func
-0x140314bf0 0x277 sub_140314bf0 kind=func
-0x140314e70 0x3ea sub_140314e70 kind=func
-0x140315260 0x888 sub_140315260 kind=func
-0x140315af0 0x954 sub_140315af0 kind=func
+0x140314a60 0x18c ?CreateBallAndSocket@MapConstraint@XG@@QEAAXH@Z kind=func  # guess
+0x140314bf0 0x277 ?CreateStiffSpring@MapConstraint@XG@@QEAAXH@Z kind=func  # guess
+0x140314e70 0x3ea ?CreateHinge@MapConstraint@XG@@QEAAXH@Z kind=func  # guess
+0x140315260 0x888 ?CreateLimitedHinge@MapConstraint@XG@@QEAAXH@Z kind=func  # guess
+0x140315af0 0x954 ?CreateRagdoll@MapConstraint@XG@@QEAAXH@Z kind=func  # guess
 0x140316450 0x1d2 sub_140316450 kind=func
 0x140316630 0x34 ??0MapConstraint@XG@@QEAA@PEAUMapPhysicsWorld@1@PEAVMapNode@1@PEBUMapProperties@1@@Z kind=func  # guess
 0x140316670 0x97 ??_GMapConstraint@XG@@UEAAPEAXI@Z kind=func  # medium

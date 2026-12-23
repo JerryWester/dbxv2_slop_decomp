@@ -20,7 +20,10 @@ struct MapVector4 {
 
 // Handle of a body in the Havok world.
 struct MapBodyId {
+    struct NoInit {};
+
     MapBodyId() : value(0xffffff) {}
+    explicit MapBodyId(NoInit) {}  // for results. GUESS: that this is a constructor
     bool IsValid() const { return (value & 0xffffff) != 0xffffff; }
 
     unsigned int value;

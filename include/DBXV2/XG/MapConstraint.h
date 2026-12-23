@@ -29,6 +29,13 @@ public:
     virtual void OnBroken(unsigned int id);     // 0x140316720, same code
     virtual void OnDestroyed(unsigned int id);  // 0x140316710
 
+    // Each makes a joint of one kind; they stand in a table by kind. GUESS: names.
+    void CreateBallAndSocket(int deferred);  // 0x140314a60
+    void CreateStiffSpring(int deferred);    // 0x140314bf0
+    void CreateHinge(int deferred);          // 0x140314e70
+    void CreateLimitedHinge(int deferred);   // 0x140315260
+    void CreateRagdoll(int deferred);        // 0x140315af0
+
     // Adds the joint to the world, now or by the command queue. Takes over the
     // reference to `data`.
     void Create(MapBodyId body_a, MapBodyId body_b, void* data, int deferred);  // 0x140316740
