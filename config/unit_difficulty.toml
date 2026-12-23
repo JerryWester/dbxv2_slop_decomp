@@ -2166,6 +2166,22 @@ discoveries = ["#1255 attempt1 natural defaultOb1: vf0183 exact, G60 calls auxil
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlBtlHudProjection"
+band = 3
+reason = "13 functions of up to 0x181 bytes: three panels with an animation table and a state machine; claim #2046"
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14088ba00..0x14088c4aa, from the vtable 0x14111e348, the callers and the call lists. No function reaches the save system, items or sessions within two levels."
+scope_functions = ["0x14088ba00", "0x14088bb40", "0x14088bbb0", "0x14088bc60", "0x14088bd40", "0x14088bd60", "0x14088be20", "0x14088be40", "0x14088bec0", "0x14088bfa0", "0x14088c0b0", "0x14088c220", "0x14088c3b0"]
+class_recovery = "partial"
+recovery_notes = "The layout and all 13 functions are written. The names are guesses. The view TtlHudSkillInfo in TtlBattleCommon.h was this class and is replaced by it. +0x20 of a panel is only cleared here."
+behavior = "The projection behind the data of a figure in a figure battle: three panels with animations for opening (40 frames), staying open (a loop) and closing (20 frames). A value up to 2 uses the second panel, any other the third. Changing between them closes one at once and shows the other without its opening."
+iterations = 9
+discoveries = ["The class matches at the default inline level (/Ob1), not at inline_level 2: ClosePanel then stays a call in Close, as in retail.", "A small inline function with an if that returns the panel gives setcc and an index; a conditional expression or arithmetic in place is folded into the addresses with cmov."]
+deferred_reason = "10/13 exact. The deleting destructor expands the destructor in retail, which was probably defined in the class; here it stays a call, and an inline one would not be emitted by this unit. SetState (same size) has the node and the pause flag in each other's registers, OpenPanel (same size) the panel and the state; the order of the declarations and of the branches made no difference."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlBtlHudPursuit"
 band = 2
 reason = "20 functions of up to 0x32c bytes: a state machine over 13 sprites and five buttons; claim #2028"

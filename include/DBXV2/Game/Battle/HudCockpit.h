@@ -24,6 +24,7 @@
 #include "Game/Battle/HudSub_34.h"
 #include "Game/Battle/HudSub_39.h"
 #include "Game/Battle/HudText.h"
+#include "Game/Battle/TtlBtlHudProjection.h"
 #include "Game/Battle/TtlBtlHudPursuit.h"
 #include "Game/Battle/TtlBtlHudPursuitTimer.h"
 #include "Game/Battle/TtlHudDamage.h"
@@ -184,7 +185,8 @@ struct HudSub_48 { HudSub_48(); ~HudSub_48(); unsigned char m_data[0x40]; };  //
 struct HudSub_49 { HudSub_49(); ~HudSub_49(); unsigned char m_data[0xc0]; };  // XG::Game::Battle::TtlHudWindow::TtlHudWindow_ctor_or_dtor_2
 struct HudSub_50 { HudSub_50(); ~HudSub_50(); unsigned char m_data[0x2e0]; };  // XG::Game::Battle::TtlHudDetailWindow::TtlHudDetailWindow_ctor_or_dtor_2
 struct HudSub_51 { HudSub_51(); ~HudSub_51(); unsigned char m_data[0xdf0]; };  // XG::Game::Battle::TtlBtlHudFigureInfo::TtlBtlHudFigureInfo_ctor_or_dtor_2
-struct HudSub_52 { HudSub_52(); ~HudSub_52(); unsigned char m_data[0x90]; };  // XG::Game::Battle::TtlBtlHudProjection::TtlBtlHudProjection_ctor_or_dtor_2
+typedef TtlBtlHudProjection HudSub_52;
+static_assert(sizeof(HudSub_52) == 0x90, "member size");
 struct HudSub_53 { HudSub_53(); ~HudSub_53(); unsigned char m_data[0x740]; };  // XG::Game::Battle::TtlBtlHudMatching::TtlBtlHudMatching_ctor_or_dtor_2
 struct HudSub_54 { HudSub_54(); ~HudSub_54(); unsigned char m_data[0x118]; };  // XG::Game::Battle::TtlBtlHudCharaTexture::TtlBtlHudCharaTexture_ctor_or_dtor_2
 struct HudSub_55 { HudSub_55(); ~HudSub_55(); unsigned char m_data[0x28]; };  // XG::Game::Battle::TtlBtlHudFigureDetail::TtlBtlHudFigureDetail_ctor_or_dtor_1

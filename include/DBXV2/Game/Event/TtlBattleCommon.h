@@ -2,6 +2,7 @@
 #include <deque>
 #include <vector>
 #include "Game/Battle/INetworkEvent.h"
+#include "Game/Battle/TtlBtlHudProjection.h"
 #include "Game/Battle/TtlHudCommandSkip.h"
 #include "Game/Battle/TtlHudDamage.h"
 #include "Game/Common/Procedure/Single.h"
@@ -162,15 +163,6 @@ public:
     int Func87A4D0();            // 0x14087a4d0
     void SetVisible(int unk0);   // 0x14087a4e0
     void Show(const int* mob);   // 0x14087ad90
-
-private:
-    void* m_unk00[1];
-};
-
-class TtlHudSkillInfo {
-public:
-    void SetVisible(int unk0);  // 0x14088be20
-    void Show(int unk0);        // 0x14088c0b0
 
 private:
     void* m_unk00[1];
@@ -816,8 +808,7 @@ struct TtlBattleScene {
     unsigned char m_unk24b78[0x2c8];
     Battle::TtlHudFigureInfo m_figure_info;         // +0x24e40
     unsigned char m_unk24e48[0xde8];
-    Battle::TtlHudSkillInfo m_skill_info;           // +0x25c30
-    unsigned char m_unk25c38[0x88];
+    Battle::TtlBtlHudProjection m_projection;       // +0x25c30
     Battle::TtlHudFight m_fight;                    // +0x25cc0
     unsigned char m_unk25cc8[0x850];
     Battle::TtlHudCardDetail m_card;                // +0x26518

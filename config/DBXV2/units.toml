@@ -420,6 +420,16 @@ inline_level = 2
 functions = ["0x140873040", "0x140873090", "0x140873170"]
 
 [[unit]]
+name = "Game/Battle/TtlBtlHudProjection"
+complete = false
+functions = [
+  "0x14088ba00", "0x14088bb40", "0x14088bbb0", "0x14088bc60",
+  "0x14088bd40", "0x14088bd60", "0x14088be20", "0x14088be40",
+  "0x14088bec0", "0x14088bfa0", "0x14088c0b0", "0x14088c220",
+  "0x14088c3b0",
+]
+
+[[unit]]
 name = "Game/Battle/TtlBtlHudPursuit"
 complete = false
 inline_level = 2

@@ -407,7 +407,7 @@ void TtlBattleSetFigure::StateConfirm() {
                 if (dialog.IsAccepted()) {
                     scene->m_guide.Clear();
                     scene->m_figure_info.SetVisible(0);
-                    scene->m_skill_info.SetVisible(0);
+                    scene->m_projection.Close(0);
                     TtlBattleLogic* logic = g_141581440;
                     if (!logic->GetTeam(m_team)->Func1131A0()) {
                         const Common::TtlFigureAction::Table& times = Common::TtlFigureAction::SingleProc::GetTable();
@@ -682,11 +682,11 @@ void TtlBattleSetFigure::StateSelect() {
                 if (figure->Func90A360() && figure->Func90A1F0()) {
                     scene->m_figure_info.Show(&mob);
                     int unk = scene->m_figure_info.Func87A4D0();
-                    scene->m_skill_info.Show(unk);
+                    scene->m_projection.Show(unk);
                 }
             } else {
                 scene->m_figure_info.SetVisible(0);
-                scene->m_skill_info.SetVisible(0);
+                scene->m_projection.Close(0);
             }
             ShowSkills(GetFigureAtCursor());
             Menu::sub_1408a4a70(0x31);
@@ -839,7 +839,7 @@ void TtlBattleSetFigure::StateBegin() {
         if (mob != -1) {
             scene->m_figure_info.Show(&mob);
             int unk = scene->m_figure_info.Func87A4D0();
-            scene->m_skill_info.Show(unk);
+            scene->m_projection.Show(unk);
         }
     }
     if (m_other_decided) {
@@ -888,7 +888,7 @@ void TtlBattleSetFigure::StateTimeUp() {
     if (TtlBattleScene* scene = g_1415681c0->m_scene) {
         scene->m_guide.Clear();
         scene->m_figure_info.SetVisible(0);
-        scene->m_skill_info.SetVisible(0);
+        scene->m_projection.Close(0);
     }
     Decide();
 }
