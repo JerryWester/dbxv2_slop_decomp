@@ -1030,7 +1030,7 @@ layout_known = true
 scope_notes = "Vtables 0x140f6db80 and 0x140f6dba0 name both classes; MobCancelCharge derives from MobCharge, because its deleting destructor leaves the vtable of MobCharge and is folded with it."
 scope_functions = ["0x140105760", "0x1401057a0", "0x1401057e0", "0x140105820", "0x140105840", "0x140105950", "0x140105a40", "0x140105bf0", "0x140105d30", "0x140105eb0"]
 class_recovery = "partial"
-recovery_notes = "All methods are written. m_rate14 is set to 1 and never read here. GetFrameAfter (0x1400eea90) belongs to MobAction and is only declared."
+recovery_notes = "All methods are written. m_rate14 is set to 1 and never read here. GetFrameAfter (0x1400eea90) belongs to MobAction (written in #1925)."
 behavior = "Repeats a part of an action while its button is held: slows the animation down to last for the whole charge, shows an effect after six frames, and goes on with an action that is further from the current one the longer the charge was, or with another command for the cancelling kind."
 
 [[unit]]
@@ -1724,6 +1724,21 @@ behavior = "Picks the bank for a cue (battle, fighter, voice, ground, skill, ski
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobStatusIcons"
+band = 3
+reason = "#1926: an object that owns effects; one function of 1324 bytes with a vector."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1926: the object at Mob +0x11a8 (MobObj11A8 in Mob.h; Mob.cpp makes it under the name MobNew11A8). Not in the unit and not read: 0x14011ced0 and 0x14011d170, because their calls lead to the session. 0x14011c5d0 is the growth of a std::vector<int>."
+scope_functions = ["0x14011c740", "0x14011c8b0", "0x14011c8d0", "0x14011c9b0", "0x14011c9e0", "0x14011cac0", "0x14011cc80", "0x14011cc90", "0x14011ccb0", "0x14011ccd0", "0x14011cd40", "0x14011cfd0", "0x14011d100", "0x14011d720"]
+class_recovery = "partial"
+recovery_notes = "#1926: 11/14 exact. The size and all fields but the padding are known; what the three effects at +0x40 show is only known for the calls in this unit. Names are guesses."
+behavior = "#1926: keeps which of 13 bad statuses a fighter has and the time that is left, and shows a mark over the fighter. With several statuses the marks take turns, 128 frames each. The time is only given to the player at this screen."
+deferred_reason = "#1926: CreateOwner 0x14011d100 (0x6d vs 0x68): the game allocates 0x10 bytes for a MobVfxOwner, but Mob.h counts three helpers of the fighter as part of the class (0x30), so the unit constructs it in memory of the right size. In a test with a class of 0x10 bytes and a plain new it was exact; Mob.h and Mob.cpp need that split first. Constructor (94.38%, same size): the store of +0xd0 comes three stores early. Func11D720 (97.57%, same size): the registers of the fighter and the ticks are exchanged."
+discoveries = ["#1926: an inline Stop(int release) in place of a Stop and a Release made cl expand it everywhere, as in retail; two functions were called.", "#1926: cl did not expand the helper that hides the mark in nested blocks; written out four times the function has the size of retail.", "#1926: __forceinline is only on the owner helper: retail expands it twice in the constructor and calls it in Func11D720."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobTarget"
 band = 4
 reason = "Claim #1522: targeting and lock-on of a fighter. All 41 functions written, 12 exact; the rest differ in inlining, block order and register choice."
@@ -1758,7 +1773,7 @@ layout_known = true
 scope_notes = "#1924: the overrides of the effect owner of a fighter and 0x140121360. The deleting destructor 0x1400c0be0 is generated in Mob.cpp, where a fighter creates the owner; the one in our Mob object is exact. The constructor and destructor that the symbol map gave to this class (0x14011c740, 0x14011d100) are not its own: 0x14011c740 is the constructor of the object at Mob +0x11a8 and 0x14011d100 allocates."
 scope_functions = ["0x140121360", "0x1401213f0", "0x1401214b0", "0x140121540", "0x140121580"]
 class_recovery = "partial"
-recovery_notes = "#1924: 5/5 exact. The class has 0x30 bytes: the fighter at +0x08 and three helpers of the fighter behind it. The slots that it shares with other owners (matrix and bone positions) are not in this unit."
+recovery_notes = "#1924: 5/5 exact. The class has 0x30 bytes: the fighter at +0x08 and three helpers of the fighter behind it. The slots that it shares with other owners (matrix and bone positions) are not in this unit. #1926: the class itself has 0x10 bytes (0x14011c740 and 0x14011d100 allocate that much); the three helpers behind it belong to the fighter."
 behavior = "#1924: tells the effects of a fighter its direction, how many frames to move on (none while time stands still for the fighter) and whether to draw them: the fighter takes part, is on the screen and is not hidden."
 iterations = 2
 
@@ -8398,41 +8413,47 @@ discoveries = ["Claim #356 matched 4/6 functions (192/362 bytes) on attempt 1 wi
 module = "DBXV2"
 name = "Game/Battle/MobAction"
 band = 4
-reason = "Claim #1275 (Core Combat Vertical Slice Pillar #2): BAC timeline engine, cancel-window table, and 19 BAC type-flag dispatchers for XG::Game::Battle::MobAction (0x1400ed660..0x140100b70). 40/72 exact (9,151/23,312 bytes, 72/72 implemented, 0 flagged in reloc_targets.py) with MSVC v141 (/Ob2)."
+reason = "Claim #1275 (Core Combat Vertical Slice Pillar #2): BAC timeline engine, cancel-window table, and 19 BAC type-flag dispatchers for XG::Game::Battle::MobAction (0x1400ed660..0x140100b70). 40/72 exact (9,151/23,312 bytes, 72/72 implemented, 0 flagged in reloc_targets.py) with MSVC v141 (/Ob2). Claim #1925 added the last eight members (GetFrameAfter and the handlers vf13, vf16, vf32, vf34, vf36, vf38, vf40): 43/80 exact."
 scope_reviewed = true
 layout_known = true
-scope_notes = "72 cohesive non-STL functions from MobAction (0x1400ed660..0x140100880), excluding interleaved std::regex/std::exception/std::collate middleware and FpfMath::VectorsDiffer (0x1400ee060). Covers MobAction ctor/dtor, 15-slot BAC resolution, CheckBacEntryCondition (0x1400ee660), StartAction (0x1400f3da0), Reset (0x1400f5c00), AdvanceFrame/vf00/vf02/vf03, 20-slot cancel-window API (GetCancelWindowList/GetCancelWindowCount/IsInCancelWindow), and 19 BAC Type-Flag virtual handlers (vf04 Type 0x00 Anim, vf06 Type 0x02 Movement, vf08 Type 0x03 Invuln, vf09 Type 0x04 TimeScale, vf10 Type 0x05 Tracking, vf11 Type 0x06 ChargeA, vf12 Type 0x07 BcmCallback/CancelFlags, vf15 Type 0x09 Projectile/BSA, vf18 Type 0x0e MobStatusFlags, vf19 Type 0x0c TargetColFlags, vf20 Type 0x0d PartInvis, vf23/vf24/vf26 Type 0x0f passes, vf29 Type 0x13 Aura, vf30 Type 0x14 Homing, vf31 Type 0x15 EyeAnim, vf35 Type 0x19 ChargeB, vf39 Type 0x1e MobParam). Relabeled mislabeled 0x1400fb990 (was ??_GMobAction, actually vtable slot [18] BAC Type 0x0e handler). Remaining functions in 0x1400ed660..0x140101133 (notably vf13 Type 0x08 VFX, vf16 Type 0x0a Camera, vf17 Type 0x0b Sound, vf21 Type 0x0f 14.8KB switch, UpdateTracking 0x1400f6c90, ComputeTimeScale 0x1400f5110) are documented in MobAction.h and left for follow-up extension claims."
+scope_notes = "#1925 added GetFrameAfter (0x1400eea90) and the handlers of the BAC types 0x08, 0x0a, 0x16, 0x18, 0x1b, 0x1d and 0x1f, whose bodies and call lists were reviewed under the claim. Before that: 72 cohesive non-STL functions from MobAction (0x1400ed660..0x140100880), excluding interleaved std::regex/std::exception/std::collate middleware and FpfMath::VectorsDiffer (0x1400ee060). Covers MobAction ctor/dtor, 15-slot BAC resolution, CheckBacEntryCondition (0x1400ee660), StartAction (0x1400f3da0), Reset (0x1400f5c00), AdvanceFrame/vf00/vf02/vf03, 20-slot cancel-window API (GetCancelWindowList/GetCancelWindowCount/IsInCancelWindow), and 19 BAC Type-Flag virtual handlers (vf04 Type 0x00 Anim, vf06 Type 0x02 Movement, vf08 Type 0x03 Invuln, vf09 Type 0x04 TimeScale, vf10 Type 0x05 Tracking, vf11 Type 0x06 ChargeA, vf12 Type 0x07 BcmCallback/CancelFlags, vf15 Type 0x09 Projectile/BSA, vf18 Type 0x0e MobStatusFlags, vf19 Type 0x0c TargetColFlags, vf20 Type 0x0d PartInvis, vf23/vf24/vf26 Type 0x0f passes, vf29 Type 0x13 Aura, vf30 Type 0x14 Homing, vf31 Type 0x15 EyeAnim, vf35 Type 0x19 ChargeB, vf39 Type 0x1e MobParam). Relabeled mislabeled 0x1400fb990 (was ??_GMobAction, actually vtable slot [18] BAC Type 0x0e handler). Remaining functions in 0x1400ed660..0x140101133 (notably vf13 Type 0x08 VFX, vf16 Type 0x0a Camera, vf17 Type 0x0b Sound, vf21 Type 0x0f 14.8KB switch, UpdateTracking 0x1400f6c90, ComputeTimeScale 0x1400f5110) are documented in MobAction.h and left for follow-up extension claims."
 scope_functions = [
   "0x1400ed660", "0x1400edbe0", "0x1400ee4c0", "0x1400ee500",
   "0x1400ee540", "0x1400ee620", "0x1400ee660", "0x1400ee830",
   "0x1400ee930", "0x1400ee980", "0x1400ee9b0", "0x1400eea10",
-  "0x1400eeb80", "0x1400eebc0", "0x1400eeca0", "0x1400eecb0",
-  "0x1400eecd0", "0x1400eeff0", "0x1400ef0f0", "0x1400ef1f0",
-  "0x1400ef230", "0x1400ef2a0", "0x1400ef2c0", "0x1400ef3b0",
-  "0x1400ef470", "0x1400ef7e0", "0x1400ef7f0", "0x1400ef800",
-  "0x1400ef900", "0x1400f3da0", "0x1400f41c0", "0x1400f4ad0",
-  "0x1400f4ba0", "0x1400f4c90", "0x1400f4db0", "0x1400f4de0",
-  "0x1400f4df0", "0x1400f55d0", "0x1400f5600", "0x1400f5730",
-  "0x1400f59f0", "0x1400f5a20", "0x1400f5be0", "0x1400f5c00",
-  "0x1400f64d0", "0x1400f6510", "0x1400f6b10", "0x1400f6c20",
-  "0x1400f7110", "0x1400f7b40", "0x1400f7c40", "0x1400f8130",
-  "0x1400f8820", "0x1400f8930", "0x1400f8a40", "0x1400f9920",
-  "0x1400f9d30", "0x1400f9ed0", "0x1400fa070", "0x1400fa170",
-  "0x1400fa6d0", "0x1400faa30", "0x1400faad0", "0x1400fb990",
+  "0x1400eea90", "0x1400eeb80", "0x1400eebc0", "0x1400eeca0",
+  "0x1400eecb0", "0x1400eecd0", "0x1400eeff0", "0x1400ef0f0",
+  "0x1400ef1f0", "0x1400ef230", "0x1400ef2a0", "0x1400ef2c0",
+  "0x1400ef3b0", "0x1400ef470", "0x1400ef7e0", "0x1400ef7f0",
+  "0x1400ef800", "0x1400ef900", "0x1400f3da0", "0x1400f41c0",
+  "0x1400f4ad0", "0x1400f4ba0", "0x1400f4c90", "0x1400f4db0",
+  "0x1400f4de0", "0x1400f4df0", "0x1400f55d0", "0x1400f5600",
+  "0x1400f5730", "0x1400f59f0", "0x1400f5a20", "0x1400f5be0",
+  "0x1400f5c00", "0x1400f64d0", "0x1400f6510", "0x1400f6b10",
+  "0x1400f6c20", "0x1400f7110", "0x1400f7b40", "0x1400f7c40",
+  "0x1400f7d50", "0x1400f8130", "0x1400f8820", "0x1400f8930",
+  "0x1400f8a40", "0x1400f8c10", "0x1400f8f40", "0x1400f9110",
+  "0x1400f9920", "0x1400f9a60", "0x1400f9d30", "0x1400f9ed0",
+  "0x1400fa070", "0x1400fa170", "0x1400fa420", "0x1400fa6d0",
+  "0x1400faa30", "0x1400faad0", "0x1400fae20", "0x1400fb990",
   "0x1400fbb30", "0x1400fbfd0", "0x1400fc290", "0x140100260",
   "0x1401003d0", "0x1401005a0", "0x1401007a0", "0x140100880",
 ]
 class_recovery = "partial"
-recovery_notes = "40/72 exact (9,151/23,312 bytes, 72/72 implemented, 0 flagged in reloc_targets.py). #1329 added the hitbox (vf05), throw (vf27, exact), physics (vf28), animation loop (vf22, vf25 exact) handlers and BuildHitShape (exact). Full 0x3f0-byte MobAction layout (alignof == 16 from EmVector at +0x160/+0x170; integrated cleanly into ShenronAction.h with zero regressions on ShenronAction 9/12), complete 43-slot vtable mapping (0x140f6d148), BAC binary header/entry/typelist structs, BacConditionFlag/BacTriggerState/BacCancelFlag bitmasks, and BAC Type 0x00..0x1f item layouts recovered in include/DBXV2/Game/Battle/MobAction.h. Exact matches include CheckBacEntryCondition (449B), vf18 (416B), vf19 (415B), vf31 (315B), GetCancelWindowList (276B), vf11 (265B), vf35 (265B), vf39 (259B), vf29 (251B), vf24 (242B), HasActiveAnimEntry (233B), vf23 (221B), GetActionGroupOffset (219B), vf00 (216B), IsCurrentAnimFinished (100B), IsInCancelWindow (96B). vf12 (1,762B) is exact since the maps and cancel windows are real std containers. vf05, vf22 and vf28 keep only instruction order and register differences. The other partials have near-exact control flow (ResolveEanBank @ 95.9%, ~MobAction @ 95.0%, vf02 @ 94.1%, vf10 @ 91.4%, vf26 @ 91.0%, AdvanceFrameVoid @ 90.3%) with minor register-coloring or inlining-order diffs."
+recovery_notes = "#1925: 43/80 exact, 80/80 written; GetFrameAfter, vf16 (camera) and vf40 are exact. The item structs of the types 0x08, 0x0a, 0x16, 0x18, 0x1a, 0x1b, 0x1d and 0x1f are new, with GUESSED field names. Earlier: 40/72 exact (9,151/23,312 bytes, 72/72 implemented, 0 flagged in reloc_targets.py). #1329 added the hitbox (vf05), throw (vf27, exact), physics (vf28), animation loop (vf22, vf25 exact) handlers and BuildHitShape (exact). Full 0x3f0-byte MobAction layout (alignof == 16 from EmVector at +0x160/+0x170; integrated cleanly into ShenronAction.h with zero regressions on ShenronAction 9/12), complete 43-slot vtable mapping (0x140f6d148), BAC binary header/entry/typelist structs, BacConditionFlag/BacTriggerState/BacCancelFlag bitmasks, and BAC Type 0x00..0x1f item layouts recovered in include/DBXV2/Game/Battle/MobAction.h. Exact matches include CheckBacEntryCondition (449B), vf18 (416B), vf19 (415B), vf31 (315B), GetCancelWindowList (276B), vf11 (265B), vf35 (265B), vf39 (259B), vf29 (251B), vf24 (242B), HasActiveAnimEntry (233B), vf23 (221B), GetActionGroupOffset (219B), vf00 (216B), IsCurrentAnimFinished (100B), IsInCancelWindow (96B). vf12 (1,762B) is exact since the maps and cancel windows are real std containers. vf05, vf22 and vf28 keep only instruction order and register differences. The other partials have near-exact control flow (ResolveEanBank @ 95.9%, ~MobAction @ 95.0%, vf02 @ 94.1%, vf10 @ 91.4%, vf26 @ 91.0%, AdvanceFrameVoid @ 90.3%) with minor register-coloring or inlining-order diffs."
 behavior = "Executes Xenoverse 2 BAC (Battle Action) timelines for fighters: resolves action IDs across 15 BAC slots (CMN, char, char2, and 9 skill slots with base IDs 0/1000/1100/1500..2400), tracks 16.16 fixed-point animation frames and replay/substep passes, evaluates 5-bit BAC condition flags and Enter/Stay/Exit/EnterAndExit window transitions, populates 20 cancel-category frame-range vectors from BAC Type 0x07 for BCM cancel evaluation, and dispatches BAC Type 0x00..0x1f handlers for animations, hitboxes, movement, invulnerability, timescale, tracking, charge loops, projectiles (BSA Shot), status flags, part invisibility, aura, homing, and Type 0x0f script functions."
 elapsed_hours = 0.55
 iterations = 4
-deferred_reason = "Clean core combat vertical slice partial (40/72 exact, 72/72 implemented) with full BAC structs, 43-slot vtable map, and MobAction 0x3f0B layout documented; remaining register-coloring/inline-order diffs and larger BAC handlers (vf13 VFX, vf16 Camera, vf17 Sound, vf21 Type 0x0f switch) left for follow-up."
+deferred_reason = "Clean core combat vertical slice partial (40/72 exact, 72/72 implemented) with full BAC structs, 43-slot vtable map, and MobAction 0x3f0B layout documented; remaining register-coloring/inline-order diffs left for follow-up. #1925: vf34 (55%) differs in which registers hold the side, its bit and the flags; vf36 (55%) keeps a second 16-bit copy of the frame count for the first call; vf38 has the same arithmetic but no frame pointer; vf13 (31%) has the owner and the body in exchanged registers and loads the bone matrix before each product; vf32 (8%) calls the std::regex constructor for a C string where our build expands it, and keeps copies of its vectors on the stack."
 discoveries = [
   "MobAction (0x3f0 bytes, 43 virtual slots [0]..[42] at 0x140f6d148) has NO virtual destructor (~MobAction at 0x1400edbe0 is non-virtual); 0x1400fb990 was mislabeled ??_GMobAction and is actually vtable slot [18] (BAC Type 0x0e MobStatusFlags).",
   "MobAction has alignof == 16 due to EmVector members at +0x160/+0x170, placing m_mob10 at +0x10 right after vptr without explicit padding and rounding derived ShenronAction size to 0x410 (preserving 9/12 exact on ShenronAction).",
   "Hidden leaf slots in vtable 0x140f6d148: vf01 (0x1400f4ba0, GetStartFrame, merged into 0x1400f4b80 in symbols.txt), vf07 (0x1400f5a20, ApplyMovementToMob, merged into 0x1400f5a00), and vf41/vf42 (0x1400f4de0, GetMobBody returning Mob+0x4d8).",
   "Hoisting `int frame = m_frameD0;` into an if/else without early return in GetEffectiveFrameInline and using pointer-incremented BAC item loops (`++item`) snapped 9 BAC type handlers (vf11, vf18, vf19, vf23, vf24, vf29, vf31, vf35, vf39) + HasActiveAnimEntry directly to 100% exact.",
+  "#1925: handlers that index the list (`const T* item = &items[i];`) and handlers that step a pointer (`++item`) both occur. Indexing keeps the item pointer beside the strength-reduced one in vf34 and gives the 64-bit counter of the inner search in vf16; vf16 itself steps a pointer.",
+  "#1925: vf38 copies both material values in one `for (j < 4)` loop. cl joins the first group into one unaligned move and leaves the second as four floats, which is what retail has; struct copies become two moves.",
+  "#1925: vf32 builds a pattern string (name + .*) and never uses it: the std::regex is made from the name of the item alone.",
+  "#1925: the last eight bytes of MobVfxParam (+0x78) are a pointer to a 0x18-byte list that vf13 allocates while the object at BattleManager+0x4a80 collects effects.",
   "MSVC /Ob2 (inline_level = 2) is required so MobAction::MobAction inlines InitBacSlotTable, vf00 inlines GetCurrentLocalAnimFrame, and vf10 inlines SaveMobPosAndDir.",
 ]
 
@@ -13581,6 +13602,21 @@ discoveries = ["Claim #437 matched 2/2 functions (1220/1220 bytes) on attempt 1 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudModel"
+band = 2
+reason = "#1930: 9 functions, the largest with 821 bytes, a matrix from rotation, scale and place written out."
+deferred_reason = "#1930: HudModel::Draw has the calculation and calls of retail with other registers and another order of the products of the rotation; the form of the exact QuatToMatrix of xgcore is closer than one with sums."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1930: two classes without RTTI between HudSub_13 and HudOverLimit: the model of three files and a derived class that places it; the derived functions that only forward are jumps. Called by functions of the battle display only; which object holds it is not proven, so the names are guesses. Folded with functions of other classes and therefore not listed: 0x1401db030 (the test of the files, also called by many menus), 0x1401dae00 (sets the scale), 0x1401dae10 (empty update) and 0x140022660 (getter of the object)."
+scope_functions = ["0x1401daa60", "0x1401daa70", "0x1401daa80", "0x1401dadc0", "0x1401dadd0", "0x1401dadf0", "0x1401dae20", "0x1401dae90", "0x1401dafc0"]
+class_recovery = "partial"
+recovery_notes = "#1930: sizes 0x38 and 0x70 follow from the fields used, not from an allocation. No constructor is known."
+behavior = "Makes a model from an object, a texture and a material file as they are loaded, and draws it with a rotation, scale and place when its flag is set."
+elapsed_hours = 0.04
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudScouter/ObjectInfo"
 band = 3
 reason = "Claim #1224, C143/C147/C149: actual ObjectInfo family construction and ordinary/scalar-deleting lifetime; shared opaque HUD member plus real SDK vector/wstring ownership and EH raise band3. Clean3/4 normal219/468B partial accepted by coordinator; no provider bodies or global naming fixes."
@@ -13612,6 +13648,52 @@ behavior = "Knock-out cut-in of the battle: keeps the health of eight players an
 elapsed_hours = 0.2
 iterations = 10
 discoveries = ["#1918: the reset loop of vf03 is not unrolled in retail. An int, unsigned int or size_t counter is unrolled by cl, an unsigned char counter gives the retail loop. The rows are first set by default member initializers, which cl unrolls in the constructor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/HudSub_11"
+band = 3
+reason = "#1929: 13 functions, the largest with 1079 bytes; sprites, one table and matrix code."
+deferred_reason = "#1929: SetMark is complete with the calls of retail; retail loads the origin of the view a second time for a mark at the edge and keeps the flat way in memory, here cl keeps both in registers, which changes the frame. Update has all instructions of retail with r12 and r15 exchanged. SetOther adds the offset 0x10 of the table to its address, retail to the load. Hide uses r8 for r9."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1929: a member of HudCockpit without RTTI, bounded by its constructor and destructor calls there; the functions are adjacent and use the same fields. Neighbours: HudSub_05 before, HudScouter/GateInfo after."
+scope_functions = ["0x1401de010", "0x1401de1d0", "0x1401de220", "0x1401de2d0", "0x1401de500", "0x1401de520", "0x1401de5b0", "0x1401de720", "0x1401de7a0", "0x1401de7d0", "0x1401dec10", "0x1401decf0", "0x1401ded00"]
+class_recovery = "partial"
+recovery_notes = "#1929: size 0x270 and all fields known, 9/13 functions exact, all written. All names are guesses; the mode at +0x1b8 is only stored here. inline_level 2 because retail expands Reset, which also exists for the calls, into the constructor."
+behavior = "A round radar of the battle display: up to seven marks of others and one of the target around a point of the world, turned with the view. It switches between a near and a wide range over seven frames, holds the target at the edge when it is outside, leaves out others that are outside, and plays a sound with the beat of the marks."
+elapsed_hours = 0.13
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/HudSub_21"
+band = 2
+reason = "#1928: 8 functions, the largest with 323 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1928: member of HudCockpit at +0x1b840, 0x30 bytes, no RTTI. Constructor, destructor and the methods called by HudCockpit and CameraManager, all functions from 0x1401c8f40 to 0x1401c9437."
+scope_functions = ["0x1401c8f40", "0x1401c8fc0", "0x1401c9010", "0x1401c9110", "0x1401c9150", "0x1401c92a0", "0x1401c92b0", "0x1401c9370"]
+class_recovery = "partial"
+recovery_notes = "#1928: all functions of the range are written. The real class name is unknown; the unit has the name of the placeholder. CameraManager keeps its own view of Hide and Show."
+behavior = "Line between the two halves of the divided screen: two sprites, one gives the position, the other is drawn at the angle of the division, corrected for the aspect ratio of the screen."
+elapsed_hours = 0.19
+iterations = 8
+discoveries = ["#1928: sprite loops of these HUD classes: a combined test (parts[i] < 0 || sprites[i] == nullptr) before the sprite is read, with the part read again where it is used, gives the stepped pointers of retail; early reads of part and sprite do not.", "#1928: HudCockpit.h now uses HudCutinKo (0x318 bytes) and HudSub_21 instead of placeholders; two words at +0x1b478 belong to the cockpit."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/IAiBehavior"
+band = 3
+reason = "Claim #1927: 7 functions; the largest is Create (0x228), which expands three constructors."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x140086d80..0x140087055, from the vtables of the battle AI behaviors, the callers and the call lists; no guard hits within two levels."
+scope_functions = ["0x140086d80", "0x140086d90", "0x140086dc0", "0x140086e00", "0x140087030", "0x140087040", "0x140087050"]
+class_recovery = "partial"
+recovery_notes = "IAiBehavior and the eight classes come from the RTTI, their sizes from the allocations. The name AiBehaviorControl is taken from the class of the lobby that does the same. Open: the arguments of Update and the members of the classes, which follow with their own units."
+behavior = "The battle AI has one behavior at a time. AiBehaviorControl creates it for a kind (attack, combo, move, footwork, great ape, quest, special, Cell Max), deletes the previous one and notes that it did so. The number that GetId returns is a different one."
+elapsed_hours = 0.3
+discoveries = ["The types of the members that are cleared in the expanded constructors decide the order of two argument registers in every operator new of the function: AIBehaviorCellMax has two int members, not one pointer.", "A plain int member is cleared before the vtable is stored, merged ones after it."]
 
 [[unit]]
 module = "DBXV2"
@@ -14487,6 +14569,21 @@ elapsed_hours = 0.45
 iterations = 14
 deferred_reason = "Check 0x1401fcce0 depends on MSVC's inlining choice for the std::string copy in its loop. Retry once a matched unit shows a source shape that keeps an early-return prefix and still inlines an STL copy constructor. GetUserIdAt has only a two-instruction argument-move order difference."
 discoveries = ["Claim #691: the constructor's flag zeroing and Setup's mask copy are both 14-iteration loops over an int array. v141 unrolls them into the retail store pattern; separate members put the +0x5c/state stores in the wrong order. Start inlines the Job::Helper registration (no RegisterJob call), and the 16-byte member pointer reflects the multiple-inheritance class. Setup 0x1401fcae0 was missing from symbols.txt."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/PhysChar"
+band = 4
+reason = "Issue #1916: the body of a battle character in the physics world, the base of PhysVarChar, Havok opaque. 17/22 exact at inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14013e5f0 (claimed) attaches a property to a body of the physics library, so it is middleware and only declared. Also middleware and not claimed: the hkSignal2 member slots 0x14013c530 and 0x140140fe0 and hknpGroupCollisionFilterBase 0x14013e0a0 to 0x14013e4e0. 0x14013e540 is the game's own QueueHavokCallback for this class."
+class_recovery = "partial"
+recovery_notes = "Vtable 0x140f73330 with 12 slots, 0x140f73320 for the empty base PhysCharLayoutFixer, size 0x100. PhysVarChar shares slots 8, 9 and 11, so it derives from PhysChar. The constructor and slot 10, which makes the filter, belong to PhysVarChar. Not exact: Activate (order of one argument, address of the motion, load of a zero vector), vf11 (order of the constant arguments of sub_140c899e0), IsBlocked (retail assigns the vector sums with an integer move), vf07 and vf06 (retail has the locals in another order on the stack; the calls and conditions were compared by hand). Mob names the float at +0x300 a radius and the one at +0x304 a height; the capsule in slot 11 uses them the other way round."
+behavior = "Creates and releases the capsule body of a fighter, puts it into the world and takes it out, and on every frame turns the root motion and the gravity for the current action into the velocity of the body. Long moves are cut to 0.3 where they hit something. After the step it reads the position back and finds the heights of the ground, the ceiling and the water, the normal and the kind of the ground. IsBlocked tells whether a wall stops the move."
+iterations = 30
+discoveries = ["The slots 8, 9 and 11 are the same functions in both vtables, which shows the base class.", "The helper that turns a filter part on or off is expanded in both accessors; the index is an object of 16 bits.", "Returning early from a helper that writes the gravity gives a store of its own for every case; the lobby class calls a function in the same place.", "GUESS from the code: vector operators that take the left operand by value keep the first store in IsBlocked.", "Tried without effect on the stack order of vf06 and vf07: arrays in the input and output structures, a block of its own for the input, and the vectors at the scope of the function."]
+scope_functions = ["0x14013e540", "0x14013eab0", "0x14013ecf0", "0x14013ede0", "0x14013eef0", "0x14013ef30", "0x14013efe0", "0x14013eff0", "0x14013f000", "0x14013f480", "0x14013fa50", "0x140140130", "0x140140160", "0x1401401b0", "0x140140200", "0x140140210", "0x140140280", "0x1401402f0", "0x140140340", "0x140140360", "0x1401407a0", "0x140140f00"]
 
 [[unit]]
 module = "DBXV2"

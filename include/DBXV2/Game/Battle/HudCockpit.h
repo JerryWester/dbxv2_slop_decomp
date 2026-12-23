@@ -2,6 +2,9 @@
 #include "Afx/IFramework.h"
 #include "Eva/EmMath.h"
 #include "Game/Battle/CharacterFileTable.h"
+#include "Game/Battle/HudCutinKo.h"
+#include "Game/Battle/HudSub_11.h"
+#include "Game/Battle/HudSub_21.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -24,24 +27,12 @@ struct HudSub_07 { HudSub_07(); ~HudSub_07(); unsigned char m_data[0x1a0]; };  /
 struct HudSub_08 { HudSub_08(); ~HudSub_08(); unsigned char m_data[0x518]; };  // sub_1401cd0a0
 struct HudSub_09 { HudSub_09(); ~HudSub_09(); unsigned char m_data[0xc8]; };  // sub_1401d3c70
 struct HudSub_10 { HudSub_10(); ~HudSub_10(); unsigned char m_data[0x2a0]; };  // sub_1401ea650
-struct HudSub_11 { HudSub_11(); ~HudSub_11(); unsigned char m_data[0x270]; };  // sub_1401de1d0
 struct HudSub_12 { HudSub_12(); ~HudSub_12(); unsigned char m_data[0x1b0]; };  // sub_1401ca210
 struct HudSub_13 { HudSub_13(); ~HudSub_13(); unsigned char m_data[0x368]; };  // sub_1401d9a50
 struct HudSub_14 { HudSub_14(); ~HudSub_14(); unsigned char m_data[0x220]; };  // sub_1401cabb0
 struct HudSub_15 { HudSub_15(); ~HudSub_15(); unsigned char m_data[0x28]; };  // sub_1401b3fe0
 struct HudSub_16 { HudSub_16(); ~HudSub_16(); unsigned char m_data[0x80]; };  // XG::Game::Battle::HudCutinSspEnemyManager::HudCutinSspEnemyManager_ctor_or_dtor_1
-// HudCutinKo (GUESS from the destructor's symbol): polymorphic, vf11 drives
-// its slots 3 and 4. The two words after it belong to the cockpit.
-struct HudSub_17 {
-    explicit HudSub_17(int count);  // HudCutinKo ctor 0x1401c72a0
-    ~HudSub_17();
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    unsigned char m_data[0x318];
-};  // XG::Game::Battle::HudCutinKo::HudCutinKo_ctor_or_dtor_2
+typedef HudCutinKo HudSub_17;
 // A narrow string (inline default construction, out-of-line destructor).
 struct HudSub_18 {  // dtor sub_140041a50
     HudSub_18() {
@@ -56,7 +47,6 @@ struct HudSub_18 {  // dtor sub_140041a50
 };
 struct HudSub_19 { HudSub_19(); ~HudSub_19(); unsigned char m_data[0x148]; };  // sub_1401ad510
 struct HudSub_20 { HudSub_20(); ~HudSub_20(); unsigned char m_data[0x250]; };  // sub_1401c95c0
-struct HudSub_21 { HudSub_21(); ~HudSub_21(); unsigned char m_data[0x30]; };  // sub_1401c8fc0
 struct HudSub_22 { HudSub_22(); ~HudSub_22(); unsigned char m_data[0x1e8]; };  // sub_1401c3eb0
 struct HudSub_23 { HudSub_23(); ~HudSub_23(); unsigned char m_data[0x2ff0]; };  // sub_1401df6c0
 struct HudSub_24 { HudSub_24(); ~HudSub_24(); unsigned char m_data[0x7a0]; };  // XG::Game::Menu::Talk::Talk_ctor_or_dtor_2
@@ -253,6 +243,7 @@ private:
     int m_unk1b0dc;         // +0x1b0dc
     HudSub_16 m_sub_1b0e0;  // +0x1b0e0
     HudSub_17 m_sub_1b160;  // +0x1b160
+    int m_unk1b478[2];      // +0x1b478
     int m_unk1b480;         // +0x1b480 cleared by vf11
     int m_unk1b484;         // +0x1b484 set by vf11
     HudSub_18 m_sub_1b488;  // +0x1b488

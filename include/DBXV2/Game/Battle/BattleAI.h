@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include "Eva/EmMath.h"
+#include "Game/Battle/IAiBehavior.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -92,9 +93,6 @@ public:
     static void operator delete(void* p) { XG::HeapFree(p); }
 };
 
-struct BattleAIBehaviorSet {
-    ~BattleAIBehaviorSet();  // 0x140086d90
-};
 struct BattleAIObj2A8 {
     ~BattleAIObj2A8();          // 0x1400816e0
     void Func81F70(BattleAIMemory* memory);  // 0x140081f70
@@ -166,7 +164,7 @@ private:
 
     Mob* m_mob;                          // +0x008
     void* m_file;                        // +0x010
-    BattleAIBehaviorSet* m_behaviors;    // +0x018
+    AiBehaviorControl* m_behaviors;       // +0x018
     BattleAIMemory m_memory;             // +0x020
     int m_unk260;                        // +0x260
     int m_unk264;                        // +0x264

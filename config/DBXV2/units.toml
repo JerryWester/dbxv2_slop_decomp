@@ -132,10 +132,29 @@ complete = false
 functions = ["0x1401df590", "0x1401dfab0", "0x1401dfd60", "0x1401e05f0", "0x1401e0e90", "0x1401e2830", "0x1401e2e30"]
 
 [[unit]]
+name = "Game/Battle/MobStatusIcons"
+complete = false
+functions = [
+  "0x14011c740", "0x14011c8b0", "0x14011c8d0", "0x14011c9b0", "0x14011c9e0", "0x14011cac0", "0x14011cc80",
+  "0x14011cc90", "0x14011ccb0", "0x14011ccd0", "0x14011cd40", "0x14011cfd0", "0x14011d100", "0x14011d720",
+]
+
+[[unit]]
 name = "Game/Battle/MobVfxOwner"
 complete = true
 functions = [
   "0x140121360", "0x1401213f0", "0x1401214b0", "0x140121540", "0x140121580",
+]
+
+[[unit]]
+name = "Game/Battle/HudSub_11"
+complete = false
+inline_level = 2
+functions = [
+  "0x1401de010", "0x1401de1d0", "0x1401de220", "0x1401de2d0",
+  "0x1401de500", "0x1401de520", "0x1401de5b0", "0x1401de720",
+  "0x1401de7a0", "0x1401de7d0", "0x1401dec10", "0x1401decf0",
+  "0x1401ded00",
 ]
 
 [[unit]]
@@ -2056,19 +2075,21 @@ functions = [
   "0x1400ed660", "0x1400edbe0", "0x1400ee4c0", "0x1400ee500",
   "0x1400ee540", "0x1400ee620", "0x1400ee660", "0x1400ee830",
   "0x1400ee930", "0x1400ee980", "0x1400ee9b0", "0x1400eea10",
-  "0x1400eeb80", "0x1400eebc0", "0x1400eeca0", "0x1400eecb0",
-  "0x1400eecd0", "0x1400eeff0", "0x1400ef0f0", "0x1400ef1f0",
-  "0x1400ef230", "0x1400ef2a0", "0x1400ef2c0", "0x1400ef3b0",
-  "0x1400ef470", "0x1400ef7e0", "0x1400ef7f0", "0x1400ef800",
-  "0x1400ef900", "0x1400f3da0", "0x1400f41c0", "0x1400f4ad0",
-  "0x1400f4ba0", "0x1400f4c90", "0x1400f4db0", "0x1400f4de0",
-  "0x1400f4df0", "0x1400f55d0", "0x1400f5600", "0x1400f5730",
-  "0x1400f59f0", "0x1400f5a20", "0x1400f5be0", "0x1400f5c00",
-  "0x1400f64d0", "0x1400f6510", "0x1400f6b10", "0x1400f6c20",
-  "0x1400f7110", "0x1400f7b40", "0x1400f7c40", "0x1400f8130",
-  "0x1400f8820", "0x1400f8930", "0x1400f8a40", "0x1400f9920",
-  "0x1400f9d30", "0x1400f9ed0", "0x1400fa070", "0x1400fa170",
-  "0x1400fa6d0", "0x1400faa30", "0x1400faad0", "0x1400fb990",
+  "0x1400eea90", "0x1400eeb80", "0x1400eebc0", "0x1400eeca0",
+  "0x1400eecb0", "0x1400eecd0", "0x1400eeff0", "0x1400ef0f0",
+  "0x1400ef1f0", "0x1400ef230", "0x1400ef2a0", "0x1400ef2c0",
+  "0x1400ef3b0", "0x1400ef470", "0x1400ef7e0", "0x1400ef7f0",
+  "0x1400ef800", "0x1400ef900", "0x1400f3da0", "0x1400f41c0",
+  "0x1400f4ad0", "0x1400f4ba0", "0x1400f4c90", "0x1400f4db0",
+  "0x1400f4de0", "0x1400f4df0", "0x1400f55d0", "0x1400f5600",
+  "0x1400f5730", "0x1400f59f0", "0x1400f5a20", "0x1400f5be0",
+  "0x1400f5c00", "0x1400f64d0", "0x1400f6510", "0x1400f6b10",
+  "0x1400f6c20", "0x1400f7110", "0x1400f7b40", "0x1400f7c40",
+  "0x1400f7d50", "0x1400f8130", "0x1400f8820", "0x1400f8930",
+  "0x1400f8a40", "0x1400f8c10", "0x1400f8f40", "0x1400f9110",
+  "0x1400f9920", "0x1400f9a60", "0x1400f9d30", "0x1400f9ed0",
+  "0x1400fa070", "0x1400fa170", "0x1400fa420", "0x1400fa6d0",
+  "0x1400faa30", "0x1400faad0", "0x1400fae20", "0x1400fb990",
   "0x1400fbb30", "0x1400fbfd0", "0x1400fc290", "0x140100260",
   "0x1401003d0", "0x1401005a0", "0x1401007a0", "0x140100880",
 ]
@@ -6426,6 +6447,31 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HudSub_21"
+complete = true
+inline_level = 2
+functions = [
+  "0x1401c8f40", "0x1401c8fc0", "0x1401c9010", "0x1401c9110",
+  "0x1401c9150", "0x1401c92a0", "0x1401c92b0", "0x1401c9370",
+]
+
+[[unit]]
+name = "Game/Battle/HudModel"
+complete = false
+functions = [
+  "0x1401daa60", "0x1401daa70", "0x1401daa80", "0x1401dadc0",
+  "0x1401dadd0", "0x1401dadf0", "0x1401dae20", "0x1401dae90",
+  "0x1401dafc0",
+]
+
+[[unit]]
+name = "Game/Battle/IAiBehavior"
+functions = [
+  "0x140086d80", "0x140086d90", "0x140086dc0", "0x140086e00",
+  "0x140087030", "0x140087040", "0x140087050",
+]
+
+[[unit]]
 name = "Game/Battle/IDemo"
 complete = true
 functions = [
@@ -6794,6 +6840,34 @@ functions = ["0x1401ff500", "0x1401ff520", "0x1401ff530", "0x1401ff590"]
 name = "Game/Battle/NetworkErrorManager"
 complete = false
 functions = ["0x1401fc9a0", "0x1401fca30", "0x1401fca70", "0x1401fcae0", "0x1401fcb80", "0x1401fcc20", "0x1401fcca0", "0x1401fcce0", "0x1401fcfd0", "0x1401fd0e0", "0x1401fd0f0"]
+
+[[unit]]
+name = "Game/Battle/PhysChar"
+inline_level = 2
+functions = [
+    "0x14013e540",
+    "0x14013eab0",
+    "0x14013ecf0",
+    "0x14013ede0",
+    "0x14013eef0",
+    "0x14013ef30",
+    "0x14013efe0",
+    "0x14013eff0",
+    "0x14013f000",
+    "0x14013f480",
+    "0x14013fa50",
+    "0x140140130",
+    "0x140140160",
+    "0x1401401b0",
+    "0x140140200",
+    "0x140140210",
+    "0x140140280",
+    "0x1401402f0",
+    "0x140140340",
+    "0x140140360",
+    "0x1401407a0",
+    "0x140140f00",
+]
 
 [[unit]]
 name = "Game/Battle/QTEActionBase"

@@ -3,8 +3,19 @@
 #include "Game/Battle/MobCharge.h"
 #include "Game/Battle/FpfMath.h"
 #include "Game/Battle/Hit.h"
+#include "Game/Battle/MobVfxParam.h"
+#include "Game/Vfx/IVfxOwner.h"
+#include "Game/Vfx/Manager.h"
+#include "Game/Common/Scene.h"
+#include "XG/Heap.h"
+#include "XG/MapWorld.h"
 
 #include <cstring>
+#include <float.h>
+#include <math.h>
+#include <regex>
+#include <string>
+#include <vector>
 #include <xmmintrin.h>
 
 namespace XG {
@@ -144,6 +155,16 @@ struct MobBodyView {
         void** vt = *reinterpret_cast<void***>(this);
         return reinterpret_cast<Fn>(vt[0x348 / 8])(this, eanType);
     }
+    void SetMaterialValue470(int a, int b, int c, const void* value, int arg) {
+        typedef void (*Fn)(MobBodyView*, int, int, int, const void*, int);
+        void** vt = *reinterpret_cast<void***>(this);
+        reinterpret_cast<Fn>(vt[0x470 / 8])(this, a, b, c, value, arg);
+    }
+    void SaveMaterialValue478(int a, int b, int c, int arg) {
+        typedef void (*Fn)(MobBodyView*, int, int, int, int);
+        void** vt = *reinterpret_cast<void***>(this);
+        reinterpret_cast<Fn>(vt[0x478 / 8])(this, a, b, c, arg);
+    }
     void SetPartInvisibility(int partId, int invisible) {
         typedef void (*Fn)(MobBodyView*, int, int);
         void** vt = *reinterpret_cast<void***>(this);
@@ -164,7 +185,8 @@ struct MobBodyView {
 struct MobSkillSlotView {
     unsigned char m_pad00[0x0a];
     std::uint16_t m_id0a;      // +0x0a
-    unsigned char m_pad0c[0x2a];
+    std::uint32_t m_flags0c;   // +0x0c (0xf00 = kind of the skill)
+    unsigned char m_pad10[0x26];
     std::uint16_t m_type36;    // +0x36
 };
 
@@ -204,6 +226,14 @@ struct MobCommandView {
 
 struct MobView;
 
+// A type 0x1f item that runs for a mob (Mob + 0x1a58).
+struct MobActiveItem {
+    MobActiveItem(int leaving, const BacType1F* item) : m_leaving00(leaving), m_item08(item) {}
+
+    int m_leaving00;
+    const BacType1F* m_item08;
+};
+
 // Throw link between two mobs (Mob + 0xa10).
 struct MobThrowLink {
     struct Bind {
@@ -232,7 +262,8 @@ struct MobView {
     std::uint32_t m_flags5c;                 // +0x005c
     std::uint32_t m_flags60;                 // +0x0060
     std::uint32_t m_flags64;                 // +0x0064
-    unsigned char m_pad0068[0x0c];
+    std::uint32_t m_flags68;                 // +0x0068
+    unsigned char m_pad006c[0x08];
     std::uint32_t m_flags74;                 // +0x0074
     unsigned char m_pad0078[0x38];
     std::uint8_t m_flagsB0;                  // +0x00b0
@@ -252,7 +283,9 @@ struct MobView {
     const BdmFile* m_cmnBdm4f0;              // +0x04f0
     const BdmFile* m_charaBdm4f8;            // +0x04f8
     const BdmFile* m_skillBdm500[9];         // +0x0500
-    unsigned char m_pad0548[0x4a8];
+    unsigned char m_pad0548[0x498];
+    Vfx::IVfxOwner m_vfxOwner9e0;            // +0x09e0
+    unsigned char m_pad09e8[0x08];
     XG::Game::Battle::MobCharge* m_chargeA9f0;         // +0x09f0
     XG::Game::Battle::MobCharge* m_chargeB9f8;         // +0x09f8
     void* m_auraCtrlA00;                     // +0x0a00
@@ -266,20 +299,24 @@ struct MobView {
     int m_state15c0;                         // +0x15c0
     int m_prevState15c4;                     // +0x15c4
     unsigned char m_pad15c8[0x490];
-    void* m_vec1a58Begin;                    // +0x1a58
-    void* m_vec1a58End;                      // +0x1a60
-    unsigned char m_pad1a68[0x08];
+    std::vector<MobActiveItem> m_items1a58;  // +0x1a58
     Eva::EmVector m_pos1a70;                 // +0x1a70
     unsigned char m_pad1a80[0x10];
     Eva::EmVector m_vel1a90;                 // +0x1a90
     Eva::EmVector m_vel1aa0;                 // +0x1aa0
-    unsigned char m_pad1ab0[0x370];
+    unsigned char m_pad1ab0[0x200];
+    float m_yaw1cb0;                         // +0x1cb0
+    unsigned char m_pad1cb4[0x1c];
+    Eva::EmVector m_dir1cd0;                 // +0x1cd0
+    unsigned char m_pad1ce0[0x140];
     MobView* m_link1e20;                     // +0x1e20
     unsigned char m_pad1e28[0x1f8];
     MobView* m_lockTarget2020;               // +0x2020
     unsigned char m_pad2028[0x10c];
     std::uint32_t m_targetMode2134;          // +0x2134
-    unsigned char m_pad2138[0x42f8];
+    unsigned char m_pad2138[0x1a0];
+    float m_effectTilt22d8;                  // +0x22d8
+    unsigned char m_pad22dc[0x4154];
     MobSub6430 m_sub6430;                    // +0x6430
     unsigned char m_pad64f8[0x17c];
     std::uint16_t m_unk6674;                 // +0x6674
@@ -287,6 +324,7 @@ struct MobView {
     std::uint16_t m_skillType6688;           // +0x6688
     std::uint16_t m_skillId668a;             // +0x668a
 
+    Eva::EmVector GetPos() const { return m_pos1a70; }
     int IsProjectileBlocked208() {
         typedef int (*Fn)(MobView*);
         return reinterpret_cast<Fn>(m_vtable[0x208 / 8])(this);
@@ -310,6 +348,11 @@ struct AwokenSub4A80 {
     std::uint8_t m_flag6e8;                  // +0x6e8
 };
 
+struct BattleSubD548 {
+    unsigned char m_pad00[0x178];
+    int m_unk178;                            // +0x178
+};
+
 struct BattleManagerView {
     unsigned char m_pad00[0x7c];
     int m_unk7c;                             // +0x7c
@@ -320,6 +363,30 @@ struct BattleManagerView {
     AwokenSub4A80* m_awoken4a80;             // +0x4a80
     unsigned char m_pad4a88[0x8148];
     int m_unkcbd0;                           // +0xcbd0
+    unsigned char m_padcbd4[0x974];
+    BattleSubD548* m_unkd548;                // +0xd548
+};
+static_assert(offsetof(BattleManagerView, m_unkd548) == 0xd548, "BattleManagerView::m_unkd548");
+
+// The part of Game::Quest::QSTResourceManager that is used here.
+struct QuestResourceView {
+    unsigned char m_pad00[0x28];
+    MapWorld* m_map28;                       // +0x28
+};
+
+// Actor of the shot manager.
+struct ShotActorView {
+    virtual void vf00() = 0;
+    virtual void vf01() = 0;
+    virtual void vf02() = 0;
+    virtual void vf03(std::uint32_t options, std::uint16_t frames, int effectId) = 0;  // +0x18
+};
+
+// GUESS: collects what one effect creates (0x18 bytes, all zero at first).
+struct EffectList {
+    void* m_unk00;
+    void* m_unk08;
+    void* m_unk10;
 };
 
 struct AnimPlayParam {
@@ -368,6 +435,8 @@ extern const int g_actionTableAlt_141487c10[16];
 extern void** g_actionAuxBegin_141587a58;
 extern void** g_actionAuxEnd_141587a60;
 extern const BacEntry g_emptyBacEntry_140f6c648;
+extern QuestResourceView* g_questResources_14157f160;
+extern void* g_avatarData_141568240;
 
 
 // External helper declarations
@@ -430,6 +499,38 @@ void sub_140140210(void* obj, int arg);
 const BacType00Animation* sub_1400f4ea0(MobAction* self, int bank, int frame);
 void sub_14028b960(MobBodyAnimSeqHolder* seq, int enable, float start, float end);
 void sub_14028b9c0(MobBodyAnimSeqHolder* seq, int enable, float start, float end);
+void sub_140106ef0(void* throwCtrl, int side);
+void sub_140109a60(void* throwCtrl, int a, int b);
+void sub_140109a90(void* throwCtrl, int side, std::uint16_t bone, int mode, std::uint16_t unk, const Eva::EmVector* offset,
+                   std::uint32_t flags, int flag4, int flag8);
+void sub_140109d60(void* throwCtrl, int enable);
+void sub_140109d70(void* throwCtrl, int enable);
+void sub_140963c00(Vfx::Manager* mgr, const MobVfxParam* param, int bank, int id, std::uint32_t options, std::uint16_t frames);
+ShotActorView* sub_14025d5c0(ShotManagerView* mgr, int bank, int bsaId, MobView* owner, int index);
+int sub_1400b9420(BattleCameraManagerView* cam, MobView* mob);  // IsWatching
+int sub_1400b9460(BattleCameraManagerView* cam);                // IsFlag2
+int sub_1400b93a0(BattleCameraManagerView* cam, MobView* mob);  // IsShown
+int sub_1400b9480(BattleCameraManagerView* cam, MobView* mob);  // IsSubject
+int sub_1400b9450(BattleCameraManagerView* cam);                // IsVersus
+MobView* sub_1400b91a0(BattleCameraManagerView* cam, int side);  // GetVersusMob
+void sub_1400b9cf0(BattleCameraManagerView* cam, const BacType0ACamera* item, MobView* mob);  // PlayBoth
+void sub_1400b9d90(BattleCameraManagerView* cam, const BacType0ACamera* item, MobView* mob, MobView* target, int frame,
+                   const BacType1ACameraExtra* extra, void* body, void* seq, void* action);  // StartEventBoth
+int sub_140155f80(BattleManagerView* mgr);                      // IsSplitScreen
+void sub_140157cc0(BattleManagerView* mgr, int off);            // SetFlag13Off
+int sub_1400d0210(MobView* mob);                                // IsLocal
+int sub_1400d0310(const MobView* mob);                          // GetValue2304
+int sub_1402793e0(MobView* mob);
+int sub_140120b10(MobView* mob, const MobView* other);          // IsCombiWith
+int sub_140120410(MobView* mob, Eva::EmVector* out);            // GetTargetPos
+const int* sub_14027a330(void* table, int index);               // FindEntry
+int sub_1401827e0(AwokenSub4A80* awoken);
+void sub_140182900(AwokenSub4A80* awoken, EffectList* const* list);
+int sub_140086cb0(BattleManagerView* mgr);
+const void* sub_140279a10(const char* name, MapWorld* map, Eva::EmVector* pos, Eva::EmVector* dir);
+void sub_1400d9290(MobView* mob, const Eva::EmVector* pos, int arg);  // SetPos
+void sub_1400d8e90(MobView* mob, const Eva::EmVector* dir, int arg);  // SetDir
+void sub_1400d8ef0(MobView* mob, float yaw, int arg);                 // SetYaw
 }
 
 int sub_140290000(const char* code);  // character code to id
@@ -1416,7 +1517,7 @@ void MobAction::Reset() {
 
     MobView* mob = reinterpret_cast<MobView*>(m_mob10);
     if (mob != nullptr && m_curBacFileB0 != nullptr && m_curBacEntryC0 != nullptr) {
-        mob->m_vec1a58End = mob->m_vec1a58Begin;
+        mob->m_items1a58.clear();
         mob = reinterpret_cast<MobView*>(m_mob10);
     }
     if (mob != nullptr) {
@@ -2790,6 +2891,716 @@ void MobAction::vf22() {
                 sub_14028b9c0(seq, 1, FixedToFloat(start), FixedToFloat(end));
                 return;
             }
+        }
+    }
+}
+
+// 0x1400eea90
+int MobAction::GetFrameAfter(int step, int frame, float* rate) const {
+    if (frame == -1) {
+        return 0;
+    }
+    unsigned int current = m_fallbackFrameF0;
+    unsigned int previous = current - 1;
+    while (current < static_cast<unsigned int>(frame)) {
+        float speed = sub_1400f5110(const_cast<MobAction*>(this), previous, current);
+        float scaled = speed;
+        const BacType00Animation* anim = sub_1400f4ea0(const_cast<MobAction*>(this), previous, current);
+        if (anim != nullptr) {
+            scaled *= anim->m_speed18;
+        }
+        previous = current;
+        current += static_cast<unsigned int>(static_cast<float>(static_cast<unsigned int>(step)) * scaled);
+        if (rate != nullptr) {
+            *rate = speed;
+        }
+    }
+    return current;
+}
+
+// One row times a matrix; the parts are added in pairs.
+static __forceinline __m128 MultiplyRow(const float* row, const Eva::EmMatrix& m) {
+    const __m128 w = _mm_mul_ps(m.r[3], _mm_set1_ps(row[3]));
+    const __m128 z = _mm_mul_ps(m.r[2], _mm_set1_ps(row[2]));
+    const __m128 zw = _mm_add_ps(z, w);
+    const __m128 y = _mm_mul_ps(m.r[1], _mm_set1_ps(row[1]));
+    const __m128 x = _mm_mul_ps(m.r[0], _mm_set1_ps(row[0]));
+    const __m128 xy = _mm_add_ps(x, y);
+    return _mm_add_ps(xy, zw);
+}
+
+// Turns the axes of a by b.
+static __forceinline void MultiplyAxes(Eva::EmMatrix& out, const Eva::EmMatrix& a, const Eva::EmMatrix& b) {
+    out.r[0] = MultiplyRow(a.m[0], b);
+    out.r[1] = MultiplyRow(a.m[1], b);
+    out.r[2] = MultiplyRow(a.m[2], b);
+}
+
+static __forceinline __m128 TurnVector(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+    const __m128 z = _mm_mul_ps(m.r[2], _mm_set1_ps(VecZ(v)));
+    const __m128 y = _mm_mul_ps(m.r[1], _mm_set1_ps(VecY(v)));
+    const __m128 x = _mm_mul_ps(m.r[0], _mm_set1_ps(VecX(v)));
+    return _mm_add_ps(_mm_add_ps(x, y), z);
+}
+
+static __forceinline float LengthSquared(const Eva::EmVector& v) {
+    return VecX(v) * VecX(v) + VecY(v) * VecY(v) + VecZ(v) * VecZ(v);
+}
+
+static __forceinline Eva::EmVector Subtract(const Eva::EmVector& a, const Eva::EmVector& b) {
+    Eva::EmVector r;
+    r.v = _mm_sub_ps(a.v, b.v);
+    return r;
+}
+
+static __forceinline Eva::EmVector Add(const Eva::EmVector& a, const Eva::EmVector& b) {
+    Eva::EmVector r;
+    r.v = _mm_add_ps(a.v, b.v);
+    return r;
+}
+
+static __forceinline Eva::EmVector Scale(const Eva::EmVector& a, float scale) {
+    Eva::EmVector r;
+    r.v = _mm_mul_ps(a.v, _mm_set1_ps(scale));
+    return r;
+}
+
+static __forceinline float Normalize(Eva::EmVector& v) {
+    const float length = sqrtf(LengthSquared(v));
+    if (length != 0.0f) {
+        v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
+    }
+    return length;
+}
+
+static __forceinline bool IsCollectingEffects(AwokenSub4A80* awoken) {
+    return awoken != nullptr && awoken->m_active34 == 1 && sub_1401827e0(awoken) != 0;
+}
+
+static __forceinline MobView* FindMob(int slot) {
+    if (g_battleManager_1415681c0 == nullptr || static_cast<unsigned int>(slot) >= 14u) {
+        return nullptr;
+    }
+    return g_battleManager_1415681c0->m_mobs3a58[slot];
+}
+
+// 0x1400f9110 (vtable slot [13]: BAC Type 0x08 Effect)
+void MobAction::vf13() {
+    if (m_mob10 != nullptr && sub_1400d0310(reinterpret_cast<MobView*>(m_mob10)) != 0 &&
+        sub_1400d0230(reinterpret_cast<MobView*>(m_mob10)) != 0) {
+        return;
+    }
+    if (m_mob10 != nullptr && reinterpret_cast<MobView*>(m_mob10)->IsProjectileBlocked208() != 0) {
+        return;
+    }
+    if (m_mob10 != nullptr && (reinterpret_cast<MobView*>(m_mob10)->m_flags68 & 1u)) {
+        return;
+    }
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_EFFECT);
+    if (tl == nullptr) {
+        return;
+    }
+    const BacType08Effect* items = static_cast<const BacType08Effect*>(sub_140195cf0(tl, m_curBacFileB0));
+    int curFrame = GetEffectiveFrameInline(this);
+
+    for (int i = 0; i < tl->m_count02; ++i) {
+        const BacType08Effect* item = &items[i];
+        int trig = CheckBacEntryCondition(m_prevFrameCC, curFrame, &item->m_hdr, m_endFrameF4);
+        if (trig == BAC_TRIGGER_INACTIVE) {
+            continue;
+        }
+        MobView* owner = reinterpret_cast<MobView*>(m_mob10);
+        MobBodyView* body = static_cast<MobBodyView*>(vf42());
+        if (trig != BAC_TRIGGER_ENTER && trig != BAC_TRIGGER_ENTER_AND_EXIT) {
+            continue;
+        }
+        if (item->m_bank08 == 1 && !(item->m_flags2c & 1u) && sub_1402793e0(reinterpret_cast<MobView*>(m_mob10)) != 0) {
+            continue;
+        }
+        if ((item->m_flags2c & 0x10u) &&
+            sub_1400b93a0(g_battleCamMgr_14157f168, reinterpret_cast<MobView*>(m_mob10)) == 0) {
+            continue;
+        }
+        if ((item->m_flags2c & 0x80u) && sub_1400d0230(reinterpret_cast<MobView*>(m_mob10)) == 0) {
+            continue;
+        }
+        if ((item->m_flags2c & 0x40u) &&
+            sub_1400b9480(g_battleCamMgr_14157f168, reinterpret_cast<MobView*>(m_mob10)) == 0 &&
+            sub_140120b10(sub_1400b9210(g_battleCamMgr_14157f168), reinterpret_cast<MobView*>(m_mob10)) == 0) {
+            continue;
+        }
+        if (m_replayCount100 > 0 && !(item->m_flags2c & 8u)) {
+            continue;
+        }
+        if (item->m_flags2c & 4u) {
+            MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+            if (mob->m_targetMode2134 <= 1u && mob->m_lockTarget2020 != nullptr) {
+                owner = mob->m_lockTarget2020;
+                body = owner->m_body4d8;
+                if (body == nullptr) {
+                    continue;
+                }
+            }
+        }
+
+        Vfx::Manager* vfx = Vfx::Manager::GetInstancePtr();
+        MobVfxParam param;
+        // GUESS: the last eight bytes of the parameters are a pointer.
+        EffectList*& created = reinterpret_cast<EffectList**>(&param.m_value70)[1];
+        Eva::EmMatrix bone = Eva::EmMathConst::mIdentity;
+        body->GetBoneMatrix240(&bone, item->m_bone0a);
+        Eva::EmVector offset;
+        offset.v = _mm_set_ps(1.0f, item->m_posZ1c, item->m_posY18, item->m_posX14);
+        param.m_pos10.v = _mm_add_ps(bone.r[3], TurnVector(offset, bone));
+        param.m_effectId00 = item->m_effectId10;
+        param.m_owner08 = &owner->m_vfxOwner9e0;
+
+        if (item->m_flags2c & 0x20u) {
+            BattleCameraManagerView* cam = g_battleCamMgr_14157f168;
+            if (cam != nullptr && sub_1400b9450(cam) != 0) {
+                MobView* first = sub_1400b91a0(cam, 0);
+                if (first != nullptr && reinterpret_cast<MobView*>(m_mob10) == first) {
+                    param.m_value58 |= 0x10;
+                    param.m_value68 = first->m_slotIndex44 + 1;
+                }
+                MobView* second = sub_1400b91a0(cam, 1);
+                if (second != nullptr && reinterpret_cast<MobView*>(m_mob10) == second) {
+                    param.m_value58 |= 0x10;
+                    param.m_value68 = second->m_slotIndex44 + 1;
+                }
+            }
+        }
+
+        Eva::EmVector dir;
+        dir.v = _mm_setr_ps(0.0f, 0.0f, -1.0f, 1.0f);
+        param.m_dir20 = dir;
+        Eva::EmMatrix world;
+        sub_140096150(owner, &world);
+        Eva::EmMatrix rotation;
+        sub_1400a85b0(&rotation, item->m_rotX20, item->m_rotY24, item->m_rotZ28);
+        Eva::EmMatrix turned;
+        MultiplyAxes(turned, world, rotation);
+        param.m_dir20.v = TurnVector(dir, turned);
+        if (item->m_flags2c & 2u) {
+            const float y = param.m_dir20.y + owner->m_effectTilt22d8;
+            param.m_dir20.y = y;
+            const float length = sqrtf(param.m_dir20.x * param.m_dir20.x + y * y +
+                                 param.m_dir20.z * param.m_dir20.z);
+            if (length != 0.0f) {
+                param.m_dir20.v = _mm_mul_ps(param.m_dir20.v, _mm_set1_ps(1.0f / length));
+            }
+        }
+
+        if (item->m_bank08 == 0xa && item->m_effectId10 == 0xa) {
+            const int* entry = sub_14027a330(g_avatarData_141568240, 0);
+            int chara = entry != nullptr ? *entry : -1;
+            static int s_mam = sub_140290000("MAM");
+            if (chara == s_mam) {
+                param.m_effectId00 = 0xb;
+            }
+        }
+
+        MobSkillSlotView* skill = static_cast<MobSkillSlotView*>(GetActiveSkillData());
+        if (item->m_bank08 == 3) {
+            int slot = static_cast<MobBodyView*>(vf42())->GetOwnerSlot2C8();
+            if (slot >= 0) {
+                int mode = static_cast<MobBodyView*>(vf42())->GetTransformMode2D0();
+                MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+                if (mob->m_slotIndex44 != slot) {
+                    mob = FindMob(slot);
+                }
+                if (mob != nullptr) {
+                    skill = mob->m_skills268[mode].m_skill;
+                }
+            }
+        }
+
+        AwokenSub4A80* awoken = g_battleManager_1415681c0->m_awoken4a80;
+        if (IsCollectingEffects(awoken) && !(item->m_flags2c & 1u)) {
+            created = new (nullptr, -1, nullptr) EffectList();
+        }
+        int bank;
+        int id;
+        if (item->m_bank08 == 3 && skill != nullptr) {
+            int kind;
+            if ((skill->m_flags0c & 0xf00u) == 0) {
+                kind = 0;
+            } else {
+                kind = ((skill->m_flags0c >> 8) & 0xfu) - 1;
+            }
+            bank = kind == 5 ? 0xc : kind + 5;
+            id = static_cast<std::int16_t>(skill->m_id0a);
+        } else {
+            bank = item->m_bank08;
+            id = item->m_skillId0c;
+        }
+        vfx->Play(&param, bank, id, item->m_flags2c, -1, -1);
+        if (IsCollectingEffects(awoken) && created != nullptr) {
+            EffectList* list = created;
+            sub_140182900(g_battleManager_1415681c0->m_awoken4a80, &list);
+        }
+    }
+}
+
+// 0x1400f7d50 (vtable slot [16]: BAC Type 0x0a Camera)
+void MobAction::vf16() {
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_CAMERA);
+    if (tl == nullptr) {
+        return;
+    }
+    BattleCameraManagerView* cam = g_battleCamMgr_14157f168;
+    BattleManagerView* mgr = g_battleManager_1415681c0;
+    const BacType0ACamera* item = static_cast<const BacType0ACamera*>(sub_140195cf0(tl, m_curBacFileB0));
+    int curFrame = GetEffectiveFrameInline(this);
+
+    for (int i = 0; i < tl->m_count02; ++i, ++item) {
+        int trig = CheckBacEntryCondition(m_prevFrameCC, curFrame, &item->m_hdr, m_endFrameF4);
+        if (trig == BAC_TRIGGER_INACTIVE) {
+            continue;
+        }
+        int watching = sub_1400b9420(cam, reinterpret_cast<MobView*>(m_mob10));
+        MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+        if (mob->m_state15c0 == 0x33 && mob->m_throwLinkA10.m_partner20 != nullptr &&
+            sub_1400d0230(mob->m_throwLinkA10.m_partner20) != 0) {
+        } else if (mgr != nullptr && sub_140155dd0(mgr) == 1 &&
+                   (item->m_cameraType08 == 4 || item->m_cameraType08 == 5) &&
+                   sub_1400c87a0(reinterpret_cast<MobView*>(m_mob10)) == 1 &&
+                   sub_1400b9210(cam) == reinterpret_cast<MobView*>(m_mob10)) {
+        } else if (!(item->m_flags4a & 1u) && sub_1400d0230(reinterpret_cast<MobView*>(m_mob10)) == 0) {
+            if (mgr != nullptr && sub_140155f80(mgr) == 0 && sub_1400b9460(cam) == 0 && watching == 0) {
+                continue;
+            }
+        } else if (!(item->m_flags4a & 1u) && mgr != nullptr && mgr->m_unkd548 != nullptr &&
+                   mgr->m_unkd548->m_unk178 != 0) {
+            MobView* self = reinterpret_cast<MobView*>(m_mob10);
+            if (sub_1400b9210(cam) != self && sub_1400d0230(self) != 0 &&
+                reinterpret_cast<MobView*>(m_mob10)->m_state15c0 != 0x33) {
+                continue;
+            }
+        }
+
+        if (mgr != nullptr && (item->m_flags4a & 1u) && sub_1400b9460(cam) == 0) {
+            reinterpret_cast<MobView*>(m_mob10)->m_flags74 &= ~0x4u;
+            reinterpret_cast<MobView*>(m_mob10)->m_flags74 &= ~0x10u;
+            reinterpret_cast<MobView*>(m_mob10)->m_flags74 &= ~0x20u;
+            reinterpret_cast<MobView*>(m_mob10)->m_flags74 &= ~0x80u;
+            reinterpret_cast<MobView*>(m_mob10)->m_flags74 &= ~0x40u;
+            reinterpret_cast<MobView*>(m_mob10)->m_flags74 &= ~0x2000u;
+            MobView* self = reinterpret_cast<MobView*>(m_mob10);
+            if (self != sub_1400b9210(g_battleCamMgr_14157f168) && sub_1400d0210(self) != 0) {
+                sub_140157cc0(mgr, 1);
+                Common::Scene::GetInstancePtr()->EnableNotDrawFog(0);
+            }
+        }
+
+        MobView* target = nullptr;
+        if (item->m_flags4a & 4u) {
+            MobView* self = reinterpret_cast<MobView*>(m_mob10);
+            if (self->m_throwLinkA10.m_partner20 != nullptr) {
+                target = self->m_throwLinkA10.m_partner20;
+            } else if (self->m_targetMode2134 <= 1u && self->m_lockTarget2020 != nullptr) {
+                target = self->m_lockTarget2020;
+            }
+        }
+        switch (trig) {
+        case BAC_TRIGGER_ENTER: {
+            const BacType1ACameraExtra* extra = nullptr;
+            if (item->m_flags4a & 0x1000u) {
+                const BacTypeList* extras = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, 0x1a);
+                if (extras != nullptr) {
+                    const BacType1ACameraExtra* others =
+                        static_cast<const BacType1ACameraExtra*>(sub_140195cf0(extras, m_curBacFileB0));
+                    for (int j = 0; j < extras->m_count02; ++j) {
+                        const BacType1ACameraExtra* other = &others[j];
+                        if (item->m_hdr.m_startTime00 == other->m_hdr.m_startTime00) {
+                            extra = other;
+                            break;
+                        }
+                    }
+                }
+            }
+            sub_1400b9d90(cam, item, reinterpret_cast<MobView*>(m_mob10), target,
+                          curFrame - static_cast<std::uint16_t>(item->m_hdr.m_startTime00),
+                          extra, nullptr, nullptr, nullptr);
+            break;
+        }
+        case BAC_TRIGGER_EXIT:
+        case BAC_TRIGGER_ENTER_AND_EXIT:
+            sub_1400b9cf0(cam, item, reinterpret_cast<MobView*>(m_mob10));
+            break;
+        }
+    }
+}
+
+// 0x1400fae20 (vtable slot [32]: BAC Type 0x16)
+void MobAction::vf32() {
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, 0x16);
+    if (tl == nullptr) {
+        return;
+    }
+    const BacType16MoveTo* items = static_cast<const BacType16MoveTo*>(sub_140195cf0(tl, m_curBacFileB0));
+    int curFrame = GetEffectiveFrameInline(this);
+
+    for (int i = 0; i < tl->m_count02; ++i) {
+        const BacType16MoveTo* item = &items[i];
+        int trig = CheckBacEntryCondition(m_prevFrameCC, curFrame, &item->m_hdr, m_endFrameF4);
+        if (trig == BAC_TRIGGER_INACTIVE) {
+            continue;
+        }
+        Eva::EmVector pos = Eva::EmMathConst::vW;
+        Eva::EmVector dir = Eva::EmMathConst::vW;
+        Eva::EmVector way = Eva::EmMathConst::vW;
+        int found = 0;
+        switch (item->m_target08) {
+        case 0:
+            if (sub_140086cb0(g_battleManager_1415681c0) == 0 || g_questResources_14157f160 == nullptr) {
+                continue;
+            }
+            if (g_questResources_14157f160->m_map28 == nullptr ||
+                sub_140279a10(item->m_name10, g_questResources_14157f160->m_map28, &pos, &dir) == nullptr) {
+                continue;
+            }
+            way = Subtract(pos, reinterpret_cast<MobView*>(m_mob10)->GetPos());
+            break;
+        case 1:
+            if (sub_140120410(reinterpret_cast<MobView*>(m_mob10), &pos) == 0) {
+                continue;
+            }
+            way = Subtract(pos, reinterpret_cast<MobView*>(m_mob10)->GetPos());
+            dir = way;
+            break;
+        case 2: {
+            MapWorld* map = static_cast<MapWorld*>(GetGlobalActionAux(0));
+            if (map == nullptr) {
+                continue;
+            }
+            float nearest = FLT_MAX;
+            const int count = static_cast<int>(map->m_objects.size());
+            for (int j = 0; j < count; ++j) {
+                const MapObject* object = map->GetObject(j);
+                if (object == nullptr) {
+                    continue;
+                }
+                Eva::EmVector center;
+                center.v = object->m_matrix.r[3];
+                const Eva::EmVector toMob = Subtract(reinterpret_cast<MobView*>(m_mob10)->GetPos(), center);
+                const float distance = LengthSquared(toMob);
+                if (distance > nearest) {
+                    continue;
+                }
+                const char* name = object->m_name.c_str();
+                if (name == nullptr) {
+                    continue;
+                }
+                std::string pattern(item->m_name10);
+                pattern += ".*";
+                std::regex expression(item->m_name10, std::regex::icase);
+                std::smatch match;
+                std::string text(name);
+                if (!std::regex_match(text, match, expression)) {
+                    continue;
+                }
+                if (sub_140279a10(item->m_name10, map, &pos, &dir) != nullptr) {
+                    nearest = distance;
+                    found = 1;
+                    way = Subtract(pos, reinterpret_cast<MobView*>(m_mob10)->GetPos());
+                }
+            }
+            if (found == 0) {
+                continue;
+            }
+            break;
+        }
+        default:
+            continue;
+        }
+
+        dir.y = 0.0f;
+        const float flat = sqrtf(dir.y * dir.y + dir.x * dir.x + dir.z * dir.z);
+        if (flat != 0.0f) {
+            dir.v = _mm_mul_ps(dir.v, _mm_set1_ps(1.0f / flat));
+        }
+        switch (item->m_mode0a) {
+        case 0: {
+            const float length = Normalize(way);
+            const float step = item->m_step0c;
+            if (length >= (step > 1.0f ? step : 1.0f)) {
+                MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+                mob->m_pos1a70 = Add(mob->GetPos(), Scale(way, step));
+                mob->m_pos1a70.w = 1.0f;
+            }
+            sub_1400d8e90(reinterpret_cast<MobView*>(m_mob10), &dir, 0);
+            break;
+        }
+        case 1: {
+            const float total = static_cast<float>(static_cast<std::uint16_t>(item->m_hdr.m_duration02));
+            const float passed = FixedToFloat(curFrame) -
+                                 static_cast<float>(static_cast<std::uint16_t>(item->m_hdr.m_startTime00));
+            float rest = total - passed;
+            if (rest < 1.0f) {
+                rest = 1.0f;
+            }
+            const float length = Normalize(way);
+            const float rate = 1.0f / rest;
+            pos = Add(reinterpret_cast<MobView*>(m_mob10)->GetPos(), Scale(way, length * rate));
+            sub_1400d9290(reinterpret_cast<MobView*>(m_mob10), &pos, 0);
+
+            MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+            const Eva::EmVector& look = mob->m_dir1cd0;
+            float cosine = dir.x * look.x + look.y * dir.y + dir.z * look.z;
+            if (cosine < -1.0f) {
+                cosine = -1.0f;
+            } else if (cosine > 1.0f) {
+                cosine = 1.0f;
+            }
+            float angle = acosf(cosine);
+            Eva::EmVector cross;
+            cross.v = _mm_setr_ps(dir.z * look.y - look.z * dir.y, dir.x * look.z - dir.z * look.x,
+                                  look.x * dir.y - dir.x * look.y, look.w);
+            if (VecY(cross) < 0.0f) {
+                angle = -angle;
+            }
+            sub_1400d8ef0(mob, rate * angle + mob->m_yaw1cb0, 1);
+            break;
+        }
+        }
+    }
+}
+
+// 0x1400f8c10 (vtable slot [34]: BAC Type 0x18 DualSkillHandler)
+void MobAction::vf34() {
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, 0x18);
+    if (tl == nullptr) {
+        return;
+    }
+    const BacType18DualSkill* items = static_cast<const BacType18DualSkill*>(sub_140195cf0(tl, m_curBacFileB0));
+    int curFrame = GetEffectiveFrameInline(this);
+
+    for (int i = 0; i < tl->m_count02; ++i) {
+        const BacType18DualSkill* item = &items[i];
+        int trig = CheckBacEntryCondition(m_prevFrameCC, curFrame, &item->m_hdr, m_endFrameF4);
+        switch (trig) {
+        case BAC_TRIGGER_ENTER:
+        case BAC_TRIGGER_STAY: {
+            const std::uint32_t flags = item->m_flags08;
+            if (flags & 0x30000u) {
+                sub_140109a60(reinterpret_cast<MobView*>(m_mob10)->m_throwCtrlB10, item->m_unk34, item->m_unk36);
+            }
+            if (sub_140120520(reinterpret_cast<MobView*>(m_mob10)) != 0) {
+                for (int side = 0; side < 2; ++side) {
+                    std::uint32_t mask = 0;
+                    int index = 0;
+                    switch (side) {
+                    case 0:
+                        mask = 1;
+                        break;
+                    case 1:
+                        index = 1;
+                        mask = 2;
+                        break;
+                    }
+                    if (flags & mask) {
+                        const int flag4 = (flags >> 2) & 1;
+                        const int flag8 = (flags >> 3) & 1;
+                        Eva::EmVector offset = Eva::EmMathConst::vZero;
+                        std::uint16_t bone = 0;
+                        std::int16_t kind = 0;
+                        std::uint16_t unk = 0;
+                        if (index == 0) {
+                            bone = item->m_sides0c[0].m_bone00;
+                            kind = item->m_sides0c[0].m_kind02;
+                            unk = item->m_sides0c[0].m_unk04;
+                            offset.v = _mm_setr_ps(item->m_sides0c[0].m_offsetX08, item->m_sides0c[0].m_offsetY0c,
+                                                   item->m_sides0c[0].m_offsetZ10, 1.0f);
+                        } else if (index == 1) {
+                            bone = item->m_sides0c[1].m_bone00;
+                            kind = item->m_sides0c[1].m_kind02;
+                            unk = item->m_sides0c[1].m_unk04;
+                            offset.v = _mm_setr_ps(item->m_sides0c[1].m_offsetX08, item->m_sides0c[1].m_offsetY0c,
+                                                   item->m_sides0c[1].m_offsetZ10, 1.0f);
+                        }
+                        if (kind != 0) {
+                            int mode = 0;
+                            switch (kind) {
+                            case 1:
+                                mode = 0;
+                                break;
+                            case 2:
+                                mode = 1;
+                                break;
+                            case 3:
+                                mode = 2;
+                                break;
+                            }
+                            sub_140109a90(reinterpret_cast<MobView*>(m_mob10)->m_throwCtrlB10, index, bone, mode, unk, &offset,
+                                          flags, flag4, flag8);
+                            continue;
+                        }
+                    }
+                    sub_140106ef0(reinterpret_cast<MobView*>(m_mob10)->m_throwCtrlB10, index);
+                }
+            }
+            sub_140109d60(reinterpret_cast<MobView*>(m_mob10)->m_throwCtrlB10, (item->m_flags08 >> 9) & 1u);
+            if (item->m_flags08 & 0x400u) {
+                sub_140109d70(reinterpret_cast<MobView*>(m_mob10)->m_throwCtrlB10, 1);
+            } else {
+                sub_140109d70(reinterpret_cast<MobView*>(m_mob10)->m_throwCtrlB10, 0);
+            }
+            break;
+        }
+        case BAC_TRIGGER_EXIT:
+            for (int side = 0; side < 2; ++side) {
+                sub_140106ef0(reinterpret_cast<MobView*>(m_mob10)->m_throwCtrlB10, side);
+            }
+            sub_140109d60(reinterpret_cast<MobView*>(m_mob10)->m_throwCtrlB10, 0);
+            sub_140109d70(reinterpret_cast<MobView*>(m_mob10)->m_throwCtrlB10, 0);
+            break;
+        }
+    }
+}
+
+// 0x1400f9a60 (vtable slot [36]: BAC Type 0x1b)
+void MobAction::vf36() {
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, 0x1b);
+    if (tl == nullptr) {
+        return;
+    }
+    const BacType1BStopEffect* items = static_cast<const BacType1BStopEffect*>(sub_140195cf0(tl, m_curBacFileB0));
+    int curFrame = GetEffectiveFrameInline(this);
+
+    for (int i = 0; i < tl->m_count02; ++i) {
+        const BacType1BStopEffect* item = &items[i];
+        int trig = CheckBacEntryCondition(m_prevFrameCC, curFrame, &item->m_hdr, m_endFrameF4);
+        if (trig == BAC_TRIGGER_INACTIVE || item->m_hdr.m_duration02 == 0) {
+            continue;
+        }
+        if (trig != BAC_TRIGGER_ENTER && trig != BAC_TRIGGER_ENTER_AND_EXIT) {
+            continue;
+        }
+        int frames = 0;
+        const std::uint32_t flags = item->m_flags10;
+        std::uint32_t options = 0;
+        MobVfxParam param;
+        param.m_effectId00 = item->m_effectId0c;
+        param.m_owner08 = &reinterpret_cast<MobView*>(m_mob10)->m_vfxOwner9e0;
+        if (flags & 1u) {
+            options = (flags & 4u) ? 1u : 0u;
+            if (flags & 8u) {
+                options |= 2u;
+            }
+            if (flags & 0x10u) {
+                options |= 4u;
+            }
+            frames = item->m_frames0e;
+        }
+        sub_140963c00(Vfx::Manager::GetInstancePtr(), &param, item->m_bank0a, item->m_id08, options, static_cast<std::uint16_t>(frames));
+        ShotManagerView* shots = g_shotManager_14157f960;
+        int count = sub_14025d620(shots, item->m_bank0a, item->m_id08, reinterpret_cast<MobView*>(m_mob10));
+        for (int j = 0; j < count; ++j) {
+            sub_14025d5c0(shots, item->m_bank0a, item->m_id08, reinterpret_cast<MobView*>(m_mob10), j)
+                ->vf03(options, static_cast<std::uint16_t>(frames), item->m_effectId0c);
+        }
+    }
+}
+
+static __forceinline BacType1DMaterial::Value Lerp(BacType1DMaterial::Value from, BacType1DMaterial::Value to,
+                                                   float time) {
+    BacType1DMaterial::Value result;
+    const __m128 start = _mm_loadu_ps(from.m_values);
+    _mm_storeu_ps(result.m_values,
+                  _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_loadu_ps(to.m_values), start), _mm_set1_ps(time)), start));
+    return result;
+}
+
+// 0x1400fa420 (vtable slot [38]: BAC Type 0x1d)
+void MobAction::vf38() {
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, 0x1d);
+    if (tl == nullptr) {
+        return;
+    }
+    const BacType1DMaterial* items = static_cast<const BacType1DMaterial*>(sub_140195cf0(tl, m_curBacFileB0));
+    int curFrame = GetEffectiveFrameInline(this);
+
+    for (int i = 0; i < tl->m_count02; ++i) {
+        const BacType1DMaterial* item = &items[i];
+        int trig = CheckBacEntryCondition(m_prevFrameCC, curFrame, &item->m_hdr, m_endFrameF4);
+        if (trig == BAC_TRIGGER_INACTIVE || item->m_unk08 == -1 || item->m_unk0a == -1 || item->m_unk0c == -1) {
+            continue;
+        }
+        MobBodyView* body = static_cast<MobBodyView*>(vf42());
+        if (body == nullptr) {
+            return;
+        }
+        BacType1DMaterial::Value first;
+        BacType1DMaterial::Value from;
+        BacType1DMaterial::Value to;
+        BacType1DMaterial::Value current;
+        BacType1DMaterial::Value end;
+        BacType1DMaterial::Value last;
+        switch (trig) {
+        case BAC_TRIGGER_ENTER:
+            body->SaveMaterialValue478(item->m_unk08, item->m_unk0a, item->m_unk0c, 4);
+            first = item->m_from10;
+            body->SetMaterialValue470(item->m_unk08, item->m_unk0a, item->m_unk0c, &first, 4);
+            break;
+        case BAC_TRIGGER_STAY: {
+            const float time =
+                static_cast<float>((static_cast<unsigned int>(curFrame) >> 16) -
+                                   static_cast<std::uint16_t>(item->m_hdr.m_startTime00)) /
+                static_cast<float>(static_cast<std::uint16_t>(item->m_hdr.m_duration02));
+            for (int j = 0; j < 4; ++j) {
+                from.m_values[j] = item->m_from10.m_values[j];
+                to.m_values[j] = item->m_to20.m_values[j];
+            }
+            current = Lerp(from, to, time);
+            body->SetMaterialValue470(item->m_unk08, item->m_unk0a, item->m_unk0c, &current, 4);
+            break;
+        }
+        case BAC_TRIGGER_EXIT:
+            end = item->m_to20;
+            body->SetMaterialValue470(item->m_unk08, item->m_unk0a, item->m_unk0c, &end, 4);
+            break;
+        case BAC_TRIGGER_ENTER_AND_EXIT:
+            body->SaveMaterialValue478(item->m_unk08, item->m_unk0a, item->m_unk0c, 4);
+            last = item->m_to20;
+            body->SetMaterialValue470(item->m_unk08, item->m_unk0a, item->m_unk0c, &last, 4);
+            break;
+        }
+    }
+}
+
+// 0x1400f8f40 (vtable slot [40]: BAC Type 0x1f)
+void MobAction::vf40() {
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, 0x1f);
+    if (tl == nullptr) {
+        return;
+    }
+    const BacType1F* items = static_cast<const BacType1F*>(sub_140195cf0(tl, m_curBacFileB0));
+    int curFrame = GetEffectiveFrameInline(this);
+
+    for (int i = 0; i < tl->m_count02; ++i) {
+        const BacType1F* item = &items[i];
+        int trig = CheckBacEntryCondition(m_prevFrameCC, curFrame, &item->m_hdr, m_endFrameF4);
+        if (trig == BAC_TRIGGER_INACTIVE) {
+            continue;
+        }
+        switch (trig) {
+        case BAC_TRIGGER_ENTER:
+            reinterpret_cast<MobView*>(m_mob10)->m_items1a58.push_back(MobActiveItem(0, item));
+            break;
+        case BAC_TRIGGER_EXIT: {
+            std::vector<MobActiveItem>& active = reinterpret_cast<MobView*>(m_mob10)->m_items1a58;
+            for (std::vector<MobActiveItem>::iterator it = active.begin(); active.end() != it; ++it) {
+                if (it->m_item08 == item) {
+                    active.erase(it);
+                    break;
+                }
+            }
+            break;
+        }
+        case BAC_TRIGGER_ENTER_AND_EXIT:
+            reinterpret_cast<MobView*>(m_mob10)->m_items1a58.push_back(MobActiveItem(1, item));
+            break;
         }
     }
 }
