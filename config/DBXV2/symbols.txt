@@ -14524,7 +14524,7 @@
 0x1402d9700 0x29 ?Update@CAccount@System@Common@Game@XG@@UEAAXXZ kind=func  # guess
 0x1402d9740 0x46 ??_G?$CProc@VSaveIcon@System@Common@Game@XG@@@ao@XG@@UEAAPEAXI@Z kind=func # #1001 reviewed SaveIcon
 0x1402d9790 0x63 ??_GSaveIcon@System@Common@Game@XG@@UEAAPEAXI@Z kind=func # #1001 reviewed SaveIcon
-0x1402d9800 0x70 ?OnUiEvent@SaveIcon@System@Common@Game@XG@@CAXPEBUSaveIconEventName@2345@PEAUOggyUiPrefix@345@PEAV12345@@Z kind=leaf # #1001 reviewed SaveIcon
+0x1402d9800 0x70 ?OnUiEvent@SaveIcon@System@Common@Game@XG@@CAXPEBUSaveIconEventName@2345@PEAVOggyPlayer@5@PEAV12345@@Z kind=leaf # #1001 reviewed SaveIcon
 0x1402d9870 0x4e ?Initialize@SaveIcon@System@Common@Game@XG@@QEAAXXZ kind=func # #1001 reviewed SaveIcon
 0x1402d98c0 0x127 ?Create@SaveIcon@System@Common@Game@XG@@SAXXZ kind=func # #1001 reviewed SaveIcon
 0x1402d99f0 0x2a ?Destroy@SaveIcon@System@Common@Game@XG@@SAXXZ kind=func # #1001 reviewed SaveIcon

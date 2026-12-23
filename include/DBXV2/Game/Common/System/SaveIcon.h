@@ -5,9 +5,9 @@
 #include <cstdint>
 
 namespace XG { namespace Game { namespace Common {
-struct OggyUiPrefix;
 namespace System { class SaveIcon; }
 }}}
+namespace XG { class OggyPlayer; }
 namespace XG { namespace ao {
 // Native SaveIcon dispatch0x1402a53c0 ignores Proc's integer and calls a
 // no-argument state. This specialization bounds that observed contract;
@@ -44,7 +44,7 @@ public:
     void Release();
 private:
     SaveIcon();
-    static void OnUiEvent(const SaveIconEventName* event, OggyUiPrefix* view, SaveIcon* self);
+    static void OnUiEvent(const SaveIconEventName* event, OggyPlayer* view, SaveIcon* self);
     void RenderJob(Job::HandlePrefix* job);
     void StateLoad();
     void StateWaitOpened();
@@ -54,7 +54,7 @@ private:
     static SaveIcon* s_instance;
     Battle::CharacterFileHandle* m_movie;     // +0x78
     Battle::CharacterFileHandle* m_textures;  // +0x80
-    OggyUiPrefix* m_view;                    // +0x88
+    OggyPlayer* m_view;                      // +0x88
     std::uintptr_t m_open_start;             // +0x90
     std::uintptr_t m_close_start;            // +0x98
     int m_opened;                           // +0xa0

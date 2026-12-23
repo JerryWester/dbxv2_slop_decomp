@@ -496,3 +496,19 @@ a set of exact functions:
   after each store. If retail reads a member twice in a row with only a store
   into the argument array between, move the array out of the loop (#2058, 26% to
   exact).
+
+## Small differences that come from hand-written helpers (DBXV2 `System/SaveIcon`)
+
+Five functions became exact (#2062) when the source was written plainly:
+
+- **The slot of a saved register differs, nothing else.** Look for a local whose
+  address goes into a call, such as the argument of `std::list::remove`. If retail
+  has it in the home slot of the first parameter and ours in that of the
+  parameter itself, the source copies the parameter: `HandlePrefix* handle = job;`.
+- **Two branches that end in the same setter.** Write the call in each branch.
+  cl merges the common end itself; filling locals and calling once after the `if`
+  builds a member pointer before the test.
+- **A byte loop against a literal** (`inc rdx; cmp cl, [r10+rdx-1]; cmp rdx, 7`)
+  is `std::strcmp(text, "Opened") == 0`, not a loop of the source.
+- **A member pointer that is built before another argument is computed:** put the
+  call that computes it into the argument list, not into a local before it.

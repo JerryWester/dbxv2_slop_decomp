@@ -7,7 +7,9 @@
 #include "Game/Common/FrameTiming.h"
 #include "Game/Battle/CharacterFileHandle.h"
 #include "Eva/EmDrawContext.h"
+#include "XG/COggyPlayer.h"
 #include "XG/OggyManager.h"
+#include <cstring>
 #ifdef interface
 #undef interface
 #endif
@@ -18,19 +20,6 @@ void CProc<Game::Common::System::SaveIcon>::Proc(int) {
 }
 }}
 namespace XG { namespace Game { namespace Common { namespace System {
-namespace {
-// Only observed provider slots are typed; no substitute middleware class.
-template <class R, std::size_t Slot, class... A>
-inline R invoke(void* object, A... args) {
-    typedef R (__fastcall* Function)(void*, A...);
-    return reinterpret_cast<Function>((*static_cast<void***>(object))[Slot])(object, args...);
-}
-template <std::size_t N>
-inline bool sameEvent(const char* name, const char (&literal)[N]) {
-    for (std::size_t i = 0; i < N; ++i) if (name[i] != literal[i]) return false;
-    return true;
-}
-}
 SaveIcon* SaveIcon::s_instance = nullptr;
 inline SaveIcon::SaveIcon() : m_movie(nullptr), m_textures(nullptr), m_view(nullptr) { Release(); }
 inline SaveIcon::~SaveIcon() { Release(); }
@@ -42,10 +31,10 @@ void SaveIcon::Destroy() {
     if (s_instance != nullptr) { delete s_instance; s_instance = nullptr; }
 }
 SaveIcon* SaveIcon::GetInstance() { return s_instance; }
-void SaveIcon::OnUiEvent(const SaveIconEventName* event, OggyUiPrefix* view, SaveIcon* self) {
+void SaveIcon::OnUiEvent(const SaveIconEventName* event, OggyPlayer* view, SaveIcon* self) {
     if (view != self->m_view) return;
-    if (sameEvent(event->name, "Opened")) self->m_opened = 1;
-    else if (sameEvent(event->name, "Ended")) self->m_closed = 1;
+    if (std::strcmp(event->name, "Opened") == 0) self->m_opened = 1;
+    else if (std::strcmp(event->name, "Ended") == 0) self->m_closed = 1;
 }
 inline void SaveIcon::ChangeState(ProcFunc state, int opened, int closed) {
     m_func = state;
@@ -60,31 +49,25 @@ int SaveIcon::IsClosed() const { return m_closed; }
 int SaveIcon::IsOpened() const { return m_view == nullptr || m_opened != 0; }
 void SaveIcon::SubmitDraw() {
     if (m_view != nullptr && m_closed == 0 && IsLastFrameworkFrame()) {
-        Job::QueuePrefix* queue = reinterpret_cast<Job::QueuePrefix*>(
-            JobManager::GetInstancePtr()->GetSection(0x17));
-        RegisterJobImpl(queue, this, &SaveIcon::RenderJob, nullptr);
+        RegisterJobImpl(reinterpret_cast<Job::QueuePrefix*>(JobManager::GetInstancePtr()->GetSection(0x17)), this,
+                        &SaveIcon::RenderJob, nullptr);
     }
 }
 void SaveIcon::Open() {
-    ProcFunc next = nullptr;
-    int closed = 1;
-    if (m_view != nullptr) {
-        m_view->interface->set_member(m_view, m_open_start, nullptr, 0, nullptr);
-        next = &SaveIcon::StateWaitOpened;
-        closed = 0;
+    if (m_view == nullptr) {
+        ChangeState(nullptr, 0, 1);
+        return;
     }
-    ChangeState(next, 0, closed);
+    m_view->InvokeMember(m_open_start, nullptr, 0, nullptr);
+    ChangeState(&SaveIcon::StateWaitOpened, 0, 0);
 }
 void SaveIcon::Close() {
-    ProcFunc next = nullptr;
-    int opened = 0, closed = 1;
-    if (m_view != nullptr) {
-        m_view->interface->set_member(m_view, m_close_start, nullptr, 0, nullptr);
-        next = &SaveIcon::StateWaitClosed;
-        opened = 1;
-        closed = 0;
+    if (m_view == nullptr) {
+        ChangeState(nullptr, 0, 1);
+        return;
     }
-    ChangeState(next, opened, closed);
+    m_view->InvokeMember(m_close_start, nullptr, 0, nullptr);
+    ChangeState(&SaveIcon::StateWaitClosed, 1, 0);
 }
 void SaveIcon::StateLoad() {
     if (GetCount() == 0) {
@@ -93,16 +76,14 @@ void SaveIcon::StateLoad() {
     }
     if (!m_movie->IsLoaded() || !m_textures->IsLoaded()) return;
     OggyManager* manager = sub_140790710();
-    unsigned int texture_size = invoke<unsigned int, 7>(m_textures);
+    unsigned int texture_size = m_textures->GetSize();
     const void* textures = m_textures->GetData();
-    unsigned int movie_size = invoke<unsigned int, 7>(m_movie);
+    unsigned int movie_size = m_movie->GetSize();
     const void* movie = m_movie->GetData();
-    m_view = invoke<OggyUiPrefix*, 21>(manager, movie, movie_size, textures, texture_size);
-    m_open_start = m_view->interface->lookup(m_view, "OpenStart");
-    m_close_start = m_view->interface->lookup(m_view, "CloseStart");
-    // This callback's three-argument event/view/context ABI is separately
-    // observed; the common prefix's one-argument callback view is insufficient.
-    invoke<void, 35>(m_view, &SaveIcon::OnUiEvent, this);
+    m_view = reinterpret_cast<OggyPlayer*>(manager->CreateMovie(movie, movie_size, textures, texture_size));
+    m_open_start = m_view->Lookup("OpenStart");
+    m_close_start = m_view->Lookup("CloseStart");
+    m_view->SetEventCallback(reinterpret_cast<OggyEventCallback>(&SaveIcon::OnUiEvent), this);
     if (m_textures != nullptr) { ReleaseFile(m_textures); m_textures = nullptr; }
     if (m_movie != nullptr) { ReleaseFile(m_movie); m_movie = nullptr; }
     ChangeState(nullptr, 0, 1);
@@ -119,7 +100,7 @@ void SaveIcon::StateIdle() { m_view->Display(); }
 void SaveIcon::Release() {
     if (m_view != nullptr) {
         OggyManager* manager = sub_140790710();
-        invoke<void, 25>(manager, m_view);
+        manager->ReleaseMovie(reinterpret_cast<OggyUiPrefix*>(m_view));
         m_view = nullptr;
     }
     m_open_start = 0;
@@ -139,19 +120,13 @@ void SaveIcon::RenderJob(Job::HandlePrefix* job) {
     device_context->SetPriorityPass(static_cast<Eva::EmPriorityPass>(0xd));
     device_context->SetPriorityUser(0xfffff);
     device_context->ApplyPriority();
-    OggyManager* manager = sub_140790710();
-    void** table = *reinterpret_cast<void***>(manager);
-    typedef void (__fastcall* DeviceCall)(OggyManager*, GE::DeviceWin32Dx11*);
-    GE::DeviceWin32Dx11* device = context->GetGeDevice();
-    reinterpret_cast<DeviceCall>(table[36])(manager, device);
+    sub_140790710()->BeginDraw(context->GetGeDevice());
     m_view->Draw(context);
-    manager = sub_140790710();
-    table = *reinterpret_cast<void***>(manager);
-    device = context->GetGeDevice();
-    reinterpret_cast<DeviceCall>(table[37])(manager, device);
+    sub_140790710()->SetDevice(context->GetGeDevice());
     device_context->PopPriority();
-    job->Detach();
-    m_jobs.remove(job);
+    Job::HandlePrefix* handle = job;
+    handle->Detach();
+    m_jobs.remove(handle);
 }
 }}}}
 static_assert(sizeof(XG::Job::Functor<XG::Game::Common::System::SaveIcon>) == 0x28, "observed job functor");
