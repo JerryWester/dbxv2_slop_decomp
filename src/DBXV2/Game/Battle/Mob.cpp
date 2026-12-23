@@ -6010,12 +6010,12 @@ float Mob::GetStageReturnTotal() const {
 }
 
 // 0x1400c9730
-MobSubC0050* Mob::GetLinkA(int index) {
+MobSupportVfxOwner* Mob::GetLinkA(int index) {
     return &m_arr2358[index];
 }
 
 // 0x1400c9750
-MobSubC0050* Mob::GetLinkB(int index) {
+MobSupportVfxOwner* Mob::GetLinkB(int index) {
     return &m_arr2518[index];
 }
 

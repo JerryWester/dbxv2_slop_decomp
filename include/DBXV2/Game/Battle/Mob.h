@@ -7,6 +7,7 @@
 #include "Game/Battle/MobCharge.h"
 #include "Game/Battle/MobGrab.h"
 #include "Game/Battle/MobHitEffect.h"
+#include "Game/Battle/MobSupportVfxOwner.h"
 #include "Game/Battle/MobTarget.h"
 #include "Game/Battle/PhysChar.h"
 #include "Game/Lobby/CharaPet.h"
@@ -522,16 +523,6 @@ struct MobSub577F0 {
     float m_scale28;  // +0x28 (Mob +0x2350)
     int m_value2c;  // +0x2c (Mob +0x2354)
 };
-struct MobSubC0050 {
-    MobSubC0050();          // 0x1400bfbf0
-    void SetOwner(Mob* mob) { *reinterpret_cast<Mob**>(m_data + 0x08) = mob; }
-    ~MobSubC0050();         // loc_1400c0050
-    void Forget(Mob* mob);  // sub_14011e110 (GUESS: name)
-    void SetFirst(Mob* mob) { *reinterpret_cast<Mob**>(m_data + 0x10) = mob; }
-    void SetSecond(Mob* mob) { *reinterpret_cast<Mob**>(m_data + 0x18) = mob; }
-    unsigned char m_data[0x20];
-};
-
 struct MobListIterator {
     MobListIterator(void* node) : m_node(node) {}
     void* m_node;
@@ -762,18 +753,18 @@ public:
     virtual void vf59(const Eva::EmVector* pos);  // slot 59
     virtual void vf60(const Eva::EmMatrix* rotation);
     virtual void vf61();
-    virtual void vf62();
+    virtual void vf62(Eva::EmMatrix& out);  // where it stands (GUESS)
     virtual void vf63();
-    virtual void vf64();
+    virtual int vf64(const char* name);  // the node with this name, -1 for none (GUESS)
     virtual int GetRootNode(int arg);  // slot 65 (GUESS: name)
     virtual void vf66(Eva::EmVector* out, int bone);
     virtual void vf67(Eva::EmVector* out, int bone);  // the same for another kind of bone (GUESS)
     virtual Eva::EmQuat vf68(unsigned short bone);
-    virtual void vf69();
+    virtual void vf69(Eva::EmQuat& out, int node);
     virtual Eva::EmVector vf70(int arg);  // slot 70, a size: z is the height (GUESS)
-    virtual void vf71();
+    virtual void vf71(Eva::EmVector& out, int node);  // the scale of a node (GUESS)
     virtual void vf72(Eva::EmMatrix& out, unsigned int arg2);  // CameraScouter caller-ABI view; original types/names unproved
-    virtual void vf73();
+    virtual void vf73(Eva::EmMatrix& out, int node);
     virtual void vf74(Eva::EmMatrix* world);
     virtual void vf75(const Eva::EmVector* value);
     virtual const Eva::EmVector* vf76();
@@ -784,7 +775,7 @@ public:
     virtual void vf81();
     virtual void vf82();
     virtual void vf83(float arg);
-    virtual void vf84();
+    virtual float vf84();  // the speed that the effects follow (GUESS)
     virtual float vf85();  // the speed of the motion (GUESS)
     virtual void vf86(int index);  // the fighter whose animations it plays, -1 for its own (GUESS)
     virtual void vf87();
@@ -867,7 +858,7 @@ public:
     virtual void vf164();
     virtual void vf165();
     virtual Eva::Skeleton* GetSkeleton();  // slot 166 (GUESS: name)
-    virtual void vf167();
+    virtual Eva::Skeleton* vf167();
     virtual void vf168();
     virtual void vf169();
     virtual void vf170();
@@ -1642,6 +1633,7 @@ private:
     friend class HitCheck;
     friend class MobGrab;
     friend class MobTarget;
+    friend class MobSupportVfxOwner;
     friend class MobVfxOwner;
     friend struct MobObj11A8;
     friend class PhysChar;
@@ -1780,8 +1772,8 @@ private:
     short GetCounter16Level() const;  // 0x1400c95e0
     float GetStageReturnTime() const;  // 0x1400c9680
     float GetStageReturnTotal() const;  // 0x1400c9690
-    MobSubC0050* GetLinkA(int index);  // 0x1400c9730
-    MobSubC0050* GetLinkB(int index);  // 0x1400c9750
+    MobSupportVfxOwner* GetLinkA(int index);  // 0x1400c9730
+    MobSupportVfxOwner* GetLinkB(int index);  // 0x1400c9750
     int GetValue66d0() const;  // 0x1400c98d0
     float GetFloorHeight() const;  // 0x1400c98e0
     int GetValue6510() const;  // 0x1400c9a10
@@ -2326,8 +2318,8 @@ private:
     int m_knockOutLevel1fcc;            // +0x1fcc, largest level lead of one of them
     MobSub1FD0 m_sub1fd0;               // +0x1fd0 (0x358B)
     MobSub577F0 m_sub2328;              // +0x2328 (0x30B)
-    MobSubC0050 m_arr2358[14];          // +0x2358..+0x2518 (0x1c0B)
-    MobSubC0050 m_arr2518[14];          // +0x2518..+0x26d8 (0x1c0B)
+    MobSupportVfxOwner m_arr2358[14];          // +0x2358..+0x2518 (0x1c0B)
+    MobSupportVfxOwner m_arr2518[14];          // +0x2518..+0x26d8 (0x1c0B)
     int m_count26d8[14];                // +0x26d8..+0x2710
     int m_clash2710;                    // +0x2710, both hit each other at once (GUESS: name)
     int m_clashIndex2714;               // +0x2714, the other fighter of state 0x41 (GUESS: name)
