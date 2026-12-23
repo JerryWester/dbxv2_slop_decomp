@@ -7082,6 +7082,21 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CSceneResourceManager"
+complete = true
+functions = [
+    "0x1404132d0",
+    "0x140413320",
+    "0x140413360",
+    "0x1404133d0",
+    "0x140413420",
+    "0x140413490",
+    "0x1404134a0",
+    "0x1404134b0",
+    "0x140413680",
+]
+
+[[unit]]
 name = "Game/Lobby/CharContactListener"
 complete = false
 functions = ["0x1404b54e0", "0x1404b55d0", "0x1404b5690"]

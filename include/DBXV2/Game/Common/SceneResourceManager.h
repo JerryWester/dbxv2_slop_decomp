@@ -37,6 +37,7 @@ public:
 
     struct LoadParameter {
         LoadParameter() : type(-1), index(-1) {}
+        LoadParameter(int type, unsigned int index) : type(type), index(index) {}
 
         int type;
         unsigned int index;  // the stage, or the number of the name from 1

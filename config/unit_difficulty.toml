@@ -10327,6 +10327,22 @@ discoveries = ["#2275: one plain helper SubmitJob with /Ob2: cl expands it at th
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CSceneResourceManager"
+band = 2
+reason = "#2284: exploration; new class of the lobby next to CRenderPass (#2275), approved by the coordinator from the range scan."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1404132d0", "0x140413320", "0x140413360", "0x1404133d0", "0x140413420", "0x140413490", "0x1404134a0", "0x1404134b0", "0x140413680"]
+scope_notes = "#2284: RTTI XG::Game::Lobby::CSceneResourceManager : CSingleton<CSceneResourceManager>, vtables 0x14108ca00 and 0x14108ca10; 0x450 bytes. All functions from 0x1404132d0 to 0x140413689; the two after them (0x140413690, 0x1404136d0) are map helpers of Lobby::CResource."
+class_recovery = "partial"
+recovery_notes = "#2284: 9/9 functions exact, layout complete (Common::SceneResourceManager at +0x08, 16 slots at +0x410). CMain still uses a small view of the class (LobbyMgr8778), whose Release is Update here."
+behavior = "Load clears the resources and requests the lighting, the common environment, the noise and the 16 named environments, whose slots it keeps. SetUp hands everything to the scene once all files are there; SetEnvironment(1 to 16) shows one of the named environments if its slot has a texture."
+elapsed_hours = 0.03
+iterations = 4
+discoveries = ["#2284: `number >= 1 && number <= 16` on an int with an unsigned index `number - 1` keeps two separate lea instructions; with an unsigned number cl reuses the first."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/ICharaState"
 band = 2
 reason = "Issue #361: untouched prerequisite for #348, initial generated-only exploration rank 108/band 2/effort 8.70/low confidence. Full review establishes a coherent root interface plus actual CharaStateNull fallback, rather than a deleting-wrapper fragment. All seven listed functions match, 85/85 bytes; real null-state initialization provides the lifetime emission context. Constructor logic recovered from the factory is not counted as a separately matched function."
