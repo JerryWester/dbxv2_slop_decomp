@@ -16,6 +16,7 @@
 #include "Game/Lobby/CharaStateUtil.h"
 #include "Game/Lobby/Command.h"
 #include "Game/Lobby/ILobbyChara.h"
+#include "Game/Lobby/LobbyMoveStep.h"
 
 // Accessors and small tests of the lobby character. Most names are GUESSES. The
 // numbers in the map tests are map ids (ILobbyObject +0x1c), those of the
@@ -501,9 +502,9 @@ void ILobbyChara::vf30(float elapsed) {
     if (m_unk3a0 == 2 && m_follow608 == nullptr && vf34(0) == 0) {
         return;
     }
-    elapsed *= m_unk6c0;
+    elapsed *= m_action630.m_speed90;
     int node = model->vf65(0);
-    m_action630.sub_140491f90(&LobbyCharaAction::sub_1404932a0);
+    m_action630.RunStep(&LobbyCharaAction::ApplyTimeScale);
     int mode = m_unkab8;
     Eva::EmVector old = model->vf166()->GetNodeLocalTransform(node).translate;
     Eva::EmMatrix rotation;
@@ -519,16 +520,16 @@ void ILobbyChara::vf30(float elapsed) {
         model->vf02(elapsed);
         step = elapsed;
     }
-    int changed = m_action630.sub_140491ea0(step);
-    m_action630.sub_1404919b0();
+    int changed = m_action630.Update(step);
+    m_action630.UpdateRepeat();
     if (changed == 0) {
-        long long before = m_unk6a0;
-        m_action630.sub_140491f90(&LobbyCharaAction::sub_140492ff0);
+        const Battle::BacType00Animation* before = m_action630.m_animation70;
+        m_action630.RunStep(&LobbyCharaAction::sub_140492ff0);
         if ((m_action630.m_flags08 & 4) != 0) {
             model->vf02(0.0f);
         }
         changed = 0;
-        if (before != m_unk6a0) {
+        if (before != m_action630.m_animation70) {
             changed = 1;
             m_action630.sub_140494380();
         }
@@ -666,8 +667,8 @@ void ILobbyChara::PlayAction(int id, int force, int keepSounds) {
             item->m_unk10 = 0;
         }
     }
-    m_action630.sub_1404916f0(id);
-    m_unk6c0 = 1.0f;
+    m_action630.Start(id);
+    m_action630.m_speed90 = 1.0f;
     int turned = sub_140486690();
     if ((m_flags3b4 & LOBBY_CHARA_ON_RIDE) == 0) {
         if (m_unk724 != LOBBY_STATE_BOOST_DASH && m_state_id720 != LOBBY_STATE_SCRIPT) {
@@ -689,7 +690,7 @@ void ILobbyChara::PlayAction(int id, int force, int keepSounds) {
             animation->m_blend7c = 1.0f;
         }
     }
-    m_action630.sub_1404921f0();
+    m_action630.CollectCancelRanges();
     m_action630.sub_140494380();
     m_action630.m_frame64 = -1;
     if (m_state_id720 >= LOBBY_STATE_RISE && m_state_id720 <= LOBBY_STATE_BOOST_DASH) {
@@ -1568,8 +1569,8 @@ void ILobbyChara::sub_14048a490(const LobbyMoveStep* step, float elapsed) {
     if (step == nullptr) {
         return;
     }
-    Eva::EmVector move(step->m_move[0], step->m_move[1], step->m_move[2], 0.0f);
-    Eva::EmVector turn(step->m_unk18[0], step->m_unk18[1], step->m_unk18[2], 0.0f);
+    Eva::EmVector move(step->m_velX0c, step->m_velY10, step->m_velZ14, 0.0f);
+    Eva::EmVector turn(step->m_accelX18, step->m_accelY1c, step->m_accelZ20, 0.0f);
     float speed = 1.0f;
     if (m_state_id720 == LOBBY_STATE_RUN) {
         speed = IsAirborne() ? m_airSpeed410 : m_groundSpeed40c;
@@ -1593,7 +1594,7 @@ void ILobbyChara::sub_14048a490(const LobbyMoveStep* step, float elapsed) {
     if ((m_flags3c8 & 0x100000) != 0) {
         _mm_store_ps(&velocity.x, _mm_mul_ps(_mm_set1_ps(3.0f), scaled));
     }
-    sub_140489ad0(step->m_unk08, &velocity, &turn, elapsed);
+    sub_140489ad0(step->m_flags08, &velocity, &turn, elapsed);
 }
 
 void ILobbyChara::sub_14048a5e0(int id) { m_unk5a8->vf124(0, id, 0.0f, 0, 0.0f, 0, 0.0f); }
@@ -1733,14 +1734,14 @@ void ILobbyChara::vf32() {
 void ILobbyChara::vf31(float elapsed) {
     const LobbyFrames frames(Common::GetRenderFrameRate() * elapsed);
     if (m_unk5a8 != nullptr) {
-        m_action630.sub_140491f90(&LobbyCharaAction::sub_140494040);
+        m_action630.RunStep(&LobbyCharaAction::sub_140494040);
         if ((m_flags3c8 & 0x2000000) == 0) {
-            m_action630.sub_140491f90(&LobbyCharaAction::sub_140493300);
+            m_action630.RunStep(&LobbyCharaAction::Move);
         }
-        m_action630.sub_140491f90(&LobbyCharaAction::sub_140493590);
-        m_action630.sub_140491f90(&LobbyCharaAction::sub_140492e10);
-        m_action630.sub_140491f90(&LobbyCharaAction::sub_140493ac0);
-        m_action630.sub_140491f90(&LobbyCharaAction::sub_140492ce0);
+        m_action630.RunStep(&LobbyCharaAction::SetStatusFlags);
+        m_action630.RunStep(&LobbyCharaAction::SetCollisionFlags);
+        m_action630.RunStep(&LobbyCharaAction::sub_140493ac0);
+        m_action630.RunStep(&LobbyCharaAction::MoveEyes);
     }
     if (m_ground5b0 != nullptr) {
         if (m_unk5a8 != nullptr) {
@@ -1857,7 +1858,7 @@ void ILobbyChara::sub_14048b580() {
     m_unk5a8 = nullptr;
     m_ground5b0 = nullptr;
     m_action630.m_chara = this;
-    m_action630.sub_140491cd0();
+    m_action630.Clear();
     m_state_id720 = LOBBY_STATE_NONE;
     m_unk724 = LOBBY_STATE_NONE;
     m_unk7e0 = 0;
@@ -1896,7 +1897,7 @@ void ILobbyChara::vf09(int muted) {
     m_muted = muted;
 }
 
-void ILobbyChara::sub_14048b8f0(float value) { m_unk6c0 = value; }
+void ILobbyChara::sub_14048b8f0(float value) { m_action630.m_speed90 = value; }
 
 void ILobbyChara::sub_14048b900() {
     sub_140385160();
@@ -2359,12 +2360,12 @@ void ILobbyChara::sub_14048f820(float value) {
 }
 
 void ILobbyChara::sub_14048f8c0() {
-    m_action630.sub_140491f90(&LobbyCharaAction::sub_1404920f0);
-    m_action630.sub_140491f90(&LobbyCharaAction::sub_140492000);
-    m_action630.sub_140491f90(&LobbyCharaAction::sub_140492340);
-    m_action630.sub_140491f90(&LobbyCharaAction::sub_1404938a0);
-    m_action630.sub_140491f90(&LobbyCharaAction::sub_140493770);
-    m_action630.sub_140491f90(&LobbyCharaAction::sub_140493da0);
+    m_action630.RunStep(&LobbyCharaAction::CheckCamera);
+    m_action630.RunStep(&LobbyCharaAction::CheckAura);
+    m_action630.RunStep(&LobbyCharaAction::sub_140492340);
+    m_action630.RunStep(&LobbyCharaAction::sub_1404938a0);
+    m_action630.RunStep(&LobbyCharaAction::ShowParts);
+    m_action630.RunStep(&LobbyCharaAction::sub_140493da0);
 }
 
 void ILobbyChara::sub_14048f930() {

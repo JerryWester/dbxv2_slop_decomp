@@ -113,7 +113,7 @@ void CharaShareStateRideBoost::vf01() {
     m_unknown54 = 0;
     m_unknown60 = 0;
     m_unknown64 = previous;
-    m_unknown68 = m_chara->m_unk6c0;
+    m_unknown68 = m_chara->m_action630.m_speed90;
     m_timer190.m_value = 0;
     memset(m_effects, 0, sizeof(m_effects));
 

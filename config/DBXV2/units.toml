@@ -449,6 +449,36 @@ inline_level = 2 # #1847/C714: deleting wrapper60->70B exact; preserve both exac
 functions = ["0x14036fce0", "0x140389c30", "0x140389c50", "0x140389db0", "0x140389e00", "0x140389e50", "0x140389ef0"]
 
 [[unit]]
+name = "Game/Lobby/LobbyCharaAction"
+functions = [
+    "0x1404912e0",
+    "0x140491360",
+    "0x1404914e0",
+    "0x140491590",
+    "0x140491600",
+    "0x140491620",
+    "0x140491630",
+    "0x1404916b0",
+    "0x1404916f0",
+    "0x1404919b0",
+    "0x140491aa0",
+    "0x140491bb0",
+    "0x140491cd0",
+    "0x140491d10",
+    "0x140491ea0",
+    "0x140491f90",
+    "0x140492000",
+    "0x1404920f0",
+    "0x1404921f0",
+    "0x140492ce0",
+    "0x140492e10",
+    "0x1404932a0",
+    "0x140493300",
+    "0x140493590",
+    "0x140493770",
+]
+
+[[unit]]
 name = "Game/Menu/MenuPad"
 complete = true
 functions = [

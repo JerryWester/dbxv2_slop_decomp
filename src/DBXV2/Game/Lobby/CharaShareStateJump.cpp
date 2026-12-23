@@ -103,7 +103,7 @@ int CharaShareStateJump::vf03(float elapsed) {
         return LOBBY_STATE_FALL;
     }
     if ((m_chara->m_flags3c8 & LOBBY_CHARA_NO_AIR) == 0) {
-        float holdTime = m_chara->m_riseHoldTime6c4;
+        float holdTime = m_chara->m_action630.m_riseHoldTime94;
         if (!(holdTime > 0.0f)) {
             holdTime = dat_14109d9b4;
         }

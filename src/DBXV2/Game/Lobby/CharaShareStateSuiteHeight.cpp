@@ -30,7 +30,7 @@ void CharaShareStateSuiteHeight::vf01() {
     if (m_chara->m_unk5c0 != nullptr) {
         m_chara->m_unk5c0->sub_1404a1870(0, CUE_FALL_LOOP, 2);
     }
-    m_chara->m_unk6c0 = 1.5f;
+    m_chara->m_action630.m_speed90 = 1.5f;
     MarkRideMoving(m_chara);
 }
 

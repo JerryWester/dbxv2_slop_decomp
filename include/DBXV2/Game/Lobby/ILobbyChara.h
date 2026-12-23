@@ -5,6 +5,7 @@
 #include "Eva/EmMath.h"
 #include "Eva/EmRandom.h"
 #include "Game/Lobby/CharaAi.h"
+#include "Game/Lobby/LobbyCharaAction.h"
 
 namespace XG {
 struct MapPhysicsWorld;
@@ -29,6 +30,7 @@ class Command;
 class ICharaState;
 class ILobbyChara;
 struct LobbyCommandPad;
+struct LobbyMoveStep;
 
 // GUESS: object returned by ILobbyChara::GetData(); only the name string is known.
 struct ILobbyCharaData {
@@ -38,57 +40,6 @@ struct ILobbyCharaData {
     unsigned char m_pad0c[0x84];
     unsigned char m_unk90[0x20];  // +0x90 what goes back to the pool of the data
     std::string m_name;  // +0xb0
-};
-
-// The values the action mover reads when a character has no acceleration.
-struct LobbyMoveParams {
-    unsigned char m_pad00[0x20];
-    float m_gravity;      // +0x20
-    float m_jumpSpeed;    // +0x24 upward
-    float m_jumpGravity;  // +0x28
-};
-
-// GUESS: name. The action (animation) a lobby character plays, ILobbyChara +0x630.
-struct LobbyCharaAction {
-    void sub_140491cd0();             // 0x140491cd0 resets it
-    int sub_140491ea0(float elapsed); // 0x140491ea0
-    void sub_1404916f0(int id);       // 0x1404916f0 sets the action
-    void sub_1404919b0();             // 0x1404919b0
-    void sub_1404921f0();             // 0x1404921f0
-    void sub_140492ff0();             // 0x140492ff0
-    void sub_1404932a0();             // 0x1404932a0
-    void sub_140494380();             // 0x140494380
-    void sub_1404914e0();             // 0x1404914e0
-    int sub_140491590();              // 0x140491590
-    int IsFinished();                 // 0x140491600 GUESS: name
-    int sub_140491630(int id);        // 0x140491630
-    void sub_1404916b0(int arg);      // 0x1404916b0
-    void sub_140491f90(void (LobbyCharaAction::*step)());  // 0x140491f90 GUESS: runs a step for each entry
-
-    // The steps that ILobbyChara::vf31 runs.
-    void sub_140492ce0();             // 0x140492ce0
-    void sub_140492e10();             // 0x140492e10
-    void sub_140493300();             // 0x140493300
-    void sub_140493590();             // 0x140493590
-    void sub_140493ac0();             // 0x140493ac0
-    void sub_140494040();             // 0x140494040
-
-    // The steps that ILobbyChara 0x14048f8c0 runs.
-    void sub_140492000();             // 0x140492000
-    void sub_1404920f0();             // 0x1404920f0
-    void sub_140492340();             // 0x140492340
-    void sub_140493770();             // 0x140493770
-    void sub_1404938a0();             // 0x1404938a0
-    void sub_140493da0();             // 0x140493da0
-
-    ILobbyChara* m_chara;             // +0x00
-    int m_flags08;                    // +0x08
-    unsigned char m_pad0c[0x4];
-    const LobbyMoveParams* m_params;  // +0x10
-    unsigned char m_pad18[0x38];
-    int m_id;                         // +0x50
-    unsigned char m_pad54[0x10];
-    int m_frame64;                    // +0x64 16.16
 };
 
 // GUESS: name. The sounds of a character, ILobbyChara +0x5c0. The second
@@ -312,14 +263,6 @@ struct LobbyCharaBounds {
     Eva::EmVector m_center;  // +0x00 w: the radius
     Eva::EmVector m_min;     // +0x10
     Eva::EmVector m_max;     // +0x20
-};
-
-// GUESS: name. One step of the root motion of an action, given to 0x14048a490.
-struct LobbyMoveStep {
-    unsigned char m_pad00[0x8];
-    int m_unk08;           // +0x08
-    float m_move[3];       // +0x0c scaled by the speed of the state
-    float m_unk18[3];      // +0x18
 };
 
 // GUESS: name. ILobbyChara +0xadc; its reset is shared with Battle.
@@ -610,6 +553,8 @@ public:
     int HasMoved() const;                                     // 0x1404894b0
     int IsInWater();                                          // 0x140489510
     void sub_140489a30(int enabled);                          // 0x140489a30 an effect on or off
+    void GetRotation(Eva::EmMatrix* out) const;  // 0x140491360 GUESS: name
+    int sub_14001fa10();  // 0x14001fa10 (folded), returns 1; asked by the conditions of an action
     void sub_140489a70(int arg1, int arg2, int arg3, int arg4, int arg5);  // 0x140489a70
     void sub_14048a490(const LobbyMoveStep* step, float elapsed);  // 0x14048a490 moves by the root motion of the action
     void sub_14048b1d0(const LobbyCharaUnkb30& place, int arg2, int arg3, int arg4);  // 0x14048b1d0
@@ -742,12 +687,6 @@ public:
     LobbyCommandPad* m_unk620;         // +0x620
     Command* m_command628;             // +0x628
     LobbyCharaAction m_action630;      // +0x630
-    unsigned char m_pad698[0x8];       // +0x698
-    long long m_unk6a0;                // +0x6a0
-    unsigned char m_pad6a8[0x18];      // +0x6a8
-    float m_unk6c0;                    // +0x6c0
-    float m_riseHoldTime6c4;           // +0x6c4 seconds a jump is held before it becomes a rise, 0 = default
-    unsigned char m_pad6c8[0x58];      // +0x6c8
     int m_state_id720;                 // +0x720 current LobbyCharaStateId
     int m_unk724;                      // +0x724 GUESS: the state before the current one
     ICharaState* m_states728[23];      // +0x728 by LobbyCharaStateId

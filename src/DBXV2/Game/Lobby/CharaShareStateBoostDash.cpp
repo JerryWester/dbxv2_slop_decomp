@@ -59,7 +59,7 @@ void CharaShareStateBoostDash::vf01() {
     m_unk54 = 0;
     m_unk5c = 0;
     m_unk60 = prev;
-    m_unk64 = m_chara->m_unk6c0;
+    m_unk64 = m_chara->m_action630.m_speed90;
     m_unk188.m_value = 0;
     memset(m_effects, 0, sizeof(m_effects));
 
