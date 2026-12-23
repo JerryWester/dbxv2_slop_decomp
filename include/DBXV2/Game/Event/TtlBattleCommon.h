@@ -94,6 +94,7 @@ class TtlHudAnnounce {
 public:
     int IsBusy();                    // 0x140873cf0
     void Show(int text, int unk1);  // 0x140873d60
+    void Func873F50();               // 0x140873f50
 
 private:
     void* m_unk00[1];
@@ -190,6 +191,85 @@ private:
     void* m_unk00[19];
 };
 static_assert(sizeof(TtlHudTeamBoard) == 0x98, "element size");
+
+// The button that skips the fight.
+class TtlHudSkipGuide {
+public:
+    void Show();  // 0x140875500
+    void Hide();  // 0x140875530
+
+private:
+    void* m_unk00[1];
+};
+
+// The list of the actions that take place, and the card of the current one.
+class TtlHudActionList {
+public:
+    void Close();  // 0x1408773d0
+    int IsBusy() const { return m_busy; }
+
+private:
+    void* m_unk00[2];
+    int m_unk10;
+    int m_busy;  // +0x14
+};
+
+class TtlHudActionCard {
+public:
+    int IsFinished();  // folded: 0x140891160
+    void Close();      // 0x140891170
+
+private:
+    void* m_unk00[1];
+};
+
+// The figures that fight and their values.
+class TtlHudFight {
+public:
+    struct Param {
+
+        int m_attacker;
+        std::vector<int> m_targets;  // +0x08
+    };
+
+    void Func8873A0();              // 0x1408873a0
+    void Func8874F0(int unk0);      // 0x1408874f0
+    void Show(const Param& param);  // 0x140887b20
+
+private:
+    void* m_unk00[1];
+};
+
+// The buttons that have to be pressed for a pursuit, and the time for them.
+class TtlHudCommand {
+public:
+    int IsClosed();                       // 0x14088ca90
+    int IsEnded();                        // 0x14088caa0
+    int IsSucceeded();                    // 0x14088cab0
+    int IsResultShown();                  // 0x14088cae0
+    int IsOpen();                         // 0x14088cb10
+    void Func88CB20();                    // 0x14088cb20
+    void Close(int unk0);                 // 0x14088cc00
+    void Select(int index);               // 0x14088cea0
+    void SetResult(int index, int hit);   // 0x14088cee0
+    void Open(const int* buttons);        // 0x14088d170
+    void ShowSuccess();                   // 0x14088d350
+
+private:
+    void* m_unk00[1];
+};
+
+class TtlHudCommandTimer {
+public:
+    void Stop();             // folded: 0x1407799b0
+    int IsOver();            // 0x14088dbd0
+    void Close(int unk0);    // 0x14088dbf0
+    void Open(float rate);   // 0x14088dde0
+    void Start();            // 0x14088de90
+
+private:
+    void* m_unk00[1];
+};
 
 // The movie while the battle loads.
 class TtlBtlHudLoadVs {
@@ -401,6 +481,23 @@ private:
 };
 static_assert(sizeof(NdSyncUnitTTLFigurePlace) == 0x98, "unit layout");
 
+struct RawPacketTTLPursuit : RawPacketTTL {
+    enum { TYPE = 0x59 };
+
+    int m_kind;   // +0x0c
+    int m_count;  // +0x10
+};
+static_assert(sizeof(RawPacketTTLPursuit) == 0x14, "size sent");
+
+class NdSyncUnitTTLPursuit : public INetworkDataSyncUnit<RawPacketTTLPursuit> {
+public:
+    NdSyncUnitTTLPursuit();  // 0x14089a0c0
+
+private:
+    void* m_unk60[3];
+};
+static_assert(sizeof(NdSyncUnitTTLPursuit) == 0x78, "unit layout");
+
 // View of the body of a figure. GUESS: names.
 class TtlMobBody {
 public:
@@ -596,6 +693,11 @@ struct TtlFigure {
     int Func90A410();          // 0x14090a410
     int HasSkill(int skill);  // 0x14090a220
     void SetPlace(int place);      // folded: 0x14007d760
+    int GetValue();                // folded: 0x140046ee0
+    int GetMaxValue();             // folded: 0x140047740
+    int GetLevel();                // folded: 0x1402b53c0
+    int Func9099F0(int skill);     // 0x1409099f0
+    int Func90A380();              // 0x14090a380
     int GetPosition();             // 0x140909ae0, where it stands on the board of its team, or -1
     int GetTeam();                 // 0x140909cf0
     void RemoveSkill(int skill);   // 0x14090a510
@@ -616,10 +718,41 @@ struct TtlBoard {
     int IsColumnComplete(int team, int position);  // 0x14090bb20
 };
 
+// What the strongest attack of a figure looks like. GUESS.
+struct TtlAttackRecord {
+    unsigned char m_unk00[0x14];
+    char m_combo;                    // +0x14 letter of the combo
+    unsigned char m_unk15;
+    unsigned short m_hits;           // +0x16
+    unsigned char m_unk18[0xc];
+    unsigned short m_special_hits;   // +0x24
+};
+
 // Rules and state of the figure battle.
 struct TtlBattleLogic {
     void CollectActions(int timing, std::deque<TtlEventAction>* actions);  // 0x140917bf0
-    int IsFirstTurn();               // 0x140917fc0
+    void Func912A90(int timing, const TtlEventAction* action);  // 0x140912a90
+    int IsFirstTurn();               // 0x140917fc0, also the number of the attack
+    int GetAttacker();               // 0x140917fb0, index of the fighter
+    unsigned int GetAttackKind();    // 0x140917fd0, a single bit
+    const std::vector<int>& GetTargets();         // 0x140918230
+    TtlAttackRecord* GetAttackRecord(int mob);    // 0x1409182e0
+    int Func9183B0(int team);                     // 0x1409183b0
+    std::deque<int> GetFightingFigures(int team);  // 0x1409184d0
+    int GetTargetMob();                           // 0x1409186c0
+    static int GetTeamOfMob(int mob);             // 0x140918ac0
+    int Func918C90();                // 0x140918c90
+    int IsSkipFast();                // 0x140918ee0
+    int IsSkipRequested();           // 0x140918ef0
+    int IsSkipReady();               // 0x140918fb0
+    int Func9195B0(int team);        // 0x1409195b0
+    int Func9196C0(int team);        // 0x1409196c0
+    int HasSpecialAttack(int mob);   // 0x1409198d0
+    void SetSkipRequest(int unk0, int unk1);  // 0x140919d30
+    void SetSkippable(int skippable);         // 0x140919d40
+    void Func91A5C0();               // 0x14091a5c0
+    void Func91A7C0();               // 0x14091a7c0
+    void Func91BF70();               // 0x14091bf70
     std::deque<int>* GetFigures(int team);  // 0x1409181b0
     TtlFigure (&GetAllFigures())[14];  // 0x140918210
     TtlFigure* GetFigure(int mob);     // 0x1409181d0
@@ -678,7 +811,9 @@ struct TtlBattleScene {
     Battle::TtlHudAnnounce m_announce;              // +0x23a60
     unsigned char m_unk23a68[0x88];
     Battle::TtlHudButtonGuide m_guide;              // +0x23af0
-    unsigned char m_unk23af8[0x1b8];
+    unsigned char m_unk23af8[0x18];
+    Battle::TtlHudSkipGuide m_skip_guide;           // +0x23b10
+    unsigned char m_unk23b18[0x198];
     Battle::TtlHudDamage m_damage;                  // +0x23cb0
     unsigned char m_unk23cb1[0x17f];
     Battle::TtlHudBlocker m_blocker;                // +0x23e30
@@ -688,11 +823,15 @@ struct TtlBattleScene {
     Battle::TtlHudTurn m_turn;                      // +0x24a60
     unsigned char m_unk24a68[0x38];
     Battle::TtlHudWindow m_window;                  // +0x24aa0
-    unsigned char m_unk24ac0[0x380];
+    unsigned char m_unk24ac0[0xa0];
+    Battle::TtlHudActionList m_action_list;         // +0x24b60
+    unsigned char m_unk24b78[0x2c8];
     Battle::TtlHudFigureInfo m_figure_info;         // +0x24e40
     unsigned char m_unk24e48[0xde8];
     Battle::TtlHudSkillInfo m_skill_info;           // +0x25c30
-    unsigned char m_unk25c38[0x8e0];
+    unsigned char m_unk25c38[0x88];
+    Battle::TtlHudFight m_fight;                    // +0x25cc0
+    unsigned char m_unk25cc8[0x850];
     Battle::TtlHudCardDetail m_card;                // +0x26518
     unsigned char m_unk26520[0x20];
     Battle::TtlBtlHudMiniGame m_minigame;           // +0x26540
@@ -701,7 +840,13 @@ struct TtlBattleScene {
     Battle::TtlBtlHudGenkiAtk m_genki;              // +0x27230
     unsigned char m_unk27238[0x528];
     Battle::TtlBtlHudLoadVs m_load;                 // +0x27760
-    unsigned char m_unk27768[0x348];
+    unsigned char m_unk27768[0x8];
+    Battle::TtlHudCommand m_command;                // +0x27770
+    unsigned char m_unk27778[0x258];
+    Battle::TtlHudActionCard m_action_card;         // +0x279d0
+    unsigned char m_unk279d8[0x50];
+    Battle::TtlHudCommandTimer m_command_timer;     // +0x27a28
+    unsigned char m_unk27a30[0x80];
     Battle::TtlBtlHudImage m_image;                 // +0x27ab0
     unsigned char m_unk27ab8[0x1b8];
     Battle::TtlBtlHudTeamDecision m_team_decision;  // +0x27c70
@@ -735,7 +880,8 @@ struct TtlBattleSystem {
     TtlFadeTimer m_fade;             // +0x0058
     unsigned char m_unk0059[0x2b];
     float m_fade_time;               // +0x0084
-    unsigned char m_unk0088[0x39d0];
+    int m_stage;                     // +0x0088
+    unsigned char m_unk008c[0x39cc];
     Battle::Mob* m_mobs[kMobCount];  // +0x3a58
     unsigned char m_unk3ac8[0xf90];
     TtlBattleScene* m_scene;         // +0x4a58
