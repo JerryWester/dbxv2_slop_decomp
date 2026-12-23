@@ -4415,6 +4415,15 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/MapProperty"
+complete = false
+inline_level = 2
+functions = [
+  "0x14033d830", "0x14033e1c0", "0x14033e240", "0x14033e2c0",
+  "0x14033e340", "0x14033e370", "0x14033e420",
+]
+
+[[unit]]
 name = "XG/MapResource"
 complete = false
 functions = [
