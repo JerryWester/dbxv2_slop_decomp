@@ -15919,6 +15919,22 @@ discoveries = ["#2154: Release is only exact as a loop over an array of one job:
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyNpcManager"
+band = 2
+reason = "Issue #2169: the manager of the characters that stand in the lobby. 4/5 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1404aa0a0", "0x1404aa0e0", "0x1404aa120", "0x1404aa1a0", "0x1404aa330"]
+scope_notes = "All own functions of the class. Slot 3 (0x1404a6e60) and slot 14 (0x1404a6f80) are folded with another manager and not in the unit."
+class_recovery = "partial"
+recovery_notes = "Size 0x558, no own members. The names Create and sub_140497950 (adds a character to the manager) are guesses."
+behavior = "Create makes a CLobbyNpc, adds it to the manager and puts it at a place, 0.1 higher if it has an AI; without room it deletes it and returns -1. Remove deletes the character after the base has dropped it."
+elapsed_hours = 0.15
+iterations = 5
+discoveries = ["#2169: Create (0x1404aa1a0) differs in one register: retail loads its last argument through ecx, here through eax. Tried: the comparison as a local, as a temporary in the call, and with exchanged sides.", "#2169: with an operator delete in the class cl leaves out the cleanup of a new expression that uses the global placement form; the store of the new pointer to the stack is missing then."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CMain"
 band = 4
 blockers = ["Needs evidence of how the original knew LobbyCharaEntry::Clear cannot throw (#720), without a false noexcept before another attempt; see deferred_reason."]

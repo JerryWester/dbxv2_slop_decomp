@@ -6228,6 +6228,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyNpcManager"
+functions = [
+    "0x1404aa0a0",
+    "0x1404aa0e0",
+    "0x1404aa120",
+    "0x1404aa1a0",
+    "0x1404aa330",
+]
+
+[[unit]]
 name = "Game/Lobby/CLobbyTextLogView"
 inline_level = 2
 functions = [

@@ -22219,11 +22219,11 @@
 0x1404a97d0 0x26 ?sub_1404a97d0@ILobbyNpc@Lobby@Game@XG@@QEAAXAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z kind=leaf
 0x1404a9800 0x73c XG::Game::Lobby::ILobbyNpc::vf03 kind=func  # guess
 0x1404a9f50 0x148 sub_1404a9f50 kind=func
-0x1404aa0a0 0x2f XG::Game::Lobby::CLobbyNpcManager::CLobbyNpcManager_ctor_or_dtor_1 kind=func  # guess
+0x1404aa0a0 0x2f ??0CLobbyNpcManager@Lobby@Game@XG@@QEAA@XZ kind=func
 0x1404aa0e0 0x31 ??_G?$CSingleton@VCLobbyNpcManager@Lobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404aa120 0x75 ??_GCLobbyNpcManager@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1404aa1a0 0x18d sub_1404aa1a0 kind=func
-0x1404aa330 0x4a shared_vfunc_1404AA330 kind=func  # guess
+0x1404aa1a0 0x18d ?Create@CLobbyNpcManager@Lobby@Game@XG@@QEAAHAEBH0AEBUEmVector@Eva@4@HHH@Z kind=func
+0x1404aa330 0x4a ?Remove@CLobbyNpcManager@Lobby@Game@XG@@UEAAXI@Z kind=func
 0x1404aa380 0xb2 ??0ILobbyObject@Lobby@Game@XG@@QEAA@XZ kind=func
 0x1404aa440 0x49 ??1ILobbyObject@Lobby@Game@XG@@UEAA@XZ kind=func
 0x1404aa4a0 0x67 ??_GILobbyObject@Lobby@Game@XG@@UEAAPEAXI@Z kind=func

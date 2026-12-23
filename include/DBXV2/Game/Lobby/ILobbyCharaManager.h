@@ -51,6 +51,8 @@ public:
     virtual void vf16(float dt);                                  // slot 16 (ICF)
     virtual void vf17(float dt);                                  // slot 17
 
+    int sub_140497950(ILobbyChara* chara);  // 0x140497950, not reviewed; GUESS: adds it, its number or -1
+
     Utility::CDataManager<ILobbyChara> m_data_mgr;  // +0x08..+0x27
     std::vector<LobbyEntry16> m_vec28;              // +0x28..+0x3f
     std::vector<ILobbyChara*> m_vec40;              // +0x40..+0x57
