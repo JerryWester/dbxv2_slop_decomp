@@ -2,6 +2,14 @@
 #include "XG/Heap.h"
 #include <stdlib.h>
 
+// Called in retail, not expanded.
+extern template int std::string::compare(const std::string&) const noexcept;
+extern template std::pair<std::map<std::string, std::string>::iterator, bool>
+std::map<std::string, std::string>::_Try_emplace<std::string>(std::string&&);
+typedef std::_Tree<std::_Tmap_traits<std::string, XG::Afx::IProfileKey*, std::less<std::string>,
+    std::allocator<std::pair<const std::string, XG::Afx::IProfileKey*>>, false>> KeyTree;
+extern template std::pair<KeyTree::const_iterator, KeyTree::const_iterator> KeyTree::equal_range(const std::string&) const;
+
 namespace XG {
 namespace Afx {
 
