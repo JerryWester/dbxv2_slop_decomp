@@ -254,6 +254,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Eva/EmParticleNode2"
+complete = false
+functions = ["0x1800461c0", "0x180046400", "0x18004aad0", "0x18004ab90", "0x18004aeb0", "0x18004b0f0", "0x18004b2e0", "0x18004c6c0", "0x18004c7e0", "0x18004c8b0", "0x18004e890", "0x18004ebf0", "0x18004edc0", "0x180054d40", "0x180055060", "0x180055a50", "0x180055c70", "0x180055e00", "0x180055eb0"]
+
+[[unit]]
 name = "Eva/EmParticlePools"
 functions = [
     "0x180046200", "0x180046410", "0x180046560", "0x1800465e0",

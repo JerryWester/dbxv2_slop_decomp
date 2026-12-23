@@ -47,7 +47,7 @@ void EmParticleTexture::Initialize(const EMP_TEXTURE* data, const EmParticleRand
 }
 
 // Shows the frame for the time that has passed.
-void EmParticleTexture::UpdateFrame(const EmParticleFixed& step, const EmParticleRandom* random) {
+void EmParticleTexture::UpdateFrame(EmParticleFixed step, const EmParticleRandom* random) {
     if (m_flags & FLAG_FINISHED) return;
     m_time += step;
     const EMP_TEXTURE_FRAME* frame = m_data->frames.GetFrame(m_frame);
@@ -80,7 +80,7 @@ void EmParticleTexture::UpdateFrame(const EmParticleFixed& step, const EmParticl
 }
 
 // Moves the part by the speed of the texture.
-void EmParticleTexture::UpdateScroll(const EmParticleFixed& step) {
+void EmParticleTexture::UpdateScroll(EmParticleFixed step) {
     float x = step.ToFloat() * m_data->scroll_x;
     float y = step.ToFloat() * m_data->scroll_y;
     if (m_data->flags & EMP_TEXTURE::FLAG_TURNED) std::swap(x, y);
