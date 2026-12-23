@@ -255,7 +255,7 @@ void ResourceContainer::RequestAlternate(const AlternateSource* source, int type
         }
         entry->m_pad04 = 0;
         entry->m_release_mode = 1;
-        entry->m_pad06[0] = 0;
+        entry->m_axis = 0;
         entry->m_timer = 0;
         entry->m_motion_id = 0;
         entry->m_flags20 = 0;

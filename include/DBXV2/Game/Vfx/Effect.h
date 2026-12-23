@@ -40,9 +40,10 @@ struct SpawnEntry {
     unsigned short m_motion_index;  // 0x00
     unsigned char m_pad02;          // 0x02
     unsigned char m_attach_type;    // 0x03
-    unsigned char m_pad04;          // 0x04
+    unsigned char m_pad04;          // 0x04 (which way it looks: 1 direction, 2 bone, 3 camera, 4 movement)
     unsigned char m_release_mode;   // 0x05 (Effect::vf04: 1 = Release, 2 = vf25)
-    unsigned char m_pad06[0x12];    // 0x06..0x18
+    unsigned char m_axis;           // 0x06 (the axis that looks ahead: 0 x, 1 y, 2 -z)
+    unsigned char m_pad07[0x11];    // 0x07..0x18
     float m_offset_scale;           // 0x18 (Effect sub_140962420)
     short m_timer;                  // 0x1c (Effect::InitFromDesc, s16.16 integer part)
     unsigned short m_motion_id;     // 0x1e (Effect::InitFromDesc -> SetMotion)
@@ -230,8 +231,8 @@ public:
     int m_bone9c;                        // 0x09c
     int m_boneA0;                        // 0x0a0
     unsigned int m_flagsA4;              // 0x0a4 (bit 0/1 child updates, bit 2 vf21 flag)
-    float m_unkA8;                       // 0x0a8 (LightDesc::m_unk18)
-    int m_unkAC;                         // 0x0ac
+    float m_ground_height;               // 0x0a8 (LightDesc::m_unk18)
+    float m_ground_moved;                // 0x0ac (way since the ground was looked for)
     Eva::EmVector m_vecB0;               // 0x0b0 (position)
     Eva::EmQuat m_rotC0;                 // 0x0c0
     Eva::EmVector m_scaleD0;             // 0x0d0

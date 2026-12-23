@@ -1,6 +1,7 @@
 #include <cmath>
 #include "XG/Heap.h"
 #include "Game/Vfx/Effect.h"
+#include "Game/Vfx/IVfxOwner.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Battle/FpfMath.h"
 #include "Eva/EmCamera.h"
@@ -87,6 +88,103 @@ void EffectQuatFromEuler(Eva::EmQuat* out, float x, float y, float z);  // sub_1
 // nonzero when the bone was found.
 int FindOwnerBone(void* owner, const char* name, int* a, int* b, int* c);  // sub_140969b10
 
+// 0x140096fa0, the turn from one direction to another
+void EffectQuatFromTwoVectors(Eva::EmQuat* out, const Eva::EmVector* from, const Eva::EmVector* to);
+void EffectNormalize(Eva::EmVector* v);                                      // 0x140077b10
+void EffectInvertMatrix(Eva::EmMatrix* out, const Eva::EmMatrix* matrix);    // 0x140096320
+void EffectRotateVector(Eva::EmVector* v, const Eva::EmQuat* rotation);      // 0x140420cf0
+
+void PlaceBeforeCamera(Eva::EmVector* position);  // 0x140969d90, GUESS: name
+// 0x140969e70, GUESS: name; the place of one bone, or of the middle of two.
+void GetOwnerBonePosition(Eva::EmVector* position, void* owner, int bone, int bone_a, int bone_b, int between);
+
+// What a ray meets; see Battle/PhysChar.
+struct EffectRayBody {
+    EffectRayBody() : m_unk18(nullptr) { Reset(); }
+    void Reset() {
+        m_body00 = 0xffffff;
+        m_unk04 = 0xffff;
+        m_unk08 = 0xffffffff;
+        m_surface0c = 0;
+        m_unk18 = nullptr;
+        m_unk10 = -1;
+    }
+
+    unsigned int m_body00;
+    unsigned short m_unk04;
+    unsigned int m_unk08;
+    int m_surface0c;
+    int m_unk10;
+    void* m_unk18;
+};
+struct EffectRayHit {
+    EffectRayHit() : m_unk68(nullptr) { Reset(); }
+    void Reset() {
+        m_pos00.v = _mm_setzero_ps();
+        m_normal10.v = _mm_setzero_ps();
+        m_fraction20 = 3.40282e+38f;
+        m_bodies28[0].Reset();
+        m_bodies28[1].Reset();
+    }
+
+    Eva::EmVector m_pos00;
+    Eva::EmVector m_normal10;
+    float m_fraction20;
+    EffectRayBody m_bodies28[2];
+    void* m_unk68;
+};
+int EffectCastRay(const Eva::EmVector* from, const Eva::EmVector* to, int layers, Eva::EmVector* position,
+                  Eva::EmVector* normal, EffectRayHit* hit);  // 0x1401441f0
+
+namespace {
+
+// Where the effect sits (SpawnEntry::m_attach_type).
+enum { kAttachBone = 2, kAttachCamera = 3 };
+
+// Which way it looks (SpawnEntry::m_pad04).
+enum { kTurnDirection = 1, kTurnBone = 2, kTurnCamera = 3, kTurnMovement = 4 };
+
+// SpawnEntry::m_flags20, copied to Effect::m_flagsA4.
+enum { kFollowPosition = 1, kFollowRotation = 2, kOnGround = 8, kUseOffset = 0x20 };
+
+// SpawnEntry::m_flags24, copied to Effect::m_flags.
+enum {
+    kOwnerRotation = 0x400000,
+    kOwnerScalesBone = 0x8000000,
+    kOwnerScale = 0x10000000,
+    kBoneScale = 0x20000000,
+    kLowerByBone = 0x40000000,
+    // the sign bit: turn the effect upright in the owner's frame
+};
+
+inline Eva::EmVector Rotate(const Eva::EmMatrix& m, const Eva::EmVector& v) {
+    Eva::EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.x), m.r[0]), _mm_mul_ps(_mm_set1_ps(v.y), m.r[1])),
+                     _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]));
+    return r;
+}
+inline Eva::EmVector Transform(const Eva::EmMatrix& m, const Eva::EmVector& v) {
+    Eva::EmVector r;
+    r.v = _mm_add_ps(Rotate(m, v).v, m.r[3]);
+    return r;
+}
+inline Eva::EmVector Times(const Eva::EmVector& v, float f) {
+    Eva::EmVector r;
+    r.v = _mm_mul_ps(_mm_set1_ps(f), v.v);
+    return r;
+}
+inline float Dot(const Eva::EmVector& a, const Eva::EmVector& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+inline float Abs(float value) {
+    int bits = *reinterpret_cast<int*>(&value) & 0x7fffffff;
+    return *reinterpret_cast<float*>(&bits);
+}
+inline bool IsSame(const Eva::EmVector& a, const Eva::EmVector& b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
+}
+inline Eva::EmQuat Multiply(Eva::EmQuat a, const Eva::EmQuat& b) { return *EffectQuatMultiply(&a, &b); }
+
+}  // namespace
+
 Effect::Effect()
     : m_owner(nullptr),
       m_speed(0x20000),
@@ -100,8 +198,8 @@ Effect::Effect()
       m_bone9c(-1),
       m_boneA0(-1),
       m_flagsA4(0),
-      m_unkA8(0.0f),
-      m_unkAC(0),
+      m_ground_height(0.0f),
+      m_ground_moved(0),
       m_vecB0(Eva::EmMathConst::vW),
       m_rotC0(Eva::EmMathConst::qIdentity),
       m_scaleD0(Eva::EmMathConst::vOne),
@@ -144,8 +242,8 @@ void Effect::InitFromDesc(const LightDesc* desc) {
     m_speed = 0;
     m_flagsA4 = desc->m_entry->m_flags20;
     m_flags = desc->m_entry->m_flags24;
-    m_unkA8 = desc->m_unk18;
-    m_unkAC = 0;
+    m_ground_height = desc->m_unk18;
+    m_ground_moved = 0.0f;
     m_vecB0 = desc->m_position;
     m_rotC0 = Eva::EmMathConst::qIdentity;
     m_scaleD0 = desc->m_vec50;
@@ -238,8 +336,8 @@ void Effect::vf00() {
     m_entry = nullptr;
     m_owner = nullptr;
     m_flagsA4 = 0;
-    m_unkA8 = 0.0f;
-    m_unkAC = 0;
+    m_ground_height = 0.0f;
+    m_ground_moved = 0.0f;
     m_flags150 = 0;
     m_timer158 = 0;
     m_depth15c = 0.0f;
@@ -442,6 +540,334 @@ void Effect::UpdateTransform() {
     Eva::EmMatrix matrix = m_matrix;
     Eva::EmMatrix transformed = *Battle::PostMultiplyMatrix(&matrix, &view);
     m_depth15c = transformed.m[3][2];
+}
+
+// The offset from the place that the effect follows, and the owner's scale.
+void Effect::UpdateMotion() {
+    if ((m_flagsA4 & kUseOffset) && ((m_flags150 & 1) || (m_flagsA4 & kFollowPosition))) {
+        m_pos110.Set(m_entry->m_scale28, m_entry->m_scale2c, m_entry->m_scale30, 0.0f);
+        switch (m_entry->m_attach_type) {
+        case kAttachBone:
+            if (m_owner && static_cast<IVfxOwner*>(m_owner)->vf04()) {
+                Eva::EmMatrix matrix = Eva::EmMathConst::mIdentity;
+                if (m_bone98 < 0) {
+                    static_cast<IVfxOwner*>(m_owner)->GetMatrix(matrix);
+                } else {
+                    static_cast<IVfxOwner*>(m_owner)->vf02(&matrix, m_bone98);
+                }
+                m_pos110 = Rotate(matrix, m_pos110);
+            }
+            break;
+        case kAttachCamera:
+            if (dat_141568368) {
+                const Eva::EmCamera* camera = dat_141568368->GetCamera();
+                if (camera) {
+                    Eva::EmMatrix matrix = camera->GetViewMatrix();
+                    EffectInvertMatrix(&matrix, &matrix);
+                    m_pos110 = Rotate(matrix, m_pos110);
+                }
+            }
+            break;
+        default:
+            EffectRotateVector(&m_pos110, &m_rotC0);
+            break;
+        }
+        if ((m_flags & kOwnerScalesBone) && m_owner && static_cast<IVfxOwner*>(m_owner)->vf04()) {
+            Eva::EmVector local;
+            static_cast<IVfxOwner*>(m_owner)->GetNodeLocalPosition(local, m_bone98);
+            Eva::EmVector scale;
+            static_cast<IVfxOwner*>(m_owner)->vf15(scale);
+            Eva::EmMatrix matrix;
+            if (m_bone98 < 0) {
+                if (m_flags150 & 0x20) {
+                    // A bug of the game: it fills these two and then turns by
+                    // the matrix, which nothing has set on this path. The calls
+                    // at 0x140962817 and 0x14096283e write a (rsp+0x30) and b
+                    // (rbp-0x40); 0x140962892 to 0x1409628ac read the matrix
+                    // (rbp-0x80).
+                    Eva::EmMatrix a = Eva::EmMathConst::mIdentity;
+                    Eva::EmMatrix b = Eva::EmMathConst::mIdentity;
+                    static_cast<IVfxOwner*>(m_owner)->vf02(&a, m_bone9c);
+                    static_cast<IVfxOwner*>(m_owner)->vf02(&b, m_boneA0);
+                } else {
+                    static_cast<IVfxOwner*>(m_owner)->GetMatrix(matrix);
+                }
+            } else {
+                static_cast<IVfxOwner*>(m_owner)->vf02(&matrix, m_bone98);
+            }
+            local = local * Eva::EmVector(scale.x - 1.0f, scale.y - 1.0f, scale.z - 1.0f, 0.0f);
+            local = Rotate(matrix, local);
+            local.w = 0.0f;
+            m_pos110 = m_pos110 + local;
+        }
+        if ((m_flags & kLowerByBone) && (m_flagsA4 & kFollowPosition)) {
+            if (m_entry->m_attach_type == kAttachBone && m_owner) {
+                if (!static_cast<IVfxOwner*>(m_owner)->vf04()) {
+                    // The owner is gone.
+                    if (m_entry->m_release_mode != 1) {
+                        vf25();
+                        m_owner = nullptr;
+                    } else {
+                        Release();
+                        m_owner = nullptr;
+                    }
+                    return;
+                }
+                Eva::EmMatrix matrix;
+                static_cast<IVfxOwner*>(m_owner)->vf02(&matrix, m_bone98);
+                Eva::EmVector local;
+                Eva::EmVector down(-matrix.m[1][0], -matrix.m[1][1], -matrix.m[1][2], 0.0f);
+                static_cast<IVfxOwner*>(m_owner)->GetNodeLocalPosition(local, m_bone98);
+                m_pos110 = m_pos110 + Times(down, local.y);
+            }
+            m_flags150 |= 0x10;
+        }
+    }
+    if (m_flags & kOwnerScale) {
+        if (m_owner) {
+            if (!static_cast<IVfxOwner*>(m_owner)->vf04()) {
+                // The owner is gone.
+                if (m_entry->m_release_mode != 1) {
+                    vf25();
+                    m_owner = nullptr;
+                } else {
+                    Release();
+                    m_owner = nullptr;
+                }
+                return;
+            }
+            static_cast<IVfxOwner*>(m_owner)->vf15(m_scale130);
+        }
+        m_flags150 |= 0x10;
+    }
+    if (m_flags & kBoneScale) {
+        if (m_owner) {
+            if (!static_cast<IVfxOwner*>(m_owner)->vf04()) {
+                // The owner is gone.
+                if (m_entry->m_release_mode != 1) {
+                    vf25();
+                    m_owner = nullptr;
+                } else {
+                    Release();
+                    m_owner = nullptr;
+                }
+                return;
+            }
+            if (m_entry->m_attach_type == kAttachBone) {
+                if (m_bone98 > 0) {
+                    if (!(m_flags & kOwnerScale)) m_scale130 = Eva::EmMathConst::vOne;
+                    static_cast<IVfxOwner*>(m_owner)->vf16(m_scale130, m_bone98);
+                }
+            } else {
+                static_cast<IVfxOwner*>(m_owner)->vf16(m_scale130, 0);
+            }
+        }
+        m_flags150 |= 0x10;
+    }
+}
+
+// The place of the effect: before the camera, at the owner's bone or on the
+// ground below it.
+void Effect::UpdateChild1() {
+    m_posE0 = m_vecB0;
+    switch (m_entry->m_attach_type) {
+    case kAttachBone:
+        if (m_owner) {
+            if (!static_cast<IVfxOwner*>(m_owner)->vf04()) {
+                // The owner is gone.
+                if (m_entry->m_release_mode != 1) {
+                    vf25();
+                    m_owner = nullptr;
+                } else {
+                    Release();
+                    m_owner = nullptr;
+                }
+            } else {
+                GetOwnerBonePosition(&m_vecB0, m_owner, m_bone98, m_bone9c, m_boneA0, (m_flags150 >> 5) & 1);
+            }
+        }
+        break;
+    case kAttachCamera:
+        PlaceBeforeCamera(&m_vecB0);
+        break;
+    }
+    m_vecB0.w = 1.0f;
+    if (m_flagsA4 & kOnGround) {
+        if (m_flagsA4 & kFollowPosition) {
+            // Looks for the ground again after every five metres.
+            m_ground_moved += Abs(m_vecB0.x - m_posE0.x) + Abs(m_vecB0.z - m_posE0.z);
+            if (m_ground_moved > 5.0f) {
+                EffectRayHit hit;
+                const Eva::EmVector reach(2.0f, 2.0f, 2.0f, 2.0f);
+                Eva::EmVector to = m_vecB0 - reach * Eva::EmMathConst::vY;
+                Eva::EmVector from = m_vecB0 + reach * Eva::EmMathConst::vY;
+                Eva::EmVector position;
+                Eva::EmVector normal;
+                m_ground_height = EffectCastRay(&from, &to, 0x1e, &position, &normal, &hit) ? position.y : m_vecB0.y - 3.0f;
+                m_ground_moved -= 5.0f;
+            }
+        }
+        if (m_ground_height + 2.0f < m_vecB0.y) {
+            // The owner is gone.
+            if (m_entry->m_release_mode != 1) {
+                vf25();
+                m_owner = nullptr;
+            } else {
+                Release();
+                m_owner = nullptr;
+            }
+            return;
+        }
+        m_vecB0.y = m_ground_height;
+    }
+    m_flags150 |= 0x10;
+}
+
+// The way the effect looks.
+void Effect::UpdateChild2() {
+    m_rotF0 = m_rotC0;
+    switch (m_entry->m_pad04) {
+    case kTurnDirection:
+        if (m_flags & kOwnerRotation) {
+            if (m_owner && static_cast<IVfxOwner*>(m_owner)->vf04()) {
+                static_cast<IVfxOwner*>(m_owner)->vf12(reinterpret_cast<Eva::EmVector&>(m_rotC0));
+            } else {
+                Eva::EmVector up = Eva::EmMathConst::vY;
+                Eva::EmVector forward = -Eva::EmMathConst::vZ;
+                EffectQuatFromTwoVectors(&m_rotC0, &up, &forward);
+            }
+            break;
+        }
+        if ((m_flagsA4 & kFollowRotation) && m_owner && static_cast<IVfxOwner*>(m_owner)->vf04()) static_cast<IVfxOwner*>(m_owner)->vf10(m_vec140);
+        if ((m_flagsA4 & kOnGround) && m_vec140.y > 0.0f) {
+            m_vec140.y = 0.0f;
+            EffectNormalize(&m_vec140);
+        }
+        if (!IsSame(m_vec140, Eva::EmMathConst::vZero)) {
+            Eva::EmVector axis = Eva::EmMathConst::vY;
+            Eva::EmQuat flip = Eva::EmMathConst::qIdentity;
+            switch (m_entry->m_axis) {
+            case 0:
+                axis = Eva::EmMathConst::vX;
+                if (axis.x * m_vec140.x < 0.0f) {
+                    axis = -axis;
+                    EffectQuatFromEuler(&flip, 0.0f, 3.1415927f, 0.0f);
+                }
+                break;
+            case 1:
+                axis = Eva::EmMathConst::vY;
+                if (axis.y * m_vec140.y < 0.0f) {
+                    axis = -axis;
+                    EffectQuatFromEuler(&flip, 0.0f, 0.0f, 3.1415927f);
+                }
+                break;
+            case 2:
+                axis = -Eva::EmMathConst::vZ;
+                if (axis.z * m_vec140.z < 0.0f) {
+                    axis = -axis;
+                    EffectQuatFromEuler(&flip, 0.0f, 3.1415927f, 0.0f);
+                }
+                break;
+            }
+            if (static_cast<int>(m_flags) < 0) {
+                Eva::EmQuat turn;
+                EffectQuatFromTwoVectors(&turn, &axis, &m_vec140);
+                axis = Eva::EmMathConst::vY;
+                Eva::EmVector up = axis;
+                if (m_owner && static_cast<IVfxOwner*>(m_owner)->vf04()) static_cast<IVfxOwner*>(m_owner)->vf11(up);
+                Eva::EmMatrix matrix;
+                EffectQuatToMatrix(&matrix, &turn);
+                axis = Transform(matrix, axis);
+                Eva::EmQuat upright;
+                EffectQuatFromTwoVectors(&upright, &axis, &up);
+                turn = Multiply(upright, turn);
+                m_rotC0 = *EffectQuatMultiply(&turn, &flip);
+            } else {
+                EffectQuatFromTwoVectors(&m_rotC0, &axis, &m_vec140);
+                EffectQuatMultiply(&m_rotC0, &flip);
+            }
+        }
+        break;
+    case kTurnBone:
+        if (m_owner) {
+            if (!static_cast<IVfxOwner*>(m_owner)->vf04()) {
+                // The owner is gone.
+                if (m_entry->m_release_mode != 1) {
+                    vf25();
+                    m_owner = nullptr;
+                } else {
+                    Release();
+                    m_owner = nullptr;
+                }
+            } else if (m_bone98 < 0) {
+                if (m_flags150 & 0x20) {
+                    Eva::EmMatrix a = Eva::EmMathConst::mIdentity;
+                    Eva::EmMatrix b = Eva::EmMathConst::mIdentity;
+                    static_cast<IVfxOwner*>(m_owner)->vf02(&a, m_bone9c);
+                    static_cast<IVfxOwner*>(m_owner)->vf02(&b, m_boneA0);
+                    Eva::EmVector rotation_a = reinterpret_cast<const Eva::EmVector&>(Eva::EmMathConst::qIdentity);
+                    Eva::EmVector rotation_b = rotation_a;
+                    Battle::SetRotationFromBasis(&rotation_a, &a);
+                    Battle::SetRotationFromBasis(&rotation_b, &b);
+                    m_rotC0.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(rotation_b.v, rotation_a.v), _mm_set1_ps(0.5f)),
+                                           rotation_a.v);
+                } else {
+                    Eva::EmMatrix matrix;
+                    static_cast<IVfxOwner*>(m_owner)->GetMatrix(matrix);
+                    Battle::SetRotationFromBasis(reinterpret_cast<Eva::EmVector*>(&m_rotC0), &matrix);
+                }
+            } else {
+                static_cast<IVfxOwner*>(m_owner)->vf08(&m_rotC0, m_bone98);
+            }
+        }
+        break;
+    case kTurnCamera:
+        if (dat_141568368) {
+            const Eva::EmCamera* camera = dat_141568368->GetCamera();
+            if (camera) {
+                Eva::EmMatrix matrix = camera->GetViewMatrix();
+                EffectInvertMatrix(&matrix, &matrix);
+                Battle::SetRotationFromBasis(reinterpret_cast<Eva::EmVector*>(&m_rotC0), &matrix);
+            }
+        }
+        break;
+    case kTurnMovement: {
+        Eva::EmVector axis;
+        axis.v = Eva::EmMathConst::vZero.v;
+        switch (m_entry->m_axis) {
+        case 0: axis.v = Eva::EmMathConst::vX.v; break;
+        case 1: axis.v = Eva::EmMathConst::vY.v; break;
+        case 2: axis = -Eva::EmMathConst::vZ; break;
+        }
+        Eva::EmVector way = m_posE0 - m_vecB0;
+        Eva::EmVector move;
+        move.x = way.x;
+        move.y = 0.0f;
+        move.z = way.z;
+        move.w = way.w;
+        // The slower it moves, the more it looks along its axis.
+        float length = std::sqrt(move.x * move.x + move.z * move.z) * 2.0f;
+        float rest = length < 1.0f ? 1.0f - length : 0.0f;
+        if (dat_1415681e0->IsForcedVisible()) rest = 1.0f;
+        move = move + Times(axis - move, rest);
+        Eva::EmVector direction = move;
+        length = std::sqrt(Dot(move, move));
+        if (length != 0.0f) direction = Times(direction, 1.0f / length);
+        float turn = 0.0f;
+        if (Dot(direction, m_vec140) >= -0.133f) {
+            if (Dot(direction, m_vec140) > 0.867f) {
+                turn = 1.0f;
+            } else {
+                turn = Dot(direction, m_vec140) + 0.133f;
+            }
+        }
+        m_vec140 = m_vec140 + Times(move, turn);
+        EffectNormalize(&m_vec140);
+        EffectQuatFromTwoVectors(&m_rotC0, &axis, &m_vec140);
+        break;
+    }
+    }
+    m_flags150 |= 0x10;
 }
 
 void Effect::UpdateFrame() {
