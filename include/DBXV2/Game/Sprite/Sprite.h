@@ -20,6 +20,7 @@ public:
     int IsFinished(int index, float frame) const;
     int IsRunning() const;  // 0x1402a6bb0, folded getter
     int IsVisible() const;  // 0x1402b53c0, folded getter
+    void* GetProvider() const;   // 0x1402510f0, folded getter
     void* GetAuxiliary() const;  // 0x140361260, folded getter
     void SetVisible(int visible);
     void SetFrame(float frame);

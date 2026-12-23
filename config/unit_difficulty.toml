@@ -18207,6 +18207,21 @@ discoveries = ["Claim #476 (4 compiles): 2/2 exact (731/731 bytes, 20/20 relocat
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/HudDemo"
+band = 3
+reason = "#2309: the text and the year shown in a cutscene. 9/11 exact; the largest function is the request of the files (1181 bytes)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Class name from the RTTI of its job functor; not polymorphic, base Job::Helper. Left out: 0x1405345e0 (destructor), 0x140534fb0 (shows a text) and 0x1405356a0 (draw job), which call functions that are out of scope, and 0x140534fa0, folded with code of another class. 0x140535b10-0x140535ea3 are called only by 0x140536290 and belong to another class."
+scope_functions = ["0x1405343a0", "0x140534480", "0x140534630", "0x1405346c0", "0x1405348c0", "0x140534950", "0x140534df0", "0x140535420", "0x1405355d0", "0x140535600", "0x140535990"]
+class_recovery = "partial"
+recovery_notes = "All members of the 0x180 bytes are known. Names of members are guesses. MainSystem still has its own views of the class."
+behavior = "Requests YEAR.ems, YEAR_<language>.emb and the message file of a scene, creates five sprites from them and shows a year of up to three digits. The digits follow a node of the fifth sprite; the year 1000 shows picture 10 for each digit."
+iterations = 7
+discoveries = ["0x140534950: same calls and order. Retail keeps the start and the length of the directory string in registers across the calls (frame 0xd8), ours reads them again (0xc8). Tried: assign expanded and called (called is right), a local for the file table.", "0x140535420: only the loop over the digits and the registers that follow from it differ. Retail counts 3 down, tests for 1000 in each pass and holds 10.0f in a register. An int or 64-bit index unrolls the loop, a bound of type size_t unrolls it by three, a range loop (kept, 0x1a4 for 0x1a5 bytes) moves the test out of it.", "The draw 0x1405346c0 is exact with a signed 64-bit index; an int index gives pointers that walk along."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/IfChallengeUI"
 band = 3
 reason = "#1893: 8 functions, the largest with 607 bytes; vector and string helpers."
