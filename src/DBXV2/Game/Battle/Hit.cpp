@@ -936,11 +936,10 @@ int Hit::FlipHitLayer(int layer) {
 
 // 0x140149120
 int Hit::CheckBdmNot22(const HitResultEntry* entry) {
-    const BdmEntry* bdm = entry->m_bdmEntry70;
     int found22 = 0;
-    if (bdm != nullptr) {
+    if (entry->m_bdmEntry70 != nullptr) {
         for (int i = 0; i < 10; ++i) {
-            const BdmSubEntry* sub = &bdm->m_subEntries[i];
+            const BdmSubEntry* sub = &entry->m_bdmEntry70->m_subEntries[i];
             if (sub != nullptr) {
                 if (sub->m_damageType00 != 0x16) {
                     return 1;
