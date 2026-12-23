@@ -7189,6 +7189,21 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/DArtIllustViewer"
+complete = false
+functions = [
+  "0x1404cc710", "0x1404cc950", "0x1404ccb90", "0x1404ccbe0",
+  "0x1404ccc20", "0x1404ccd80", "0x1404cce00", "0x1404cce70",
+  "0x1404cceb0", "0x1404ccf70", "0x1404cd980", "0x1404cdb40",
+  "0x1404cdbc0", "0x1404cdc70", "0x1404cdcf0", "0x1404cdda0",
+  "0x1404cdfd0", "0x1404ce270", "0x1404ce3d0", "0x1404ce670",
+  "0x1404ce7c0", "0x1404cebb0", "0x1404ced80", "0x1404cee20",
+  "0x1404cef90", "0x1404cf210", "0x1404cf2a0", "0x1404cf3a0",
+  "0x1404cf460", "0x1404cf510", "0x1404cf800", "0x1404cfb40",
+  "0x1404cfd70", "0x1404d00c0",
+]
+
+[[unit]]
 name = "Game/Menu/DArtImageList"
 complete = false
 functions = [
