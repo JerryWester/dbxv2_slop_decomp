@@ -13656,6 +13656,26 @@ discoveries = ["#1918: the reset loop of vf03 is not unrolled in retail. An int,
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_07"
+band = 2
+reason = "Claim #1936: 9 functions, the largest with 940 and 501 bytes; no containers, no vtable."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1401be8a0..0x1401bf21b, member of HudCockpit at +0x19a90, size 0x1a0. Every function is called only from HudCockpit. No RTTI, so the name of the placeholder stays. 0x1401be840 (shared) and 0x1401bf240 (another member) are the neighbours."
+scope_functions = ["0x1401be8a0", "0x1401be9d0", "0x1401bea20", "0x1401bea30", "0x1401bec30", "0x1401bec80", "0x1401bed00", "0x1401bedc0", "0x1401bee70"]
+class_recovery = "partial"
+recovery_notes = "Layout and all nine methods are written; the names are guesses and three functions are partial."
+behavior = "Counts hits and damage of a combo: 22 sprites show the last damage, the sum, the best sum, the hits and the best hits as digits; from 100 hits on another sprite replaces the digits."
+discoveries = [
+  "The layout is known from the constructor to the last member. All names are guesses.",
+  "Constructor: retail keeps the last loop over both arrays as a loop with one step per element, cl unrolls ours completely into 8-byte stores. An index, an unsigned index and two pointers gave the same.",
+  "Draw: same size and order, only the registers of the alpha value and of the digit differ (xmm1/xmm0 against xmm2/xmm1). Four orders of the local values gave the same.",
+  "Show: retail loads the flags into a register for both changes, cl changes ours twice in memory, and this and the array offset have their registers exchanged. One expression, a local value and a bit field gave the same.",
+]
+deferred_reason = "Constructor, Draw and Show are partial; see the discoveries."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_11"
 band = 3
 reason = "#1929: 13 functions, the largest with 1079 bytes; sprites, one table and matrix code."

@@ -3,6 +3,7 @@
 #include "Eva/EmMath.h"
 #include "Game/Battle/CharacterFileTable.h"
 #include "Game/Battle/HudCutinKo.h"
+#include "Game/Battle/HudSub_07.h"
 #include "Game/Battle/HudSub_11.h"
 #include "Game/Battle/HudSub_21.h"
 #include "Game/Battle/HudText.h"
@@ -24,7 +25,6 @@ struct HudSub_03 { HudSub_03(); ~HudSub_03(); unsigned char m_data[0x920]; };  /
 struct HudSub_04 { HudSub_04(); ~HudSub_04(); unsigned char m_data[0x110]; };  // sub_1401e3f50
 struct HudSub_05 { HudSub_05(); ~HudSub_05(); unsigned char m_data[0x600]; };  // sub_1401dd3c0
 struct HudSub_06 { HudSub_06(); ~HudSub_06(); unsigned char m_data[0x90]; };  // sub_1401ae080
-struct HudSub_07 { HudSub_07(); ~HudSub_07(); unsigned char m_data[0x1a0]; };  // sub_1401be9d0
 struct HudSub_08 { HudSub_08(); ~HudSub_08(); unsigned char m_data[0x518]; };  // sub_1401cd0a0
 struct HudSub_09 { HudSub_09(); ~HudSub_09(); unsigned char m_data[0xc8]; };  // sub_1401d3c70
 struct HudSub_10 { HudSub_10(); ~HudSub_10(); unsigned char m_data[0x2a0]; };  // sub_1401ea650
