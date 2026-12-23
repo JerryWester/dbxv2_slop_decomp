@@ -2151,7 +2151,7 @@ void Chara::vf91(int index, float value, int flags) {
         if (part == nullptr || part->m_unk12c == 0) {
             continue;
         }
-        XG::Eva::EmMaterialContainer* part_materials = part->GetMaterials();
+        const XG::Eva::EmMaterialContainer* part_materials = part->GetMaterials();
         if (part_materials == nullptr) {
             continue;
         }
