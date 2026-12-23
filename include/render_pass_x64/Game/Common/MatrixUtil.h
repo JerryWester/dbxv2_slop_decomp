@@ -10,8 +10,8 @@ namespace Common {
 
 // m = m * rhs (row vectors); returns m.
 Eva::EmMatrix& MultiplyMatrix(Eva::EmMatrix& m, const Eva::EmMatrix& rhs);
-// A view matrix at eye looking at at.
-Eva::EmMatrix& MakeLookAtMatrix(Eva::EmMatrix& m, Eva::EmVector eye, Eva::EmVector at, const Eva::EmVector& up);
+// A view matrix at eye looking at at (0x180046d30, defined in CommonSceneShadow.cpp).
+void matrixLookAtLH(Eva::EmMatrix& out, const Eva::EmVector& eye, const Eva::EmVector& at, const Eva::EmVector& up);
 
 // out = the inverse of m (sub_18001f520, next to GameRenderPass's code).
 Eva::EmMatrix& InverseMatrix(Eva::EmMatrix& out, const Eva::EmMatrix& m);

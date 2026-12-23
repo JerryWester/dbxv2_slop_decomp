@@ -33,6 +33,22 @@ struct ColorB8 {
     unsigned char b, g, r, a;
 };
 
+inline void CopyRows(EmMatrix& out, const EmMatrix& in) {
+    out.Row(0) = in.Row(0);
+    out.Row(1) = in.Row(1);
+    out.Row(2) = in.Row(2);
+    out.Row(3) = in.Row(3);
+}
+
+// An orthographic projection, left-handed, z from 0 to 1.
+inline void SetOrthoLH(EmMatrix& out, float width, float height, float near_z, float far_z) {
+    CopyRows(out, EmMathConst::mIdentity);
+    out.m[0][0] = 1.0f / width * 2.0f;
+    out.m[1][1] = 1.0f / height * 2.0f;
+    out.m[2][2] = 1.0f / (far_z - near_z);
+    out.m[3][2] = -out.m[2][2] * near_z;
+}
+
 const float WIND_OFFSET_WRAP = 10.0f;
 
 }  // namespace
@@ -198,17 +214,14 @@ void GrassActionManager::SetStageWindNoiseTexture(EmDrawContext* context, unsign
 void GrassActionManager::Update() { updateWindParameter(); }
 
 void GrassActionManager::UpdateMapProjectionMatrix(const EmCamera* camera) {
-    m_view = EmMathConst::mIdentity;
-    m_projection = EmMathConst::mIdentity;
+    CopyRows(m_view, EmMathConst::mIdentity);
+    CopyRows(m_projection, EmMathConst::mIdentity);
     EmVector eye = m_center;
-    eye.y += m_height;
+    float eye_height = eye.y + m_height;
+    eye.y = eye_height;
     EmVector at(m_center.x, 0.0f, m_center.z, 1.0f);
-    MakeLookAtMatrix(m_view, eye, at, EmMathConst::vZ);
-    m_projection = EmMathConst::mIdentity;
-    m_projection.m[0][0] = 1.0f / m_width.x * 2.0f;
-    m_projection.m[1][1] = 1.0f / m_width.z * 2.0f;
-    m_projection.m[2][2] = 1.0f / (eye.y - 1.0f);
-    m_projection.m[3][2] = -m_projection.m[2][2];
+    matrixLookAtLH(m_view, eye, at, EmMathConst::vZ);
+    SetOrthoLH(m_projection, m_width.x, m_width.z, 1.0f, eye_height);
     EmMatrix view = m_view;
     m_action_map = MultiplyMatrix(view, m_projection);
 }
@@ -308,8 +321,9 @@ void GrassActionManager::drawGrassActionChara(EmDrawContext* context) {
                 unsigned int index = i * 3 + k;
                 RadialVertex& v = vertices[index];
                 const RadialVertex& r = m_radial_vertices[index];
-                v.x = m_radial.scale * r.x + chara.pos.x;
-                v.z = m_radial.scale * r.z + chara.pos.z;
+                float scale = m_radial.scale;
+                v.x = scale * r.x + chara.pos.x;
+                v.z = scale * r.z + chara.pos.z;
                 v.y = chara.pos.y;
                 v.u = 0.5f;
                 v.v = 0.5f;
