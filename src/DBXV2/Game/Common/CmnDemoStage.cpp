@@ -32,28 +32,28 @@ Job::HandlePrefix* CmnDemoStage::RegisterJob(int section, JobCallback callback, 
                            callback, owner);
 }
 
-void CmnDemoStage::Func4B30() {
-    if (m_stage_map != nullptr) m_stage_map->Func67F60();
+void CmnDemoStage::Func4B30(Eva::EmDrawContext* context, Job::HandlePrefix* job) {
+    if (m_stage_map != nullptr) m_stage_map->Func67F60(context, job);
 }
 
-void CmnDemoStage::Func4B50() {
-    if (m_stage_map != nullptr) m_stage_map->Func68090();
+void CmnDemoStage::Func4B50(Eva::EmDrawContext* context) {
+    if (m_stage_map != nullptr) m_stage_map->Func68090(context);
 }
 
-void CmnDemoStage::Func4B70() {
-    if (m_stage_map != nullptr) m_stage_map->Func680C0();
+void CmnDemoStage::Func4B70(Eva::EmDrawContext* context) {
+    if (m_stage_map != nullptr) m_stage_map->Func680C0(context);
 }
 
-void CmnDemoStage::Func4B90() {
-    if (m_stage_map != nullptr) m_stage_map->Func681C0();
+void CmnDemoStage::Func4B90(Eva::EmDrawContext* context) {
+    if (m_stage_map != nullptr) m_stage_map->Func681C0(context);
 }
 
-void CmnDemoStage::Func4BB0() {
-    if (m_stage_map != nullptr) m_stage_map->Func68450();
+void CmnDemoStage::Func4BB0(Eva::EmDrawContext* context) {
+    if (m_stage_map != nullptr) m_stage_map->Func68450(context);
 }
 
-void CmnDemoStage::Func4BD0() {
-    if (m_stage_map != nullptr) m_stage_map->Func684B0();
+void CmnDemoStage::Func4BD0(Eva::EmDrawContext* context) {
+    if (m_stage_map != nullptr) m_stage_map->Func684B0(context);
 }
 
 // Drops the stage. In state 2 the map is left alone.

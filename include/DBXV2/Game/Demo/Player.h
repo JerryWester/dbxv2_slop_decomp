@@ -8,6 +8,7 @@ namespace Demo {
 class Actor;
 class Camera;
 class Caption;
+class CutMovie;
 class CutTexture;
 class Effects;
 class PostEffect;
@@ -43,6 +44,7 @@ public:
     SceneParam* m_sceneParam;  // +0xb8
     CutTexture* m_cutTexture;  // +0xc0
     Caption* m_caption;        // +0xc8
+    CutMovie* m_movie;         // +0xd0
 };
 
 }  // namespace Demo

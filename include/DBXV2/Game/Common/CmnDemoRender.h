@@ -27,6 +27,8 @@ public:
     void RestorePostFx();   // 0x1402b4030
     void Save();            // 0x1402b4190
     void Start();           // 0x1402b4360
+    void sub_1402b4710();   // not written; GUESS: starts to draw
+    int IsEnabled() const { return m_isEnabled; }
 
     typedef void (*Procedure)(Eva::EmDrawContext* context);
 

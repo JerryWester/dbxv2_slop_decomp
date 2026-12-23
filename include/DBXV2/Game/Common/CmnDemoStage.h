@@ -4,6 +4,10 @@
 #include "XG/Singleton.h"
 
 namespace XG {
+namespace Eva {
+class EmCamera;
+class EmDrawContext;
+}
 namespace Game {
 namespace Common {
 
@@ -14,12 +18,12 @@ public:
     ~StageMap();        // 0x140266b40
 
     void Func66F00();   // 0x140266f00
-    void Func67F60();   // 0x140267f60
-    void Func68090();   // 0x140268090
-    void Func680C0();   // 0x1402680c0
-    void Func681C0();   // 0x1402681c0
-    void Func68450();   // 0x140268450
-    void Func684B0();   // 0x1402684b0
+    void Func67F60(Eva::EmDrawContext* context, Job::HandlePrefix* job);  // 0x140267f60
+    void Func68090(Eva::EmDrawContext* context);  // 0x140268090
+    void Func680C0(Eva::EmDrawContext* context);  // 0x1402680c0
+    void Func681C0(Eva::EmDrawContext* context);  // 0x1402681c0
+    void Func68450(Eva::EmDrawContext* context);  // 0x140268450
+    void Func684B0(Eva::EmDrawContext* context);  // 0x1402684b0
     void Release();     // 0x14026b430
 
     unsigned char m_unk00[0x70];
@@ -56,16 +60,23 @@ public:
 
     // GUESS: names. Each forwards to the map when there is one.
     void Func4A20();                        // 0x1402b4a20
-    void Func4B30();                        // 0x1402b4b30
-    void Func4B50();                        // 0x1402b4b50
-    void Func4B70();                        // 0x1402b4b70
-    void Func4B90();                        // 0x1402b4b90
-    void Func4BB0();                        // 0x1402b4bb0
-    void Func4BD0();                        // 0x1402b4bd0
+    void Func4B30(Eva::EmDrawContext* context, Job::HandlePrefix* job);  // 0x1402b4b30
+    void Func4B50(Eva::EmDrawContext* context);  // 0x1402b4b50
+    void Func4B70(Eva::EmDrawContext* context);  // 0x1402b4b70
+    void Func4B90(Eva::EmDrawContext* context);  // 0x1402b4b90
+    void Func4BB0(Eva::EmDrawContext* context);  // 0x1402b4bb0
+    void Func4BD0(Eva::EmDrawContext* context);  // 0x1402b4bd0
     void Release();                         // 0x1402b4bf0
     void* GetUnknown4CF0();                 // 0x1402b4cf0
     void* GetUnknown4D10();                 // 0x1402b4d10
     const void* GetCameraSettings() const;  // 0x1402b4d20
+    // Not written; the callers are in CmnDemoPlayer.
+    void sub_1402b4d30(int stage);          // GUESS: loads the stage
+    void sub_1402b51a0();
+    int sub_1402b53c0();                    // folded; GUESS: whether it is loaded
+    void sub_1402b53d0(Job::HandlePrefix* job);
+    void sub_1402b54a0(const Eva::EmCamera* camera);
+    void sub_14001f580();                   // folded, empty
 
 private:
     typedef void (CmnDemoStage::*JobCallback)(Job::HandlePrefix* job);

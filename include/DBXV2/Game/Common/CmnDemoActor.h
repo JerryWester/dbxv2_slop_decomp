@@ -1,7 +1,9 @@
 #pragma once
 #include "Job/Helper.h"
 
-namespace XG { namespace Game { namespace Common {
+namespace XG { namespace Game {
+namespace Demo { struct FileHeader; }
+namespace Common {
 class IChara;
 struct CharaUnk30;
 struct DemoActorOwnedView;
@@ -17,6 +19,14 @@ public:
     // C721: observed (entry, float) arguments, body unread. The current
     // factory only forwards; its return contract has not been recovered.
     void sub_1402b2f10(int entry, float value);
+    // Called by CmnDemoPlayer; bodies unread.
+    void sub_1402b3070(int slot, int chara, float value);
+    IChara* sub_1402b3140();                           // GUESS: the character
+    int sub_1402b3150();                               // folded; whether it is loaded
+    void sub_1402b3160();
+    void sub_1402b3250(int motion, int id, float frame);
+    void sub_1402b3280(float elapsed);
+    void sub_1401c0c00(const Demo::FileHeader* file);  // folded setter
 
 private:
     int m_slot20;
