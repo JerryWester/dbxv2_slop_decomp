@@ -46,8 +46,7 @@ struct HudSub_29 {
         Entry();   // 0x1401d43f0
         ~Entry();  // 0x1401d4c80
         void Release();  // 0x1401d4df0
-        // Declaration only; second claim owns 0x1401d6ca0.
-        void sub_1401d6ca0(HudText* text, std::wstring* saved, const wchar_t* value, int align_y);
+        void sub_1401d6ca0(HudText* text, std::wstring* saved, const wchar_t* value, int align_x);
         HudText name;
         HudText first;
         HudText second;
@@ -55,8 +54,7 @@ struct HudSub_29 {
         std::wstring saved_first;
         std::wstring saved_second;
     };
-    // Caller view: only id and the observed 0x20 element stride are used.
-    struct GroupInput { int id; unsigned char unknown04[0x1c]; };
+    struct GroupInput { int id; std::vector<int> links; };
 
     HudSub_29();   // 0x1401d4480
     ~HudSub_29();  // 0x1401d4cf0
@@ -82,12 +80,18 @@ struct HudSub_29 {
     // Retail indexes four mapping entries without clamping this input size.
     void SetGroups(const std::vector<GroupInput>& groups);  // 0x1401d5f10
     void Bind(int slot, void* provider, void* auxiliary);  // 0x1401d60a0
+    void Show();                                 // 0x1401d6150
+    void Update(float seconds);                  // 0x1401d6170
 
 private:
     static const int kGroupOrder[GROUP_NUM];  // 0x140f875c0, exactly 16 bytes
-    // Declarations only: second claim owns these bodies.
+    static const int kRelationSprites[GROUP_NUM][GROUP_NUM]; // 0x140f87580, 64 bytes
     void sub_1401d66a0(int node, int text, const wchar_t* value);
     void sub_1401d67d0(const std::vector<GroupInput>& groups);
+    void UpdateTransforms();                    // 0x1401d6da0
+    void RefreshGroups();                       // 0x1401d7190
+    void RefreshAlternateGroups();              // 0x1401d7520
+    void PlaceTexts();                          // 0x1401d7790
     Sprite::Sprite* m_sprites[SPRITE_NUM];  // +0x000
     int m_nodes[SPRITE_NUM];               // +0x0c0
     int m_mode;                            // +0x120; initialized by mode setup
@@ -109,6 +113,7 @@ private:
     Menu::ButtonGuide* m_guide;             // +0x1a38
 };
 static_assert(sizeof(HudSub_29::Transform) == 0x30, "HudSub_29 transform size");
+static_assert(sizeof(HudSub_29::GroupInput) == 0x20, "HudSub_29 input stride");
 static_assert(sizeof(HudSub_29::Group) == 0x14, "HudSub_29 group size");
 static_assert(sizeof(HudSub_29::Record) == 0x1c, "HudSub_29 record size");
 static_assert(sizeof(HudSub_29::Entry) == 0x1b0, "HudSub_29 entry size");
