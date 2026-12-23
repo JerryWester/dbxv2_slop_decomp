@@ -6550,6 +6550,22 @@ scope_functions = ["0x1404912e0", "0x140491360", "0x1404914e0", "0x140491590", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CharaBg"
+band = 3
+reason = "#2038: background with one figure behind the edit menus, assigned by the coordinator. 8/8 exact, 2050 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: CharaBg in Game::Menu, base Menu::OggyBase, vtable 0x1410dff48; only the destructor and slot 9 are its own. 0x14065a640 (adds the figure, called by the constructor) uses the save global: address only, not read. The callees were identified by symbols, call lists and other callers: methods of the menu scene at 0x1415681d0 (Menu::Main), of its figures, and the menu camera at 0x141587e10; no body of them was read."
+scope_functions = ["0x14065a2b0", "0x14065a390", "0x14065a460", "0x14065a4a0", "0x14065a4d0", "0x14065a4f0", "0x14065a8c0", "0x14065a960"]
+class_recovery = "partial"
+recovery_notes = "Names of methods and members are guesses. The 8 bytes at +0x1d8 are not set here; whether they are a member or padding is open. The views of the scene, the figure and the camera have only the members used here."
+behavior = "The constructor loads the background of the menu scene, gives it two light values and adds the figure. Once the scene is loaded vf09 clears the loading flag, places the figure and fades in, when the fade is on. Close fades out in 0.2 of the frame rate, or remembers it while another fade runs. UpdateFigure copies the look of the avatar (ten parts, one value and 32 colors, shorts to integers) into the figure, turns the camera to it and then shows it. The destructor removes avatar 0x1000 and its figure and frees the scene."
+elapsed_hours = 0.06
+iterations = 5
+discoveries = ["The loops over 10, 10 and 32 values keep their test around the unrolled body when a signed index is compared with sizeof(a) / sizeof(a[0]), as in HudSub_22::GetRange.", "The copy loops have to stand in UpdateFigure itself: with them in an inline method of the look cl calls the method at inline_level 2.", "EditMenu::RefreshFigure (0x140505a00, partial since #1642) has the same copy and the same open difference."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/Logo"
 band = 2
 reason = "#2032 (continues the released #2030): logo sequence at the start of the game, the menu inside Event::Logo (#1623). 9/9 exact, 1967 bytes."

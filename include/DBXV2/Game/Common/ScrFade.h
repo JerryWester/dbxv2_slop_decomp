@@ -34,6 +34,7 @@ public:
     void SetPriorityUser(unsigned int user);   // ICF 0x14017ab80; GUESS: name
     unsigned int GetPriorityUser() const;      // ICF 0x14017aae0; GUESS: name
     void SetEnable(int enable);                // ICF 0x14007d760; GUESS: name
+    int GetEnable() const;                     // ICF 0x140043140; GUESS: name
     int GetMode() const;                       // ICF 0x1401131a0; GUESS: name
     int GetState() const;                      // ICF 0x1402a6bb0; GUESS: name
     void SetDuration(float duration);

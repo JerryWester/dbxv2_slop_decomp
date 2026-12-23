@@ -368,7 +368,9 @@ Each point names one unit as evidence:
 - **`for (int i = 0; i < sizeof(a) / sizeof(a[0]); ++i)`**, a signed index and an
   unsigned count, keeps a copy loop: cl unrolls it by eight with a 32-bit counter
   and closes it with `jb`. With an unsigned index cl expands the loop completely
-  (`HudSub_22::GetRange`, exact).
+  (`HudSub_22::GetRange`, exact). Short loops too: with 10 values the test stays
+  around a body unrolled ten times, although it runs once
+  (`Menu/CharaBg::UpdateFigure`, #2038, exact).
 - **An `unsigned char` counter** keeps a small loop that clears arrays at one
   element per step. With an `int` counter cl unrolls it completely into larger
   stores (constructor of `HudSub_07`, exact).
