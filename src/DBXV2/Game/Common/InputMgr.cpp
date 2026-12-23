@@ -448,7 +448,7 @@ int InputMgr::ReadPadConfig(int player, const char* name, PadConfig& out) {
     wchar_t value[16];
     for (int i = 0; i < PAD_BUTTON_NUM; ++i) {
         if (GetPrivateProfileStringW(section, s_pad_names[i], nullptr, value, 16, path) == 0) return 0;
-        out.values[i] = _wtoi(value);
+        out.buttons[i] = _wtoi(value);
     }
     PadConfig::Axis* axis = out.axes;
     for (int i = PAD_BUTTON_NUM; i < PAD_BUTTON_NUM + PAD_AXIS_NUM * 3;) {
@@ -573,8 +573,9 @@ void InputMgr::SavePadConfig(int player, const char* name, const PadConfig& conf
     wchar_t section[96];
     wsprintfW(section, L"PLAYER %d - %s", player, WideName(name).c_str());
     wchar_t value[16];
+    const int* values = config.buttons;  // the axes follow the buttons
     for (int i = 0; i < PAD_BUTTON_NUM + PAD_AXIS_NUM * 3; ++i) {
-        wsprintfW(value, L"%d", config.values[i]);
+        wsprintfW(value, L"%d", values[i]);
         WritePrivateProfileStringW(section, s_pad_names[i], value, path);
     }
     g_14158514c = 1;

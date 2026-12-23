@@ -32,17 +32,12 @@ public:
         };
 
         PadConfig() {
-            std::memset(values, 0, sizeof(values));
+            std::memset(buttons, 0, sizeof(buttons) + sizeof(axes));
             is_default = 0;
         }
 
-        union {
-            struct {
-                int buttons[PAD_BUTTON_NUM];  // physical button of each action
-                Axis axes[PAD_AXIS_NUM];      // +0x40
-            };
-            int values[PAD_BUTTON_NUM + PAD_AXIS_NUM * 3];  // in the order of key_config.ini
-        };
+        int buttons[PAD_BUTTON_NUM];  // physical button of each action
+        Axis axes[PAD_AXIS_NUM];      // +0x40
         int is_default;  // +0x70
     };
 

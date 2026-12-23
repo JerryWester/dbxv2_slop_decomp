@@ -1283,6 +1283,19 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/IconText"
+complete = false
+functions = [
+  "0x1402e3bf0", "0x1402e3dc0", "0x1402e3f90", "0x1402e3fc0",
+  "0x1402e40e0", "0x1402e4110", "0x1402e4180", "0x1402e41f0",
+  "0x1402e42b0", "0x1402e42c0", "0x1402e4380", "0x1402e4830",
+  "0x1402e4870", "0x1402e48b0", "0x1402e4970", "0x1402e4e60",
+  "0x1402e4eb0", "0x1402e5080", "0x1402e5120", "0x1402e5260",
+  "0x1402e92f0", "0x1402e9460", "0x1402ec3b0", "0x1402ec3e0",
+  "0x1402ec450", "0x1402ec500", "0x1402ec520",
+]
+
+[[unit]]
 name = "Game/Common/InputMgr"
 inline_level = 2
 functions = [
