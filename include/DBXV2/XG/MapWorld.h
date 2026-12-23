@@ -6,7 +6,7 @@
 #include <map>
 #include <cmath>
 #include <string.h>
-#include <string>
+#include <stdexcept>
 #include <vector>
 
 #include "Eva/EmMath.h"

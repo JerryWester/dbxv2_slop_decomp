@@ -3,7 +3,7 @@
 // functor names come from RTTI; all member and method names are GUESSES.
 #include <cstddef>
 #include <list>
-#include <string>
+#include <stdexcept>
 
 #include "Eva/EmMath.h"
 

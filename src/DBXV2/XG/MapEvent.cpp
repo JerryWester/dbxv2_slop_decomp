@@ -4,7 +4,7 @@
 #include <string.h>
 
 #include <algorithm>
-#include <string>
+#include <stdexcept>
 #include <vector>
 
 #include "XG/Heap.h"
@@ -17,12 +17,6 @@
 
 __declspec(dllimport) void* operator new(size_t size, const char* name, int line, const char* file);
 #define MAP_NEW new (nullptr, -1, nullptr)
-
-// The names are built through shared out-of-line std::string members.
-namespace std {
-extern template basic_string<char>& basic_string<char>::assign(const char*);  // 0x1400bcc50
-extern template void basic_string<char>::reserve(size_t);                      // 0x1402aec60
-}
 
 namespace XG {
 
@@ -542,7 +536,14 @@ int AddAttachmentAction(MapWorld* world, const MapProperties* action, unsigned i
             prefix += target_node->m_name->c_str();
         }
 
-        if (action->m_num > 3 && GetMapInt(action, 3)) {
+        if (action->m_num <= 3 || !GetMapInt(action, 3)) {
+            for (int i = 0; i < target_node->m_attachment_num; ++i) {
+                MapNode::Attachment* attachment = target_node->GetAttachment(i);
+                name = prefix + number;
+                CountUp(number);
+                sub_140326190(name.c_str(), attachment, 1, nullptr);
+            }
+        } else {
             if (node) {
                 for (int i = 0; i < node->m_attachment_num; ++i) {
                     MapNode::Attachment* attachment = node->GetAttachment(i);
@@ -564,13 +565,6 @@ int AddAttachmentAction(MapWorld* world, const MapProperties* action, unsigned i
                         number[2] = '0';
                     }
                 }
-            }
-        } else {
-            for (int i = 0; i < target_node->m_attachment_num; ++i) {
-                MapNode::Attachment* attachment = target_node->GetAttachment(i);
-                name = prefix + number;
-                CountUp(number);
-                sub_140326190(name.c_str(), attachment, 1, nullptr);
             }
         }
     } else {

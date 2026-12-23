@@ -1,7 +1,7 @@
 #pragma once
 // The collision shapes of one map file. No RTTI; all names are GUESSES. The
 // shapes themselves belong to the physics library and stay opaque.
-#include <string>
+#include <stdexcept>
 #include <vector>
 
 namespace XG {

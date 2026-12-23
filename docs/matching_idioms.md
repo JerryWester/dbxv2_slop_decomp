@@ -86,6 +86,9 @@ constructor from a pointer too, and it expands the destructor of a local string 
   `AutoTalk::SetText` and `DeleteTalk` (#2222).
 - Exact only with `<string>`: the constructor and destructor of `MenuOption`,
   `StringUtil::EscapeMarkup`, two map functions of `Message/OverrideMgr`.
+- `extern template` lines written to get calls in a file with `<string>` can do harm once
+  the header is gone: `AddAttachmentAction` of `XG/MapEvent` went from 6% to 99% when both
+  went (#2243). Test them together, not one after the other.
 
 The effect goes by file, not by class or header. `CmnDemoPlayer`, `Menu/Result`, `CMap`,
 `LoadVs` and `EditMenu` also lose exact functions without `<string>`. Our sources get it
@@ -695,3 +698,7 @@ Five functions became exact (#2062) when the source was written plainly:
 - **A deleting destructor that tests bit 1 of its argument** (`test dl, 2`) and calls
   the array helper is the vector deleting destructor. cl emits it only in a file that
   makes an array of the class (0x140266d60 of `XG/MapSoundSource`, #2230).
+- **The bits that mark live temporaries are numbered in source order** (`or edi, 1`,
+  `or edi, 2` around string expressions). If a branch whose code comes last has the lowest
+  bit, it comes first in the source: turn the condition round (`AddAttachmentAction`,
+  #2243).

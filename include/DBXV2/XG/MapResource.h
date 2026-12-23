@@ -2,7 +2,7 @@
 // What a map loads and shares between its objects: materials, models, motions
 // and textures. Each comes from a file of its own or from data that lies in
 // another one. No RTTI; all names are GUESSES.
-#include <string>
+#include <stdexcept>
 #include <vector>
 
 #include "Game/Common/TextureResource.h"

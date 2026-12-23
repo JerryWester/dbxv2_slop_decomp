@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 #include <cstddef>
-#include <string>
+#include <stdexcept>
 #include "Eva/EmMath.h"
 #include "XG/MapCallbackFunctor.h"
 #include "XG/MapMotion.h"
