@@ -1,6 +1,7 @@
 #include "Game/Battle/Shot/ShotVfxOwner.h"
 
 #include <algorithm>
+#include <cstring>
 #include <vector>
 
 #include "Game/Battle/Command.h"
@@ -8,9 +9,13 @@
 #include "Game/Battle/FpfMath.h"
 #include "Game/Battle/Hit.h"
 #include "Game/Battle/Mob.h"
+#include "Game/Battle/MobSound.h"
+#include "Game/Battle/MobVfxParam.h"
 #include "Game/Battle/NeBattleShotAttrAttack.h"
 #include "Game/Battle/Shot/Actor.h"
 #include "Game/Common/FrameTiming.h"
+#include "Game/Common/System/RenderSettings.h"
+#include "Game/Vfx/Manager.h"
 
 // The time of a BSA entry and what runs its items. The items themselves and
 // the start and end of an entry are in ShotVfxOwner.cpp.
@@ -35,7 +40,20 @@ struct ShotStage {
 
 int sub_140144560(ShotStageWorld* world, const XG::Eva::EmVector* from, const XG::Eva::EmVector* to, int layers, std::vector<ShotStageHit>* hits);
 void sub_140171480(XG::Game::Battle::Core::MainSystemSubCBD8* part, XG::Game::Battle::Mob* mob, const XG::Eva::EmVector* pos);
-extern void* g_1415827e8;                     // the stage
+// Marks and dust on the ground (GUESS: names).
+struct ShotGroundEffects {
+    void Spawn(ShotStage* world, const XG::Eva::EmMatrix* transform, const XG::Eva::EmVector* normal, std::uint64_t material,
+               float innerRadius, float outerRadius, float height, short isStill, int layer, float scale);  // 0x140275290
+    void sub_1402775a0();
+    unsigned char m_pad000[0x22c];
+    float m_height22c;
+    float m_height230;
+};
+struct ShotStageParts {
+    unsigned char m_pad000[0xb50];
+    ShotGroundEffects m_groundb50;
+};
+extern ShotStageParts* g_1415827e8;           // the stage
 extern std::vector<ShotStage*> g_141587a58;
 
 int sub_140195e60(const void* bcmFile, const void* bcmEntry);  // index of a BCM entry
@@ -83,6 +101,12 @@ inline Eva::EmVector MakePoint(const Eva::EmVector& v) {
 inline ShotStageWorld* GetStageWorld() {
     if (g_1415827e8 != nullptr && static_cast<int>(g_141587a58.size()) > 0 && g_141587a58[0] != nullptr) return g_141587a58[0]->m_world70;
     return nullptr;
+}
+
+// Effects that stay where they start: 103 and 104, 113 and 114 and so on to 174.
+inline int IsWorldEffect(short id) {
+    return id == 103 || id == 104 || id == 113 || id == 114 || id == 123 || id == 124 || id == 133 || id == 134 ||
+           id == 143 || id == 144 || id == 153 || id == 154 || id == 163 || id == 164 || id == 173 || id == 174;
 }
 
 }  // namespace
@@ -177,6 +201,138 @@ int BsaRunner::CheckEnd() {
         }
     }
     return 0;
+}
+
+// The shot has met the stage: plays the effects and sounds that the entry has
+// for this and leaves marks on the ground. Layer 6 lets the shot through (water,
+// GUESS), layer 1 is the ground. Bits 2 and 3 of the entry say whether the
+// contact ends the entry: bit 3 on the ground, bit 2 anywhere.
+int BsaRunner::OnStageHit(Eva::EmVector* pos, const Eva::EmVector* normal, int layer, int material) {
+    int hasEffect = 0;
+    int isGiant = 0;
+    for (unsigned short i = 0; i < m_entry00->m_stageEffectCount04; i++) {
+        const BsaStageEffectItem* item = m_entry00->GetStageEffect(i);
+        if (item == nullptr || item->m_effect04 < 0) continue;
+        MobVfxParam param;
+        const short effect = item->m_effect04;
+        param.m_effectId00 = effect;
+        param.m_owner08 = &m_ownerF8;
+        param.m_pos10 = *pos;
+        param.m_dir20 = *normal;
+        param.m_value50 = 1;
+        param.m_value5c = layer;
+        param.m_value60 = material;
+        param.m_value64 = 10;
+        param.m_value58 = 0x24;
+        if (item->m_type00 == 0 && item->m_id02 <= 0 && IsWorldEffect(effect)) param.m_value58 = 0x20;
+        if (item->m_type00 == 6 && m_skillSlot118 >= 0) {
+            Mob* owner = m_actorBackPtrF0->m_owner3c8;
+            if (owner != nullptr) {
+                const MobStatsB0::SkillData* skill = owner->m_stats0b0.GetSkills()[m_skillSlot118].m_data00;
+                if (skill != nullptr && std::strcmp(skill->m_code00, "LFO") == 0 && effect == 0x14) param.m_value58 &= ~4;
+            }
+        }
+        if (layer == 6 && (item->m_type00 != 1 || (m_runnerFlags18 & 0x800))) continue;
+        Vfx::Manager::GetInstancePtr()->Play(&param, item->m_type00, item->m_id02, 0, -1, -1);
+        hasEffect = 1;
+    }
+    Mob* owner = m_actorBackPtrF0->m_owner3c8;
+    if (owner != nullptr) {
+        MobSound* sound = owner->GetSound();
+        if (sound != nullptr) {
+            for (unsigned short i = 0; i < m_entry00->m_stageSoundCount06; i++) {
+                const BsaStageSoundItem* item = m_entry00->GetStageSound(i);
+                if (item == nullptr || item->m_cue04 < 0) continue;
+                int kind = 0;
+                switch (item->m_bank00) {
+                case 0:
+                    kind = 0;
+                    break;
+                case 1:
+                    kind = 2;
+                    break;
+                case 2:
+                    kind = 4;
+                    break;
+                case 3:
+                    kind = 10;
+                    break;
+                }
+                sound->Play(kind, item->m_cue04, 0);
+            }
+        }
+        if (owner->GetFormKind() == 12) {
+            pos->y += 1.0f;
+            hasEffect = 1;
+            isGiant = 1;
+        }
+    }
+    if (layer == 6) {
+        m_runnerFlags18 |= 0x800;
+        return 0;
+    }
+    if (hasEffect && (layer == 1 || layer == 2) && g_1415827e8 != nullptr) {
+        ShotGroundEffects* ground = &g_1415827e8->m_groundb50;
+        if (ground != nullptr && static_cast<int>(g_141587a58.size()) > 0) {
+            ShotStage* world = g_141587a58[0];
+            if (world != nullptr && world->m_world70 != nullptr && Core::MainSystem::GetInstancePtr() != nullptr &&
+                !Core::MainSystem::GetInstancePtr()->IsMenuShown()) {
+                Eva::EmMatrix matrix = Eva::EmMathConst::mIdentity;
+                Eva::EmVector up = Eva::EmMathConst::vW;
+                matrix.Row(0) = Eva::EmMathConst::mIdentity.Row(0);
+                matrix.Row(1) = Eva::EmMathConst::mIdentity.Row(1);
+                matrix.Row(2) = Eva::EmMathConst::mIdentity.Row(2);
+                matrix.Row(3) = *pos + Scale(*normal, 0.1f);
+                up = *normal;
+                matrix.m[3][3] = 1.0f;
+                up.w = 1.0f;
+                const float height = ground->m_height22c;
+                float smallHeight = ground->m_height230;
+                const float radius = m_radius110;
+                auto spawn = [&](float inner, float outer, float size, short isStill, int level, int count) {
+                    for (int i = 0; i < count; i++) {
+                        ground->Spawn(world, &matrix, &up, static_cast<unsigned int>(material), inner, outer, size, isStill, level, radius);
+                    }
+                };
+                auto spawnGiant = [height, &spawn](int level) {
+                    spawn(30.0f, 15.0f, height, 2, level, 1);
+                    spawn(20.0f, 15.0f, height, 2, level, 2);
+                    spawn(15.0f, 15.0f, height, 2, level, 3);
+                };
+                Mob* fighter = m_actorBackPtrF0->m_owner3c8;
+                const MobSub6430* beam = fighter != nullptr ? &fighter->m_sub6430 : nullptr;
+                if (beam != nullptr && beam->m_hasBeam020 != 0) {
+                    if (isGiant) {
+                        spawnGiant(1);
+                        ground->sub_1402775a0();
+                    } else {
+                        Common::System::RenderSettingDesc desc;
+                        Common::System::RenderSettings::GetDesc(desc);
+                        const int isEnhanced = desc.unk2c;
+                        if (isEnhanced == 0) smallHeight = height;
+                        spawn(10.0f, 10.0f, smallHeight, 0, 1, isEnhanced ? 1 : 3);
+                        spawn(15.0f, 15.0f, height, isEnhanced ? 0 : 2, 1, isEnhanced ? 1 : 2);
+                        ground->sub_1402775a0();
+                    }
+                } else if (isGiant) {
+                    spawnGiant(0);
+                    ground->sub_1402775a0();
+                } else {
+                    spawn(10.0f, 10.0f, smallHeight, 0, 0, 1);
+                    spawn(10.0f, 10.0f, height, 0, 0, 1);
+                    ground->sub_1402775a0();
+                }
+            }
+        }
+    }
+    if (layer == 1) {
+        m_runnerFlags18 |= 0x200;
+        if (m_actorBackPtrF0->m_owner3c8 != nullptr) m_actorBackPtrF0->m_owner3c8->GetFlags58() |= 0x1000000;
+        if (m_entryFlags1c & 8) return 1;
+    }
+    m_runnerFlags18 |= 0x400;
+    if (!(m_entryFlags1c & 4)) return 0;
+    return 1;
 }
 
 // The input that began the action, as a number in the file of the skill. A

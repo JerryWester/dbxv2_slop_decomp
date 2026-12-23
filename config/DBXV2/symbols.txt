@@ -11622,8 +11622,8 @@
 0x140254820 0xe2 ??1BsaRunner@Shot@Battle@Game@XG@@QEAA@XZ kind=func  # #2009 guess
 0x140254910 0xf ??1ShotVfxOwner@Shot@Battle@Game@XG@@UEAA@XZ kind=leaf  # #2009 guess
 0x140254920 0x16d sub_140254920 kind=func
-0x140254a90 0xad sub_140254a90 kind=func
-0x140254b40 0x36 sub_140254b40 kind=func
+0x140254a90 0xad ??R<lambda_42bb4d7967e686b428e46f1c65034b60>@@QEBAXH@Z kind=func  # #2037 guess
+0x140254b40 0x36 ??R<lambda_62efb267dd0fb79ad5827608c5cae8bc>@@QEBAXMMMFHH@Z kind=func  # #2037 guess
 0x140254b76 0x99 frag_140254b76 kind=frag
 0x140254c0f 0x1c frag_140254c0f kind=frag
 0x140254c30 0x46 ??_GShotVfxOwner@Shot@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -11719,7 +11719,7 @@
 0x1402587b0 0x1a1 ?RunSpecial@BsaRunner@Shot@Battle@Game@XG@@QEAAHPEBUBsaSectionHeader@2345@IPEBH@Z kind=func  # #2014 guess
 0x140258960 0x64f ?CheckEnd@BsaRunner@Shot@Battle@Game@XG@@QEAAHXZ kind=func  # #2009 guess
 0x140258fb0 0x79 sub_140258fb0 kind=func
-0x140259030 0x38f sub_140259030 kind=func
+0x140259030 0x38f ?OnStageHit@BsaRunner@Shot@Battle@Game@XG@@QEAAHPEAUEmVector@Eva@5@PEBU675@HH@Z kind=func  # #2037 guess
 0x1402593bf 0x331 frag_1402593bf kind=frag
 0x1402596f0 0x3f frag_1402596f0 kind=frag
 0x140259730 0xe0 sub_140259730 kind=func

@@ -246,8 +246,29 @@ struct BsaSectionHeader {
 };
 static_assert(sizeof(BsaSectionHeader) == 0x10, "BsaSectionHeader size");
 
+// An effect where the shot meets the stage, 0x140259030.
+struct BsaStageEffectItem {
+    std::int16_t m_type00;        // 0x00 (0 common effects, 1 the only one for water, 6 of the skill) (GUESS)
+    std::int16_t m_id02;
+    std::int16_t m_effect04;      // 0x04 (-1 for none)
+    std::uint8_t m_unk06[0x12];
+};
+static_assert(sizeof(BsaStageEffectItem) == 0x18, "BsaStageEffectItem size");
+
+// A sound there.
+struct BsaStageSoundItem {
+    std::uint16_t m_bank00;       // 0x00 (0 to 3)
+    std::uint16_t m_unk02;
+    int m_cue04;                  // 0x04 (-1 for none)
+};
+static_assert(sizeof(BsaStageSoundItem) == 0x08, "BsaStageSoundItem size");
+
 struct BsaEntryHeader {
-    std::uint8_t m_unk00[0x10];   // 0x00
+    std::uint8_t m_unk00[0x04];   // 0x00
+    std::uint16_t m_stageEffectCount04;  // 0x04
+    std::uint16_t m_stageSoundCount06;   // 0x06
+    std::uint32_t m_stageEffectsOff08;   // 0x08 -> BsaStageEffectItem[m_stageEffectCount04]
+    std::uint32_t m_stageSoundsOff0c;    // 0x0c -> BsaStageSoundItem[m_stageSoundCount06]
     std::uint32_t m_flags10;      // 0x10 (bit 8 = owner up-align, bit 10 = horizontal pitch lock)
     std::uint8_t m_unk14[0x02];   // 0x14
     std::int16_t m_end16;         // 0x16 (frame at which the entry ends, or begins again with bit 0 of the flags)
@@ -268,6 +289,25 @@ struct BsaEntryHeader {
         }
         return reinterpret_cast<const BsaSectionHeader*>(
             reinterpret_cast<const char*>(this) + m_sectionsOff24);
+    }
+    const BsaStageEffectItem* GetStageEffects() const {
+        if (m_stageEffectsOff08 == 0) return nullptr;
+        return reinterpret_cast<const BsaStageEffectItem*>(reinterpret_cast<const char*>(this) + m_stageEffectsOff08);
+    }
+    const BsaStageSoundItem* GetStageSounds() const {
+        if (m_stageSoundsOff0c == 0) return nullptr;
+        return reinterpret_cast<const BsaStageSoundItem*>(reinterpret_cast<const char*>(this) + m_stageSoundsOff0c);
+    }
+    const BsaStageEffectItem* GetStageEffect(std::uint16_t index) const {
+        if (index >= m_stageEffectCount04) return nullptr;
+        const BsaStageEffectItem* items = GetStageEffects();
+        return items != nullptr ? &items[index] : nullptr;
+    }
+    // The limit is the number of effects, not of sounds, as in the game.
+    const BsaStageSoundItem* GetStageSound(std::uint16_t index) const {
+        if (index >= m_stageEffectCount04) return nullptr;
+        const BsaStageSoundItem* items = GetStageSounds();
+        return items != nullptr ? &items[index] : nullptr;
     }
     // The first section of a type.
     const BsaSectionHeader* FindSection(int type) const {
