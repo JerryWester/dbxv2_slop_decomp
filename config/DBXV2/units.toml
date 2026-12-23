@@ -8322,6 +8322,7 @@ functions = [
 
 [[unit]]
 name = "Game/Menu/MenuTrainingHud"
+complete = true
 functions = ["0x1406980d0", "0x1406981c0", "0x140698230", "0x140698240", "0x140698260", "0x140698310", "0x1406983a0", "0x1406983e0", "0x1406983f0", "0x140698530", "0x140698570", "0x140698750"]
 
 [[unit]]

@@ -2,11 +2,9 @@
 #include "Game/Menu/MenuTrainingHud.h"
 #include <cstddef>
 
-// The string destructor is shared out of line (sub_140049330), as is the
-// buffer allocation (sub_14003de60).
+// The string destructor is shared out of line (0x140049330).
 namespace std {
-extern template basic_string<wchar_t>::~basic_string();
-extern template wchar_t* allocator<wchar_t>::allocate(size_t);
+extern template basic_string<unsigned short>::~basic_string();
 }
 
 namespace XG { namespace Game { namespace Menu {
@@ -176,12 +174,9 @@ void MenuTrainingHud::vf09(float elapsed) {
     InvokeMethod(m_ui40, "Start");
 }
 
-// Not matching: retail inlines the string assignment, including its reallocation
-// through allocator::allocate (sub_14003de60), while v141 /Ob1 calls
-// basic_string::assign(const wchar_t*, size_t) out of line.
 const wchar_t* MenuTrainingHud::MakeTextKey(unsigned int kind, int page, int row) {
     wchar_t digits[5];
-    m_key220 = g_training_key_templates[kind];
+    m_key220 = reinterpret_cast<const unsigned short*>(g_training_key_templates[kind]);
     sub_1402ab5d0(digits, 5, L"%02d", page);
     m_key220[8] = digits[0];
     m_key220[9] = digits[1];
@@ -189,6 +184,6 @@ const wchar_t* MenuTrainingHud::MakeTextKey(unsigned int kind, int page, int row
     m_key220[11] = digits[0];
     m_key220[12] = digits[1];
     m_key220[13] = digits[2];
-    return m_key220.c_str();
+    return reinterpret_cast<const wchar_t*>(m_key220.c_str());
 }
 }}}  // namespace XG::Game::Menu
