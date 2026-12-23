@@ -6749,6 +6749,22 @@ discoveries = ["Claim #327 recovered the full 11-function TU of XG::Game::System
 
 [[unit]]
 module = "DBXV2"
+name = "Game/TtlMessageData"
+band = 3
+reason = "Claim #1895: six functions, one vtable (0x14112a848); the largest has 0x403 bytes and works with std::wstring and a vector of strings."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14090bd10..0x14090c333, from the vtable, the symbols and the call lists. No function reaches the save system, items or sessions within two levels. The functions before it belong to the figures and the board, those after it to TtlResultData."
+scope_functions = ["0x14090bd10", "0x14090bd90", "0x14090bdf0", "0x14090be70", "0x14090bed0", "0x14090bf30"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI, all other names are guesses. Open: which ten files the table holds and what the ten vectors at +0x28 are for (their elements have four bytes); both are used by code outside of the class."
+behavior = "Holds the message files of the figure battles. A text is found by file number and by its name, narrow or wide; without the file or the entry the result is null. One function gives the text as a list of lines."
+elapsed_hours = 0.2
+discoveries = ["The ten vectors are an std::array: the constructor has one unwind state that only calls terminate, which is the inlined noexcept constructor of the array.", "GetTextW is expanded in GetLines and also exists as a function, which needs inline_level 2 here."]
+deferred_reason = "5/6 exact. GetLines (0x403 against 0x423): retail expands wmemchr and wmemcmp as simple loops, while wchar.h of the Windows SDK 10.0.26100 used by the build has longer bodies that cl calls. In a scratch compile with the headers of SDK 10.0.10240 and unchanged flags the function has 284 instructions as in retail plus one nop after the destructor call in lines.clear(). Retry when the build uses an older SDK."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/TtlSystemLogicRandom"
 band = 1
 reason = "Claim #835: recovered full XG::Game::TtlSystemLogicRandom TU (0x140952f70..0x1409530d2, 8 functions, zero gaps). All 8/8 match 100.00% exact (15/15 relocations audited 1-to-1) on attempt 1."

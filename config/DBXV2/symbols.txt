@@ -43393,12 +43393,12 @@
 0x14090bbe0 0x26 sub_14090bbe0 kind=leaf
 0x14090bc10 0x24 sub_14090bc10 kind=leaf
 0x14090bc40 0xc1 sub_14090bc40 kind=func
-0x14090bd10 0x75 XG::Game::TtlMessageData::TtlMessageData_ctor_or_dtor_1 kind=func  # guess
-0x14090bd90 0x58 XG::Game::TtlMessageData::TtlMessageData_ctor_or_dtor_2 kind=func  # guess
+0x14090bd10 0x75 ??0TtlMessageData@Game@XG@@QEAA@XZ kind=func
+0x14090bd90 0x58 ??1TtlMessageData@Game@XG@@UEAA@XZ kind=func
 0x14090bdf0 0x79 ??_GTtlMessageData@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14090be70 0x60 sub_14090be70 kind=func
-0x14090bed0 0x60 sub_14090bed0 kind=func
-0x14090bf30 0x403 sub_14090bf30 kind=func
+0x14090be70 0x60 ?GetTextA@TtlMessageData@Game@XG@@QEAAPEBDHPEBD@Z kind=func
+0x14090bed0 0x60 ?GetTextW@TtlMessageData@Game@XG@@QEAAPEB_WHPEB_W@Z kind=func
+0x14090bf30 0x403 ?GetLines@TtlMessageData@Game@XG@@QEAAXHPEB_WAEAV?$vector@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@V?$allocator@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@2@@std@@@Z kind=func
 0x14090c340 0x26e XG::Game::TtlResultData::TtlResultData_ctor_or_dtor_1 kind=func  # guess
 0x14090c5b0 0x21 sub_14090c5b0 kind=leaf
 0x14090c5e0 0xb sub_14090c5e0 kind=leaf

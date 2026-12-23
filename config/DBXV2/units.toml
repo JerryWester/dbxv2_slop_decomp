@@ -1479,6 +1479,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/TtlMessageData"
+inline_level = 2
+functions = [
+  "0x14090bd10", "0x14090bd90", "0x14090bdf0", "0x14090be70",
+  "0x14090bed0", "0x14090bf30",
+]
+
+[[unit]]
 name = "Game/TtlSystemLogicRandom"
 complete = true
 functions = [
