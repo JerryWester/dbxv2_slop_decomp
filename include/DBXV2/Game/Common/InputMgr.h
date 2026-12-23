@@ -32,13 +32,18 @@ public:
         };
 
         PadConfig() {
-            std::memset(this, 0, 0x70);
+            std::memset(values, 0, sizeof(values));
             is_default = 0;
         }
 
-        int buttons[PAD_BUTTON_NUM];  // physical button of each action
-        Axis axes[PAD_AXIS_NUM];      // +0x40
-        int is_default;               // +0x70
+        union {
+            struct {
+                int buttons[PAD_BUTTON_NUM];  // physical button of each action
+                Axis axes[PAD_AXIS_NUM];      // +0x40
+            };
+            int values[PAD_BUTTON_NUM + PAD_AXIS_NUM * 3];  // in the order of key_config.ini
+        };
+        int is_default;  // +0x70
     };
 
     // The pad a player uses.
@@ -52,37 +57,48 @@ public:
     InputMgr();
     virtual ~InputMgr();
 
+    void Initialize();
     void ConvertScanToVirtual(const unsigned int* scan, unsigned int* out);
     void ConvertToRemap(const PadConfig& config, Drv::Pad::Remap& remap);
     void RegisterRemaps(int pad1, int pad2);
     void ApplyRemap();
     int GetPadType(int pad);
     static int GetPadKind(int pad);  // 0: pads 0 to 3, 1: pads 4 to 7, 2: others
+    void ResetPads(bool value);
     void GetDefaultKeys(KeyConfig& out);
     void GetDefaultScanKeys(KeyConfig& out);
     void GetDefaultPadConfig(PadConfig& out, int pad);
     void GetDefaultPadConfig(PadConfig& out);
     KeyConfig& GetKeys(int player);
     KeyConfig& GetScanKeys(int player);
-    void ReadScanKeys(int player, KeyConfig& out);  // 0x1402f22b0, from key_config.ini
+    void ReadScanKeys(int player, KeyConfig& out);  // from key_config.ini, kept until the next change
     int GetCurrentPadType();
-    int GetControlType();  // 0x1402f2460, 2: keyboard
+    int GetControlType();  // kind of the current pad, 2: keyboard
     int GetCurrentPad() const { return m_current_pad; }
     int IsChanged() const { return m_is_changed; }
     void ClearChanged() { m_is_changed = 0; }
     const char* const* GetPadNames(int index);
     PadConfig& GetPadConfig(int player, int pad);
     int GetPadNum();  // pads of the second kind
+    // The settings that XInput pads share, from key_config.ini or the driver.
+    void LoadXInputConfig(int player, PadConfig& out);
+    PadConfig GetSavedPadConfig(int player, int pad);
     int IsCurrentKind1();
     int IsCurrentType4or5();
     int IsCurrentKind2();
     int IsCurrentKind0();
     int LoadKeys(int player, KeyConfig& scan, bool apply);
+    int ReadPadConfig(int player, const char* name, PadConfig& out);
+    void ApplyPlayerSettings();
     void ConvertFromRemap(const Drv::Pad::Remap& remap, PadConfig& out);
     void SaveKeys(int player, const KeyConfig& scan);
+    void SavePadConfig(int player, const char* name, const PadConfig& config);
     void SetKeys(int player, const KeyConfig& keys, bool without_saving);
     void SetCurrentPad(int pad);
+    void ApplyDefaultSettings();
+    void SetPadConfig(int player, int pad, const PadConfig& config, bool without_saving);
     void SetPlayerPad(int player, int pad);
+    void SetXInputConfig(int player, const PadConfig& config, bool without_saving);
 
 private:
     KeyConfig m_keys[PLAYER_NUM];                            // +0x08, virtual keys
