@@ -200,14 +200,58 @@ struct MobObj11B8 {
 struct MobObj11B0 {
     void Func101A30(Mob* mob);  // sub_140101a30
 };
+// The marks of the bad statuses over a fighter (GUESS: names). A mark that is
+// shown is an effect with an owner of its own.
 struct MobObj11A8 {
+    enum { kStatuses = 13, kEffects = 3 };
+    struct Effect {
+        Effect() : m_owner00(nullptr), m_effect08(-1), m_kind0c(-1), m_playing10(0), m_owned14(1), m_value18(0) {}
+        Effect(MobVfxOwner* owner, int effect, int kind, int playing)
+            : m_owner00(owner), m_effect08(effect), m_kind0c(kind), m_playing10(playing), m_owned14(0), m_value18(0) {}
+        ~Effect();            // 0x14011c9b0
+        void Play(Mob* mob);  // 0x14011cfd0
+        void Stop(int release);
+
+        MobVfxOwner* m_owner00;
+        int m_effect08;
+        int m_kind0c;
+        int m_playing10;
+        int m_owned14;
+        int m_value18;
+    };
+
+    explicit MobObj11A8(Mob* mob);  // 0x14011c740
     ~MobObj11A8();       // sub_14011c8d0
     static void operator delete(void* p) { XG::HeapFree(p); }
     void Func11C9E0();  // sub_14011c9e0
+    void Func11CAC0(int index, int* on, int* level, float* time);  // sub_14011cac0
+    void Func11CC80();  // sub_14011cc80
+    void Func11CC90();  // sub_14011cc90
     void Func11CCB0();  // sub_14011ccb0
+    void Func11CCD0();  // sub_14011ccd0
     void Func11CED0(const int& frame);  // sub_14011ced0
     void Func11CD40(int index, int value, int* arg, int arg4);  // sub_14011cd40 (index 0..9 handled)
+    void Func11D720();  // sub_14011d720
+    static int CreateOwner(MobVfxOwner** owner, Mob* mob);  // 0x14011d100, 1 if there was one
+
+    Mob* m_mob00;
+    int m_on08[kStatuses];
+    Effect m_effects40[kEffects];
+    // Frames with 16 bits behind the point.
+    int m_timea0;             // of status 0
+    int m_timea4;             // 1
+    int m_timea8;             // 3
+    int m_timeac;             // 5
+    int m_levelb0;
+    int m_timeb4;             // 2, the bits of a float
+    unsigned int m_ticksb8;   // the marks change every 128
+    MobVfxOwner* m_ownerc0;   // of the mark
+    int m_shownc8;            // the status that is shown, -1: none
+    int m_playingcc;
+    int m_enabledd0;
+    int m_padd4;
 };
+static_assert(sizeof(MobObj11A8) == 0xd8, "MobObj11A8 size");
 // Object at MobBadStatus +0x1f0 (Mob +0x11a0); only slot 1 is called.
 class MobStatusHook {
 public:
@@ -1606,6 +1650,7 @@ private:
     friend class MobGrab;
     friend class MobTarget;
     friend class MobVfxOwner;
+    friend struct MobObj11A8;
     friend struct MobTargetEntry;
     friend class CameraDefault;
     friend struct MobShareMotion;

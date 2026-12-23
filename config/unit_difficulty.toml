@@ -1711,6 +1711,21 @@ behavior = "Picks the bank for a cue (battle, fighter, voice, ground, skill, ski
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobStatusIcons"
+band = 3
+reason = "#1926: an object that owns effects; one function of 1324 bytes with a vector."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1926: the object at Mob +0x11a8 (MobObj11A8 in Mob.h; Mob.cpp makes it under the name MobNew11A8). Not in the unit and not read: 0x14011ced0 and 0x14011d170, because their calls lead to the session. 0x14011c5d0 is the growth of a std::vector<int>."
+scope_functions = ["0x14011c740", "0x14011c8b0", "0x14011c8d0", "0x14011c9b0", "0x14011c9e0", "0x14011cac0", "0x14011cc80", "0x14011cc90", "0x14011ccb0", "0x14011ccd0", "0x14011cd40", "0x14011cfd0", "0x14011d100", "0x14011d720"]
+class_recovery = "partial"
+recovery_notes = "#1926: 11/14 exact. The size and all fields but the padding are known; what the three effects at +0x40 show is only known for the calls in this unit. Names are guesses."
+behavior = "#1926: keeps which of 13 bad statuses a fighter has and the time that is left, and shows a mark over the fighter. With several statuses the marks take turns, 128 frames each. The time is only given to the player at this screen."
+deferred_reason = "#1926: CreateOwner 0x14011d100 (0x6d vs 0x68): the game allocates 0x10 bytes for a MobVfxOwner, but Mob.h counts three helpers of the fighter as part of the class (0x30), so the unit constructs it in memory of the right size. In a test with a class of 0x10 bytes and a plain new it was exact; Mob.h and Mob.cpp need that split first. Constructor (94.38%, same size): the store of +0xd0 comes three stores early. Func11D720 (97.57%, same size): the registers of the fighter and the ticks are exchanged."
+discoveries = ["#1926: an inline Stop(int release) in place of a Stop and a Release made cl expand it everywhere, as in retail; two functions were called.", "#1926: cl did not expand the helper that hides the mark in nested blocks; written out four times the function has the size of retail.", "#1926: __forceinline is only on the owner helper: retail expands it twice in the constructor and calls it in Func11D720."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobTarget"
 band = 4
 reason = "Claim #1522: targeting and lock-on of a fighter. All 41 functions written, 12 exact; the rest differ in inlining, block order and register choice."
@@ -1745,7 +1760,7 @@ layout_known = true
 scope_notes = "#1924: the overrides of the effect owner of a fighter and 0x140121360. The deleting destructor 0x1400c0be0 is generated in Mob.cpp, where a fighter creates the owner; the one in our Mob object is exact. The constructor and destructor that the symbol map gave to this class (0x14011c740, 0x14011d100) are not its own: 0x14011c740 is the constructor of the object at Mob +0x11a8 and 0x14011d100 allocates."
 scope_functions = ["0x140121360", "0x1401213f0", "0x1401214b0", "0x140121540", "0x140121580"]
 class_recovery = "partial"
-recovery_notes = "#1924: 5/5 exact. The class has 0x30 bytes: the fighter at +0x08 and three helpers of the fighter behind it. The slots that it shares with other owners (matrix and bone positions) are not in this unit."
+recovery_notes = "#1924: 5/5 exact. The class has 0x30 bytes: the fighter at +0x08 and three helpers of the fighter behind it. The slots that it shares with other owners (matrix and bone positions) are not in this unit. #1926: the class itself has 0x10 bytes (0x14011c740 and 0x14011d100 allocate that much); the three helpers behind it belong to the fighter."
 behavior = "#1924: tells the effects of a fighter its direction, how many frames to move on (none while time stands still for the fighter) and whether to draw them: the fighter takes part, is on the screen and is not hidden."
 iterations = 2
 

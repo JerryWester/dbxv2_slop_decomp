@@ -105,6 +105,14 @@ complete = false
 functions = ["0x1401df590", "0x1401dfab0", "0x1401dfd60", "0x1401e05f0", "0x1401e0e90", "0x1401e2830", "0x1401e2e30"]
 
 [[unit]]
+name = "Game/Battle/MobStatusIcons"
+complete = false
+functions = [
+  "0x14011c740", "0x14011c8b0", "0x14011c8d0", "0x14011c9b0", "0x14011c9e0", "0x14011cac0", "0x14011cc80",
+  "0x14011cc90", "0x14011ccb0", "0x14011ccd0", "0x14011cd40", "0x14011cfd0", "0x14011d100", "0x14011d720",
+]
+
+[[unit]]
 name = "Game/Battle/MobVfxOwner"
 complete = true
 functions = [
