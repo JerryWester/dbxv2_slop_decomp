@@ -26260,11 +26260,11 @@
 0x14058c279 0x9 frag_14058c279 kind=frag
 0x14058c290 0x3e0 ?SetupFromParam@PartySetting@Menu@Game@XG@@AEAAXPEBUPartySettingParam@234@@Z kind=func  # GUESS name; #891
 0x14058c670 0x330 ?SetupNew@PartySetting@Menu@Game@XG@@AEAAXXZ kind=func  # GUESS name; #891
-0x14058c9a0 0xe9 XG::Game::Menu::PopupCombo::PopupCombo_ctor_or_dtor_1 kind=func  # guess
+0x14058c9a0 0xe9 ??0PopupCombo@Menu@Game@XG@@QEAA@XZ kind=func
 0x14058ca90 0x89 ??_GPopupCombo@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14058cb20 0x44 XG::Game::Menu::PopupCombo::vf11 kind=func  # guess
-0x14058cb70 0x38e sub_14058cb70 kind=func
-0x14058cf00 0x32f XG::Game::Menu::PopupCombo::vf09 kind=func  # guess
+0x14058cb20 0x44 ?vf11@PopupCombo@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func
+0x14058cb70 0x38e ?SetTexts@PopupCombo@Menu@Game@XG@@QEAAXPEBUMsgData@Message@Common@34@HHH@Z kind=func
+0x14058cf00 0x32f ?vf09@PopupCombo@Menu@Game@XG@@UEAAXM@Z kind=func
 0x14058d230 0x195 sub_14058d230 kind=func
 0x14058d3d0 0x1d sub_14058d3d0 kind=func
 0x14058d3ed 0x52 frag_14058d3ed kind=frag

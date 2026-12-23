@@ -7827,6 +7827,15 @@ complete = false
 functions = ["0x140881360", "0x140881850", "0x140881890", "0x1408821c0"]
 
 [[unit]]
+name = "Game/Menu/PopupCombo"
+complete = true
+inline_level = 2
+functions = [
+  "0x14058c9a0", "0x14058ca90", "0x14058cb20", "0x14058cb70",
+  "0x14058cf00",
+]
+
+[[unit]]
 name = "Game/Menu/PopupEventScore"
 complete = true
 functions = [

@@ -14807,6 +14807,22 @@ discoveries = ["Claim #442 matched 2/2 functions (603/603 bytes) in 4 compiles w
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PopupCombo"
+band = 3
+reason = "#1897: 5 functions, the largest with 910 bytes; string temporaries."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1897: RTTI names OggyBaseSe as the only parent, vtable 0x1410c2f00. The unit has all functions of the class, from the constructor to vf09; 0x14058d230 and later belong to PopupRule."
+scope_functions = ["0x14058c9a0", "0x14058ca90", "0x14058cb20", "0x14058cb70", "0x14058cf00"]
+class_recovery = "partial"
+recovery_notes = "#1897: all functions of the class are written. The types of the two unused arguments of SetTexts and the meaning of the value for slot 0 are open. Names are guesses."
+behavior = "Popup of the battle (POPUP_COMBO.iggy) with four texts of the battle messages and two buttons, whose markup is made again when the input device changes; it owns a button guide that is hidden when the popup closes."
+elapsed_hours = 0.06
+iterations = 8
+discoveries = ["#1897: 0x14051db40 is operator+(std::wstring&&, const wchar_t*), not expanded in retail; declared as an extern template.", "#1897: assign(const wchar_t*) fits 0x14019d500: the address of the member is taken before the text is looked up, with operator= it is the other way round. Other units use operator= where retail calls 0x140158980, so that one is probably operator=(const wchar_t*)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PopupEventScore"
 band = 2
 reason = "#1790: 4 functions, the largest with 244 bytes."
