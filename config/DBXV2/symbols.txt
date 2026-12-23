@@ -15494,7 +15494,7 @@
 0x14030d032 0xc3 frag_14030d032 kind=frag
 0x14030d0f5 0x92 frag_14030d0f5 kind=frag
 0x14030d190 0x249 ?CastRay@IkBone@XG@@AEAAHPEAXAEBUEmVector@Eva@2@1MIAEAU342@@Z kind=func  # inferred ABI; #364
-0x14030d4e0 0x3e sub_14030d4e0 kind=func
+0x14030d4e0 0x3e ?InitializeHeight@IkBone@XG@@AEAAXPEBVSkeleton@Eva@2@AEBUEmMatrix@42@M@Z kind=func
 0x14030d520 0x1b ?SetNodeMatrix@IkBone@XG@@AEAAXPEAVSkeleton@Eva@2@HAEBUEmMatrix@42@H@Z kind=func
 0x14030d53b 0x90 frag_14030d53b kind=frag
 0x14030d5cb 0x11c frag_14030d5cb kind=frag
@@ -15512,9 +15512,9 @@
 0x14030dd10 0x14 ?vf04@IkCharacter@XG@@UEAAMPEAXAEBUEmMatrix@Eva@2@II@Z kind=func  # inferred ABI; #362
 0x14030dd24 0x177 frag_14030dd24 kind=frag
 0x14030de9b 0x32 frag_14030de9b kind=frag
-0x14030ded0 0x11 sub_14030ded0 kind=leaf
-0x14030def0 0x6b sub_14030def0 kind=func
-0x14030df60 0x17 sub_14030df60 kind=leaf
+0x14030ded0 0x11 ?GetBone@IkCharacter@XG@@QEAAPEAVIkBone@2@H@Z kind=leaf  # GUESS
+0x14030def0 0x6b ?InitializeHeights@IkCharacter@XG@@QEAAXAEBUEmMatrix@Eva@2@M@Z kind=func  # GUESS
+0x14030df60 0x17 ?SetTargetMode@IkCharacter@XG@@QEAAXHH@Z kind=leaf  # GUESS
 0x14030df80 0x6c sub_14030df80 kind=func
 0x14030dfec 0x5ae frag_14030dfec kind=frag
 0x14030e59a 0x308 frag_14030e59a kind=frag

@@ -237,8 +237,8 @@ void CharaIkBody::Apply(void*) {
     if (map == nullptr) return;
     void* collision = map->m_world70;
     if (collision == nullptr) return;
-    m_ik100.sub_14030df60(0, 0);
-    m_ik100.sub_14030df60(1, 0);
+    m_ik100.SetTargetMode(0, 0);
+    m_ik100.SetTargetMode(1, 0);
 
     int standing[FOOT_MAX] = {0, 0, 0, 0, 0, 0};
     Eva::EmVector feet[FOOT_MAX];
@@ -309,7 +309,7 @@ void CharaIkBody::Apply(void*) {
         }
         m_follow210.y = base.y;
     }
-    if (m_restart254 != 0) m_ik100.sub_14030def0(matrix, -1.0f);
+    if (m_restart254 != 0) m_ik100.InitializeHeights(matrix, -1.0f);
 
     const int mode = m_collision25c;
     const unsigned int feet_mask = (mask >> 16) | mask;

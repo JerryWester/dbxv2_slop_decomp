@@ -171,4 +171,22 @@ float IkCharacter::vf04(void* context, const Eva::EmMatrix& matrix,
     return offset;
 }
 
+IkBone* IkCharacter::GetBone(int slot) {
+    if (slot >= 0 && slot < 16) return m_bones[slot];
+    return nullptr;
+}
+
+void IkCharacter::InitializeHeights(const Eva::EmMatrix& matrix, float weight) {
+    for (int i = 0; i < 16; ++i) {
+        if (m_bones[i]) m_bones[i]->InitializeHeight(m_skeleton, matrix, weight);
+    }
+}
+
+void IkCharacter::SetTargetMode(int slot, int mode) {
+    if (slot >= 0 && slot < 16) {
+        IkBone* bone = m_bones[slot];
+        if (bone) bone->m_target_mode = mode;
+    }
+}
+
 }  // namespace XG

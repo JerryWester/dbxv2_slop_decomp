@@ -40,11 +40,12 @@ public:
 
     // GUESS: how far the ray of the end goes up and down; expanded.
     void SetCast(float up, float down) {
-        m_cast_up = up;
         m_cast_down = down;
+        m_cast_up = up;
     }
 
 private:
+    void InitializeHeight(const Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix, float weight);  // 0x14030d4e0
     void BuildTarget(const Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix,
                      Eva::EmVector& target, float weight);
     float ResolveHeight(void* context, unsigned int mode, unsigned int lower,

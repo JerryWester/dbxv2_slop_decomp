@@ -28,6 +28,11 @@ public:
     int AddBone(int slot, int kind, const char* root, const char* middle,
                 const char* end, const char* auxiliary);
 
+    // GUESS: names.
+    IkBone* GetBone(int slot);  // 0x14030ded0, null for a slot that does not exist
+    void InitializeHeights(const Eva::EmMatrix& matrix, float weight);  // 0x14030def0
+    void SetTargetMode(int slot, int mode);  // 0x14030df60, not 0: the bone is moved without a mask
+
 private:
     // Required ABI prefix of the associated record, not a recovered original
     // class name or complete extent. The application helper indexes a signed
@@ -45,10 +50,6 @@ private:
         Eva::EmVector target;          // +0x60
         float weight;                 // +0x70
     };
-
-    IkBone* GetBone(int slot);                  // 0x14030ded0, only declared (GUESS: name)
-    void sub_14030def0(const Eva::EmMatrix& matrix, float elapsed);  // only declared
-    void sub_14030df60(int slot, int value);                         // only declared
 
     void ClearBones();
     void ClearAuxiliary();
