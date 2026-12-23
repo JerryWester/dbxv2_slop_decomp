@@ -30,10 +30,7 @@ HudSub_05::HudSub_05() : m_mode(MODE_GAUGE), m_fallen(-1), m_team(0) {
     memset(m_sprites, 0, sizeof(m_sprites));
     memset(m_nodes, 0, sizeof(m_nodes));
     m_order.resize(FIGHTER_NUM);
-    for (int i = 0; i < FIGHTER_NUM; ++i) {
-        Entry*& entry = m_order[i];
-        entry = &m_entries[i];
-    }
+    for (unsigned char i = 0; i < FIGHTER_NUM; ++i) m_order[i] = &m_entries[i];
     Release();
     Reset();
     for (int i = 0; i < SPRITE_NUM; ++i) m_nodes[i] = -1;
