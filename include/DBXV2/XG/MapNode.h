@@ -32,9 +32,11 @@ struct MapBodyId {
 
 // One body of the Havok world, as far as it is read here.
 struct MapPhysicsBody {
+    int GetMotion() const { return *reinterpret_cast<const int*>(m_unknown40); }
+
     unsigned char m_unknown00[0x30];
     float m_position[4];  // +0x30
-    unsigned char m_unknown40[4];
+    unsigned char m_unknown40[4];  // the index of the motion, 0x7fffffff for none
     unsigned int m_flags;  // +0x44
     unsigned char m_unknown48[0x28];
     unsigned int m_id;  // +0x70
@@ -91,6 +93,11 @@ struct MapConstraintTable {
     unsigned int m_num;                   // +0x10
 };
 
+// The movement of a body. Opaque.
+struct MapPhysicsMotion {
+    unsigned char m_unknown00[0x80];
+};
+
 struct MapActionTable;  // opaque
 struct MapNamedMaterials;
 struct MapMaterialTags;
@@ -138,7 +145,9 @@ struct MapPhysicsWorld {
     unsigned char m_unknown000[0x20];
     MapPhysicsBody* m_bodies;  // +0x020
     unsigned int m_body_num;   // +0x028
-    unsigned char m_unknown02c[0x40c];
+    unsigned char m_unknown02c[0xec];
+    MapPhysicsMotion* m_motions;  // +0x118
+    unsigned char m_unknown120[0x318];
     MapConstraintTable* m_constraints;  // +0x438
     unsigned char m_unknown440[0x548];
     MapMaterialTable* m_materials;                  // +0x988
@@ -340,7 +349,12 @@ public:
     int IsMoving() const;                                // 0x14032c740
     void OnContact(const MapPhysicsInput& input, const MapContactEvent& event);  // 0x14032cbe0
     void OnPhantom(const MapPhysicsInput& input, const MapPhantomEvent& event);  // 0x14032cdb0
-    void CreatePhysics(MapPhysicsWorld* physics);        // 0x14032cf50, called only
+    void OnBroken(const MapPhysicsInput& input, const MapContactEvent& event);   // 0x14032cd90
+    void CreatePhysics(MapPhysicsWorld* physics);        // 0x14032cf50
+    // The shapes of the two bodies, made at the first call.
+    MapShape* CreateShape(MapPhysicsWorld* physics);                  // 0x14032be20, called only
+    MapShape* CreateBreakShape(MapPhysicsWorld* physics, int layer);  // 0x14032bc40, called only
+    MapShape* PlaceBreakShape(MapPhysicsWorld* physics, int layer);   // 0x14032b500, called only
     void CreatePhysicsAll(MapPhysicsWorld* physics);     // 0x14032dcb0
     void Sleep(int woken, int slept, int deferred);  // 0x14032dce0
     void SleepAll(int woken, int slept, int deferred);   // 0x14032dea0
@@ -363,7 +377,7 @@ public:
     void SetVelocities(const Eva::EmVector* linear, const Eva::EmVector* angular, int deferred);  // 0x14032ec80
     void SetUnknownEe70(const Eva::EmVector* value, int deferred);  // 0x14032ee70
     void SetMotionType(int type, int deferred);          // 0x14032ef40
-    MapUpdateResult UpdateOne(float dt, int arg2, MapUpdateResult arg3, int arg4);  // 0x14032f6c0, called only
+    MapUpdateResult UpdateOne(float dt, int arg2, MapUpdateResult arg3, int arg4);  // 0x14032f6c0
     void Update(float dt, int arg2, MapUpdateResult arg3, int arg4);    // 0x140330420
 
     void SetUpdateCallback(MapUpdateCallbackFunctor<void>::Callback callback) {

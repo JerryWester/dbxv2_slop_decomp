@@ -15995,9 +15995,9 @@
 0x14032b45f 0x21 frag_14032b45f kind=frag
 0x14032b480 0x1a frag_14032b480 kind=frag
 0x14032b4a0 0x56 ?Clone@?$MapContactPointCallbackFunctor@X@XG@@UEBAPEAVIMapContactPointCallbackFunctor@2@XZ kind=func  # guess
-0x14032b500 0x733 hknpMaterialPalette::hknpMaterialPalette_ctor_or_dtor_1 kind=func  # guess
-0x14032bc40 0x1df hknpMaterialPalette::hknpMaterialPalette_ctor_or_dtor_2 kind=func  # guess
-0x14032be20 0x649 hknpMaterialPalette::hknpMaterialPalette_ctor_or_dtor_3 kind=func  # guess
+0x14032b500 0x733 ?PlaceBreakShape@MapNode@XG@@QEAAPEAUMapShape@2@PEAUMapPhysicsWorld@2@H@Z kind=func  # guess
+0x14032bc40 0x1df ?CreateBreakShape@MapNode@XG@@QEAAPEAUMapShape@2@PEAUMapPhysicsWorld@2@H@Z kind=func  # guess
+0x14032be20 0x649 ?CreateShape@MapNode@XG@@QEAAPEAUMapShape@2@PEAUMapPhysicsWorld@2@@Z kind=func  # guess
 0x14032c470 0x96 ?ReleaseBreakBody@MapNode@XG@@QEAAXH@Z kind=func  # guess
 0x14032c510 0x160 ?ReleasePhysics@MapNode@XG@@QEAAXH@Z kind=func  # guess
 0x14032c670 0x88 ?SendEventAll@MapNode@XG@@QEAAXHPEAX@Z kind=func  # guess
@@ -16009,8 +16009,9 @@
 0x14032cbe0 0xb9 ?OnContact@MapNode@XG@@QEAAXAEBUMapPhysicsInput@2@AEBUMapContactEvent@2@@Z kind=func  # guess
 0x14032cc99 0x3f frag_14032cc99 kind=frag
 0x14032ccd8 0xb5 frag_14032ccd8 kind=frag
+0x14032cd90 0x1e ?OnBroken@MapNode@XG@@QEAAXAEBUMapPhysicsInput@2@AEBUMapContactEvent@2@@Z kind=leaf  # guess
 0x14032cdb0 0x19d ?OnPhantom@MapNode@XG@@QEAAXAEBUMapPhysicsInput@2@AEBUMapPhantomEvent@2@@Z kind=func  # guess
-0x14032cf50 0xd5a hknpRefMassDistribution::hknpRefMassDistribution_ctor_or_dtor_1 kind=func  # guess
+0x14032cf50 0xd5a ?CreatePhysics@MapNode@XG@@QEAAXPEAUMapPhysicsWorld@2@@Z kind=func  # guess
 0x14032dcb0 0x2f ?CreatePhysicsAll@MapNode@XG@@QEAAXPEAUMapPhysicsWorld@2@@Z kind=func  # guess
 0x14032dce0 0x11 ?Sleep@MapNode@XG@@QEAAXHHH@Z kind=func  # guess
 0x14032dcf1 0x17d frag_14032dcf1 kind=frag
@@ -16036,7 +16037,7 @@
 0x14032f0c4 0x475 frag_14032f0c4 kind=frag
 0x14032f539 0x92 frag_14032f539 kind=frag
 0x14032f5f0 0xc9 ?SetMatrixFromPhysics@XG@@YAXPEAUEmMatrix@Eva@1@PEAY03$$CBM@Z kind=func  # guess
-0x14032f6c0 0x38 sub_14032f6c0 kind=func
+0x14032f6c0 0x38 ?UpdateOne@MapNode@XG@@QEAA?AUMapUpdateResult@2@MHU32@H@Z kind=func  # guess
 0x14032f6f8 0x404 frag_14032f6f8 kind=frag
 0x14032fafc 0x46b frag_14032fafc kind=frag
 0x14032ff67 0x42 frag_14032ff67 kind=frag

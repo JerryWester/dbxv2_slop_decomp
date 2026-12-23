@@ -3,6 +3,7 @@
 
 #include "Game/Battle/FpfMath.h"
 #include "XG/Heap.h"
+#include "XG/MapBodyInfo.h"
 #include "XG/MapHelper.h"
 #include "XG/MapObject.h"
 #include "XG/MapWorld.h"
@@ -48,6 +49,23 @@ __forceinline EmMatrix MultiplyRows(const EmMatrix& a, const EmMatrix& b) {
                             _mm_add_ps(_mm_mul_ps(x, b0), _mm_mul_ps(y, b1)));
     }
     return t;
+}
+// The same product with the rows of b read from the first to the last.
+__forceinline EmMatrix MultiplyInOrder(const EmMatrix& a, const EmMatrix& b) {
+    EmMatrix result = a;
+    const __m128 r0 = b.r[0];
+    const __m128 r1 = b.r[1];
+    const __m128 r2 = b.r[2];
+    const __m128 r3 = b.r[3];
+    for (int i = 0; i < 4; ++i) {
+        const __m128 x = _mm_set1_ps(result.m[i][0]);
+        const __m128 y = _mm_set1_ps(result.m[i][1]);
+        const __m128 z = _mm_set1_ps(result.m[i][2]);
+        const __m128 w = _mm_set1_ps(result.m[i][3]);
+        result.r[i] = _mm_add_ps(_mm_add_ps(_mm_mul_ps(w, r3), _mm_mul_ps(z, r2)),
+                                 _mm_add_ps(_mm_mul_ps(y, r1), _mm_mul_ps(x, r0)));
+    }
+    return result;
 }
 inline EmMatrix Invert(const EmMatrix& matrix) {
     EmMatrix result;
@@ -96,6 +114,12 @@ void sub_1403089a0(MapPhysicsWorld* physics, MapBodyId body, const MapVector4& v
 void sub_140308a40(MapPhysicsWorld* physics, MapBodyId body, int type);
 void sub_140308c20(MapPhysicsWorld* physics, MapBodyId body, const MapVector4* transform);
 
+void sub_140308cf0(MapPhysicsWorld* physics, MapBodyId body, const MapVector4* transform, const MapVector4& linear,
+                   const MapVector4& angular);
+// The velocity of a motion at a point, and the one of its turn.
+void sub_140ca78c0(const MapPhysicsMotion* motion, const MapVector4& point, MapVector4* velocity);
+void sub_140ca7830(const MapPhysicsMotion* motion, MapVector4* velocity);
+
 void sub_140c80c50(MapPhysicsWorld* physics, const MapBodyId* body, int arg3, int arg4, int arg5);
 void sub_140c9c4f0(MapPhysicsWorld* physics, MapBodyId body, const MapVector4* transform, int arg4);
 void sub_140c9c940(MapPhysicsWorld* physics, MapBodyId body, const MapVector4& velocity);
@@ -117,6 +141,7 @@ void sub_140c9d270(MapPhysicsWorld* physics, MapBodyId body, const MapVector4& p
 const MapNode::Attachment::Resource* sub_140311090(const MapNodeResource* resource, int index);
 MapEventData* sub_14033d830(const void* data);
 
+void SetMatrixFromPhysics(EmMatrix* matrix, const float (*transform)[4]);  // 0x14032f5f0
 int sub_140312040(const EmMatrix* a, const EmMatrix* b, float tolerance);  // equal
 void sub_140337450(MapObject* object, MapNode* node);
 void sub_14033e420(void* event, const void* data);
@@ -138,6 +163,90 @@ inline void SetTransform(MapTransform* out, const EmMatrix& matrix) {
     out->m[2][1] = matrix.m[2][1];
     out->m[2][2] = matrix.m[2][2];
     out->v[3].v = _mm_setr_ps(matrix.m[3][0], matrix.m[3][1], matrix.m[3][2], 0.0f);
+}
+
+// The same without the unit rotation before it.
+inline void SetRows(MapTransform* out, const EmMatrix& matrix) {
+    out->m[0][0] = matrix.m[0][0];
+    out->m[0][1] = matrix.m[0][1];
+    out->m[0][2] = matrix.m[0][2];
+    out->m[1][0] = matrix.m[1][0];
+    out->m[1][1] = matrix.m[1][1];
+    out->m[1][2] = matrix.m[1][2];
+    out->m[2][0] = matrix.m[2][0];
+    out->m[2][1] = matrix.m[2][1];
+    out->m[2][2] = matrix.m[2][2];
+    out->v[3] = ToPhysics(&matrix.Row(3));
+}
+
+// The record of a body in the map file.
+struct MapNodeBodyData {
+    short entry;             // +0x00, of the map file; names the material
+    short motion;            // +0x02, names the kind of movement
+    unsigned char quality;   // +0x04, GUESS
+    unsigned char unknown05;
+    unsigned char type;      // +0x06, whether it moves
+    unsigned char unknown07;
+    int layer;               // +0x08, -1 for none
+    float mass;              // +0x0c
+    float linear[3];         // +0x10, velocities
+    float angular[3];        // +0x1c
+    float center[4];         // +0x28, the last one is the volume
+    float inertia[3];        // +0x38
+    float axes[4];           // +0x44
+};
+
+void sub_140303ac0(MapPhysicsWorld* physics, MapBodyId body);
+void sub_140c9e830(MapPhysicsWorld* physics, MapBodyId body, int flags, int arg4);
+void sub_140ab7df0(void* object);  // adds a reference
+
+// The names in a map file, by the index of an entry.
+struct MapNames : MapWorld {
+    void sub_140345910(int index, std::string* name) const;  // of a material
+    void sub_140345b30(int index, std::string* name) const;  // of the kind of a movement
+};
+struct MapNamedMotions : MapPhysicsWorld {
+    MapMaterialId sub_1403051f0(const char* name) const;
+};
+
+// The counted mass properties of a body.
+struct MapPhysicsBaseObject {
+    virtual ~MapPhysicsBaseObject();  // 0x140ab7dd0
+};
+struct MapPhysicsObject : MapPhysicsBaseObject {
+    virtual ~MapPhysicsObject() {}
+
+    unsigned int m_size_and_references;  // +0x08
+
+protected:
+    MapPhysicsObject() : m_size_and_references(0x1ffff) {}
+};
+struct MapMassPropertiesObject : MapPhysicsObject {
+    static void* operator new(size_t size) noexcept {
+        return static_cast<MapPhysicsThreadMemory*>(TlsGetValue(g_1418873e4))->m_heap->BlockAlloc(static_cast<int>(size));
+    }
+    static void operator delete(void*, size_t) {}
+    MapMassPropertiesObject() { sub_140ab9340(&m_center, 0xff, 0x30); }
+    static void sub_140ab9340(void* data, int value, int size);  // fills
+
+    MapVector4 m_center;   // +0x10, and the volume
+    MapVector4 m_axes;     // +0x20
+    MapVector4 m_inertia;  // +0x30, and the inverse of the mass
+};
+static_assert(sizeof(MapMassPropertiesObject) == 0x40, "allocation size");
+
+inline unsigned int& GetFlags(MapBodyInfo* info) { return *reinterpret_cast<unsigned int*>(info->m_unknown08); }
+inline MapVector4 GetRotation(const EmMatrix& matrix) {
+    EmVector rotation;
+    Game::Battle::SetRotationFromBasis(&rotation, &matrix);
+    MapVector4 result;
+    result.v = _mm_setr_ps(rotation.x, rotation.y, rotation.z, rotation.w);
+    return result;
+}
+inline MapVector4 MakeVector(float x, float y, float z, float w) {
+    MapVector4 result;
+    result.v = _mm_setr_ps(x, y, z, w);
+    return result;
 }
 
 // Stops listening to an event of a body.
@@ -590,6 +699,178 @@ void MapNode::OnPhantom(const MapPhysicsInput& input, const MapPhantomEvent& eve
     }
 }
 
+// The holder of the fragments gave way under a contact. GUESS: what the event is.
+void MapNode::OnBroken(const MapPhysicsInput& input, const MapContactEvent& event) {
+    if (m_breakable) Break(1, &Eva::EmMathConst::vZero, &Eva::EmMathConst::vZero);
+}
+
+// Makes the body of the node and the one that holds its fragments together.
+void MapNode::CreatePhysics(MapPhysicsWorld* physics) {
+    if (!physics) physics = m_physics;
+    const float* m = m_data->m_matrix;
+    SetMatrix43(&m_to_parent, m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11]);
+    const MapNode* parent = m_parent;
+    if (parent) {
+        m_local = Multiply(m_to_parent, parent->m_local);
+        m_matrix = Multiply(m_to_parent, parent->m_matrix);
+    } else {
+        m_local = m_to_parent;
+        m_matrix = Multiply(m_to_parent, m_object->m_matrix);
+    }
+    m_unknown190 = m_local;
+    m_flags &= ~0x10000;
+    m_break_time = 0.0f;
+    *reinterpret_cast<int*>(m_unknown07c) = 0;
+    m_limit = 7;
+    const MapNames* world = static_cast<const MapNames*>(m_object->m_world);
+    m_physics = physics;
+    const MapEventData* event = m_event;
+    const MapEventData* object_event = static_cast<const MapEventData*>(m_object->GetUnknown7490());
+
+    const MapEventData* object_data = static_cast<const MapEventData*>(m_object->m_unknown228);
+    if (object_data && static_cast<int>(object_data->m_flags) < 0) {
+        if (m_attachment_num > 0) {
+            m_body_awake = 0;
+            CreateShape(physics);
+            if (!(m_object->m_flags & 0x10)) {
+                if (m_body.IsValid()) {
+                    sub_140303ac0(m_physics, m_body);
+                    sub_140303920(m_physics, m_body);
+                }
+                const MapNodeBodyData* data = reinterpret_cast<const MapNodeBodyData*>(m_data->GetMove());
+                MapBodyInfo info;
+                std::string name;
+                const int layer = m_attachment_num == 1 && m_attachments[0].m_data ? m_attachments[0].m_data->m_layer : 0;
+                info.m_unknown10 = layer;
+                info.m_shape = m_shape;
+                info.m_motion_type = data->type;
+                info.m_unknown16 = data->quality;
+                world->sub_140345910(data->entry, &name);
+                info.m_material = static_cast<MapNamedMaterials*>(m_physics)->GetMaterial(name.c_str()).value;
+                world->sub_140345b30(data->motion, &name);
+                info.m_motion_properties = static_cast<MapNamedMotions*>(m_physics)->sub_1403051f0(name.c_str()).value;
+                if (m_data->m_break_offset || (m_parent && m_parent->m_data->m_break_offset)) {
+                    GetFlags(&info) |= 0x10000000;
+                }
+                info.m_mass = data->mass;
+                MapMassPropertiesObject* properties = new MapMassPropertiesObject;
+                properties->m_center = MakeVector(data->center[0], data->center[1], data->center[2], data->center[3]);
+                properties->m_inertia = MakeVector(data->inertia[0], data->inertia[1], data->inertia[2], 0.0f);
+                properties->m_axes = MakeVector(data->axes[0], data->axes[1], data->axes[2], data->axes[3]);
+                sub_140ab7df0(properties);
+                if (info.m_mass_properties.object) sub_140ab7e60(info.m_mass_properties.object);
+                info.m_mass_properties.object = properties;
+                sub_140ab7e60(properties);
+                MapVector4* velocities = reinterpret_cast<MapVector4*>(info.m_unknown50);
+                velocities[0] = MakeVector(data->linear[0], data->linear[1], data->linear[2], 0.0f);
+                velocities[1] = MakeVector(data->angular[0], data->angular[1], data->angular[2], 0.0f);
+                info.m_rotation.v = GetRotation(m_matrix).v;
+                info.m_position.v = ToPhysics(&m_matrix.Row(3)).v;
+                if (event || object_event) {
+                    const int phantom = reinterpret_cast<const int*>(world->GetEntry(data->entry))[1];
+                    const unsigned int kinds = (event ? event->m_flags & 0xff7f000 : 0) |
+                                               (object_event ? object_event->m_flags & 0xff7f000 : 0);
+                    if (phantom) {
+                        if (kinds & 0x3000) GetFlags(&info) |= 0x10;
+                    } else if (kinds & 0x10000) {
+                        GetFlags(&info) |= 0x80;
+                    }
+                }
+                m_body = m_physics->AddBody(info, 0, 0);
+                SetBodyOwner(m_physics, m_body, const_cast<MapNames*>(world), this, 0);
+                if (GetFlags(&info) & 0x10) {
+                    MapBodyId body = m_body;
+                    MapPhysicsWorld* havok = m_physics;
+                    MonitorLock lock(havok->m_monitor);
+                    sub_140329c00(sub_140c84270(havok, 0, body), this, reinterpret_cast<MapContactSlot>(&MapNode::OnPhantom), "MapNode");
+                } else if (GetFlags(&info) & 0x80) {
+                    MapBodyId body = m_body;
+                    MapPhysicsWorld* havok = m_physics;
+                    MonitorLock lock(havok->m_monitor);
+                    sub_140329c00(sub_140c84270(havok, 2, body), this, &MapNode::OnContact, "MapNode");
+                }
+            }
+        }
+        for (MapNode* child = m_child; child; child = child->m_next) child->CreatePhysics(physics);
+        m_flags &= ~0xc0000;
+        m_breakable = 0;
+        m_break_awake = 0;
+        if (m_data->m_break_offset) {
+            const int layer = static_cast<const MapNodeBreakData*>(m_data->GetBreakData())->m_unknown08;
+            MapShape* shape = (m_data->m_unknown14[0] & 1) ? PlaceBreakShape(physics, layer)
+                                                           : CreateBreakShape(physics, layer);
+            if (shape) {
+                const MapNodeBodyData* data = static_cast<const MapNodeBodyData*>(m_data->GetBreakData());
+                MapBodyInfo info;
+                std::string name;
+                info.m_unknown10 = data->layer;
+                if (data->layer == -1) info.m_unknown10 = 0;
+                info.m_shape = shape;
+                info.m_motion_type = data->type;
+                info.m_unknown16 = data->quality;
+                world->sub_140345910(data->entry, &name);
+                info.m_material = static_cast<MapNamedMaterials*>(m_physics)->GetMaterial(name.c_str()).value;
+                world->sub_140345b30(data->motion, &name);
+                info.m_motion_properties = static_cast<MapNamedMotions*>(m_physics)->sub_1403051f0(name.c_str()).value;
+                if (m_parent && m_parent->m_data->m_break_offset) GetFlags(&info) |= 0x10000000;
+                info.m_mass = data->mass;
+                MapMassPropertiesObject* properties = new MapMassPropertiesObject;
+                properties->m_center = MakeVector(data->center[0], data->center[1], data->center[2], data->center[3]);
+                properties->m_inertia = MakeVector(data->inertia[0], data->inertia[1], data->inertia[2], 0.0f);
+                properties->m_axes = MakeVector(data->axes[0], data->axes[1], data->axes[2], data->axes[3]);
+                sub_140ab7df0(properties);
+                if (info.m_mass_properties.object) sub_140ab7e60(info.m_mass_properties.object);
+                info.m_mass_properties.object = properties;
+                sub_140ab7e60(properties);
+                MapVector4* velocities = reinterpret_cast<MapVector4*>(info.m_unknown50);
+                velocities[0] = MakeVector(data->linear[0], data->linear[1], data->linear[2], 0.0f);
+                velocities[1] = MakeVector(data->angular[0], data->angular[1], data->angular[2], 0.0f);
+                info.m_rotation.v = GetRotation(m_matrix).v;
+                info.m_position.v = ToPhysics(&m_matrix.Row(3)).v;
+                if (event || object_event) {
+                    const int phantom = reinterpret_cast<const int*>(world->GetEntry(data->entry))[1];
+                    const unsigned int kinds = (event ? event->m_flags & 0xff7f000 : 0) |
+                                               (object_event ? object_event->m_flags & 0xff7f000 : 0);
+                    if (phantom) {
+                        if (kinds & 0x3000) GetFlags(&info) |= 0x10;
+                    } else if (kinds & 0x10000) {
+                        GetFlags(&info) |= 0x80;
+                    }
+                }
+                if (m_break_body.IsValid()) {
+                    sub_140303ac0(m_physics, m_break_body);
+                    sub_140303920(m_physics, m_break_body);
+                }
+                m_break_body = m_physics->AddBody(info, 0, 0);
+                SetBodyOwner(m_physics, m_break_body, const_cast<MapNames*>(world), this, 0);
+                if (GetFlags(&info) & 0x10) {
+                    MapBodyId body = m_break_body;
+                    MapPhysicsWorld* havok = m_physics;
+                    MonitorLock lock(havok->m_monitor);
+                    sub_140329c00(sub_140c84270(havok, 0, body), this, reinterpret_cast<MapContactSlot>(&MapNode::OnPhantom), "MapNode");
+                } else if (GetFlags(&info) & 0x80) {
+                    MapBodyId body = m_break_body;
+                    MapPhysicsWorld* havok = m_physics;
+                    MonitorLock lock(havok->m_monitor);
+                    sub_140329c00(sub_140c84270(havok, 2, body), this, &MapNode::OnContact, "MapNode");
+                }
+                {
+                    MapBodyId body = m_break_body;
+                    MapPhysicsWorld* havok = m_physics;
+                    MonitorLock lock(havok->m_monitor);
+                    sub_140329c00(sub_140c84270(havok, 8, body), this, &MapNode::OnBroken, "MapNode");
+                }
+                sub_140c9e830(m_physics, m_break_body, 0x40000000, 0);
+                m_breakable = 1;
+            }
+        }
+    } else {
+        for (MapNode* child = m_child; child; child = child->m_next) child->CreatePhysics(physics);
+        m_flags &= ~0xc0000;
+    }
+    if (m_has_event) sub_14033e420(m_event, m_data->GetUnknown10());
+}
+
 void MapNode::CreatePhysicsAll(MapPhysicsWorld* physics) {
     MapNode* node = this;
     do {
@@ -933,6 +1214,176 @@ void SetMatrixFromPhysics(EmMatrix* matrix, const float (*transform)[4]) {
     matrix->m[3][1] = m31;
     matrix->m[3][2] = m32;
     matrix->m[3][3] = 1.0f;
+}
+
+// The body moves and is awake.
+inline bool HasMotion(const MapPhysicsWorld* physics, MapUpdateResult id) {
+    const MapPhysicsBody& body = physics->m_bodies[id.value & 0xffffff];
+    return body.GetMotion() != 0x7fffffff && (body.m_flags & 8);
+}
+inline const MapPhysicsMotion* GetMotion(const MapPhysicsWorld* physics, MapUpdateResult id) {
+    return &physics->m_motions[physics->m_bodies[id.value & 0xffffff].GetMotion()];
+}
+// As MapPhysicsWorld::GetMotionType, from flags that were read before.
+inline int GetMotionType(unsigned int flags) {
+    if (flags & 1) return 0;
+    return (flags & 4) ? 1 : 2;
+}
+
+// Takes the place of the node from the body that moves it: the one of the node
+// it is a fragment of, the one that holds its fragments together, or its own.
+// Returns the body that moves the fragments.
+MapUpdateResult MapNode::UpdateOne(float dt, int arg2, MapUpdateResult arg3, int arg4) {
+    if ((arg3.value & 0xffffff) != 0xffffff) {
+        const MapNode* parent = m_parent;
+        const EmMatrix previous = m_matrix;
+        m_local = Multiply(m_to_parent, parent->m_local);
+        m_matrix = Multiply(m_to_parent, parent->m_matrix);
+        MapTransform transform;
+        SetRows(&transform, m_matrix);
+        if (!sub_140312040(&m_matrix, &previous, 1.0f / 8388608.0f)) {
+            if (m_break_body.IsValid()) {
+                if (!m_physics->IsFixed(m_break_body) && HasMotion(m_physics, arg3)) {
+                    const MapPhysicsMotion* motion = GetMotion(m_physics, arg3);
+                    MapVector4 linear, angular;
+                    sub_140ca78c0(motion, ToPhysics(&m_matrix.Row(3)), &linear);
+                    sub_140ca7830(motion, &angular);
+                    if (arg4) {
+                        sub_140308cf0(m_physics, m_break_body, transform.v, linear, angular);
+                    } else {
+                        sub_140c9c4f0(m_physics, m_break_body, transform.v, 0);
+                        sub_140c9c940(m_physics, m_break_body, linear);
+                        sub_140c9ca70(m_physics, m_break_body, angular);
+                    }
+                } else if (arg4) {
+                    sub_140308c20(m_physics, m_break_body, transform.v);
+                } else {
+                    sub_140c9c4f0(m_physics, m_break_body, transform.v, 0);
+                }
+            }
+            if (m_body.IsValid()) {
+                const MapPhysicsBody& body = m_physics->m_bodies[m_body.value & 0xffffff];
+                if (!(body.m_flags & 1) && (body.m_flags & 8) && HasMotion(m_physics, arg3)) {
+                    const MapPhysicsMotion* motion = GetMotion(m_physics, arg3);
+                    MapVector4 linear, angular;
+                    sub_140ca78c0(motion, ToPhysics(&m_matrix.Row(3)), &linear);
+                    sub_140ca7830(motion, &angular);
+                    if (arg4) {
+                        sub_140308cf0(m_physics, m_body, transform.v, linear, angular);
+                    } else {
+                        sub_140c9c4f0(m_physics, m_body, transform.v, 0);
+                        sub_140c9c940(m_physics, m_body, linear);
+                        sub_140c9ca70(m_physics, m_body, angular);
+                    }
+                } else if (arg4) {
+                    sub_140308c20(m_physics, m_body, transform.v);
+                } else {
+                    sub_140c9c4f0(m_physics, m_body, transform.v, 0);
+                }
+            }
+        }
+    } else {
+        if (m_flags & 0x10000000) {
+            m_flags &= ~0x10000000;
+            Break(arg4, &Eva::EmMathConst::vZero, &Eva::EmMathConst::vZero);
+        }
+        if (m_breakable) {
+            if (m_break_time > 0.0f) {
+                m_break_time -= dt;
+                if (m_break_time <= 0.0f) m_break_time = 0.0f;
+            }
+            arg3.value = m_break_body.value;
+            const MapPhysicsBody& holder = m_physics->m_bodies[m_break_body.value & 0xffffff];
+            const unsigned int flags = holder.m_flags;
+            const int motion_index = holder.GetMotion();
+            const int type = GetMotionType(flags);
+            const MapVector4* rows = reinterpret_cast<const MapVector4*>(&holder);  // starts with its transform
+            const __m128 row3 = rows[3].v;
+            const __m128 row2 = rows[2].v;
+            const __m128 row1 = rows[1].v;
+            const __m128 row0 = rows[0].v;
+            if ((type != 0 && (flags & 8)) || (m_flags & 0x200000)) {
+                MapTransform transform;
+                transform.v[0].v = row0;
+                transform.v[1].v = row1;
+                transform.v[2].v = row2;
+                transform.v[3].v = row3;
+                const EmMatrix previous = m_matrix;
+                SetMatrixFromPhysics(&m_matrix, transform.m);
+                if (!sub_140312040(&m_matrix, &previous, 1.0f / 8388608.0f)) {
+                    m_object->m_flags |= 0x100000;
+                    if (m_body.IsValid()) {
+                        if (!m_physics->IsFixed(m_body)) {
+                            const MapPhysicsMotion* motion = &m_physics->m_motions[motion_index];
+                            MapVector4 linear, angular;
+                            sub_140ca78c0(motion, ToPhysics(&m_matrix.Row(3)), &linear);
+                            sub_140ca7830(motion, &angular);
+                            if (arg4) {
+                                sub_140308cf0(m_physics, m_body, transform.v, linear, angular);
+                            } else {
+                                sub_140c9c4f0(m_physics, m_body, transform.v, 0);
+                                sub_140c9c940(m_physics, m_body, linear);
+                                sub_140c9ca70(m_physics, m_body, angular);
+                            }
+                        } else if (arg4) {
+                            sub_140308c20(m_physics, m_body, transform.v);
+                        } else {
+                            sub_140c9c4f0(m_physics, m_body, transform.v, 0);
+                        }
+                    }
+                }
+            }
+        } else {
+            if (m_flags & 0x300000) {
+                if (m_body.IsValid()) {
+                    SetMatrixFromPhysics(&m_matrix, reinterpret_cast<const float(*)[4]>(
+                                                        &m_physics->m_bodies[m_body.value & 0xffffff]));
+                    if (m_physics->m_bodies[m_body.value & 0xffffff].m_flags & 8) m_object->m_flags |= 0x100000;
+                } else if (m_parent) {
+                    m_matrix = Multiply(m_to_parent, m_parent->m_matrix);
+                }
+            }
+            if (m_break_time > 0.0f) {
+                m_break_time -= dt;
+                if (m_break_time <= 0.0f) {
+                    m_break_time = 0.0f;
+                    m_flags |= 0x10000;
+                    if (m_body.IsValid() && m_body_awake) {
+                        if (arg4) {
+                            sub_1403086f0(m_physics, m_body, 1);
+                        } else {
+                            sub_140307ef0(m_physics, m_body);
+                        }
+                        m_body_awake = 0;
+                    }
+                    m_flags |= 0x40000;
+                    if (m_child) {
+                        m_child->SetFlag10000Unbroken(1);
+                        m_child->RemoveUnbroken(1);
+                    }
+                } else if (m_break_time < 1.0f) {
+                    m_flags |= 0x20000000;
+                    m_limit = static_cast<unsigned int>(m_break_time * 8.0f);
+                }
+            }
+        }
+        const MapNode* parent = m_parent;
+        const int moving = IsMoving();
+        if (parent) {
+            if (moving || parent->IsMoving() || (m_flags & 0x200000) || (parent->m_flags & 0x200000)) {
+                m_to_parent = MultiplyInOrder(m_matrix, Invert(parent->m_matrix));
+                m_local = Multiply(m_to_parent, parent->m_local);
+            }
+        } else if (moving || (m_flags & 0x200000)) {
+            m_to_parent = MultiplyInOrder(m_matrix, Invert(m_object->m_matrix));
+            m_local = m_to_parent;
+        }
+    }
+    if (m_event && (m_event->m_flags & arg2 & 0xff7f000)) {
+        sub_140326590(m_object->m_world, m_event, arg2, m_object, this, nullptr, -1);
+    }
+    if (m_update_callback) m_update_callback->Invoke(this, dt);
+    return arg3;
 }
 
 void MapNode::Update(float dt, int arg2, MapUpdateResult arg3, int arg4) {
