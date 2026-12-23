@@ -16294,6 +16294,22 @@ discoveries = ["Claim #476 (4 compiles): 2/2 exact (731/731 bytes, 20/20 relocat
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/IfChallengeUI"
+band = 3
+reason = "#1893: 8 functions, the largest with 607 bytes; vector and string helpers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1893: RTTI names OggyBaseSe as the only parent, vtable 0x1410b7460. The unit has all functions from 0x140536a40 to 0x140537256; the three vector helpers belong to the list in this class. The next vtable is that of IfCollaboReward, which stays out."
+scope_functions = ["0x140536a40", "0x140536b60", "0x140536c70", "0x140536cd0", "0x140536d50", "0x140536ef0", "0x140536f30", "0x140537190"]
+class_recovery = "partial"
+recovery_notes = "#1893: all functions of the class are written. The two numbers next to the title (+0x228, +0x22c) and the last number of a challenge (+0x48) are only passed to the movie, their meaning is open. Names are guesses."
+behavior = "Movie with the list of the challenges of the breakers interface in the lobby (IF_CHALLENGE.iggy): fills in the title, the labels and the progress texts when the movie is loaded, and hands over the texts and percentages of four challenges whenever the movie asks for a position of the list."
+elapsed_hours = 0.05
+iterations = 4
+discoveries = ["#1893: retail has no EH state around the string destructors in vector<Item>::_Tidy, but has them in ~_Uninitialized_backout_al. Declaring the destructor of wstring as an extern template gives both.", "#1893: vf17 fetches the message file of the lobby object and does not use it.", "#1893: the texts are looked up again with operator[] for every slot, no reference to the row is kept."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ImageFull"
 band = 3
 reason = "#1702: 22 functions of one class, most below 0x90 bytes; largest 734 bytes (lookup of 19 movie functions)."

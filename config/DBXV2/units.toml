@@ -7587,6 +7587,15 @@ complete = true
 functions = ["0x140646b90", "0x140646e90", "0x14064aba0"]
 
 [[unit]]
+name = "Game/Menu/IfChallengeUI"
+complete = true
+inline_level = 2
+functions = [
+  "0x140536a40", "0x140536b60", "0x140536c70", "0x140536cd0",
+  "0x140536d50", "0x140536ef0", "0x140536f30", "0x140537190",
+]
+
+[[unit]]
 name = "Game/Menu/ImageFull"
 complete = false
 functions = [
