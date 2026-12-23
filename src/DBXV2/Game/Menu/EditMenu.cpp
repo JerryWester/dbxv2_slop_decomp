@@ -27,20 +27,10 @@ struct EditMenuCharaParts {
 // GUESS: names. Look of a figure, taken from the entry of the character table.
 struct EditMenuLook {
     EditMenuLook() {
-        for (unsigned int i = 0; i < 10; ++i) {
+        for (int i = 0; i < sizeof(parts) / sizeof(parts[0]); ++i) {
             parts[i] = -1;
         }
         std::memset(colors, 0, sizeof(colors));
-    }
-    void Set(const EditMenuCharaParts& entry) {
-        for (unsigned int i = 0; i < 10; ++i) {
-            parts[i] = entry.parts0c[i];
-        }
-        value28 = entry.value20;
-        for (unsigned int i = 0; i < 32; ++i) {
-            colors[i] = entry.colors32[i];
-        }
-        valueac = entry.value04;
     }
     int parts[10];
     int value28;
@@ -185,7 +175,15 @@ void EditMenu::RefreshFigure() {
     Lobby::LobbyCharaEntry entry;
     table->Get(&entry, figure->sub_14065bb10());
     EditMenuLook look;
-    look.Set(reinterpret_cast<const EditMenuCharaParts&>(entry));
+    const EditMenuCharaParts& parts = reinterpret_cast<const EditMenuCharaParts&>(entry);
+    for (int i = 0; i < sizeof(look.parts) / sizeof(look.parts[0]); ++i) {
+        look.parts[i] = parts.parts0c[i];
+    }
+    look.value28 = parts.value20;
+    for (int i = 0; i < sizeof(look.colors) / sizeof(look.colors[0]); ++i) {
+        look.colors[i] = parts.colors32[i];
+    }
+    look.valueac = parts.value04;
     figure->sub_14065cf60(&look, 0, 0, 0);
 }
 }}}  // namespace XG::Game::Menu
