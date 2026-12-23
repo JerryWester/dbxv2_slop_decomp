@@ -655,7 +655,7 @@ void CmnDemoPlayer::JobSetup(Job::HandlePrefix* job) {
 void CmnDemoPlayer::JobWaitMovie(Job::HandlePrefix* job) {
     UpdateLoadScreen();
     DemoSystemView* system = dat_1415681e0;
-    Demo::CutMovie* movie = system->m_player18 ? system->m_player18->m_movie : nullptr;
+    Demo::CutMovie* movie = system->m_player18 ? system->m_player18->GetMovie() : nullptr;
     if (movie) movie->Update(GetFrameDelta());
     if (system->sub_140379550()) {
         if (m_flags558 & LOAD_CAMERA) m_render120->sub_1402b4710();
@@ -795,7 +795,7 @@ void CmnDemoPlayer::sub_1402b2a00(Job::HandlePrefix* job) {
     if (!(m_flags558 & LOAD_CAMERA)) return;
     m_state554 = 1;
     Demo::Player* player = dat_1415681e0->m_player18;
-    DemoCameraView* view = reinterpret_cast<DemoCameraView*>(player ? player->m_camera : nullptr);
+    DemoCameraView* view = reinterpret_cast<DemoCameraView*>(player ? player->GetCamera() : nullptr);
     if (view) {
         const Eva::EmCamera* camera = view->sub_140376380();
         if (camera && m_camera5c8) {

@@ -45,6 +45,7 @@ public:
     SceneParam* GetSceneParam() const { return m_sceneParam; }
     CutTexture* GetCutTexture() const { return m_cutTexture; }
     Caption* GetCaption() const { return m_caption; }
+    CutMovie* GetMovie() const { return m_movie; }
 
     unsigned char m_unknown00[0x80];
     CutsceneFile* m_file;      // +0x80
