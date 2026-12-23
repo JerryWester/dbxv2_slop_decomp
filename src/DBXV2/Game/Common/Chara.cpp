@@ -3743,10 +3743,10 @@ namespace Game {
 namespace Common {
 
 extern float g_chara_eye_view_angle;     // 0x14148a278
-extern float g_chara_head_pitch_min;     // 0x14148a27c
-extern float g_chara_head_pitch_max;     // 0x14148a280
-extern float g_chara_head_yaw_limit;     // 0x14148a284
-extern float g_chara_body_yaw_limit;     // 0x14148a288
+static float g_chara_head_pitch_min = -0.174532920f;  // 0x14148a27c
+static float g_chara_head_pitch_max = 0.959931076f;   // 0x14148a280
+static float g_chara_head_yaw_limit = 1.04719758f;    // 0x14148a284
+static float g_chara_body_yaw_limit = 0.785398185f;   // 0x14148a288
 extern float g_chara_head_yaw_lift;      // 0x141582974
 
 static __forceinline const XG::Eva::EmQuat& AsQuat(const XG::Eva::EmVector& v) {
@@ -3778,7 +3778,7 @@ static __forceinline XG::Eva::EmVector Negate(const XG::Eva::EmVector& v) {
 }
 static __forceinline XG::Eva::EmVector Mix(const XG::Eva::EmVector& a, float rate_a, const XG::Eva::EmVector& b, float rate_b) {
     XG::Eva::EmVector out;
-    out.v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(rate_a), a.v), _mm_mul_ps(_mm_set1_ps(rate_b), b.v));
+    out.v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(rate_b), b.v), _mm_mul_ps(_mm_set1_ps(rate_a), a.v));
     return out;
 }
 static __forceinline void Normalize(XG::Eva::EmVector& v) {
@@ -3792,6 +3792,12 @@ static __forceinline float Clamp(float value, float low, float high) {
         return low;
     }
     return value < high ? value : high;
+}
+// GUESS: a helper of the game, only seen expanded: the sign bit is cleared in memory through an
+// integer, here (0x140287b00, 0x1402874e0) as in 0x140089900, 0x140098c80 and 0x1400c30d0.
+static inline float Magnitude(float value) {
+    *reinterpret_cast<unsigned int*>(&value) &= 0x7fffffff;
+    return value;
 }
 static __forceinline float WrapAngle(float angle) {
     if (angle > 3.14159274f) {
@@ -3921,13 +3927,13 @@ void Chara::AddBodyYaw(XG::Eva::EmMatrix* out, int flags) {
         Normalize(direction);
         direction.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(direction.v, facing.v), _mm_set1_ps(0.5f)), facing.v);
         m_vec6e0.y = atan2f(-direction.x, -direction.z) - atan2f(-facing.x, -facing.z);
-        float x, y, z;
-        Battle::GetEulerAngles(&AsQuat(local.rotate), &x, &y, &z);
+        XG::Eva::EmVector angles;
+        Battle::GetEulerAngles(&AsQuat(local.rotate), &angles.x, &angles.y, &angles.z);
         XG::Eva::EmVector front = Negate(XG::Eva::EmMathConst::vZ);
         MatrixFromAxisAngle(&turn, axis, m_vec6e0.y);
         front = Rotate(front, turn);
-        m_body_yaw714 = Clamp(atan2f(-front.x, -front.z) + y, -g_chara_body_yaw_limit, g_chara_body_yaw_limit);
-        m_vec6e0.y = m_body_yaw714 - y;
+        m_body_yaw714 = Clamp(atan2f(-front.x, -front.z) + angles.y, -g_chara_body_yaw_limit, g_chara_body_yaw_limit);
+        m_vec6e0.y = m_body_yaw714 - angles.y;
     }
     MatrixFromAxisAngle(&turn, axis, m_vec6e0.y);
     Battle::PostMultiplyMatrix(out, &turn);
@@ -3935,7 +3941,8 @@ void Chara::AddBodyYaw(XG::Eva::EmMatrix* out, int flags) {
 
 // 0x1402874e0 Turns the neck and the head to a point. Answers whether they are turned.
 int Chara::LookWithHead(float rate, float step, int flags, const XG::Eva::EmVector* target) {
-    XG::Eva::EmVector angles = XG::Eva::EmMathConst::vZero;
+    XG::Eva::EmVector angles;
+    angles.v = XG::Eva::EmMathConst::vZero.v;
     if (target == nullptr) {
         m_vec6c0.w = 0.0f;
     } else {
@@ -3958,9 +3965,9 @@ int Chara::LookWithHead(float rate, float step, int flags, const XG::Eva::EmVect
         Battle::MatrixFromQuat(&turn, &m_quat700);
         InvertRigidMatrix(&turn);
         direction = Rotate(direction, turn);
-        float yaw = fabsf(m_head_yaw710);
+        float yaw = Magnitude(m_head_yaw710);
         if (yaw > g_chara_head_yaw_lift) {
-            float lift = yaw < g_chara_head_yaw_limit ? yaw : g_chara_head_yaw_limit;
+            float lift = g_chara_head_yaw_limit < yaw ? g_chara_head_yaw_limit : yaw;
             float range = g_chara_head_yaw_limit - g_chara_head_yaw_lift;
             if (range > 0.0f) {
                 lift = (lift - g_chara_head_yaw_lift) / range;
@@ -3971,9 +3978,15 @@ int Chara::LookWithHead(float rate, float step, int flags, const XG::Eva::EmVect
             bool visible = true;
             if (!(flags & 4)) {
                 XG::Eva::EmVector front = Negate(XG::Eva::EmMathConst::vZ);
-                XG::Eva::EmVector flat(direction.x, 0.0f, direction.z, direction.w);
+                XG::Eva::EmVector flat;
+                flat.x = direction.x;
+                flat.y = 0.0f;
+                flat.z = direction.z;
+                flat.w = direction.w;
                 Normalize(flat);
-                visible = front.y * flat.y + front.x * flat.x + front.z * flat.z >= cosf(g_chara_eye_view_angle);
+                if (front.y * flat.y + front.x * flat.x + front.z * flat.z < cosf(g_chara_eye_view_angle)) {
+                    visible = false;
+                }
             }
             if (visible) {
                 CalcHeadAngles(&angles, &direction);
@@ -3981,8 +3994,8 @@ int Chara::LookWithHead(float rate, float step, int flags, const XG::Eva::EmVect
         }
     }
     XG::Eva::EmVector previous = m_vec670[4];
-    XG::Eva::EmVector delta;
-    delta.v = _mm_sub_ps(angles.v, previous.v);
+    XG::Eva::EmVector delta = angles;
+    delta.v = _mm_sub_ps(delta.v, previous.v);
     if ((delta.x * m_vec670[3].x < 0.0f || delta.y * m_vec670[3].y < 0.0f) && rate < 1.0f) {
         rate *= 0.1f;
         step *= 0.1f;
@@ -3992,8 +4005,14 @@ int Chara::LookWithHead(float rate, float step, int flags, const XG::Eva::EmVect
     if (length < 0.1f) {
         rate *= (0.1f - length) * 10.0f;
     }
-    XG::Eva::EmVector move(delta.x, delta.y, 0.0f, delta.w);
-    m_vec670[4].v = _mm_add_ps(previous.v, _mm_mul_ps(_mm_set1_ps(rate), delta.v));
+    XG::Eva::EmVector move;
+    move.x = delta.x;
+    move.y = delta.y;
+    move.z = 0.0f;
+    move.w = delta.w;
+    XG::Eva::EmVector next = previous;
+    next.v = _mm_add_ps(next.v, _mm_mul_ps(_mm_set1_ps(rate), delta.v));
+    m_vec670[4].v = next.v;
     if (square > step * step) {
         Normalize(move);
         m_vec670[4].v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(step), move.v), m_vec670[4].v);
@@ -4002,13 +4021,13 @@ int Chara::LookWithHead(float rate, float step, int flags, const XG::Eva::EmVect
     }
     m_vec670[3].v = _mm_sub_ps(m_vec670[4].v, previous.v);
     const XG::Eva::EmVector& now = m_vec670[4];
-    if (now.y * now.y + now.x * now.x + now.z * now.z > 0.001f) {
+    if (now.x * now.x + now.y * now.y + now.z * now.z > 0.001f) {
         int head = m_node_slot4e0[2];
         XG::Eva::EmQuat neck_turn, head_turn;
         XG::Eva::EmVector half;
-        half.v = _mm_mul_ps(m_vec670[4].v, _mm_set1_ps(0.5f));
+        half.v = _mm_mul_ps(_mm_loadu_ps(&m_vec670[4].x), _mm_set1_ps(0.5f));
         QuatFromEulerAngles(&neck_turn, &half);
-        half.v = _mm_mul_ps(m_vec670[4].v, _mm_set1_ps(0.5f));
+        half.v = _mm_mul_ps(_mm_loadu_ps(&m_vec670[4].x), _mm_set1_ps(0.5f));
         QuatFromEulerAngles(&head_turn, &half);
         if (m_node_slot4e0[3] >= 0) {
             Battle::MultiplyQuat(&AsQuat(m_skeleton->GetNodeLocalTransform(m_node_slot4e0[3]).rotate), &neck_turn);
@@ -4021,21 +4040,19 @@ int Chara::LookWithHead(float rate, float step, int flags, const XG::Eva::EmVect
     return 0;
 }
 
-// Gives a row the values of a turn, by shuffles.
-static __forceinline __m128 SetXZ(__m128 row, __m128 x, __m128 z) {
-    row = _mm_move_ss(row, x);
-    row = _mm_shuffle_ps(row, row, 0xd2);
-    row = _mm_move_ss(row, z);
-    return _mm_shuffle_ps(row, row, 0xc9);
-}
+// Turns around the y axis.
 static __forceinline XG::Eva::EmMatrix RotationY(float angle) {
-    __m128 s = _mm_set_ss(sinf(angle));
-    __m128 c = _mm_set_ss(cosf(angle));
+    float s = sinf(angle);
+    float c = cosf(angle);
     XG::Eva::EmMatrix out;
-    out.r[0] = SetXZ(XG::Eva::EmMathConst::mIdentity.r[0], c, _mm_xor_ps(s, _mm_set1_ps(-0.0f)));
-    out.r[1] = XG::Eva::EmMathConst::mIdentity.r[1];
-    out.r[2] = SetXZ(XG::Eva::EmMathConst::mIdentity.r[2], s, c);
-    out.r[3] = XG::Eva::EmMathConst::mIdentity.r[3];
+    out.Row(0) = XG::Eva::EmMathConst::mIdentity.Row(0);
+    out.Row(1) = XG::Eva::EmMathConst::mIdentity.Row(1);
+    out.Row(2) = XG::Eva::EmMathConst::mIdentity.Row(2);
+    out.Row(3) = XG::Eva::EmMathConst::mIdentity.Row(3);
+    out.m[0][0] = c;
+    out.m[0][2] = -s;
+    out.m[2][0] = s;
+    out.m[2][2] = c;
     return out;
 }
 
@@ -4046,27 +4063,31 @@ void Chara::CalcHeadAngles(XG::Eva::EmVector* out, const XG::Eva::EmVector* dire
     const XG::Eva::Transform& local = m_skeleton->GetNodeLocalTransform(head);
     XG::Eva::EmMatrix world;
     vf72(world, 2);
-    float x, y, z;
-    Battle::GetEulerAngles(&AsQuat(local.rotate), &x, &y, &z);
+    XG::Eva::EmVector angles;
+    Battle::GetEulerAngles(&AsQuat(local.rotate), &angles.x, &angles.y, &angles.z);
     XG::Eva::EmVector facing =
-        Rotate(Negate(XG::Eva::EmMathConst::vZ), m_skeleton->GetNodeGlobalMatrix(m_node_slot4e0[2]));
+        RotateCopy(Negate(XG::Eva::EmMathConst::vZ), m_skeleton->GetNodeGlobalMatrix(m_node_slot4e0[2]));
     XG::Eva::EmMatrix matrix = XG::Eva::EmMathConst::mIdentity;
     Battle::MatrixFromQuat(&matrix, &m_quat700);
     InvertRigidMatrix(&matrix);
-    facing = Rotate(facing, matrix);
+    facing = RotateCopy(facing, matrix);
     XG::Eva::EmVector to = *direction;
     to.y = 0.0f;
     Normalize(to);
-    XG::Eva::EmVector from(facing.x, 0.0f, facing.z, facing.w);
+    XG::Eva::EmVector from;
+    from.x = facing.x;
+    from.y = 0.0f;
+    from.z = facing.z;
+    from.w = facing.w;
     Normalize(from);
     float yaw = WrapAngle(atan2f(-to.x, -to.z) - atan2f(-from.x, -from.z));
-    m_head_yaw710 = y + yaw;
+    m_head_yaw710 = angles.y + yaw;
     if (m_head_yaw710 < -g_chara_head_yaw_limit) {
         m_head_yaw710 = -g_chara_head_yaw_limit;
     } else if (m_head_yaw710 > g_chara_head_yaw_limit) {
         m_head_yaw710 = g_chara_head_yaw_limit;
     }
-    yaw = m_head_yaw710 - y;
+    yaw = m_head_yaw710 - angles.y;
     out->y = yaw;
 
     XG::Eva::EmVector aim = *direction;
@@ -4074,17 +4095,15 @@ void Chara::CalcHeadAngles(XG::Eva::EmVector* out, const XG::Eva::EmVector* dire
     Battle::MatrixFromQuat(&matrix, &m_quat700);
     aim = Rotate(aim, matrix);
     Battle::MatrixFromQuat(&matrix, &AsQuat(node.rotate));
-    matrix = Multiply(RotationY(yaw), matrix);
+    XG::Eva::EmMatrix turn = RotationY(yaw);
+    matrix = Multiply(turn, matrix);
     InvertRigidMatrix(&matrix);
     aim = Rotate(aim, matrix);
     aim.x = 0.0f;
     Normalize(aim);
     float pitch = WrapAngle(atan2f(aim.y, -aim.z));
     // The further the head is turned aside, the less it can look up.
-    float rate = 0.0f;
-    if (fabsf(m_head_yaw710) * 0.636619747f < 1.0f) {
-        rate = 1.0f - fabsf(m_head_yaw710) * 0.636619747f;
-    }
+    float rate = Magnitude(m_head_yaw710) * 0.636619747f < 1.0f ? 1.0f - Magnitude(m_head_yaw710) * 0.636619747f : 0.0f;
     if (pitch < g_chara_head_pitch_min) {
         out->x = g_chara_head_pitch_min;
     } else {
@@ -4192,10 +4211,12 @@ void Chara::CalcPelvisOffset() {
     const XG::Eva::Transform& global = m_skeleton->GetNodeGlobalTransform(node);
     XG::Eva::EmQuat rotation;
     Battle::SetRotationFromBasis(reinterpret_cast<XG::Eva::EmVector*>(&rotation), &m_world_matrix);
-    float x, y, z;
-    Battle::GetEulerAngles(&rotation, &x, &y, &z);
-    XG::Eva::EmMatrix turn = RotationY(-y);
-    m_vec670[2].v = _mm_sub_ps(RotateCopy(global.translate, turn).v, RotateCopy(local.translate, turn).v);
+    XG::Eva::EmVector angles;
+    Battle::GetEulerAngles(&rotation, &angles.x, &angles.y, &angles.z);
+    XG::Eva::EmMatrix turn = RotationY(-angles.y);
+    XG::Eva::EmVector now = RotateCopy(global.translate, turn);
+    XG::Eva::EmVector rest = RotateCopy(local.translate, turn);
+    m_vec670[2].v = _mm_sub_ps(now.v, rest.v);
     m_vec670[2].y = -m_vec670[2].y;
 }
 

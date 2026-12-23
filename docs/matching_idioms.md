@@ -572,6 +572,14 @@ Five functions became exact (#2062) when the source was written plainly:
   helper returned null, or on the next round of a loop): read a member into a
   local before the test. That raised `Common/Chara::RegisterModels` from 57% to
   81%; it is not a rule yet.
+- **`shufps 0xd2`, `movss`, `shufps 0xc9`** is how cl writes one float into the
+  third element of a vector that lives in a register: `m.m[0][2] = -s;`. Do not
+  write the shuffles. If retail keeps a dead `movdqa` of a row, the rows were
+  copied as `EmVector` (`out.Row(0) = identity.Row(0)`) (`Common/Chara`, #2098:
+  `CalcPelvisOffset` from 1% to 72%).
+- **Three floats whose addresses go to one call** lie in the home slots of the
+  parameters when they are separate locals. If retail has them next to each other
+  in the frame, they are the members of one vector (same unit).
 
 ## Locals in blocks, rectangles and colors (DBXV2 `Message/TextDrawMulti`)
 
