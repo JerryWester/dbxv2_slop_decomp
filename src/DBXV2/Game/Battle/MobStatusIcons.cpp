@@ -1,5 +1,4 @@
 #include <cstring>
-#include <new>
 #include <vector>
 #include "Game/Battle/Core/MainSystem.h"
 #include "Game/Battle/Mob.h"
@@ -13,30 +12,23 @@ namespace XG {
 namespace Game {
 namespace Battle {
 
-// The owner has 0x10 bytes in the game. Mob.h counts three helpers of the
-// fighter behind it as part of the class.
-static inline MobVfxOwner* ConstructOwner(void* memory) {
-    MobVfxOwner* owner = new (memory) MobVfxOwner;
-    *reinterpret_cast<Mob**>(owner->m_pad08) = nullptr;
-    return owner;
-}
-
-static inline MobVfxOwner* NewOwner() {
-    void* memory = operator new(0x10, nullptr, -1, nullptr);
-    return memory != nullptr ? ConstructOwner(memory) : nullptr;
-}
-
 static inline float ToFrames(int time) { return static_cast<float>(time & 0xffff) / 65536.0f + static_cast<float>(time >> 16); }
 
-// The constructor expands it, Func11D720 calls it.
+// The game has CreateOwner both ways: expanded in the constructor, called in
+// Func11D720.
 static __forceinline int CreateOwnerInline(MobVfxOwner** owner, Mob* mob) {
     if (*owner != nullptr) return 1;
-    *owner = NewOwner();
-    if (*owner != nullptr) *reinterpret_cast<Mob**>((*owner)->m_pad08) = mob;
+    *owner = new (nullptr, -1, nullptr) MobVfxOwner;
+    if (*owner != nullptr) (*owner)->m_mob08 = mob;
     return 0;
 }
 
-int MobObj11A8::CreateOwner(MobVfxOwner** owner, Mob* mob) { return CreateOwnerInline(owner, mob); }
+int MobObj11A8::CreateOwner(MobVfxOwner** owner, Mob* mob) {
+    if (*owner != nullptr) return 1;
+    *owner = new (nullptr, -1, nullptr) MobVfxOwner;
+    if (*owner != nullptr) (*owner)->m_mob08 = mob;
+    return 0;
+}
 
 inline MobObj11A8::Effect::~Effect() {
     if (m_owned14 && m_owner00 != nullptr) {

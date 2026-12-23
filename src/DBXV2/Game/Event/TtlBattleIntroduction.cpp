@@ -235,9 +235,9 @@ void TtlBattleIntroduction::StateSetup() {
                     mob->SetFlag78(1, 0);
                     mob->ChangeState(13);
                     mob->PlayAction(0);
-                    if ((mob->GetStats().m_flags00 & 0x10) || mob->GetVfxOwner()->m_obj20->m_value0c >= 0) {
-                        mob->GetVfxOwner()->m_obj20->Func102950();
-                        mob->GetVfxOwner()->m_obj20->Func102810();
+                    if ((mob->GetStats().m_flags00 & 0x10) || mob->GetAura()->m_value0c >= 0) {
+                        mob->GetAura()->Func102950();
+                        mob->GetAura()->Func102810();
                     }
                 }
             }
@@ -286,7 +286,7 @@ void TtlBattleIntroduction::StateHoldMobs() {
                         if (Common::CharaAnimation* animation = body->GetAnimation(-1)) animation->m_blend7c = 0.0f;
                         Singleton<Vfx::Manager>::GetInstancePtr()->Func963930(mob->GetVfxOwner(), 5, -1);
                         Singleton<Pe::Manager>::GetInstancePtr()->Stop(mob->GetVfxOwner());
-                        mob->GetVfxOwner()->m_obj20->Func102800();
+                        mob->GetAura()->Func102800();
                     }
                     Func89F110(mob, mob->GetFpfValue());
                 }

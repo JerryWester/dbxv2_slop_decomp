@@ -11,17 +11,14 @@ namespace XG {
 namespace Game {
 namespace Battle {
 
-// Mob writes itself behind the vtable.
-static inline Mob* GetMob(const MobVfxOwner* owner) { return *reinterpret_cast<Mob* const*>(owner->m_pad08); }
-
 void MobVfxOwner::Func121360() {
     Vfx::Manager* manager = Vfx::Manager::GetInstancePtr();
     if (manager != nullptr && sub_14019b3e0(manager)) manager->Func963A60(this);
 }
 
 void MobVfxOwner::vf10(Eva::EmVector& out) {
-    if (GetMob(this) != nullptr) {
-        out = GetMob(this)->GetDir();
+    if (m_mob08 != nullptr) {
+        out = m_mob08->GetDir();
     } else {
         out = Eva::EmMathConst::vY;
     }
@@ -32,30 +29,30 @@ void MobVfxOwner::vf10(Eva::EmVector& out) {
 Vfx::EffectSfix32 MobVfxOwner::GetMotionStep() {
     Vfx::EffectSfix32 step;
     step.value = static_cast<int>(Common::GetFrameDelta() * (60.0f * 65536.0f));
-    if (GetMob(this) != nullptr) {
-        if (Core::MainSystem::GetInstancePtr()->Func156120(GetMob(this)) || (GetMob(this)->m_flags54 & 0x2000)) {
+    if (m_mob08 != nullptr) {
+        if (Core::MainSystem::GetInstancePtr()->Func156120(m_mob08) || (m_mob08->m_flags54 & 0x2000)) {
             step.value = 0;
-        } else if (GetMob(this)->m_body4d8 != nullptr) {
-            step.value = static_cast<int>(GetMob(this)->m_body4d8->vf85() * 65536.0f);
+        } else if (m_mob08->m_body4d8 != nullptr) {
+            step.value = static_cast<int>(m_mob08->m_body4d8->vf85() * 65536.0f);
         }
     }
     return step;
 }
 
 void MobVfxOwner::vf11(Eva::EmVector& out) {
-    if (GetMob(this) != nullptr) {
-        out = GetMob(this)->GetUp();
+    if (m_mob08 != nullptr) {
+        out = m_mob08->GetUp();
     } else {
         out = Eva::EmMathConst::vY;
     }
 }
 
 int MobVfxOwner::IsVisible() {
-    if (!sub_1402798f0(GetMob(this))) return 0;
-    if (GetMob(this)->vf65() && sub_140279ad0()) return 0;
-    if (!GetMob(this)->IsOnScreen()) return 0;
-    if (GetMob(this)->m_flags74 & 0x1000) return 0;
-    if (!GetMob(this)->vf44()) return 0;
+    if (!sub_1402798f0(m_mob08)) return 0;
+    if (m_mob08->vf65() && sub_140279ad0()) return 0;
+    if (!m_mob08->IsOnScreen()) return 0;
+    if (m_mob08->m_flags74 & 0x1000) return 0;
+    if (!m_mob08->vf44()) return 0;
     return 1;
 }
 

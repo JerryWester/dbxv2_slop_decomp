@@ -1058,7 +1058,7 @@ void MobStateUtil::Restart(Mob* mob) {
         return;
     }
     if ((mob->m_stats0b0.m_flags00 & kFormActive) != 0) {
-        reinterpret_cast<MobUtilAura*>(mob->m_vfx9e0.m_obj20)->sub_140102370(2, 0);
+        reinterpret_cast<MobUtilAura*>(mob->m_aura_a00)->sub_140102370(2, 0);
     }
     mob->RevertForm(1, 0);
     mob->vf60();

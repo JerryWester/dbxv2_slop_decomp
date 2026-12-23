@@ -88,22 +88,22 @@ struct MobVfxA00 {
     int m_value0c;  // +0x0c; vf23 skips the two calls while negative
 };
 
+class Mob;
+// Tells the effects of a fighter where they are and whether they move.
 class MobVfxOwner : public Vfx::IVfxOwner {
 public:
+    MobVfxOwner() : m_mob08(nullptr) {}
     virtual ~MobVfxOwner() {}
     virtual void vf10(Eva::EmVector& out);      // 0x1401213f0
     virtual void vf11(Eva::EmVector& out);      // 0x140121540
     virtual Vfx::EffectSfix32 GetMotionStep();  // 0x1401214b0
     virtual int IsVisible();                    // 0x140121580
-    unsigned char m_pad08[0x08];
     void Func121360();  // sub_140121360
-    MobCharge* m_obj10;  // +0x10 (Mob +0x9f0)
-    MobCancelCharge* m_obj18;  // +0x18 (Mob +0x9f8)
-    MobVfxA00* m_obj20;  // +0x20 (Mob +0xa00)
-    unsigned char m_pad28[0x08];  // total 0x30
-};
 
-class Mob;
+    Mob* m_mob08;  // +0x08
+};
+static_assert(sizeof(MobVfxOwner) == 0x10, "MobVfxOwner size");
+
 class MobSound;
 // What IsBusy() is asked with (GUESS).
 struct MobBusyArg {
@@ -1523,6 +1523,7 @@ public:
     PhysVarChar* GetOwned() { return m_owned4e0; }
     MobState4E8* GetState4e8() { return m_state4e8; }
     MobVfxOwner* GetVfxOwner() { return &m_vfx9e0; }
+    MobVfxA00* GetAura() { return m_aura_a00; }  // GUESS: name
     Eva::EmVector GetPos1a70() const {
         return m_pos1a70;
     }
@@ -2194,7 +2195,11 @@ private:
     unsigned int m_portrait9c4[4];      // +0x09c4
     int m_portrait_drawn9d4;            // +0x09d4, set when vf50 renders a portrait
     MobSound* m_sound9d8;               // +0x09d8
-    MobVfxOwner m_vfx9e0;               // +0x09e0 (0x30B)
+    MobVfxOwner m_vfx9e0;               // +0x09e0 (0x10B)
+    MobCharge* m_charge9f0;             // +0x09f0
+    MobCancelCharge* m_cancelCharge9f8;  // +0x09f8
+    MobVfxA00* m_aura_a00;              // +0x0a00
+    unsigned char m_pada08[0x08];       // +0x0a08
     MobGrab m_sub_a10;                  // +0x0a10 (0x100B)
     MobSubB10 m_sub_b10;                // +0x0b10 (0x4a0B)
     MobBadStatus m_bad_status;          // +0x0fb0 (0x220B)

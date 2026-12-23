@@ -1372,10 +1372,6 @@ struct MobNewA00 {
     explicit MobNewA00(Mob* mob);  // sub_140101e80
     unsigned char m_data[0x3a0];
 };
-struct MobNew11A8 {
-    explicit MobNew11A8(Mob* mob);  // 0x14011c740
-    unsigned char m_data[0xd8];
-};
 struct MobNew11B8 {
     MobNew11B8();  // sub_1402a0790
     unsigned char m_data[0x10];
@@ -1680,9 +1676,9 @@ void Mob::vf22() {
     }
     g_mob_vfx_system->Func963930(&m_vfx9e0, 0xffffffff, -1);
     g_mob_vfx_system2->Func79C2E0(&m_vfx9e0);
-    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
-        m_vfx9e0.m_obj20->Func102950();
-        m_vfx9e0.m_obj20->Func102810();
+    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_aura_a00->m_value0c >= 0) {
+        m_aura_a00->Func102950();
+        m_aura_a00->Func102810();
     }
     if (!vf62()) {
         ResetMovement();
@@ -1787,9 +1783,9 @@ void Mob::vf23() {
         m_owned4e0->Deactivate();
     }
     g_mob_vfx_system->Func963930(&m_vfx9e0, 0xffffffff, -1);
-    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
-        m_vfx9e0.m_obj20->Func102950();
-        m_vfx9e0.m_obj20->Func102810();
+    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_aura_a00->m_value0c >= 0) {
+        m_aura_a00->Func102950();
+        m_aura_a00->Func102810();
     }
     m_value1cec = 0;
     m_water1cf0.Reset();
@@ -1849,7 +1845,7 @@ void Mob::vf19() {
     ChangeState(0);
     PlayAction(0);
     m_flags78 |= 0x300;
-    m_vfx9e0.m_obj20->Func102800();
+    m_aura_a00->Func102800();
     m_sub1d04.m_value1c = 0x39;
     m_sub1d28.Clear();
     Func0E5510();
@@ -1942,9 +1938,9 @@ void Mob::vf20() {
     if (m_bad_status.m_hook1f0 != nullptr) {
         m_bad_status.m_hook1f0->vf01();
     }
-    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
-        m_vfx9e0.m_obj20->Func102950();
-        m_vfx9e0.m_obj20->Func102810();
+    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_aura_a00->m_value0c >= 0) {
+        m_aura_a00->Func102950();
+        m_aura_a00->Func102810();
     }
     if (!vf62()) {
         ResetMovement();
@@ -1999,10 +1995,10 @@ void Mob::vf21() {
         anim->m_value7c = 1.0f;
     }
     m_flags78 |= 0x300;
-    m_vfx9e0.m_obj20->Func102800();
-    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
-        m_vfx9e0.m_obj20->Func102950();
-        m_vfx9e0.m_obj20->Func102810();
+    m_aura_a00->Func102800();
+    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_aura_a00->m_value0c >= 0) {
+        m_aura_a00->Func102950();
+        m_aura_a00->Func102810();
     }
     m_sub1d04.m_value1c = 0x39;
     m_sub1d28.Clear();
@@ -3117,8 +3113,8 @@ int Mob::Func0C8770() {
 
 // 0x1400d0370
 int Mob::IsVfxState4Or5() {
-    if (m_vfx9e0.m_obj20 != nullptr) {
-        switch (m_vfx9e0.m_obj20->GetState()) {
+    if (m_aura_a00 != nullptr) {
+        switch (m_aura_a00->GetState()) {
         case 4:
         case 5:
             return 1;
@@ -3129,8 +3125,8 @@ int Mob::IsVfxState4Or5() {
 
 // 0x1400d03b0
 int Mob::IsVfxState6() {
-    if (m_vfx9e0.m_obj20 != nullptr) {
-        return m_vfx9e0.m_obj20->GetState() == 6;
+    if (m_aura_a00 != nullptr) {
+        return m_aura_a00->GetState() == 6;
     }
     return 0;
 }
@@ -3581,8 +3577,8 @@ void Mob::PlayAction(int bacId) {
     vf78(-1, 0);
     m_sound9d8->StopAllFollowing();
     m_sound9d8->StopAll08();
-    m_vfx9e0.m_obj10->Reset();
-    m_vfx9e0.m_obj18->Reset();
+    m_charge9f0->Reset();
+    m_cancelCharge9f8->Reset();
     m_sub_a10.Reset();
     m_sub_b10.Reset();
     unsigned int oldFlags = m_flags54;
@@ -3883,7 +3879,7 @@ void Mob::AddKi(float amount, int notify) {
     float ki = ClampGauge(before + amount, maximum);
     m_stats0b0.m_ki05c = ki;
     if (ki >= maximum && ki > before && maximum > before && notify != 0) {
-        m_vfx9e0.m_obj20->Func1026D0();
+        m_aura_a00->Func1026D0();
     }
 }
 
@@ -4056,7 +4052,7 @@ void Mob::Func0D6F70() {
             MobRestartStatusVfx(this);
         }
         if (m_sub1fd0.m_value334 != 0) {
-            m_vfx9e0.m_obj20->Func102810();
+            m_aura_a00->Func102810();
         }
     }
     m_sub1fd0.m_value334 = 0;
@@ -4166,8 +4162,8 @@ void Mob::ReplaceAction(int bacId) {
         return;
     }
     int time = m_sub11d0.m_value0d0;
-    m_vfx9e0.m_obj10->Reset();
-    m_vfx9e0.m_obj18->Reset();
+    m_charge9f0->Reset();
+    m_cancelCharge9f8->Reset();
     MobAction* action = reinterpret_cast<MobAction*>(&m_sub11d0);
     action->StartActionThunk(bacId);
     m_sub11d0.m_rate0f8 = g_mob_battle_sys->Func156120(nullptr) == 0 && m_sub11d0.m_state3f0 != 0 && m_sub11d0.m_state3f0 != 0x33 &&
@@ -4480,8 +4476,8 @@ void Mob::SetupState(int state, int arg) {
         }
         m_sound9d8->StopHolds();
     }
-    if (m_vfx9e0.m_obj20->m_value08 == 0 && state != 8 && state != 0xb && state != 0x12) {
-        m_vfx9e0.m_obj20->Func1023A0();
+    if (m_aura_a00->m_value08 == 0 && state != 8 && state != 0xb && state != 0x12) {
+        m_aura_a00->Func1023A0();
     }
     if ((MobStateUtil::IsDamageState(m_sub11d0.m_state3f0) == 0 && MobStateUtil::IsDamageState(state) != 0) ||
         state == 0 || state == 4 || state == 9 || state == 0x15 || state == 0x19 || state == 0x1a ||
@@ -4490,9 +4486,9 @@ void Mob::SetupState(int state, int arg) {
             g_mob_vfx_system->Func963930(&m_vfx9e0, 0xffffffff, -1);
             g_mob_vfx_system2->Func79C2E0(&m_vfx9e0);
             m_value1a50 = 0;
-            if (((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) &&
+            if (((m_stats0b0.m_flags00 & 0x10) != 0 || m_aura_a00->m_value0c >= 0) &&
                 (IsLocalPlayer() == 0 || m_sub1fd0.m_value334 == 0) && (m_flags68 & 1) == 0) {
-                m_vfx9e0.m_obj20->Func102810();
+                m_aura_a00->Func102810();
             }
         } else {
             g_mob_vfx_system->Func963930(&m_vfx9e0, 0x10e4, -1);
@@ -4572,7 +4568,7 @@ void Mob::SetupState(int state, int arg) {
         g_shotManager14157f960->Update(this, 2);
     }
     if (MobStateUtil::IsDamageState(state) != 0 || static_cast<unsigned int>(state - 0x2b) <= 2) {
-        m_vfx9e0.m_obj20->Func102AF0(1, 1);
+        m_aura_a00->Func102AF0(1, 1);
     }
     m_sub11d0.m_value6a8 = nullptr;
     m_sub1888.Clear();
@@ -4719,7 +4715,7 @@ void Mob::RevertForm(int hideAura, int keepStatus) {
     }
     MobBody* body = m_body4d8;
     if (hideAura != 0) {
-        m_vfx9e0.m_obj20->Hide();
+        m_aura_a00->Hide();
     }
     if (body != nullptr) {
         body->vf134();
@@ -4857,7 +4853,7 @@ void Mob::RevertForm(int hideAura, int keepStatus) {
     m_stats0b0.m_idleAction30 = 0;
     m_stats0b0.m_idleActionAir34 = 1;
     m_sub1fd0.m_kind31c = -1;
-    m_vfx9e0.m_obj20->Func103570(hideAura);
+    m_aura_a00->Func103570(hideAura);
     if (m_bad_status.m_obj1f8 != nullptr) {
         m_bad_status.m_obj1f8->Func11CCB0();
     }
@@ -5500,7 +5496,7 @@ void Mob::StartForm(int partSet, int showAura, int kind, int arg5, int arg6, int
     int base = 0;
     bool wasTransformed = ((m_stats0b0.m_flags00 >> 4) & 1) != 0;
     if (wasTransformed) {
-        m_vfx9e0.m_obj20->Hide();
+        m_aura_a00->Hide();
         MobBattleSys* system = g_mob_battle_sys;
         if (system->Func156190() != 0 || system->Func155F80() != 0 ||
             (g_mob_battle_sys != nullptr && g_mob_battle_sys->IsLocalPlayer(m_index44))) {
@@ -5746,7 +5742,7 @@ void Mob::StartForm(int partSet, int showAura, int kind, int arg5, int arg6, int
         }
     }
     if (showAura != 0) {
-        m_vfx9e0.m_obj20->Func102950();
+        m_aura_a00->Func102950();
     }
     if (m_bad_status.m_obj1f8 != nullptr) {
         m_bad_status.m_obj1f8->Func11CCB0();
@@ -6891,9 +6887,9 @@ void Mob::vf17() {
     if (m_bad_status.m_hook1f0 != nullptr) {
         m_bad_status.m_hook1f0->vf01();
     }
-    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
-        m_vfx9e0.m_obj20->Func102950();
-        m_vfx9e0.m_obj20->Func102810();
+    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_aura_a00->m_value0c >= 0) {
+        m_aura_a00->Func102950();
+        m_aura_a00->Func102810();
     }
     if (m_mode40 == 1) {
         Func0BC8D0();
@@ -6938,7 +6934,7 @@ void Mob::ResetForStart(int inAir) {
     }
     g_mob_vfx_system->Func963930(&m_vfx9e0, 0xffffffff, 1);
     g_mob_vfx_system2->Func79C2E0(&m_vfx9e0);
-    m_vfx9e0.m_obj20->Func102800();
+    m_aura_a00->Func102800();
     m_value1cec = 0;
     m_water1cf0.Reset();
     m_sub1d04.Reset();
@@ -7569,9 +7565,9 @@ void Mob::ResetForDemo(int inAir) {
     }
     g_mob_vfx_system->Func963930(&m_vfx9e0, 0xffffffff, 1);
     g_mob_vfx_system2->Func79C2E0(&m_vfx9e0);
-    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
-        m_vfx9e0.m_obj20->Func102950();
-        m_vfx9e0.m_obj20->Func102810();
+    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_aura_a00->m_value0c >= 0) {
+        m_aura_a00->Func102950();
+        m_aura_a00->Func102810();
     }
     m_value1cec = 0;
     m_water1cf0.Reset();
@@ -8107,15 +8103,15 @@ void Mob::vf42() {
                     continue;
                 }
                 if (m_sub6430.m_value0e0 == 1) {
-                    m_vfx9e0.m_obj20->Hide();
+                    m_aura_a00->Hide();
                     MobVfxSystem* vfx = g_mob_vfx_system;
                     vfx->Func964270(&m_vfx9e0);
                     vfx->Func963A60(&m_vfx9e0);
-                    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
+                    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_aura_a00->m_value0c >= 0) {
                         if (g_mob_battle_sys == nullptr || !g_mob_battle_sys->IsLocalPlayer(m_index44) ||
                             m_sub1fd0.m_value334 == 0) {
                             if ((m_flags68 & 1) == 0) {
-                                m_vfx9e0.m_obj20->Func102810();
+                                m_aura_a00->Func102810();
                             }
                         }
                     }
@@ -8812,7 +8808,7 @@ void Mob::vf16(int start, int keep) {
         m_stats0b0.m_flags00 |= 1;
     }
     m_body4d8->vf43();
-    m_vfx9e0.m_obj20->Func102720();
+    m_aura_a00->Func102720();
     if (m_bad_status.m_obj208 != nullptr) {
         m_bad_status.m_obj208->Func2A0800(m_body4d8, m_mode40);
     }
@@ -9173,8 +9169,8 @@ void Mob::vf37(float seconds) {
     if (m_sound9d8 != nullptr) {
         m_sound9d8->Update();
     }
-    if (m_vfx9e0.m_obj20 != nullptr) {
-        m_vfx9e0.m_obj20->Func102DD0(frames);
+    if (m_aura_a00 != nullptr) {
+        m_aura_a00->Func102DD0(frames);
     }
     // The body shows its damage at half and at 30% of the health.
     if ((m_flags74 & 0x100) == 0 && g_mob_battle_sys->GetLocalPlayers()->Func0433E0() == 0) {
@@ -9498,7 +9494,7 @@ void Mob::vf37(float seconds) {
                     MobRestartStatusVfx(this);
                 }
                 if (m_sub1fd0.m_value334 != 0) {
-                    m_vfx9e0.m_obj20->Func102810();
+                    m_aura_a00->Func102810();
                 }
             }
             m_sub1fd0.m_value334 = 0;
@@ -10390,11 +10386,11 @@ void Mob::Func0EAA10(float frames) {
         RevertForm(1, 0);
         SetDefaultBody(0);
         if (m_sub11d0.m_state3f0 == 8) {
-            m_vfx9e0.m_obj20->Func102800();
-            m_vfx9e0.m_obj20->Func1028A0();
-        } else if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
-            m_vfx9e0.m_obj20->Func102950();
-            m_vfx9e0.m_obj20->Func102810();
+            m_aura_a00->Func102800();
+            m_aura_a00->Func1028A0();
+        } else if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_aura_a00->m_value0c >= 0) {
+            m_aura_a00->Func102950();
+            m_aura_a00->Func102810();
         }
         if (kind == 0xb && (endsWhenDown != 0 || endsInState2e != 0) && m_state4e8 != nullptr) {
             m_state4e8->Func1F78D0();
@@ -11370,9 +11366,9 @@ void Mob::vf15() {
     }
     MobDestroy(m_bad_status.m_seal210);
     MobDestroy(m_sound9d8);
-    MobRelease(m_vfx9e0.m_obj18);
-    MobRelease(m_vfx9e0.m_obj10);
-    MobDestroy(m_vfx9e0.m_obj20);
+    MobRelease(m_cancelCharge9f8);
+    MobRelease(m_charge9f0);
+    MobDestroy(m_aura_a00);
     MobRelease(m_bad_status.m_relation1e8);
     MobRelease(m_bad_status.m_hook1f0);
     MobDestroy(m_bad_status.m_obj208);
@@ -12117,10 +12113,10 @@ void Mob::vf38(float seconds) {
         m_vec1ab0.y *= scale.y;
         m_vec1ab0.z *= scale.z;
     }
-    MobCharge* charge = m_vfx9e0.m_obj10;
+    MobCharge* charge = m_charge9f0;
     unsigned int ticks = static_cast<unsigned int>(full * 3932160.0f);
     charge->Update(ticks);
-    m_vfx9e0.m_obj18->Update(ticks);
+    m_cancelCharge9f8->Update(ticks);
     if (GetFpfValue() == 1 && m_files4d0 != nullptr) {
         const FpfHeader* fpf = GetLoadedFpf(reinterpret_cast<const BattleCharacterFiles*>(m_files4d0));
         if (fpf != nullptr && m_body4d8 != nullptr &&
@@ -12209,14 +12205,14 @@ void Mob::vf14() {
     if (m_sound9d8 == nullptr) {
         m_sound9d8 = new (nullptr, -1, nullptr) MobSound(this);
     }
-    if (m_vfx9e0.m_obj10 == nullptr) {
-        m_vfx9e0.m_obj10 = new (nullptr, -1, nullptr) MobCharge(this);
+    if (m_charge9f0 == nullptr) {
+        m_charge9f0 = new (nullptr, -1, nullptr) MobCharge(this);
     }
-    if (m_vfx9e0.m_obj18 == nullptr) {
-        m_vfx9e0.m_obj18 = new (nullptr, -1, nullptr) MobCancelCharge(this);
+    if (m_cancelCharge9f8 == nullptr) {
+        m_cancelCharge9f8 = new (nullptr, -1, nullptr) MobCancelCharge(this);
     }
-    if (m_vfx9e0.m_obj20 == nullptr) {
-        m_vfx9e0.m_obj20 = reinterpret_cast<MobVfxA00*>(new (nullptr, -1, nullptr) MobNewA00(this));
+    if (m_aura_a00 == nullptr) {
+        m_aura_a00 = reinterpret_cast<MobVfxA00*>(new (nullptr, -1, nullptr) MobNewA00(this));
     }
     m_sub_a10.Clear();
     m_sub_a10.m_owner00 = this;
@@ -12226,7 +12222,7 @@ void Mob::vf14() {
     m_bad_status.Clear();
     m_bad_status.SetOwner(this);
     if (m_bad_status.m_obj1f8 == nullptr) {
-        m_bad_status.m_obj1f8 = reinterpret_cast<MobObj11A8*>(new (nullptr, -1, nullptr) MobNew11A8(this));
+        m_bad_status.m_obj1f8 = new (nullptr, -1, nullptr) MobObj11A8(this);
     }
     if (m_bad_status.m_obj200 == nullptr) {
         m_bad_status.m_obj200 = reinterpret_cast<MobObj11B0*>(new (nullptr, -1, nullptr) MobActionVibration());
@@ -12616,7 +12612,7 @@ void Mob::vf04() {
     if ((m_flags70 & 0x4000) != 0) {
         m_net2740.m_flags34 |= 0x200000;
     }
-    if ((m_vfx9e0.m_obj10->m_flags10 & 1) != 0 || (m_vfx9e0.m_obj18->m_flags10 & 1) != 0) {
+    if ((m_charge9f0->m_flags10 & 1) != 0 || (m_cancelCharge9f8->m_flags10 & 1) != 0) {
         m_net2740.m_flags34 |= 0x400000;
     }
     Eva::EmVector pos = GetPos();
@@ -13246,11 +13242,11 @@ void Mob::Func0C1BC0() {
         m_value2810 = steps;
         m_value2814 = 1.0f - static_cast<float>(steps) * 0.01f;
     }
-    MobCharge* charge = m_vfx9e0.m_obj10;
+    MobCharge* charge = m_charge9f0;
     if ((charge->m_flags10 & 1) != 0 && charge->m_start18 != -1 && frame > FixedToFloat(charge->m_start18) && (m_net2740.m_flags34 & 0x400000) == 0) {
         charge->Reset();
     }
-    MobCharge* cancel = m_vfx9e0.m_obj18;
+    MobCharge* cancel = m_cancelCharge9f8;
     if ((cancel->m_flags10 & 1) != 0 && cancel->m_start18 != -1 && frame > FixedToFloat(cancel->m_start18) && (m_net2740.m_flags34 & 0x400000) == 0) {
         cancel->Reset();
     }
@@ -16843,9 +16839,9 @@ Mob::Mob(const MobPlace& place, int controlKind) {
     m_portraitFrames9a0 = 0;
     m_portrait_drawn9d4 = 0;
     m_sound9d8 = nullptr;
-    m_vfx9e0.m_obj10 = nullptr;
-    m_vfx9e0.m_obj18 = nullptr;
-    m_vfx9e0.m_obj20 = nullptr;
+    m_charge9f0 = nullptr;
+    m_cancelCharge9f8 = nullptr;
+    m_aura_a00 = nullptr;
     m_bad_status.m_relation1e8 = nullptr;
     m_bad_status.m_hook1f0 = nullptr;
     m_bad_status.m_obj1f8 = nullptr;
@@ -16900,7 +16896,7 @@ Mob::Mob(const MobPlace& place, int controlKind) {
         m_sub6430.m_portraitState0e4[i][2] = 0;
         m_sub6430.m_portraitsDone118[i] = 0;
     }
-    *reinterpret_cast<Mob**>(m_vfx9e0.m_pad08) = this;
+    m_vfx9e0.m_mob08 = this;
     m_sub1fd0.m_owner000 = this;
     for (int i = 0; i < 14; ++i) {
         m_arr2358[i].SetOwner(this);
