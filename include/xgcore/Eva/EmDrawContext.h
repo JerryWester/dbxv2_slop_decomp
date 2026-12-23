@@ -486,7 +486,6 @@ public:
     int GetIndex(const char* name) const;
     int GetSize() const;  // from the import of DBXV2
     const char* GetName(int index) const;
-    int GetSize() const;
     void GetShaderIndex(int& vs, int& ps, int index) const;
     void ApplyTechnique(EmDrawContext* context, int index);
     void ApplyVertexShader(EmDrawContext* context, int index);
