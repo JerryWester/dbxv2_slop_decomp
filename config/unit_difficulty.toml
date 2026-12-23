@@ -6610,6 +6610,23 @@ discoveries = ["HasTag: inline_level 2 changes nothing, so the unit keeps the de
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Demo/PostEffect"
+band = 4
+reason = "three interpolated groups of post effect values with a large state copied on the stack (#2067)"
+deferred_reason = "LightShaft::Update: the registers xmm7 and xmm8 of the seconds and of the position are exchanged, all else is identical. The vector interpolation in place and with the target by value give the same code."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14037a500", "0x14037aad0", "0x14037adf0", "0x14037ae10", "0x14037ae30", "0x14037aea0", "0x14037af10", "0x14037af80", "0x14037afb0", "0x14037afd0", "0x14037aff0", "0x14037b0b0", "0x14037b150", "0x14037b220", "0x14037b250", "0x14037b260", "0x14037b2c0", "0x14037b360", "0x14037b3e0", "0x14037b490", "0x14037b640", "0x14037b740", "0x14037b8d0", "0x14037b940", "0x14037ba80", "0x14037bc80", "0x14037c150"]
+scope_notes = "All functions of 0x14037a500-0x14037c4e6, between the sound cues of the demo and Demo::Player. The callers in 0x14036c000-0x14036f000 and the player were not read, only the places of their calls. The bodies of Pe::Manager belong to Game/Pe."
+class_recovery = "partial"
+recovery_notes = "No RTTI: class, method and member names are guesses, the values of the parameters keep the offsets of PostFxState_Yebis as names. Every member is typed. inline_level 2: the constructor and destructor expand Reset and Restore, which are also called."
+behavior = "The post effects of a cutscene: creates the manager of the screen effects if there is none, keeps the post effect state and the color filter from before the scene, switches the velocity flag (state 0x03) off, moves depth of field, color correction and light shafts to new values within a number of frames, and puts everything back at the end."
+elapsed_hours = 0.1
+iterations = 12
+discoveries = ["The interpolation of the light shaft color is the LerpColor of xgcore (Eva/IEmSpriteAction.cpp) expanded, with a, b, g, r computed in this order; writing it by channel in the order r, g, b, a reads the start color only once.", "cl 19.16 joins neighbouring member assignments of zero into 8-byte stores, so a long run of them is not proof of a memset: memset of 0xe4 bytes becomes a call.", "Copying the color filter with GetState and UpdateState of the manager gives aligned stores; assigning the member directly gives movups.", "0x14037b250 (20 zero bytes) is folded: ILobbyChara calls the same address for its water state."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Demo/Stage"
 band = 3
 reason = "#1971: life time, jobs and links of the map of a cutscene."
