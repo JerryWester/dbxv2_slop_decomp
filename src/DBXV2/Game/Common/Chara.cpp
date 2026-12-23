@@ -4546,26 +4546,38 @@ void Chara::RegisterModels() {
     }
 }
 
-// The product of vf146 with the rows of the right matrix read first, as in
-// CharaAttachPhysics.
+// The product of vf146 with the sums added into the products, as in
+// PhysVarChar::MakeBody.
+static __forceinline __m128 MultiplyRow(XG::Eva::EmVector row, __m128 x, __m128 y, __m128 z, __m128 w) {
+    __m128 rw = _mm_mul_ps(w, _mm_set1_ps(row.w));
+    __m128 rz = _mm_mul_ps(z, _mm_set1_ps(row.z));
+    rz = _mm_add_ps(rz, rw);
+    __m128 ry = _mm_mul_ps(y, _mm_set1_ps(row.y));
+    __m128 rx = _mm_mul_ps(x, _mm_set1_ps(row.x));
+    rx = _mm_add_ps(rx, ry);
+    rx = _mm_add_ps(rx, rz);
+    return rx;
+}
 static __forceinline XG::Eva::EmMatrix MultiplyRows(const XG::Eva::EmMatrix& a, const XG::Eva::EmMatrix& b) {
-    XG::Eva::EmMatrix out = a;
-    const __m128 r0 = b.r[0];
-    const __m128 r1 = b.r[1];
-    const __m128 r2 = b.r[2];
-    const __m128 r3 = b.r[3];
-    for (int i = 0; i < 4; ++i) {
-        const __m128 w = _mm_mul_ps(r3, _mm_set1_ps(out.m[i][3]));
-        const __m128 z = _mm_mul_ps(r2, _mm_set1_ps(out.m[i][2]));
-        const __m128 y = _mm_mul_ps(r1, _mm_set1_ps(out.m[i][1]));
-        const __m128 x = _mm_mul_ps(r0, _mm_set1_ps(out.m[i][0]));
-        out.r[i] = _mm_add_ps(_mm_add_ps(x, y), _mm_add_ps(z, w));
-    }
+    const __m128 x = b.r[0];
+    const __m128 y = b.r[1];
+    const __m128 z = b.r[2];
+    const __m128 w = b.r[3];
+    const XG::Eva::EmVector a0 = a.Row(0);
+    const XG::Eva::EmVector a1 = a.Row(1);
+    const XG::Eva::EmVector a2 = a.Row(2);
+    const XG::Eva::EmVector a3 = a.Row(3);
+    XG::Eva::EmMatrix out;
+    out.r[0] = MultiplyRow(a0, x, y, z, w);
+    out.r[1] = MultiplyRow(a1, x, y, z, w);
+    out.r[2] = MultiplyRow(a2, x, y, z, w);
+    out.r[3] = MultiplyRow(a3, x, y, z, w);
     return out;
 }
 static inline XG::Eva::EmQuat Divided(const XG::Eva::EmQuat& q, float divisor) {
+    const __m128 v = _mm_load_ps(&q.x);
     XG::Eva::EmQuat out;
-    out.v = _mm_div_ps(q.v, _mm_set1_ps(divisor));
+    _mm_store_ps(&out.x, _mm_div_ps(v, _mm_set1_ps(divisor)));
     return out;
 }
 
