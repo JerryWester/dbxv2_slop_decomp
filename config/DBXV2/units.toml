@@ -4890,6 +4890,15 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/MapVisibility"
+complete = false
+functions = [
+  "0x14033a3a0", "0x14033a420", "0x14033a890", "0x14033a940",
+  "0x14033ad40", "0x14033add0", "0x14033af40", "0x14033b1b0",
+  "0x14033b3b0", "0x14033b680", "0x14033b880",
+]
+
+[[unit]]
 name = "XG/MapWorld"
 complete = false
 functions = [

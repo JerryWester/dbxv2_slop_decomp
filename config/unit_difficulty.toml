@@ -18730,6 +18730,21 @@ deferred_reason = "Five bodies are written completely but not exact. The two mod
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapVisibility"
+band = 5
+reason = "Claim #2274: free functions of the map between XG/MapObject and XG/MapEvent. 1/11 exact with MSVC v141; the other ten are written out and documented."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All functions that use the occluder list 0x1415878e0 and the frame state 0x1415878b0-0x141587a20. The callers are map code: MapEvent adds the boxes, MapObjectModel tests models and parts, the map jobs update once a frame. 0x14033a200 and 0x14033a370 before them belong to XG/MapObject."
+scope_functions = ["0x14033a3a0", "0x14033a420", "0x14033a890", "0x14033a940", "0x14033ad40", "0x14033add0", "0x14033af40", "0x14033b1b0", "0x14033b3b0", "0x14033b680", "0x14033b880"]
+deferred_reason = "FindOccluder and IsOutsideView have the size and operations of the game: the first differs in registers, the second loads y before x in the scalar product, which five orders of writing it did not change. AddOccluder 0x14033a940 (79%) keeps zero in a register for the pushed record and takes the root into another register. IsSideOutsideView 0x14033a420 has other registers. The corners in 0x14033add0 and 0x14033b1b0 load their inputs in another order. 0x14033af40 and 0x14033b3b0 multiply the matrix rows from memory in another order. The reset 0x14033b680 only adds loop alignment and swaps registers. The frame update 0x14033b880 is 0x227 bytes shorter: the game expands the view test and the box comparison there and has three separate erase paths. Next: find an exact function with the same scalar product."
+class_recovery = "partial"
+recovery_notes = "Layout of the occluder (0x1c0 bytes) from its constructor and users; the list owns the occluders, the node is borrowed. The interface of the extra tests is known only by slot 1, because nothing in the program fills their list. All names are guesses."
+behavior = "Leaves out hidden parts of a map: boxes that MapEvent adds by name are sorted by depth once a frame and get up to twelve planes of the space behind them; models, groups and parts are tested against the view, a far distance and these planes."
+discoveries = ["In a file without <string> the assignment of the name is expanded with its reallocation, as in the game; with <string> it is a call.", "Corners set one by one with Set and assignment copy whole vectors; an array initializer copies them element by element (0x14033b1b0 from 9% to 49%).", "vector.size() == 0 compares the byte difference with 8; size() < 1 and size() <= 0 shift first.", "An iterator loop that declares end before begin loads them in that order (IsHiddenByTest, exact).", "0x14033a940 takes a third argument, the local matrix, and its vector is half the size of the box; MapEvent declares only two. 0x14033b880 returns int; MapWorld and Demo/Stage declare void."]
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapWorld"
 band = 4
 reason = "Largest function 0x918 bytes (Sort); containers, a shared monitor and calls through the Havok wrapper. Claims #1727 and #1755."
