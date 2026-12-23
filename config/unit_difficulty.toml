@@ -15163,6 +15163,24 @@ discoveries = ["#457 exploration prospective queue_rank1187/band3/effort13.35/lo
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CKeyboardUI"
+band = 2
+reason = "#1848: 15 functions, the largest with 500 bytes; GetText and GetWideText depend on std::string members that retail expands in place."
+blockers = ["#1848: retail expands basic_string<wchar_t>::assign(const wchar_t*, size_t) in GetWideText; cl 19.16 keeps it out of line at /Ob1 and /Ob2. GetText calls the same shared assign as retail but has no unwind frame here."]
+deferred_reason = "#1848: 13/15 exact; the two getters that return a string wait for the same evidence as InputTextFieldWindow (#1844)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1848: RTTI names KeyboardUI and CProc<CKeyboardUI> (+8) as the parents; vtables 0x140fca620, 0x140fca698 and 0x140fca6f8. Not read and not in the unit: 0x1402ecfc0, the procedure that asks for the text, because it references a Steam import, and its callback 0x1402ecde0. The thunk 0x1402ec6fc is not listed. Slot 9 is folded into 0x140045a50."
+scope_functions = ["0x1402ec710", "0x1402ec760", "0x1402ec870", "0x1402ec8b0", "0x1402ec8c0", "0x1402ec960", "0x1402eca90", "0x1402ecac0", "0x1402ecbe0", "0x1402ecc30", "0x1402ecdb0", "0x1402ecdc0", "0x1402ecdd0", "0x1402ed1a0", "0x1402ed270"]
+class_recovery = "partial"
+recovery_notes = "#1848: 13/15 listed functions exact, all listed bodies written. Layout complete (0xa0 bytes) except the meaning of +0x7c. Method and member names are guesses; the meaning of the result at +0x90 is not known because only the unread procedure sets it."
+behavior = "Service that asks the player for a text: copies the title and the text to start with, allocates the buffers for the answer, runs the procedure that shows the entry, and returns the answer as UTF-8 or wide text."
+elapsed_hours = 0.08
+iterations = 10
+discoveries = ["#1848: GetInstance calls Create. With the allocation written out in both, cl keeps the constructor out of line and both functions are wrong; with the call, the constructor has one use, is expanded, and the part of Create that deletes an old object folds away.", "#1848: MSVC puts overloaded virtual functions into the vtable in reverse order of declaration, so the overload for wide text is declared first although it is slot 1.", "#1848: the buffer for the starting text has the larger of its length and the limit. Only `size = length; if (size < limit) size = limit;` is exact; std::max and the conditional expression differ.", "#1848: 0x1402ecdc0 had 0x1c bytes in symbols.txt and contained 0x1402ecdd0; it has 7. 0x1402ec8b0, 0x1402ecdb0 and 0x1402ecdd0 were missing."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/EditComment"
 band = 4
 reason = "#459 implements untouched lifetime source: ordinary destructor452/deleting wrapper60 match512/512 bytes on canonical-v141 attempt2. Band4 covers newly named pending update1432 (99-byte head plus1333 chained fragments), draw74 and event23, rather than incorrectly carrying the completed lifetime band3 into expanded scope."

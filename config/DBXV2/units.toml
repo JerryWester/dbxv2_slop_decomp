@@ -170,6 +170,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CKeyboardUI"
+complete = false
+inline_level = 2
+functions = [
+  "0x1402ec710", "0x1402ec760", "0x1402ec870", "0x1402ec8b0",
+  "0x1402ec8c0", "0x1402ec960", "0x1402eca90", "0x1402ecac0",
+  "0x1402ecbe0", "0x1402ecc30", "0x1402ecdb0", "0x1402ecdc0",
+  "0x1402ecdd0", "0x1402ed1a0", "0x1402ed270",
+]
+
+[[unit]]
 name = "Game/Battle/TtlMenuCamera"
 inline_level = 2
 complete = false
