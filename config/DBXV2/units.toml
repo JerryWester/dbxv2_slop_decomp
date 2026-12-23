@@ -1929,6 +1929,40 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobCharacterFiles"
+complete = false
+functions = [
+    "0x140113ba0",
+    "0x140113c30",
+    "0x140113c50",
+    "0x140113cc0",
+    "0x140113d20",
+    "0x140113d30",
+    "0x140113d40",
+    "0x140113d60",
+    "0x140113d70",
+    "0x140113d80",
+    "0x140113d90",
+    "0x140113db0",
+    "0x140113df0",
+    "0x140113e00",
+    "0x140114a90",
+    "0x140114ae0",
+    "0x140114b20",
+    "0x140114b70",
+    "0x140114bc0",
+    "0x140114c10",
+    "0x140114c60",
+    "0x140114c90",
+    "0x140114ca0",
+    "0x140114cb0",
+    "0x140114cc0",
+    "0x140114cd0",
+    "0x140114ce0",
+    "0x140114cf0",
+]
+
+[[unit]]
 name = "Game/Battle/MobCharge"
 complete = false
 functions = [

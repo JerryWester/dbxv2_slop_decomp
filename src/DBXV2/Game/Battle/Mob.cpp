@@ -3624,7 +3624,7 @@ void Mob::PlayAction(int bacId) {
         m_sub1fd0.m_partSet328 = -1;
         m_sub1fd0.m_restore32c = 0;
         int index = m_stats0b0.m_partSet08;
-        const MobBcsHeader* bcs = m_files4d0->m_bcs00->m_header08;
+        const MobBcsHeader* bcs = m_files4d0->GetBcs()->m_header08;
         const void* partSet = nullptr;
         if (bcs != nullptr) {
             if (index < bcs->m_count0c && bcs->m_offsets18 != 0 && static_cast<unsigned int>(index) < bcs->m_count0c) {
@@ -5589,7 +5589,7 @@ void Mob::StartForm(int partSet, int showAura, int kind, int arg5, int arg6, int
             base = 10;
         }
         int index = base + partSet;
-        const MobBcsHeader* bcs = m_files4d0->m_bcs00->m_header08;
+        const MobBcsHeader* bcs = m_files4d0->GetBcs()->m_header08;
         if (bcs != nullptr && bcs->GetPartSet(index) != nullptr) {
             m_body4d8->vf27(m_stats0b0.m_partSet08, 2, 1);
             if (m_sub1fd0.m_kind31c == 2 && (m_stats0b0.m_flags00 & 1) != 0) {
@@ -5796,7 +5796,7 @@ void Mob::StartForm(int partSet, int showAura, int kind, int arg5, int arg6, int
 
 // 0x1400c7fc0
 void* Mob::Func0C7FC0() {
-    return m_files4d0->Func113D30();
+    return m_files4d0->GetAic();
 }
 
 // 0x1400c7fd0
@@ -5811,7 +5811,7 @@ float Mob::GetSwayCost() const {
 
 // 0x1400c8290
 const MobBcsHeader* Mob::GetBcs() const {
-    return m_files4d0->m_bcs00->m_header08;
+    return m_files4d0->GetBcs()->m_header08;
 }
 
 // 0x1400c8360
@@ -5821,7 +5821,7 @@ unsigned int Mob::Func0C8360() const {
 
 // 0x1400c8370: the height the BCS file gives, with a margin.
 float Mob::GetBcsHeight() const {
-    return m_files4d0->m_bcs00->m_header08->m_value44 + 0.15f;
+    return m_files4d0->GetBcs()->m_header08->m_value44 + 0.15f;
 }
 
 // 0x1400c8530
@@ -7005,7 +7005,7 @@ void Mob::SetPartSet(int index, int restore) {
     if (index < 0) {
         index = m_stats0b0.m_partSet08;
     }
-    const MobBcsHeader* bcs = m_files4d0->m_bcs00->m_header08;
+    const MobBcsHeader* bcs = m_files4d0->GetBcs()->m_header08;
     if (bcs != nullptr && bcs->GetPartSet(index) != nullptr) {
         m_body4d8->SetPartSet(index);
         m_body4d8->vf01(0.0f, 0);
@@ -7340,11 +7340,11 @@ void Mob::StartFace(int kind, int arg2, int arg3, int frames, int fade, float ar
 void Mob::ReleaseSkills() {
     for (int i = 0; i < 9; ++i) {
         if (m_files4d0 != nullptr) {
-            m_files4d0->Func114CA0(i + 12);
-            m_files4d0->Func114C90(i + 5);
-            m_files4d0->Func114CC0(i + 1);
-            m_files4d0->Func114CD0(i + 1);
-            m_files4d0->Func114CB0(i + 4);
+            m_files4d0->ResetMotion(i + 12);
+            m_files4d0->ResetActions(i + 5);
+            m_files4d0->ResetCommands(i + 1);
+            m_files4d0->ResetFile48(i + 1);
+            m_files4d0->ResetFile(i + 4);
         }
         m_sub11d0.m_sets50[i] = nullptr;
         m_state4e8->m_commandsd58[i] = nullptr;
@@ -7407,14 +7407,14 @@ int Mob::SetSkillOverride(const BcmEntry* skill, const MobOverrideSource* source
 
 // 0x1400d8820
 void Mob::LoadSkill(int slot, int id) {
-    m_sub11d0.m_sets50[slot] = m_files4d0->Func113D40(slot + 5);
+    m_sub11d0.m_sets50[slot] = m_files4d0->GetActions(slot + 5);
     MobState4E8* state = m_state4e8;
-    state->m_commandsd58[slot] = m_files4d0->Func113D80(slot + 1);
-    void* file = m_files4d0->Func113D90(slot + 2);
+    state->m_commandsd58[slot] = m_files4d0->GetCommands(slot + 1);
+    void* file = m_files4d0->GetHits(slot + 2);
     if (static_cast<unsigned int>(slot) <= 8) {
         m_skillFiles500[slot] = file;
     }
-    const Eva::EAN_HEADER* animations = m_files4d0->Func113D60(slot + 4);
+    const Eva::EAN_HEADER* animations = m_files4d0->GetFile(slot + 4);
     if (animations != nullptr) {
         if (m_skillSequencers550[slot] != nullptr) {
             delete m_skillSequencers550[slot];
@@ -8766,7 +8766,7 @@ void Mob::vf16(int start, int keep) {
     m_stats0b0 = g_mob_default_stats;
     MobCharacterFiles* files = m_files4d0;
     if (files != nullptr) {
-        const MobCharaFile* file = reinterpret_cast<MobCharaFile*>(files->m_bcs00);
+        const MobCharaFile* file = reinterpret_cast<MobCharaFile*>(files->GetBcs());
         int chara = file->m_charad0;
         m_stats0b0.m_model0c = chara;
         int costume = file->m_costumed4;
@@ -8779,9 +8779,9 @@ void Mob::vf16(int start, int keep) {
         }
         m_stats0b0.m_bodyPartSet14 = file->m_bodyPartSet160;
         m_stats0b0.m_partner300 = partner;
-        *reinterpret_cast<void**>(&m_obj3f0) = reinterpret_cast<MobCharaFile*>(files->m_bcs00)->Func2980B0();
+        *reinterpret_cast<void**>(&m_obj3f0) = reinterpret_cast<MobCharaFile*>(files->GetBcs())->Func2980B0();
         MobBodySphere* spheres = reinterpret_cast<MobBodySphere*>(m_stats0b0.m_unknown258 + 0x08);
-        const MobBodySize* size = reinterpret_cast<MobCharaFile*>(m_files4d0->m_bcs00)->m_size08;
+        const MobBodySize* size = reinterpret_cast<MobCharaFile*>(m_files4d0->GetBcs())->m_size08;
         if (size != nullptr) {
             m_stats0b0.m_centerHeight24c = size->m_centerHeight38;
             if (size->m_radius3c > 0.0f) {
@@ -8865,7 +8865,7 @@ void Mob::vf16(int start, int keep) {
         }
     }
     if (m_stats0b0.m_partner300 < 0 && m_files4d0 != nullptr) {
-        MobCharaFile* file = reinterpret_cast<MobCharaFile*>(m_files4d0->m_bcs00);
+        MobCharaFile* file = reinterpret_cast<MobCharaFile*>(m_files4d0->GetBcs());
         int soundBank = file->GetSoundBank(0);
         int voiceBank = file->GetVoiceBank(0);
         if (file->m_hasFallback108 != 0) {
@@ -10336,7 +10336,7 @@ void Mob::Func0EAA10(float frames) {
             break;
         case 0x1e: {
             const MobStatsB0::SkillData* skill;
-            if (g_mob_files->Func113D60(1) == nullptr || (skill = m_stats0b0.GetSkills()[8].m_data00) == nullptr ||
+            if (g_mob_files->GetFile(1) == nullptr || (skill = m_stats0b0.GetSkills()[8].m_data00) == nullptr ||
                 std::strcmp(static_cast<const char*>(static_cast<const void*>(skill)), s_skill_mgq) != 0) {
                 endsInBreak = 1;
             }
@@ -10704,7 +10704,7 @@ void Mob::SetCharacterFiles(MobCharacterFiles* files) {
         return;
     }
     if (m_body4d8 != nullptr) {
-        m_body4d8->vf00(files->m_bcs00);
+        m_body4d8->vf00(files->GetBcs());
     } else {
         const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
         Eva::EmMatrix place;
@@ -10712,14 +10712,14 @@ void Mob::SetCharacterFiles(MobCharacterFiles* files) {
         place.r[1] = identity.r[1];
         place.r[2] = identity.r[2];
         place.r[3] = m_pos1a70.v;
-        m_body4d8 = reinterpret_cast<MobBody*>(new (nullptr, -1, nullptr) Common::Chara(reinterpret_cast<Common::CharaUnk30*>(files->m_bcs00), place, 1, 0));
+        m_body4d8 = reinterpret_cast<MobBody*>(new (nullptr, -1, nullptr) Common::Chara(reinterpret_cast<Common::CharaUnk30*>(files->GetBcs()), place, 1, 0));
     }
     if (m_body4d8 != nullptr) {
         Common::CharaWorldOwner* world = static_cast<int>(Common::g_chara_worlds.size()) > 0 ? Common::g_chara_worlds[0] : nullptr;
         m_body4d8->vf34(world != nullptr ? *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(world) + 0x70) : nullptr);
         m_body4d8->vf23();
     }
-    const Eva::EAN_HEADER* animations = files->Func113D60(3);
+    const Eva::EAN_HEADER* animations = files->GetFile(3);
     if (animations != nullptr) {
         if (m_sequencer548 != nullptr) {
             delete m_sequencer548;
@@ -10727,7 +10727,7 @@ void Mob::SetCharacterFiles(MobCharacterFiles* files) {
         }
         m_sequencer548 = reinterpret_cast<MobSequencer*>(Eva::CreateAnimationSequencer(animations));
     }
-    animations = files->Func113D60(0);
+    animations = files->GetFile(0);
     if (animations != nullptr) {
         if (m_sequencer598 != nullptr) {
             delete m_sequencer598;
@@ -10735,7 +10735,7 @@ void Mob::SetCharacterFiles(MobCharacterFiles* files) {
         }
         m_sequencer598 = reinterpret_cast<MobSequencer*>(Eva::CreateAnimationSequencer(animations));
     }
-    animations = files->Func113D60(1);
+    animations = files->GetFile(1);
     if (animations != nullptr) {
         if (m_sequencer5a0 != nullptr) {
             delete m_sequencer5a0;
@@ -10744,7 +10744,7 @@ void Mob::SetCharacterFiles(MobCharacterFiles* files) {
         m_sequencer5a0 = reinterpret_cast<MobSequencer*>(Eva::CreateAnimationSequencer(animations));
     }
     if (g_mob_battle_sys != nullptr && g_mob_battle_sys->Func156360() != 0) {
-        animations = files->Func113D60(2);
+        animations = files->GetFile(2);
         if (animations != nullptr) {
             if (m_sequencer5a8 != nullptr) {
                 delete m_sequencer5a8;
@@ -10754,17 +10754,17 @@ void Mob::SetCharacterFiles(MobCharacterFiles* files) {
         }
     }
     for (int i = 0; i < 14; ++i) {
-        void* actions = files->Func113D40(i);
+        void* actions = files->GetActions(i);
         if (actions != nullptr) {
             m_sub11d0.m_sets28[i] = actions;
         }
     }
-    const MobCommandTable* commands = files->Func113D80(0);
+    const MobCommandTable* commands = files->GetCommands(0);
     if (commands != nullptr && m_state4e8 != nullptr) {
         reinterpret_cast<Command*>(m_state4e8)->SetBaseBcm(reinterpret_cast<BcmFile*>(const_cast<MobCommandTable*>(commands)));
     }
     for (int i = 0; i < 11; ++i) {
-        void* file = files->Func113D90(i);
+        void* file = files->GetHits(i);
         switch (i) {
         case 0:
             m_files4f0[0] = file;
@@ -10779,23 +10779,23 @@ void Mob::SetCharacterFiles(MobCharacterFiles* files) {
             break;
         }
     }
-    void* skin = files->Func113D20();
+    void* skin = files->GetFile46();
     if (skin != nullptr && m_bad_status.m_hook1f0 != nullptr) {
         MobBattleSys* sys = g_mob_battle_sys;
         if (sys == nullptr || (sys->Func156500() == 0 && sys->Func156190() == 0)) {
             m_bad_status.m_hook1f0->Func0700C0(skin);
         }
     }
-    void* extra = files->Func113DB0();
+    void* extra = files->GetBodyActions();
     if (extra != nullptr) {
         m_sub11d0.m_set98 = extra;
     }
-    void* shape = files->Func113D70();
+    void* shape = files->GetShape();
     if (shape != nullptr) {
         m_body4d8->vf123(0, shape);
     }
-    if (files->m_bcs00 != nullptr) {
-        m_stats0b0.m_model0c = files->m_bcs00->m_modeld0;
+    if (files->GetBcs() != nullptr) {
+        m_stats0b0.m_model0c = files->GetBcs()->m_modeld0;
     }
     m_files4d0 = files;
 }
@@ -11246,13 +11246,13 @@ void Mob::SetUltMotions(const MobPlayerSetup* setup, MobCharacterFiles* files, i
     if (files == nullptr || otherFiles == nullptr) {
         return;
     }
-    MobBcsFile* own = files->m_bcs00;
-    MobBcsFile* other = otherFiles->m_bcs00;
+    MobBcsFile* own = files->GetBcs();
+    MobBcsFile* other = otherFiles->GetBcs();
     if (own == nullptr || other == nullptr || static_cast<unsigned int>(index) > 13) {
         return;
     }
     int self = m_index44;
-    void* table = const_cast<Eva::EAN_HEADER*>(g_mob_files->Func113D60(2));
+    void* table = const_cast<Eva::EAN_HEADER*>(g_mob_files->GetFile(2));
     MobBattleSys* sys = g_mob_battle_sys;
     for (int i = 0; i < 2; ++i) {
         const Entry& entry = entries[i];
@@ -11949,11 +11949,11 @@ int Mob::Func0E7A00(int arg) {
         unsigned int actionMask = arg != 1 ? 0x1000 : 0x20000000;
         unsigned int commandMask = arg != 1 ? 0x2000 : 0x40000000;
         if (MobSkillHasFile(id, actionMask) != 0) {
-            m_sub11d0.m_sets28[4] = files->Func113D40(4);
+            m_sub11d0.m_sets28[4] = files->GetActions(4);
             changed = 1;
         }
         if (MobSkillHasFile(id, commandMask) != 0) {
-            const MobCommandTable* commands = files->Func113D80(0);
+            const MobCommandTable* commands = files->GetCommands(0);
             if (commands != nullptr && m_state4e8 != nullptr) {
                 reinterpret_cast<Command*>(m_state4e8)->SetBaseBcm(reinterpret_cast<BcmFile*>(const_cast<MobCommandTable*>(commands)));
                 changed = 1;
@@ -11965,9 +11965,9 @@ int Mob::Func0E7A00(int arg) {
     }
     MobBody* body = m_body4d8;
     if (body != nullptr) {
-        MobBcsFile* bcs = files->m_bcs00;
+        MobBcsFile* bcs = files->GetBcs();
         if (bcs != nullptr) {
-            const void* table = g_mob_files->Func113D60(1);
+            const void* table = g_mob_files->GetFile(1);
             if (table != nullptr) {
                 const MobSkillSetRecord* record = nullptr;
                 if ((skill->m_flags58 & 4) != 0) {
@@ -12392,14 +12392,14 @@ void Mob::Func0D86E0(MobCharacterFiles* files, int slot, int id) {
         return;
     }
     m_files4d0 = files;
-    m_sub11d0.m_sets50[slot] = files->Func113D40(slot + 5);
+    m_sub11d0.m_sets50[slot] = files->GetActions(slot + 5);
     MobState4E8* state = m_state4e8;
-    state->m_commandsd58[slot] = m_files4d0->Func113D80(slot + 1);
-    void* file = m_files4d0->Func113D90(slot + 2);
+    state->m_commandsd58[slot] = m_files4d0->GetCommands(slot + 1);
+    void* file = m_files4d0->GetHits(slot + 2);
     if (static_cast<unsigned int>(slot) <= 8) {
         m_skillFiles500[slot] = file;
     }
-    const Eva::EAN_HEADER* animations = m_files4d0->Func113D60(slot + 4);
+    const Eva::EAN_HEADER* animations = m_files4d0->GetFile(slot + 4);
     if (animations != nullptr) {
         if (m_skillSequencers550[slot] != nullptr) {
             delete m_skillSequencers550[slot];
@@ -12469,21 +12469,21 @@ int Mob::Func0DA420(int set) {
         int loaded = 0;
         if (id >= 0) {
             if (MobSkillHasFile(id, 0x1000) != 0) {
-                m_sub11d0.m_sets28[4] = files->Func113D40(4);
+                m_sub11d0.m_sets28[4] = files->GetActions(4);
             }
             sys->Func157C90(index, i, MobSkillFunc262CA0(i, id, m_stats0b0.m_model0c));
             sys->Func157C60(index, i, MobSkillFunc262930(i, id, m_stats0b0.m_model0c));
             m_sound9d8->LoadSkills();
             MobBody* body = m_body4d8;
             if (body != nullptr) {
-                MobBcsFile* bcs = files->m_bcs00;
+                MobBcsFile* bcs = files->GetBcs();
                 if (bcs != nullptr) {
                     body->vf24(static_cast<short>(part), bcs->GetMotion(part));
                 }
             }
             loaded = 1;
         }
-        const MobCommandTable* commands = files->Func113D80(0);
+        const MobCommandTable* commands = files->GetCommands(0);
         if (commands != nullptr && m_state4e8 != nullptr) {
             reinterpret_cast<Command*>(m_state4e8)->SetBaseBcm(reinterpret_cast<BcmFile*>(const_cast<MobCommandTable*>(commands)));
         }
@@ -12960,7 +12960,7 @@ void MobShareMotion::Share(int from, int to) {
     if (source == nullptr || source->m_files4d0 == nullptr) {
         return;
     }
-    MobBcsFile* bcs = source->m_files4d0->m_bcs00;
+    MobBcsFile* bcs = source->m_files4d0->GetBcs();
     if (bcs == nullptr) {
         return;
     }
@@ -13934,7 +13934,7 @@ int Mob::vf57(BcmFile* file, BcmEntry* entry, int slot, int arg4, int arg5) {
     float price;
     if (entry->m_receiverType4c == 11 || entry->m_receiverType4c == 12) {
         if (MobStateUtil::IsInCombiSkill(this) == 0) {
-            const MobPriceFile* prices = reinterpret_cast<const MobPriceFile*>(g_mob_files->Func113D60(2));
+            const MobPriceFile* prices = reinterpret_cast<const MobPriceFile*>(g_mob_files->GetFile(2));
             if (prices != nullptr && prices->GetPrices() != nullptr) {
                 priced = 1;
                 if (entry->m_receiverType4c == 11) {
@@ -15122,7 +15122,7 @@ MobHitReaction Mob::vf70(MobHitList* list, MobHitReport* report) {
     reaction.m_record18 = bestRecord;
     if (m_mode40 == 1) {
         // Skills that end a giant whatever they do (GUESS).
-        const char* name = MobGetSkillCode(g_mob_files->Func113D60(1), m_value1f14);
+        const char* name = MobGetSkillCode(g_mob_files->GetFile(1), m_value1f14);
         if (name != nullptr) {
             for (unsigned int i = 0; i < 4; ++i) {
                 if (std::strcmp(name, g_mob_finish_skills[i]) == 0) {
@@ -15581,7 +15581,7 @@ MobHitReaction Mob::vf70(MobHitList* list, MobHitReport* report) {
         Mob* attacker = bestRecord->m_other48;
         Eva::EmVector center = Eva::EmMathConst::vW;
         attacker->m_body4d8->vf66(&center, 1);
-        float radius = *reinterpret_cast<const float*>(reinterpret_cast<const unsigned char*>(attacker->m_files4d0->m_bcs00->m_header08) + 0x44) + 0.15f;
+        float radius = *reinterpret_cast<const float*>(reinterpret_cast<const unsigned char*>(attacker->m_files4d0->GetBcs()->m_header08) + 0x44) + 0.15f;
         MobBounding bounding(radius);
         bounding.m_center00 = center;
         Eva::EmMatrix head = Eva::EmMathConst::mIdentity;
@@ -15948,12 +15948,12 @@ void Mob::SetBorrowedUltimates(const MobPlayerSetup* setup, MobCharacterFiles* f
     if (files == nullptr || otherFiles == nullptr) {
         return;
     }
-    MobBcsFile* own = files->m_bcs00;
-    if (own == nullptr || otherFiles->m_bcs00 == nullptr || static_cast<unsigned int>(index) > 13) {
+    MobBcsFile* own = files->GetBcs();
+    if (own == nullptr || otherFiles->GetBcs() == nullptr || static_cast<unsigned int>(index) > 13) {
         return;
     }
     int self = m_index44;
-    void* table = const_cast<Eva::EAN_HEADER*>(g_mob_files->Func113D60(2));
+    void* table = const_cast<Eva::EAN_HEADER*>(g_mob_files->GetFile(2));
     MobBattleSys* sys = g_mob_battle_sys;
     for (int i = 0; i < 2; ++i) {
         const Entry& entry = entries[i];
@@ -15984,14 +15984,14 @@ void Mob::SetBorrowedUltimates(const MobPlayerSetup* setup, MobCharacterFiles* f
                 continue;
             }
             int common = entry.m_common08;
-            const Eva::EAN_HEADER* animations = otherFiles->Func113D60(common);
+            const Eva::EAN_HEADER* animations = otherFiles->GetFile(common);
             if (header->m_value2d == 1) {
-                const Eva::EAN_HEADER* own1 = otherFiles->Func113D60(common + 1);
+                const Eva::EAN_HEADER* own1 = otherFiles->GetFile(common + 1);
                 if (own1 != nullptr) {
                     animations = own1;
                 }
             } else if (header->m_value2c == 4) {
-                const Eva::EAN_HEADER* own2 = otherFiles->Func113D60(common + 2);
+                const Eva::EAN_HEADER* own2 = otherFiles->GetFile(common + 2);
                 if (own2 != nullptr) {
                     animations = own2;
                 }
@@ -16005,7 +16005,7 @@ void Mob::SetBorrowedUltimates(const MobPlayerSetup* setup, MobCharacterFiles* f
             for (int j = 0; j < 2; ++j) {
                 int slot = entries[j].m_slot00;
                 if (MobSameSkill(*id, setup->m_skills34[slot]) != 0) {
-                    const Eva::EAN_HEADER* found = files->Func113D60(entries[j].m_motion04);
+                    const Eva::EAN_HEADER* found = files->GetFile(entries[j].m_motion04);
                     if (found != nullptr) {
                         kind = setup->m_values7c[slot];
                         animations = found;
@@ -16017,7 +16017,7 @@ void Mob::SetBorrowedUltimates(const MobPlayerSetup* setup, MobCharacterFiles* f
                 for (int k = 0; k < 8; ++k) {
                     int model = motions->m_modelsa0[k];
                     if (model >= 0 && model == m_stats0b0.m_model0c) {
-                        animations = otherFiles->Func113D60(entry.m_special0c + special);
+                        animations = otherFiles->GetFile(entry.m_special0c + special);
                         if (animations != nullptr) {
                             kind = 1;
                             goto found;
@@ -16026,7 +16026,7 @@ void Mob::SetBorrowedUltimates(const MobPlayerSetup* setup, MobCharacterFiles* f
                     ++special;
                 }
                 kind = 0;
-                animations = otherFiles->Func113D60(entry.m_common08);
+                animations = otherFiles->GetFile(entry.m_common08);
             }
         found:
             m_borrowedSequencers5b0[index][entry.m_slot00] = reinterpret_cast<MobSequencer*>(Eva::CreateAnimationSequencer(animations));
@@ -16117,14 +16117,14 @@ int Mob::FuncDA660(int slot, int set) {
     int loaded = 0;
     if (id >= 0) {
         if (MobSkillHasFile(id, 0x1000) != 0) {
-            m_sub11d0.m_sets28[4] = files->Func113D40(4);
+            m_sub11d0.m_sets28[4] = files->GetActions(4);
         }
         sys->Func157C90(index, slot, MobSkillFunc262CA0(slot, id, m_stats0b0.m_model0c));
         sys->Func157C60(index, slot, MobSkillFunc262930(slot, id, m_stats0b0.m_model0c));
         m_sound9d8->LoadSkills();
         MobBody* body = m_body4d8;
         if (body != nullptr) {
-            MobBcsFile* bcs = files->m_bcs00;
+            MobBcsFile* bcs = files->GetBcs();
             if (bcs != nullptr) {
                 int part = slot + 12;
                 body->vf24(static_cast<short>(part), bcs->GetMotion(part));
@@ -16132,7 +16132,7 @@ int Mob::FuncDA660(int slot, int set) {
         }
         loaded = 1;
     }
-    const MobCommandTable* commands = files->Func113D80(0);
+    const MobCommandTable* commands = files->GetCommands(0);
     if (commands != nullptr && m_state4e8 != nullptr) {
         reinterpret_cast<Command*>(m_state4e8)->SetBaseBcm(reinterpret_cast<BcmFile*>(const_cast<MobCommandTable*>(commands)));
     }

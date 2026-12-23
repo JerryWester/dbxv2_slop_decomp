@@ -983,6 +983,19 @@ behavior = "Starts, updates and ends stun, poison, move-down, provocation, marki
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobCharacterFiles"
+band = 4
+reason = "Claim #1715: files of a fighter. 27/28 exact; Prepare has the right size and calls and differs only in which registers the table and the loop counters get."
+scope_reviewed = true
+layout_known = true
+scope_notes = "No vtable. The constructor and destructor give the layout; CharaResourceParam's destructor (0x140113c30) is emitted here because Load copies one. 0x140113960 between them is a stage trigger's callback and not part of the class."
+scope_functions = ["0x140113ba0", "0x140113c30", "0x140113c50", "0x140113cc0", "0x140113d20", "0x140113d30", "0x140113d40", "0x140113d60", "0x140113d70", "0x140113d80", "0x140113d90", "0x140113db0", "0x140113df0", "0x140113e00", "0x140114a90", "0x140114ae0", "0x140114b20", "0x140114b70", "0x140114bc0", "0x140114c10", "0x140114c60", "0x140114c90", "0x140114ca0", "0x140114cb0", "0x140114cc0", "0x140114cd0", "0x140114ce0", "0x140114cf0"]
+class_recovery = "partial"
+recovery_notes = "All methods are written. The file kinds at 0x46 and 0x48 are not identified, and the methods of the model resource are only declared."
+behavior = "Keeps the model, the motions and a table of 85 files of one fighter. Load asks for the common files (CMN, MCM), those a created character's body needs (CM2) and the fighter's own cameras, actions, commands and hits; once all are there Prepare fixes them up."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobCharge"
 band = 2
 reason = "Claim #1706: charging of a fighter. 5/10 exact; the others differ in how a flag is tested (retail loads it, masks it and tests the low byte) and in instruction order. Bitfields, byte casts and inline getters all gave the shorter test."
