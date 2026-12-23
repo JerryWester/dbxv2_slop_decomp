@@ -5,10 +5,6 @@
 
 namespace XG {
 
-extern unsigned short g_141494f48;  // the property of a body that holds its node
-
-// Finds the values of a property by body; `none` when there are none.
-MapBodyNodes* const* sub_140c7d3d0(const void* properties, const unsigned short& key, MapBodyNodes* const& none);
 float sub_14032c700(const MapNode* node);  // the impulse at which the node comes off, 0 for never
 
 // Two bodies come apart.
@@ -25,16 +21,7 @@ struct MapBreakOffCommand : MapPhysicsCommand {
     MapBodyId bodies[2];  // +0x08
 };
 
-static __forceinline void FindNode(const MapSimulationContext& context, const MapCollisionBody& body, MapNode*& result) {
-    unsigned int index = body.m_body->m_id.value & 0xffffff;
-    unsigned short key = g_141494f48 + 1;
-    MapBodyNodes* const none = nullptr;
-    const MapBodyNodes* nodes = *sub_140c7d3d0(context.m_world + 0x98, key, none);
-    if (nodes && nodes->Has(index)) {
-        MapNode* const* node = &nodes->m_nodes[index];
-        if (node) result = *node;
-    }
-}
+MapBreakOffModifier::MapBreakOffModifier() {}
 
 // One number in all parts, as the physics library has it.
 struct MapSimdReal {
@@ -63,8 +50,12 @@ void MapBreakOffModifier::OnManifold(MapSimulationContext& context, void* shared
                                      const MapCollisionBody& body_b, MapManifoldInfo& manifold) {
     MapNode* node = nullptr;
     MapNode* other = nullptr;
-    FindNode(context, body_a, node);
-    FindNode(context, body_b, other);
+    unsigned int index = body_a.m_body->m_id.value & 0xffffff;
+    MapNode** found = context.m_world->GetProperties().Find<MapNode*>(index, g_141494f48 + 1);
+    if (found) node = *found;
+    index = body_b.m_body->m_id.value & 0xffffff;
+    found = context.m_world->GetProperties().Find<MapNode*>(index, g_141494f48 + 1);
+    if (found) other = *found;
     if (!node && !other) return;
     MapSimdReal mass_a, mass_b, speed_real;
     mass_b.SetMass(*body_b.m_motion);

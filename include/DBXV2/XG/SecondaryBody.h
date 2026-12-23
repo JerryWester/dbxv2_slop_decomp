@@ -121,7 +121,7 @@ public:
     int m_kind;                      // +0x000
     Eva::EmMatrix m_local;           // +0x010, from the bone to the body
     Eva::EmMatrix m_local_inverse;   // +0x050
-    Eva::EmMatrix m_unknown090;      // +0x090, GetMatrix when it was last put to its node
+    Eva::EmMatrix m_unknown090;      // +0x090, to the parent node when the nodes were last set; MoveToNodes puts GetMatrix here
     Eva::EmMatrix m_unknown0d0;      // +0x0d0, GetMatrix at the last update
     Eva::EmMatrix m_center_matrix;   // +0x110
     Eva::EmVector m_moved_center;    // +0x150, m_center through m_center_matrix
@@ -131,10 +131,10 @@ public:
     float m_unknown178;              // +0x178, what the mass of the parameters was multiplied by
     int m_created;                   // +0x17c
     int m_added;                     // +0x180
-    int m_unknown184;                // +0x184
+    int m_unknown184;                // +0x184, m_center stays at its place under the parent node
     unsigned char m_unknown188[8];
     Eva::EmVector m_center;          // +0x190
-    int m_unknown1a0;                // +0x1a0
+    int m_unknown1a0;                // +0x1a0, 0 turns freely, 1 not about m_axis, else only about it within the limits
     Eva::EmVector m_axis;            // +0x1b0
     float m_min;                     // +0x1c0
     float m_max;                     // +0x1c4

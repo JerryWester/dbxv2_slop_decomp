@@ -66,13 +66,13 @@ public:
 
 // The record of a model in the map file. The indices are those of the lists of MapWorld.
 struct MapModelData {
-    __forceinline const int* GetNodes() const {
+    const int* GetNodes() const {
         return m_nodes ? reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + m_nodes) : nullptr;
     }
-    __forceinline const int* GetMaterials() const {
+    const int* GetMaterials() const {
         return m_materials ? reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + m_materials) : nullptr;
     }
-    __forceinline const float* GetDistances() const {
+    const float* GetDistances() const {
         return m_distances ? reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + m_distances)
                            : nullptr;
     }

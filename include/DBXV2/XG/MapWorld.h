@@ -289,23 +289,6 @@ public:
 extern std::vector<MapWorld*> g_141587a58;  // the loaded maps
 extern std::vector<void*> g_141587a40;
 
-inline void MapWorld::DestroyAll(int deferred) {
-    int count = static_cast<int>(g_141587a58.size());
-    if (deferred) {
-        for (int i = 0; i < count; ++i) {
-            MapWorld* world = g_141587a58[i];
-            if (world) world->m_flags |= 0x8000000;
-        }
-    } else {
-        for (int i = 0; i < count; ++i) {
-            MapWorld* world = g_141587a58[i];
-            if (world) delete world;
-        }
-        g_141587a58.clear();
-        g_141587a40.clear();
-    }
-}
-
 static_assert(offsetof(MapWorld, m_matrix) == 0x1b0, "MapWorld::m_matrix");
 static_assert(offsetof(MapWorld, m_objects) == 0x270, "MapWorld::m_objects");
 static_assert(offsetof(MapWorld, m_unknown384) == 0x384, "MapWorld::m_unknown384");

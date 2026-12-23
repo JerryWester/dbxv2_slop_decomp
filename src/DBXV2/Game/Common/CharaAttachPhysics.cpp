@@ -25,6 +25,7 @@ namespace Game {
 namespace Battle {
 void InvertMatrix(EmMatrix* out, const EmMatrix* matrix);  // 0x140096320
 void MatrixFromQuat(EmMatrix* matrix, const EmQuat* quat);  // 0x140096e50
+void QuatFromTwoVectors(EmQuat* quat, const EmVector* from, const EmVector* to);  // 0x140096fa0
 void GetEulerAngles(const EmQuat* rotation, float* x, float* y, float* z);  // 0x1400afb10
 }
 
@@ -121,6 +122,41 @@ inline EmQuat Multiply(const EmQuat& a, const EmQuat& b) {
     result.v = _mm_setr_ps(a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, a.w * b.y + a.y * b.w + a.z * b.x - a.x * b.z,
                            a.w * b.z + a.z * b.w + a.x * b.y - a.y * b.x, a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z);
     return result;
+}
+inline EmQuat Normalize(const EmQuat& q) {
+    const float square = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+    if (square == 0.0f) return EmMathConst::qIdentity;
+    EmQuat result;
+    result.v = _mm_div_ps(q.v, _mm_set1_ps(sqrtf(square)));
+    return result;
+}
+// Turns a direction.
+inline EmVector TransformDirection(const EmVector& v, const EmMatrix& m) {
+    EmVector result;
+    result.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.x), m.r[0]), _mm_mul_ps(_mm_set1_ps(v.y), m.r[1])),
+                          _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]));
+    return result;
+}
+// The inverse of a matrix without scale.
+inline EmMatrix InvertRigid(const EmMatrix& m) {
+    EmMatrix result;
+    for (int i = 0; i < 3; ++i) {
+        result.m[i][0] = m.m[0][i];
+        result.m[i][1] = m.m[1][i];
+        result.m[i][2] = m.m[2][i];
+        result.m[i][3] = m.m[i][3];
+    }
+    result.Row(3) = m.Row(3);
+    const EmVector position = result.Row(3);
+    result.m[3][0] = -Dot(position, m.Row(0));
+    result.m[3][1] = -Dot(position, m.Row(1));
+    result.m[3][2] = -Dot(position, m.Row(2));
+    return result;
+}
+// Places a turned body so that its center comes to `place`.
+inline void PlaceCenter(EmMatrix* matrix, const EmVector& center, const EmVector& place) {
+    matrix->Row(3) = place - TransformDirection(center, *matrix);
+    matrix->m[3][3] = 1.0f;
 }
 inline bool IsZero(const EmVector& v) {
     const EmVector& zero = EmMathConst::vZero;
@@ -483,8 +519,108 @@ void CharaAttachPhysics::Update(float rate, int deferred) {
     m_last_matrix = m_matrix;
 }
 
-void CharaAttachPhysics::UpdateNodes(int arg) {
-    UpdateNodes(m_skeleton, arg);
+int CharaAttachPhysics::UpdateNodes(int follow) {
+    return UpdateNodes(m_skeleton, follow);
+}
+
+int CharaAttachPhysics::UpdateNodes(Eva::Skeleton* skeleton, int follow) {
+    int result = 0;
+    int next = 0;  // the bodies after this one
+    EmMatrix* nodes = skeleton->GetNodeGlobalMatrices();
+    const EmMatrix to_model = InvertRigid(m_matrix);
+    for (SecondaryBody* body : m_bodies) {
+        ++next;
+        if (!body->m_id.IsValid() || !body->IsFree()) continue;
+        const int parent = skeleton->GetNodes()[body->m_kind].parent;
+        EmMatrix local = EmMathConst::mZero;
+        EmMatrix global;
+        if (m_carry) {
+            global = Multiply(body->m_unknown090, nodes[parent]);
+            SetNodeMatrix(skeleton, body->m_kind, &global, next);
+            result = 1;
+            continue;
+        }
+        body->GetBoneMatrix(&global);
+        global = MultiplyRows(global, to_model);
+        if (follow) {
+            if (SecondaryBody* parent_body = FindBody(m_bodies, parent)) {
+                EmMatrix parent_bone;
+                parent_body->GetBoneMatrix(&parent_bone);
+                parent_bone = MultiplyRows(parent_bone, to_model);
+                Battle::InvertMatrix(&local, &parent_bone);
+                local = MultiplyRows(global, local);
+                global = MultiplyRows(local, nodes[parent]);
+            }
+        }
+        if (body->m_unknown1a0 == 0) {
+            if (body->m_unknown184) {
+                const EmMatrix parent_matrix = nodes[parent];
+                Battle::InvertMatrix(&local, &parent_matrix);
+                local = MultiplyRows(global, local);
+                PlaceCenter(&local, body->m_center, body->m_moved_center);
+                global = MultiplyRows(local, parent_matrix);
+            }
+        } else {
+            const EmMatrix parent_matrix = nodes[parent];
+            local = MultiplyRows(body->m_center_matrix, parent_matrix);
+            EmMatrix turn;  // of the body from its place at rest
+            Battle::InvertMatrix(&turn, &local);
+            turn = MultiplyRows(global, turn);
+            EmVector axis = body->m_axis;
+            EmVector turned = TransformDirection(axis, turn);
+            if (body->m_unknown1a0 == 1) {
+                const float x = GetLength(turn.Row(0));
+                const float y = GetLength(turn.Row(1));
+                const float z = GetLength(turn.Row(2));
+                Normalize(turned);
+                EmQuat swing;
+                Battle::QuatFromTwoVectors(&swing, &axis, &turned);
+                swing = Normalize(swing);
+                Battle::MatrixFromQuat(&turn, &swing);
+                Scale(&turn, x, y, z);
+            } else {
+                // Takes the axis back to its place, which leaves the turn about it.
+                Normalize(turned);
+                EmQuat back;
+                Battle::QuatFromTwoVectors(&back, &turned, &axis);
+                back = Normalize(back);
+                EmMatrix back_matrix;
+                Battle::MatrixFromQuat(&back_matrix, &back);
+                turn = MultiplyRows(turn, back_matrix);
+
+                const EmVector side = body->m_side;
+                turned = TransformDirection(side, turn);
+                const float x = GetLength(turn.Row(0));
+                const float y = GetLength(turn.Row(1));
+                const float z = GetLength(turn.Row(2));
+                Normalize(turned);
+                const float cosine = Dot(turned, side);
+                if (Dot(Cross(side, turned), body->m_axis) >= 0.0f) {
+                    if (cosine < body->m_cos_max) {
+                        turn = body->m_max_matrix;
+                        Scale(&turn, x, y, z);
+                    }
+                } else if (cosine < body->m_cos_min) {
+                    turn = body->m_min_matrix;
+                    Scale(&turn, x, y, z);
+                }
+            }
+            local = Multiply(turn, body->m_center_matrix);
+            Battle::InvertMatrix(&turn, &parent_matrix);
+            if (body->m_unknown184) {
+                const EmMatrix free_matrix = MultiplyRows(global, turn);
+                local.Row(3) = body->m_moved_center - TransformDirection(body->m_center, free_matrix);
+                local.m[3][3] = 1.0f;
+            } else {
+                local.r[3] = MultiplyRow(global.r[3], turn);
+            }
+            global = MultiplyRows(local, parent_matrix);
+        }
+        SetNodeMatrix(skeleton, body->m_kind, &global, next);
+        body->m_unknown090 = local;
+        result = 1;
+    }
+    return result;
 }
 
 void CharaAttachPhysics::MoveToNodes(int deferred) {

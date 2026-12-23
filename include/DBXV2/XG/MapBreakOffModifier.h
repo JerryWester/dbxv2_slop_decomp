@@ -5,6 +5,7 @@
 // only as far as they are read; their names are GUESSES.
 #include <xmmintrin.h>
 
+#include "XG/MapHelper.h"
 #include "XG/MapNode.h"
 
 namespace XG {
@@ -34,18 +35,6 @@ struct MapManifoldInfo {
     MapContactJacobian* m_jacobian;  // +0xa8
 };
 
-// The nodes by body: a bit for each body that has one.
-struct MapBodyNodes {
-    bool Has(unsigned int index) const { return m_num > index && (m_bits[index >> 5] >> (index & 0x1f)) & 1; }
-
-    void* m_unknown00;
-    const unsigned int* m_bits;  // +0x08
-    unsigned char m_unknown10[8];
-    unsigned int m_num;  // +0x18
-    unsigned char m_unknown1c[4];
-    MapNode* const* m_nodes;  // +0x20
-};
-
 struct MapPhysicsCommand {
     unsigned short size;
     unsigned char filter;
@@ -60,13 +49,14 @@ struct MapPhysicsEvents {
 };
 struct MapSimulationContext {
     void* m_unknown000;
-    unsigned char* m_world;  // +0x008
+    MapPhysicsWorld* m_world;  // +0x008
     unsigned char m_unknown010[0x3a0];
     MapPhysicsEvents* m_events;  // +0x3b0
 };
 
 class MapBreakOffModifier {
 public:
+    MapBreakOffModifier();  // 0x1403103a0
     virtual ~MapBreakOffModifier();
     virtual void vf01();
     virtual void vf02();

@@ -117,6 +117,16 @@ struct MapPhysicsWorld {
         return result;
     }
 
+    bool IsBody(unsigned int index, unsigned int id) const {
+        if (index == 0xffffff || index >= m_body_num) return false;
+        const MapPhysicsBody& entry = m_bodies[index];
+        return (entry.m_flags & 3) && entry.m_id == id;
+    }
+    // The values that the game attaches to bodies, by key.
+    const struct MapBodyProperties& GetProperties() const {
+        return *reinterpret_cast<const MapBodyProperties*>(reinterpret_cast<const char*>(this) + 0x98);
+    }
+
     void* GetConstraintOwner(unsigned int id) const { return m_constraints->m_constraints[id].m_owner; }
     void SetConstraintOwner(unsigned int id, void* owner) { m_constraints->m_constraints[id].m_owner = owner; }
 
