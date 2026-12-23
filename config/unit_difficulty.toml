@@ -2414,6 +2414,20 @@ discoveries = ["#2149: all 16 functions are exact.", "Create clears the memory b
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CharaNames"
+band = 2
+reason = "Claim #2155: nine free functions, the largest 0xb6 bytes, two of them with a search loop."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The free functions between CharaAttach and CharaSub798. 0x1402908c0 to 0x140290e20 look like generated container code and are not part of it (not read)."
+scope_functions = ["0x14028fea0", "0x14028ff20", "0x14028ff40", "0x14028ff60", "0x14028ffa0", "0x140290000", "0x1402900c0", "0x1402900d0", "0x1402900f0"]
+class_recovery = "unknown"
+recovery_notes = "Free functions, all names are guesses. Many units still declare them under other names (sub_140290000, BattleUtilCharaId, sub_1402900c0). ModelResourceBase calls 0x14028ff40 with a value it names chara; it is a body part."
+behavior = "Names of the 35 nodes and ten body parts of a character, the three letters, number and place of a character in char_model_spec.cms, and which numbers are created characters: 100 to 109, of them 101, 103 and 107 female and 100, 102, 104, 105 and 106 male."
+deferred_reason = "CharIndexToId 0x14028ffa0 (34.38 %) has every step; retail copies the offset of the rows into another register before it adds the file. Tried without gain: GetSpecs of CharaParamFiles.h, early returns, a conditional expression, the checks written out in the function."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/CharaParamFiles"
 band = 2
 reason = "Short lookups in tables of parameter files, no class and no state. Claim #2135."

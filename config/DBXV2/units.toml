@@ -558,6 +558,20 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CharaNames"
+functions = [
+    "0x14028fea0",
+    "0x14028ff20",
+    "0x14028ff40",
+    "0x14028ff60",
+    "0x14028ffa0",
+    "0x140290000",
+    "0x1402900c0",
+    "0x1402900d0",
+    "0x1402900f0",
+]
+
+[[unit]]
 name = "Game/Common/CharaParamFiles"
 complete = false
 functions = [
