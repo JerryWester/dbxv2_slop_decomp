@@ -205,7 +205,7 @@ void TtlBtlHudPursuit::Setup(void* provider, void* auxiliary) {
             m_sprites20[i] = sprite;
         }
     }
-    for (int i = 0; i < BUTTON_COUNT; ++i) {
+    for (int i = 0; i < sizeof(m_buttonsc0) / sizeof(m_buttonsc0[0]); ++i) {
         Sprite::sub_140365d00(&m_buttonsc0[i].position, nullptr, nullptr, nullptr, m_sprites20[PART_PLACES], i + 2, 0.0f, 0.0f,
                               0.0f, 0);
         m_flashes1b0[i].position = m_buttonsc0[i].position;
