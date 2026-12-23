@@ -121,7 +121,7 @@ MapShadow::MapShadow() {
 
 MapShadow::~MapShadow() {}
 
-int MapShadow::addCaster(const EmVector& position, float radius, float height) {
+int MapShadow::addObject(EmVector& position, float radius, float height) {
     EmVector p;
     sub_14030b230(position, p, m_light_view);
     float top = p.y + radius + height;
@@ -146,7 +146,7 @@ int MapShadow::addCaster(const EmVector& position, float radius, float height) {
     return 1;
 }
 
-int MapShadow::addObjectCaster(const Eva::EmObject* object, float radius, float height) {
+int MapShadow::addObject(Eva::EmObject* object, float radius, float height) {
     int result = 0;
     int groupCount = object->GetModelGroupCount();
     if (groupCount) {
@@ -167,7 +167,7 @@ int MapShadow::addObjectCaster(const Eva::EmObject* object, float radius, float 
                     const EmVector* bounds = reinterpret_cast<const EmVector*>(&mesh->info);
                     EmVector center = TransformPoint(bounds[0], matrix);
                     EmVector corner = TransformPoint(bounds[2], matrix);
-                    result |= addCaster(center, Length(corner - center), height);
+                    result |= addObject(center, Length(corner - center), height);
                 }
             }
         }
@@ -176,13 +176,13 @@ int MapShadow::addObjectCaster(const Eva::EmObject* object, float radius, float 
         for (int i = 0; i < nodeCount; ++i) {
             EmVector position;
             object->GetGlobalPosition(position, i);
-            result |= addCaster(position, radius, height);
+            result |= addObject(position, radius, height);
         }
     }
     return result;
 }
 
-int MapShadow::addSkeletonCaster(Eva::Skeleton* skeleton, const EmMatrix& world, float radius, float height) {
+int MapShadow::addObject(Eva::Skeleton* skeleton, const EmMatrix& world, float radius, float height) {
     int result = 0;
     int modelCount = skeleton->GetModelNum();
     if (modelCount) {
@@ -203,7 +203,7 @@ int MapShadow::addSkeletonCaster(Eva::Skeleton* skeleton, const EmMatrix& world,
                         const Eva::ModelMeshGroupCore* core = geometry->GetMeshGroup(m)->GetCore();
                         EmVector center = TransformPoint(core->vectors[0], matrix);
                         EmVector corner = TransformPoint(core->vectors[2], matrix);
-                        result |= addCaster(center, Length(corner - center), height);
+                        result |= addObject(center, Length(corner - center), height);
                     }
                 }
             }
@@ -212,7 +212,7 @@ int MapShadow::addSkeletonCaster(Eva::Skeleton* skeleton, const EmMatrix& world,
         int nodeCount = skeleton->GetNodeNum();
         for (int i = 0; i < nodeCount; ++i) {
             EmVector position = skeleton->GetNodeGlobalMatrix(i).Row(3);
-            result |= addCaster(position, radius, height);
+            result |= addObject(position, radius, height);
         }
     }
     return result;

@@ -11429,6 +11429,22 @@ behavior = "Holds the five illustrations picked for the loading screens (-1: non
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/MapShadowManager"
+band = 2
+reason = "Claim #1812: 38 functions, the largest 0x1f0 bytes (Update)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "MapShadowManager with its constructor and deleting destructor, the two CustomMapShadow templates (slots 0 to 12 of both vtables), Singleton and layout fixer. Call lists were checked two levels deep. The caller of the constructor, 0x140041c90, was not read."
+scope_functions = ["0x1402d4a90", "0x1402d4bd0", "0x1402d4c30", "0x1402d4c90", "0x1402d4cd0", "0x1402d4dc0", "0x1402d4e00", "0x1402d4e60", "0x1402d4e80", "0x1402d4ee0", "0x1402d4f70", "0x1402d4f90", "0x1402d4fa0", "0x1402d5190", "0x1402d52a0", "0x1402d52c0", "0x1402d52e0", "0x1402d5300", "0x1402d5320", "0x1402d5340", "0x1402d5360", "0x1402d5380", "0x1402d53a0", "0x1402d53c0", "0x1402d53e0", "0x1402d5400", "0x1402d5420", "0x1402d5440", "0x1402d5460", "0x1402d5480", "0x1402d54a0", "0x1402d54c0", "0x1402d54e0", "0x1402d5500", "0x1402d5520", "0x1402d5540", "0x1402d5560", "0x1402d5580"]
+class_recovery = "partial"
+recovery_notes = "Layout complete (0x670 bytes): scene shadow stand-in, map shadow stand-in, own map shadow, callback, ready flag. Class names come from RTTI, the names of the virtual functions from the render_pass imports; the other names are guesses."
+behavior = "Chooses who draws the shadow map of a stage: the scene shadow while it is available, the shadow camera of the map otherwise. Passes the shadow parameters to both, fits the shadow in use to the main camera and the background light, and gives its matrices to the scene."
+elapsed_hours = 0.4
+iterations = 5
+discoveries = ["CustomMapShadow<T> calls CommonSceneShadow and MapShadow in one form, so the virtual functions of MapShadow have the names of the render_pass exports: four overloads of addObject, and isCullingShadowEnable for slot 6.", "cl puts overloads of a virtual function into the vtable in reverse order of declaration. The order of the four addObject slots (skeleton, object, bounding, position) shows that they are overloads.", "Update copies the parameters twice before the first test; two local copies give this code. A private helper for the test of the scene shadow was called instead of inlined, written out it matches."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/MaterialCallbackCaller"
 band = 3
 reason = "Issue #660 (released): class review shows MaterialCallbackCaller is an inline helper of Game::Common::ModelResourceBase, whose TU emits its constructor/destructor through the eh vector iterators of a 4-element member array."
@@ -16161,7 +16177,7 @@ recovery_notes = "Complete layout (0x210 bytes) and virtual interface; the class
 behavior = "Light camera of the stage shadow map. It bounds the camera frustum in light space, keeps the convex outline of its corners on the light's ground plane, rejects casters outside that outline while widening a box around the accepted ones, and then builds either a light space perspective (with a near distance that grows when the view turns towards the light) or an orthographic projection."
 elapsed_hours = 1.5
 iterations = 45
-discoveries = ["The three caster tests are separate names, not overloads: MSVC groups overloaded virtual functions in the vtable, and the game's slots 2, 3 and 5 are not grouped.", "min and max that take and return references give the game's code for the caster box; the versions by value swap the operands.", "Copying mIdentity row by row as EmVector gives the game's movdqa stores; a copy of the whole EmMatrix gives movups."]
+discoveries = ["The three caster tests are separate names, not overloads: MSVC groups overloaded virtual functions in the vtable, and the game's slots 2, 3 and 5 are not grouped.", "min and max that take and return references give the game's code for the caster box; the versions by value swap the operands.", "Copying mIdentity row by row as EmVector gives the game's movdqa stores; a copy of the whole EmMatrix gives movups.", "#1812: addSkeletonCaster, addObjectCaster and addCaster are overloads of addObject, and slot 6 is isCullingShadowEnable (evidence in Game/Common/MapShadowManager). Older notes use the old names. No code changed."]
 deferred_reason = "Six bodies are written completely but not exact. addCaster differs only in the outline loop: the game keeps a pointer to the previous corner and reads it from memory again; cl keeps the loaded corner in a register for a pointer and uses index arithmetic for an index (nine forms tried). addObjectCaster and addSkeletonCaster differ in the point transform: the game multiplies with matrix elements in memory, cl loads them into registers first (scalar, shuffled, intrinsic and in-place forms tried). calcBegin and calcEnd (0xac7 and 0xbdb bytes) contain the same transform and inline matrix products; calcBegin's corner loop is unrolled four times instead of twice. calcFrustumConvex has the same difference as the sibling in CommonSceneShadow. An exact form of the point transform in another unit would justify another attempt."
 
 [[unit]]

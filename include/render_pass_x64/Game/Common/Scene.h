@@ -528,6 +528,7 @@ public:
     void SetBGLightRotDir(float pitch, float yaw);
     Eva::EmLight* GetLight(int index);
     Eva::EmLight* GetBGLight();
+    CommonSceneShadow& GetSceneShadow();
     const Eva::EmCamera* GetMainCamera() const;
     const Eva::EmCamera* GetMainPrevCamera() const;
     const Eva::EmCamera* GetDevCamera() const;
