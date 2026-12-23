@@ -7,13 +7,14 @@ namespace XG { namespace Game { namespace Menu {
 // Level-up banner of the result screens (RESULT_LVUP.iggy, data/msg/
 // result_text). RTTI names Menu::OggyBaseSe as the only parent; Result and
 // OdekakeResult allocate 0x220 bytes. Own slots: 0 (??_G), 3 (vf03) and
-// 17 (vf17); slot 9 is the ICF-shared shared_vfunc_14055CE00 and stays
-// external. GUESS: method and member names.
+// 17 (vf17) and 9 (vf09), which is folded with other classes. GUESS: method
+// and member names.
 class LevelUp : public OggyBaseSe {
 public:
     LevelUp();                                          // 0x14055cb10
     ~LevelUp() override;                                // inlined in ??_G 0x14055cc00
     void vf03() override;                               // 0x14055cc90, clears the text
+    void vf09(float elapsed) override;                  // 0x14055ce00, starts the movie once it is loaded
     void vf17(const OggyEventPrefix* event) override;   // 0x14055cc70
 
     // Formats RES_STR_10_000 with both levels into UI slot 0 and plays the

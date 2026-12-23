@@ -9070,7 +9070,7 @@ functions = ["0x14052f420", "0x14052f500", "0x14052f550", "0x14052f580", "0x1405
 [[unit]]
 name = "Game/Menu/LevelUp"
 complete = false
-functions = ["0x14055cb10", "0x14055cc00", "0x14055cc70", "0x14055cc90", "0x14055ccc0"]
+functions = ["0x14055cb10", "0x14055cc00", "0x14055cc70", "0x14055cc90", "0x14055ccc0", "0x14055ce00"]
 
 [[unit]]
 name = "Game/Menu/LicenseList"

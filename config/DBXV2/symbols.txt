@@ -25395,7 +25395,7 @@
 0x14055cd63 0x3b frag_14055cd63 kind=frag
 0x14055cd9e 0x27 frag_14055cd9e kind=frag
 0x14055cdc5 0x3a frag_14055cdc5 kind=frag
-0x14055ce00 0x44 shared_vfunc_14055CE00 kind=func  # guess
+0x14055ce00 0x44 ?vf09@LevelUp@Menu@Game@XG@@UEAAXM@Z kind=func
 0x14055ce50 0x1a3 XG::Game::Menu::LevelUpDialog::LevelUpDialog_ctor_or_dtor_1 kind=func  # guess
 0x14055d010 0x31 ??_GILobbyMultipleChoiceMenu@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14055d050 0x10d XG::Game::Menu::LevelUpDialog::vf00 kind=func  # guess

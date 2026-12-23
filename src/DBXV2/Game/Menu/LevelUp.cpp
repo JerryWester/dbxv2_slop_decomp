@@ -56,4 +56,14 @@ void LevelUp::SetLevels(int from, int to) {
     sub_1402c8340(this, 0, m_text1f0.c_str());
     sub_1402c82a0(this, 1, 1);
 }
+
+void LevelUp::vf09(float elapsed) {
+    if (m_ui40 == nullptr) {
+        if (OggyBase::vf07()) {
+            OggyBase::vf08(1, -1, -1);
+        }
+    } else {
+        OggyBase::vf09(elapsed);
+    }
+}
 }}}  // namespace XG::Game::Menu
