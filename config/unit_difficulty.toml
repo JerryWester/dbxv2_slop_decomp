@@ -17936,6 +17936,21 @@ discoveries = ["#1913: a rate computed as 1 - rest / frames has to be compared i
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Demo/Sound"
+band = 3
+reason = "#1915: thirteen functions of at most 0x24b bytes over an unordered map of vectors of sound handles."
+deferred_reason = "#1915: Play and Update: retail expands IsPrepared in Play and Play in Update although both also exist on their own; without that they stay calls (inline_level 2 also expands Release in the destructor, which retail does not, and loses it). Stop, StopAll and SetPaused: retail keeps the node that find returns in a register that survives calls, here it is in rax; loops over values, references and std::for_each do not change that. Release and FindHandle have the retail size and differ in the choice of registers only. CreateHandles differs in the frame and in how the loop addresses the tables."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1915: all functions between 0x140380be0 and 0x1403823c0 except the loader 0x140380e80, which stays unread because a callee reaches the save system. 0x140380720, 0x140380790, 0x140380920, 0x140380af0, 0x140380c70, 0x140380cf0, 0x1403822b0 and 0x140382370 are std::unordered_map and std::list code and are not listed."
+scope_functions = ["0x140380be0", "0x140380d10", "0x140380d40", "0x140380d60", "0x140380d90", "0x140381860", "0x140381960", "0x140381ad0", "0x140381c50", "0x140381d70", "0x140381f70", "0x140382060", "0x1403823c0"]
+recovery_notes = "#1915: 5/13 exact. No RTTI, all names are guesses. Two of the four fields of an event of the file and the first eight bytes of the file are open."
+behavior = "Creates the sound handles of a cutscene (16, 4 and 1 for the banks 33, 34 and 35), plays the sounds of a file when their frame comes and leaves out what is more than five frames late, pauses, stops and releases them."
+elapsed_hours = 0.19
+discoveries = ["#1915: the counts of the handles are at 0x141496dc0, the banks at 0x141496db0.", "#1915: a loop over the handles by value is turned into a counted loop, one by reference is not, as in retail."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DArtBookSearchData"
 band = 3
 reason = "#1864: 9 functions, the loader has 1177 bytes with maps and vectors."

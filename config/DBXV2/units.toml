@@ -4788,6 +4788,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Demo/Sound"
+complete = false
+functions = [
+  "0x140380be0", "0x140380d10", "0x140380d40", "0x140380d60",
+  "0x140380d90", "0x140381860", "0x140381960", "0x140381ad0",
+  "0x140381c50", "0x140381d70", "0x140381f70", "0x140382060",
+  "0x1403823c0",
+]
+
+[[unit]]
 name = "Game/Event/Archive"
 complete = true
 functions = [
