@@ -808,3 +808,17 @@ Five functions became exact (#2062) when the source was written plainly:
   (`UpdateView`).
 - **A body looked up by value**: `HasBody(MapBodyId body)` in place of a reference, when
   the id is loaded once before the index is masked (`ReleasePhysics`, exact).
+
+## Default values that are statics of the file (DBXV2 `Quest/Event/ChangeFade`, #2359)
+
+- **A global that is loaded before the vtable store of a constructor** is a `static` of the
+  same file: cl knows that no store through a pointer reaches it and moves the load up.
+  With `extern float` the load stays behind the stores. Check who writes the address: here
+  one small function near the start of the code section did, the start-up initialiser of
+  `static float s_fadeOutTime = SecondsToFrames(2.0f);`. It then belongs to the unit
+  (`??__Es_fadeOutTime@...`) and matches with it (`ChangeFade`, `ChangeRecovery`: the
+  constructors 53 to 100%, four initialisers exact).
+- **`lea rcx, [obj+off]` before the branch of `id == ... && obj.IsDone()`**: name the
+  member object first and compare the id through it:
+  `Motion& motion = chara->m_motion; if (motion.m_id == id && motion.IsDone())`
+  (`ChangeFade::vf11`, `ChangeGate::vf05` and `vf11`, exact).

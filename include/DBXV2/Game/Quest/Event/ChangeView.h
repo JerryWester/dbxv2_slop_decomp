@@ -188,6 +188,9 @@ struct ChangeWarp {
 
 struct ChangeMotion {
     int IsPlaying();  // sub_1400ef230
+
+    unsigned char m_unknown00[0xb8];
+    int m_idb8;
 };
 
 // GUESS: names. A map object (a gate, a spawn point): its name and its
@@ -328,8 +331,6 @@ struct ChangeChara {
     ChangeAi* m_aia00;
     unsigned char m_unknown0a08[0x11d0 - 0xa08];
     ChangeMotion m_motion11d0;
-    unsigned char m_unknown11d1[0x1288 - 0x11d1];
-    int m_motionId1288;
     unsigned char m_unknown128c[0x15c0 - 0x128c];
     int m_state15c0;
     unsigned char m_unknown15c4[0x1a70 - 0x15c4];
@@ -377,7 +378,7 @@ struct ChangeBattleSystem {
     int IsPaused();              // sub_140156180
     int IsVersus();              // sub_140155f70
     int GetTeam(int player);     // sub_140155020
-    void StartWarp();            // sub_140156ee0
+    void StartWarp(int player);  // sub_140156ee0
     void ResetArea();            // sub_140153ae0
     void SetChangeKind(int kind);  // sub_14016a070
 

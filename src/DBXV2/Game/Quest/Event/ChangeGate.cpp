@@ -55,15 +55,25 @@ inline int IsGateOpenByName(int stage, const char* name) {
     return 0;
 }
 
-// GUESS: an inlined helper. A point in front of a matrix.
-inline Eva::EmVector TransformPoint(const Eva::EmVector& offset, const Eva::EmMatrix& matrix,
-                                    const Eva::EmVector& origin) {
-    const __m128 x = _mm_mul_ps(_mm_set1_ps(offset.x), matrix.r[0]);
-    const __m128 y = _mm_mul_ps(_mm_set1_ps(offset.y), matrix.r[1]);
-    const __m128 z = _mm_mul_ps(_mm_set1_ps(offset.z), matrix.r[2]);
-    Eva::EmVector result = origin;
-    result.v = _mm_add_ps(result.v, _mm_add_ps(_mm_add_ps(x, y), z));
-    return result;
+// GUESS: inlined helpers. A direction turned by a matrix, and a sum.
+inline Eva::EmVector Turn(Eva::EmVector v, const Eva::EmMatrix& m) {
+    Eva::EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.x), m.r[0]), _mm_mul_ps(_mm_set1_ps(v.y), m.r[1])),
+                     _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]));
+    return r;
+}
+inline Eva::EmVector Add(const Eva::EmVector& a, const Eva::EmVector& b) {
+    Eva::EmVector r = a;
+    r.v = _mm_add_ps(r.v, b.v);
+    return r;
+}
+
+// GUESS: an inlined helper. Whether the motion has ended or another one runs.
+inline int IsMotionDone(ChangeChara* chara, int id) {
+    ChangeMotion& motion = chara->m_motion11d0;
+    int done = motion.m_idb8 == id && motion.IsPlaying() ? 1 : 0;
+    if (chara->m_motion11d0.m_idb8 != id) done = 1;
+    return done;
 }
 
 }  // namespace
@@ -99,7 +109,7 @@ void ChangeGate::SetGateLock(short gate, short state, int mode) {
         ChangeStageList* list = g_1415681b8->GetStageList();
         if (list != nullptr && list->GetStages() != nullptr) {
             ChangeStageGates* gates = &battle->m_gates6f38;
-            for (int i = 0; i < 16; i++) {
+            for (int i = 0; i < sizeof(short[16]) / sizeof(short); ++i) {
                 int stage = list->GetStages()[i];
                 for (unsigned int j = 0; j < 9; j++) {
                     int target = gates->GetTarget(stage, j);
@@ -224,20 +234,11 @@ int ChangeGate::IsGateOpen(int stage, int target) {
 }
 
 int ChangeGate::vf11(ChangeChara* chara) {
-    ChangeMotion* motion = &chara->m_motion11d0;
-    int done = chara->m_motionId1288 == 0xd6 && motion->IsPlaying() ? 1 : 0;
-    if (chara->m_motionId1288 != 0xd6) {
-        done = 1;
-    }
-    return done;
+    return IsMotionDone(chara, 0xd6);
 }
 
 int ChangeGate::vf05(ChangeChara* chara) {
-    ChangeMotion* motion = &chara->m_motion11d0;
-    int done = chara->m_motionId1288 == 0xd5 && motion->IsPlaying() ? 1 : 0;
-    if (chara->m_motionId1288 != 0xd5) {
-        done = 1;
-    }
+    int done = IsMotionDone(chara, 0xd5);
     if (done) {
         g_14157f168->SetFlags(0x4000, 0.0f, 0.0f);
     }
@@ -249,9 +250,11 @@ void ChangeGate::vf10(ChangeChara* chara) {
     g_14157f168->SetFlags(0x200, 0.0f, 0.0f);
     Common::ScrFade* fade = Common::ScrFade::GetInstancePtr();
     fade->SetDuration(8.0f);
-    Common::ScrFade::Color white;
-    white.rgba = 0xffffffff;
-    fade->SetColor(white);
+    {
+        Common::ScrFade::Color white;
+        white.rgba = 0xffffffff;
+        fade->SetColor(white);
+    }
     fade->StartFadeIn();
     if (chara == nullptr) {
         return;
@@ -263,7 +266,7 @@ void ChangeGate::vf10(ChangeChara* chara) {
         FindMapObject(GetSpawnName(g_1415681c0->m_stage6f20, g_1415681c0->m_area6f24), &pos, &dir);
     if (spawn != nullptr) {
         Eva::EmVector offset(0.0f, -0.5f, 1.0f, 1.0f);
-        chara->SetPosition(TransformPoint(offset, spawn->m_matrixa0, pos), 0);
+        chara->SetPosition(Add(pos, Turn(offset, spawn->m_matrixa0)), 0);
         float angle = 0.0f;
         MakeDirection(&dir, nullptr, &angle, nullptr);
         chara->SetDirection(dir, 1);
@@ -286,12 +289,13 @@ void ChangeGate::vf04(ChangeChara* chara) {
     ChangeMapObject* gate = chara->m_gate1fd0.GetGate();
     if (gate != nullptr) {
         Eva::EmVector offset(0.0f, 0.0f, 10.0f, 1.0f);
-        chara->SetPosition(TransformPoint(offset, gate->m_matrixa0, gate->m_matrixa0.Row(3)), 0);
+        chara->SetPosition(Add(gate->m_matrixa0.Row(3), Turn(offset, gate->m_matrixa0)), 0);
         ChangeBattleSystem* battle = g_1415681c0;
-        ChangeWarp& warp = battle->m_warpsd190[chara->m_player44];
+        const int player = chara->m_player44;
+        ChangeWarp& warp = battle->m_warpsd190[player];
         warp.Clear();
         warp.Start(chara, gate);
-        battle->StartWarp();
+        battle->StartWarp(player);
     }
     chara->SetSkill(0x3b);
     chara->SetMotion(0xd5);

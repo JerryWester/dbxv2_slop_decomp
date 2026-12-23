@@ -6,13 +6,13 @@ namespace XG {
 namespace Game {
 namespace Quest {
 
-// GUESS: names. The default fade times.
-extern float g_14158e4c4;
-extern float g_14158e4c8;
-
 namespace Event {
 
-ChangeFade::ChangeFade() : m_fadeOut20(g_14158e4c4), m_fadeIn24(g_14158e4c8) {
+// GUESS: names. The default fade times: two seconds each, in frames.
+static float s_fadeOutTime = SecondsToFrames(2.0f);
+static float s_fadeInTime = SecondsToFrames(2.0f);
+
+ChangeFade::ChangeFade() : m_fadeOut20(s_fadeOutTime), m_fadeIn24(s_fadeInTime) {
     m_type10 = 0;
     m_name18 = nullptr;
     m_player08 = -1;
@@ -71,10 +71,11 @@ int ChangeFade::vf11(ChangeChara* chara) {
         if (chara == nullptr || m_motion2c < 0) {
             return 1;
         }
-        if (m_motion2c == chara->m_motionId1288 && chara->m_motion11d0.IsPlaying()) {
+        ChangeMotion& motion = chara->m_motion11d0;
+        if (m_motion2c == motion.m_idb8 && motion.IsPlaying()) {
             return 1;
         }
-        if (m_motion2c != chara->m_motionId1288) {
+        if (m_motion2c != chara->m_motion11d0.m_idb8) {
             return 1;
         }
     }
@@ -89,8 +90,9 @@ int ChangeFade::vf05(ChangeChara* chara) {
 }
 
 void ChangeFade::vf10(ChangeChara* chara) {
+    int type = m_type10;
     unsigned int color = g_1414c1db8;
-    switch (m_type10) {
+    switch (type) {
     case 0:
         color = g_1414c1db8;
         break;
@@ -104,8 +106,9 @@ void ChangeFade::vf10(ChangeChara* chara) {
         color = g_1414c1dbc;
         break;
     }
+    ChangeColor fade(color);
     if (g_1415681b8 != nullptr) {
-        g_1415681b8->FadeOut(ChangeColor(color), m_fadeOut20, 0x3f);
+        g_1415681b8->FadeOut(fade, m_fadeOut20, 0x3f);
     }
     ApplyName();
     ApplySkills(chara);
@@ -116,12 +119,14 @@ void ChangeFade::vf10(ChangeChara* chara) {
 }
 
 void ChangeFade::vf04(ChangeChara* chara) {
+    int type = m_type10;
     unsigned int color = g_1414c1db8;
-    if (static_cast<unsigned int>(m_type10 - 2) <= 1) {
+    if (type == 2 || type == 3) {
         color = g_1414c1dbc;
     }
-    if (g_1415681b8 != nullptr) {
-        g_1415681b8->FadeIn(ChangeColor(color), m_fadeIn24, 0x3f);
+    ChangeQuestSystem* quest = g_1415681b8;
+    if (quest != nullptr) {
+        quest->FadeIn(ChangeColor(color), m_fadeIn24, 0x3f);
     }
 }
 
@@ -131,8 +136,8 @@ void ChangeFade::Setup(int player, int value, const char* name, int type, float 
     m_value0c = value;
     m_name18 = name;
     m_type10 = type;
-    m_fadeOut20 = fade_out >= 0.0f ? SecondsToFrames(fade_out) : g_14158e4c4;
-    m_fadeIn24 = fade_in >= 0.0f ? SecondsToFrames(fade_in) : g_14158e4c8;
+    m_fadeOut20 = fade_out >= 0.0f ? SecondsToFrames(fade_out) : s_fadeOutTime;
+    m_fadeIn24 = fade_in >= 0.0f ? SecondsToFrames(fade_in) : s_fadeInTime;
     m_skill28 = skill;
     m_motion2c = motion;
 }

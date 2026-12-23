@@ -11831,17 +11831,18 @@ discoveries = []
 module = "DBXV2"
 name = "Game/Quest/Event/ChangeFade"
 band = 2
-reason = "Claim #1066: quest change event ChangeFade (RTTI, vtable dat_14110b780, base ChangeEvent #1065; subclass ChangeFadeBlow; AreaChange holds one). 10/14 exact with MSVC v141."
+reason = "Claim #1066: quest change event ChangeFade (RTTI, vtable dat_14110b780, base ChangeEvent #1065; subclass ChangeFadeBlow; AreaChange holds one). 14/16 exact (10/14 before #2359) with MSVC v141."
+deferred_reason = "vf04 and vf10 need evidence on the colour type that the two fade calls take."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Constructor, out-of-line destructor (ChangeFadeBlow calls it), deleting destructor and the class's own slots, several of them ICF-shared with ChangeRecovery. vf02's chained fragments 0x1407c8e3c/0x1407c8e58 are folded into one 0x49-byte symbol. Slot 3 (return the player) is ICF-folded with CAccount::GetPadIndex."
-scope_functions = ["0x1407c8ca0", "0x1407c8d00", "0x1407c8d10", "0x1407c8d60", "0x1407c8d80", "0x1407c8dc0", "0x1407c8e20", "0x1407c8e70", "0x1407c8f00", "0x1407c8f20", "0x1407c8fc0", "0x1407c9010", "0x1407c9100", "0x1407c9110"]
+scope_notes = "The initialisers of the two default fade times (0x140008220, 0x140008270). Constructor, out-of-line destructor (ChangeFadeBlow calls it), deleting destructor and the class's own slots, several of them ICF-shared with ChangeRecovery. vf02's chained fragments 0x1407c8e3c/0x1407c8e58 are folded into one 0x49-byte symbol. Slot 3 (return the player) is ICF-folded with CAccount::GetPadIndex."
+scope_functions = ["0x140008220", "0x140008270", "0x1407c8ca0", "0x1407c8d00", "0x1407c8d10", "0x1407c8d60", "0x1407c8d80", "0x1407c8dc0", "0x1407c8e20", "0x1407c8e70", "0x1407c8f00", "0x1407c8f20", "0x1407c8fc0", "0x1407c9010", "0x1407c9100", "0x1407c9110"]
 class_recovery = "partial"
-recovery_notes = "10/14 exact (698 of 1145 bytes). Members: player slot, name id, fade kind, name override, fade-out/in frames, skill and motion overrides. The battle system, quest system, character and quest-character types are local GUESS views."
+recovery_notes = "14/16 exact (1074 of 1293 bytes). Members: player slot, name id, fade kind, name override, fade-out/in frames, skill and motion overrides. The battle system, quest system, character and quest-character types are local GUESS views."
 behavior = "Setup stores the target player, its new name (string or id), the fade kind (1 and 3 fade to black, otherwise white) and the fade times converted from seconds to frames through 16.16 fixed point. Start (vf10) fades out, renames the player, applies the skill/motion overrides and resets its quest character; vf04 fades back in. vf01/vf02/vf11 check that the event's player is the given character, that it is in the current area, and that its motion has finished."
 elapsed_hours = 0.2
 iterations = 2
-discoveries = ["Equivalent source for 4 functions: the constructor (float default loads scheduled before the vptr store), vf04 and vf10 (register choice and scheduling around the fade colour temporary) and vf11 (one lea scheduled before its branch)."]
+discoveries = ["Equivalent source for 4 functions: the constructor (float default loads scheduled before the vptr store), vf04 and vf10 (register choice and scheduling around the fade colour temporary) and vf11 (one lea scheduled before its branch).", "#2359: 14/16. The two float defaults are statics of this file with their own start-up initialisers (two seconds in frames). As the compiler sees that nothing else can write them, it loads them before the vtable store in the constructor; with extern floats the loads came after it. vf11 matches when the motion object is named first and its own id field (+0xb8) is compared, which computes the address before the branch. Open: vf10 (63%) and vf04 (35%), only the registers and the place of the colour store; four forms tried (named kind, named colour object, colour helper, quest pointer first)."]
 
 [[unit]]
 module = "DBXV2"
@@ -11863,33 +11864,35 @@ discoveries = []
 module = "DBXV2"
 name = "Game/Quest/Event/ChangeGate"
 band = 4
-reason = "Claim #1091: class ChangeGate (RTTI, vtable dat_14110b840; base ChangeEvent). 8/14 exact with MSVC v141."
+reason = "Claim #1091: class ChangeGate (RTTI, vtable dat_14110b840; base ChangeEvent). 10/14 exact (8/14 before #2357) with MSVC v141."
+deferred_reason = "Needs an exact function elsewhere with the same inlined point transform; SetGateLock needs evidence for the gate id's copies."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Constructor, deleting destructor, SetGateLock (0x34e with its chained fragments), Lock, Unlock, IsGateOpen and the overridden slots 1-5 and 9-11. ChangeEvent slots 3-5 now take the character, as ChangeGate reads rdx there; ChangeFade vf04/vf05 were renamed only (their bodies and matches are unchanged)."
 scope_functions = ["0x1407c9180", "0x1407c91d0", "0x1407c9250", "0x1407c95a0", "0x1407c95c0", "0x1407c9620", "0x1407c9730", "0x1407c9840", "0x1407c9850", "0x1407c9870", "0x1407c98f0", "0x1407c9940", "0x1407c99b0", "0x1407c9b50"]
 class_recovery = "partial"
-recovery_notes = "8/14 exact (737 of 2862 bytes). Two vectors (locked gate ids at +0x08, the gate entries they closed at +0x20) and the entered gate's name at +0x38. The battle-system, quest-system and character views in Event/ChangeView.h gained the stage gate table (+0x6f38), the field gate lock (+0x4a58), the warp slots (+0xd190) and the character's gate link (+0x1fd0)."
+recovery_notes = "10/14 exact (923 of 2862 bytes). Two vectors (locked gate ids at +0x08, the gate entries they closed at +0x20) and the entered gate's name at +0x38. The battle-system, quest-system and character views in Event/ChangeView.h gained the stage gate table (+0x6f38), the field gate lock (+0x4a58), the warp slots (+0xd190) and the character's gate link (+0x1fd0)."
 behavior = "Quest change event that moves a player through a map gate: checks the gate is open (stage gate state 2) for the player's team, plays the enter motion (0xd5), places the player in front of the gate and starts the warp, then at the destination fades in and plays the leave motion (0xd6). Lock/Unlock keep the quest's locked gates, close every gate leading to them and forward the change to NeAreaLock::Request."
 elapsed_hours = 0.2
 iterations = 2
-discoveries = ["8/14 match. Equivalent: vf01 (87.5%, register choice only); vf05 and vf11 (retail computes the motion address before the motion-id branch); vf04 and vf10 (the inlined matrix transform schedules the x and y lanes and the origin add differently, and retail keeps a redundant warp store); SetGateLock (retail keeps the gate id in r12 across the stage loops and keeps the loop index on the stack).", "A local ChangeGateEntry built field by field gets a /GS cookie; constructing it with a constructor removes the cookie, as retail has none.", "Unlock's size test matches as size() > 0 (sar then je); size() != 0 compiles to test rax,-2."]
+discoveries = ["8/14 match. Equivalent: vf01 (87.5%, register choice only); vf05 and vf11 (retail computes the motion address before the motion-id branch); vf04 and vf10 (the inlined matrix transform schedules the x and y lanes and the origin add differently, and retail keeps a redundant warp store); SetGateLock (retail keeps the gate id in r12 across the stage loops and keeps the loop index on the stack).", "A local ChangeGateEntry built field by field gets a /GS cookie; constructing it with a constructor removes the cookie, as retail has none.", "Unlock's size test matches as size() > 0 (sar then je); size() != 0 compiles to test rax,-2.", "#2357: 10/14. vf05 and vf11 match with the motion object named and its id field (+0xb8) compared. The call after the warp slot is MainSystem::RequestReplace and takes the player index. Open: SetGateLock 27% (which copy of the gate id stays in a register), vf01 88% (register choice), vf10 42% and vf04 54% (order of the x and y products of the inlined transform; vf04 also stores -1 to the locator a second time); four transform forms tried."]
 
 [[unit]]
 module = "DBXV2"
 name = "Game/Quest/Event/ChangeRecovery"
 band = 2
-reason = "Claim #1067: quest change event ChangeRecovery (RTTI, vtable dat_14110b948, base ChangeEvent #1065; built by AreaChange). 2/4 exact with MSVC v141."
+reason = "Claim #1067: quest change event ChangeRecovery (RTTI, vtable dat_14110b948, base ChangeEvent #1065; built by AreaChange). 5/6 exact (2/4 before #2362) with MSVC v141."
+deferred_reason = "vf10 waits for the same evidence as ChangeFade::vf10."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Constructor, deleting destructor, vf10 and Setup. Every other slot, and the destructor, is ICF-folded with ChangeFade's (#1066), so the class repeats ChangeFade's layout and bodies. The shared local views moved to Game/Quest/Event/ChangeView.h."
-scope_functions = ["0x1407c9cf0", "0x1407c9d50", "0x1407c9da0", "0x1407c9e90"]
+scope_notes = "The initialisers of the two default fade times (0x1400082c0, 0x140008310). Constructor, deleting destructor, vf10 and Setup. Every other slot, and the destructor, is ICF-folded with ChangeFade's (#1066), so the class repeats ChangeFade's layout and bodies. The shared local views moved to Game/Quest/Event/ChangeView.h."
+scope_functions = ["0x1400082c0", "0x140008310", "0x1407c9cf0", "0x1407c9d50", "0x1407c9da0", "0x1407c9e90"]
 class_recovery = "partial"
-recovery_notes = "2/4 exact (307 of 631 bytes). Same members as ChangeFade (player, name, fade kind, fade times, skill and motion overrides). The gauge, camera and camera-manager types are GUESS views."
+recovery_notes = "5/6 exact (539 of 779 bytes). Same members as ChangeFade (player, name, fade kind, fade times, skill and motion overrides). The gauge, camera and camera-manager types are GUESS views."
 behavior = "Like ChangeFade, but starting it also refills the player's two gauges (GUESS: health and ki), resets the battle camera of screen 0 unless it is locked, and its default fade times come from dat_14158e51c/dat_14158e520."
 elapsed_hours = 0.2
 iterations = 2
-discoveries = ["Equivalent source for 2 functions: the constructor (float default loads scheduled before the vptr store) and vf10 (register choice around the fade colour temporary), the same differences as ChangeFade. Tried: const globals, colour struct globals, pointer argument; none changed the schedule."]
+discoveries = ["Equivalent source for 2 functions: the constructor (float default loads scheduled before the vptr store) and vf10 (register choice around the fade colour temporary), the same differences as ChangeFade. Tried: const globals, colour struct globals, pointer argument; none changed the schedule.", "#2362: 5/6. The two float defaults are statics of this file with their own start-up initialisers (two seconds in frames). As the compiler sees that nothing else can write them, it loads them before the vtable store in the constructor; with extern floats the loads came after it. Open: vf10 (77%), the same colour difference as ChangeFade's."]
 
 [[unit]]
 module = "DBXV2"
