@@ -13257,19 +13257,19 @@ deferred_reason = "The constructor and AddItem differ only in the inline expansi
 module = "DBXV2"
 name = "Game/Menu/OptionForStandAlone"
 band = 3
-blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original inline or out-of-line these basic_string members (e.g. a matched function showing the retail form); see deferred_reason."]
-reason = "#957: exploration rank 383, band 2; class expansion of the deleting-destructor-only group, sibling of OptionForGallery (#952). 6/8 functions exact; the two partials need the shared inline expansion of basic_string::assign."
+reason = "#957: exploration rank 383, band 2; class expansion of the deleting-destructor-only group, sibling of OptionForGallery (#952). #1991: the constructor is exact now, 7/8; only AddItem is left."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Menu::OggyBaseSe subclass. Vtable dat_1410c1cc8: own slots are [0] ??_G 0x140588ca0 and [9] vf09 0x140589200. The run goes from the constructor 0x140588a50 to the PartyDialog constructor 0x140589360. The constructor is called from 0x1405560d0, the members from 0x1405561e0. Layout: nine movie function handles +0x1f0..+0x237 in the order vf09 looks them up, selected index +0x238, vector of wstring +0x240."
 scope_functions = ["0x140588a50", "0x140588ca0", "0x140588cf0", "0x140588e90", "0x140589030", "0x1405890a0", "0x140589110", "0x140589200"]
 class_recovery = "partial"
-recovery_notes = "6/8 listed functions exact, relocations checked. SelectItem is named after the movie function it calls; AddItem, SetTexts, SelectNext and SelectPrev are inferred. The start, wait and end handles are looked up but not used inside this run; folded or inlined wrappers were not searched for."
+recovery_notes = "7/8 listed functions exact, relocations checked. SelectItem is named after the movie function it calls; AddItem, SetTexts, SelectNext and SelectPrev are inferred. The start, wait and end handles are looked up but not used inside this run; folded or inlined wrappers were not searched for."
 behavior = "Single-row spin control with a title: loads OPTION_FOR_STANDALONE and option_text, sets the title, the row name and two texts from message keys, shows the selected text, and steps forward and back with wrap-around."
-elapsed_hours = 0.1
-iterations = 2
-discoveries = ["The source of OptionForGallery carries over unchanged; the title text uses a 0x100 character buffer, the other texts 0x20."]
-deferred_reason = "The constructor and AddItem differ only in the inline expansion of basic_string::assign(ptr, count), the limit documented for OptionForGallery (#952) and MenuTrainingHud::MakeTextKey (#882). Next step: the one recorded there, not another spelling."
+elapsed_hours = 0.04
+iterations = 3
+discoveries = ["The source of OptionForGallery carries over unchanged; the title text uses a 0x100 character buffer, the other texts 0x20.", "#1991: earlier claim: 0.1 h, 2 iterations; the numbers above are those of #1991.", "#1991: cl 19.16 expands basic_string::assign(pointer, count) with its reallocation when the function itself calls it inside a loop, at /Ob1 and /Ob2; outside a loop, or through operator= or a constructor, it stays a call (scratch tests). A default constructed path, the file name in a local before it, and path.assign(file, strlen(file)) in the loop make the constructor exact.", "#1991: AddItem has no loop. A local string with a direct assign, the constructor with a length or two pointers, emplace_back and a hand-written length loop do not expand the assign there."]
+blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original expand basic_string::assign outside a loop; see deferred_reason."]
+deferred_reason = "AddItem differs only in the inline expansion of basic_string::assign(pointer, count) outside a loop, shared with MenuTrainingHud::MakeTextKey (#882). The form in a loop is solved (#1987, #1991). Next step: find what makes v141 expand the assign without a loop."
 
 [[unit]]
 module = "DBXV2"
