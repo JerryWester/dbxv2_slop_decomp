@@ -19018,6 +19018,20 @@ discoveries = ["17 of 19 functions matched in the first build with the forms of 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/ModelPartSet"
+band = 2
+reason = "Loops over ten part resources and a list of attached models. Claim #2132."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14029cf00..0x14029d90f, all methods of the class between ModelPartResource and MaterialCallbackCaller. 0x14029d910 works on another type and belongs to CharaResourceBase."
+scope_functions = ["0x14029cf00", "0x14029cf50", "0x14029cfc0", "0x14029d020", "0x14029d0c0", "0x14029d180", "0x14029d1f0", "0x14029d2a0", "0x14029d2b0", "0x14029d350", "0x14029d470", "0x14029d580", "0x14029d6e0", "0x14029d790", "0x14029d850"]
+class_recovery = "partial"
+recovery_notes = "The class has no RTTI, so its name and all member names are guesses. The layout is complete: ten owned ModelPartResource and one owned list of AttachResource, 0x60 bytes. The first 0x14 bytes of the costume entry are open. ModelPartResource::GetModel is folded with AttachResource::GetSkeleton at 0x14029aee0."
+behavior = "The models of one costume: loads the ten body parts and the attached models, changes their level of detail, updates them, and puts its parts in the place of the ones the character shows. A part can take over the model of the part it replaces."
+discoveries = ["#2132: all 15 functions are exact.", "IsReady asks for the id of the model that is not loaded and drops it, probably what is left of a debug message."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/ModelResourceBase"
 band = 4
 reason = "Claim #1729: 30 functions, the largest 0x3f9 bytes (SetupModel), with std::list, std::vector, exception cleanup and SSE code."
