@@ -2,6 +2,10 @@
 #include "Game/Common/Textfield/InputTextFieldWindow.h"
 #include "Game/Menu/TextInputPopup.h"
 
+namespace std {
+extern template char* allocator<char>::allocate(size_t);  // 0x140020af0
+}
+
 namespace XG { namespace Game {
 namespace Menu {
 void sub_1402c7560(OggyBase* self, int index, int value);  // shared by the menus

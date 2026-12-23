@@ -1411,7 +1411,7 @@ complete = true
 
 [[unit]]
 name = "Game/Common/Textfield/InputTextFieldWindow"
-complete = false
+complete = true
 inline_level = 2
 functions = [
   "0x1402f54d0", "0x1402f5740", "0x1402f5790", "0x1402f5810",

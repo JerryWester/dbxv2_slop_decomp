@@ -1,6 +1,6 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
-#include <string>
+#include <stdexcept>  // std::string without <string>, see docs/matching_idioms.md
 
 namespace XG { namespace Game { namespace Menu {
 

@@ -19344,18 +19344,16 @@ module = "DBXV2"
 name = "Game/Common/Textfield/InputTextFieldWindow"
 band = 2
 reason = "#1844: 8 functions, the largest with 314 bytes; the constructor, GetText and Update depend on std::string members that retail expands in place."
-blockers = ["#1844: retail expands three members of std::string that cl 19.16 keeps out of line at /Ob1 and /Ob2: assign(const char*, size_t) in the constructor, the copy constructor in GetText and the move assignment in Update. The other differences follow from this."]
-deferred_reason = "#1844: 5/8 exact; the other three wait for a way to reproduce the expansion of the STL members, everything else in them is written."
 scope_reviewed = true
 layout_known = true
 scope_notes = "#1844: RTTI names InputTextField as the parent; vtables 0x140fcb870 and 0x140fcb9e8. Slots 3, 5, 7 and 8 are the folded empty and zero functions. The other child, InputTextfieldPad, registers a Steam callback (0x1402f53c0, 0x1402f5480, 0x1402f5510, 0x1402f5690) and is not read; neither is 0x1402ecfc0, which chooses between the two."
 scope_functions = ["0x1402f54d0", "0x1402f5740", "0x1402f5790", "0x1402f5810", "0x1402f58b0", "0x1402f58e0", "0x1402f5940", "0x1402f5990"]
 class_recovery = "partial"
-recovery_notes = "#1844: 5/8 listed functions exact, all bodies written. Layout complete (0x40 bytes). Method, member and enumerator names are guesses. TextInputPopup is only declared for the calls seen here."
+recovery_notes = "8/8 exact since #2228. Earlier state: #1844: 5/8 listed functions exact, all bodies written. Layout complete (0x40 bytes). Method, member and enumerator names are guesses. TextInputPopup is only declared for the calls seen here."
 behavior = "Text entry in a window of the game: opens the window, reports when it is loaded, starts it, and hands over the text, or that the player cancelled, once the window has closed."
-elapsed_hours = 0.05
-iterations = 6
-discoveries = ["#1844: inline_level = 2 is needed for the deleting destructor (cl expands the destructor at /Ob2 only). At /Ob1 it is 12.90%, and no function is better there.", "#1844: the constructor builds the string from an empty literal: its frame needs a member that may throw, and with a length of 0 the expanded assign folds to the stores that retail has. clear() gives 0x38 bytes without a frame.", "#1844: the empty virtual functions of the base are folded with others, so their arguments are unknown."]
+elapsed_hours = 0.02
+iterations = 2
+discoveries = ["#1844: inline_level = 2 is needed for the deleting destructor (cl expands the destructor at /Ob2 only). At /Ob1 it is 12.90%, and no function is better there.", "#1844: the constructor builds the string from an empty literal: its frame needs a member that may throw, and with a length of 0 the expanded assign folds to the stores that retail has. clear() gives 0x38 bytes without a frame.", "#1844: the empty virtual functions of the base are folded with others, so their arguments are unknown.", "Former open points, resolved in #2228: #1844: 5/8 exact; the other three wait for a way to reproduce the expansion of the STL members, everything else in them is written. #1844: retail expands three members of std::string that cl 19.16 keeps out of line at /Ob1 and /Ob2: assign(const char*, size_t) in the constructor, the copy constructor in GetText and the move assignment in Update. The other differences follow from this.", "Before claim #2228: elapsed_hours 0.05, iterations 6. The present values are those of #2228.", "Claim #2228: the constructor, Update and GetText are exact when the file gets std::string without <string> (docs/matching_idioms.md). GetText also needs allocator<char>::allocate out of line (0x140020af0). CKeyboardUI includes the same header and does not change."]
 
 [[unit]]
 module = "DBXV2"
