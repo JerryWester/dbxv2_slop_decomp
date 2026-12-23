@@ -24,8 +24,14 @@ namespace Demo {
 extern MainSystem* g_1415681e0;
 }  // namespace Demo
 
+namespace Sound {
+int CreateAndPlayCue(int bank, int cue, int tag, void* source, void* velocity, void* listener, void* forward,
+                     float maximum, int attack_ms, int bypass, int flags);
+}  // namespace Sound
+
 namespace Quest {
 
+class QuestBGM;
 using Cast::EventCast;
 
 void xv2p_DprintfPatched2(const char* format, ...);  // debug print
@@ -42,6 +48,33 @@ struct CommandBcs {
     signed char m_sex2d;
 };
 
+// What a fighter's AI is told to do; copied as a whole. GUESS: name.
+struct CommandAIRule {
+    CommandAIRule(const CommandAIRule& other);             // 0x14006ed90
+    ~CommandAIRule();                                      // inline in the game: two trees and a list
+    CommandAIRule& operator=(const CommandAIRule& other);  // 0x140081870
+
+    unsigned char m_unknown00[0xc0];
+    int m_valuec0;
+    short m_valuec4;
+    short m_valuec6;
+    unsigned char m_unknownc8[0x240 - 0xc8];  // GUESS: the end
+};
+struct CommandAI {
+    void SetGoal(int kind, int a, int b, float x, float y, float z);  // 0x1400700e0
+
+    unsigned char m_unknown00[0x20];
+    union {
+        CommandAIRule m_rule20;
+        struct {
+            unsigned char m_unknown20[0x128 - 0x20];
+            int m_value128;  // GUESS: keeps the target
+        };
+    };
+};
+struct CommandTargets {
+    void Clear();  // 0x140110e60
+};
 struct CommandMobObjectA00 {
     void Func102810();  // 0x140102810
     unsigned char m_unknown00[0xc];
@@ -57,6 +90,8 @@ struct CommandMob {
     int GetSkillType() const;          // 0x1400c87a0
     int GetRunningSkillIndex() const;  // 0x1400c87f0
     int GetFormKind() const;           // 0x1400c8bb0
+    void PlayAction(int action);       // 0x1400c3be0
+    void ChangeState(int state);       // 0x1400c4570
     void SetControl(int enable);       // 0x1400d9990
 
     // The one it aims at.
@@ -72,9 +107,12 @@ struct CommandMob {
     CommandMobBody* m_body4d8;
     unsigned char m_unknown04e0[0xa00 - 0x4e0];
     CommandMobObjectA00* m_objecta00;
-    unsigned char m_unknown0a08[0x11a8 - 0xa08];
+    unsigned char m_unknown0a08[0x11a0 - 0xa08];
+    CommandAI* m_ai11a0;
     CommandMobObject11A8* m_object11a8;
-    unsigned char m_unknown11b0[0x2020 - 0x11b0];
+    unsigned char m_unknown11b0[0x1fd0 - 0x11b0];
+    CommandTargets m_targets1fd0;
+    unsigned char m_unknown1fd1[0x2020 - 0x1fd1];
     CommandMob* m_target2020;
     unsigned char m_unknown2028[0x2134 - 0x2028];
     unsigned int m_targetKind2134;
@@ -85,6 +123,7 @@ struct CommandMob {
 struct CommandBattleTime {
     float GetLimit() const;    // 0x14017aa90
     float GetElapsed() const;  // 0x14017aaa0
+    void SetElapsed(float seconds);  // 0x14017ab10
     unsigned char m_unknown00[0x7c - 0x58];
 };
 struct CommandBall {
@@ -147,7 +186,12 @@ struct CommandFlow {
 struct CommandBattleTalk {
     void sub_1407b7940(int value);
 };
+struct CommandCommonTalk {
+    void SayRandom(int line, int a, int b);  // 0x1407ba490, a remark of any speaker
+};
 struct CommandTalk {
+    void Stop();                    // 0x140803b20
+    CommandCommonTalk* GetCommonTalk();  // 0x140022660, folded
     int IsFinished(int talk);      // 0x140803ca0
     int IsChoiceMade(int talk);    // 0x140803db0
     int IsVoiceFinished(int line);  // 0x140803e40
@@ -176,6 +220,46 @@ struct CommandLock {
     ~CommandLock() { m_monitor.Unlock(); }
     XG::Monitor& m_monitor;
 };
+// The title texts of the HUD, +0x1b4a8.
+struct CommandTitle {
+    void Hide();           // 0x1401adaa0
+    int IsRunning();       // 0x1401ad610
+    void Show(int title);  // 0x1401ad7e0
+    void Start(int title);  // 0x1401ada10
+};
+struct CommandNpc {
+    void SetCastValue(int value);  // 0x1407c2910
+};
+// Slot 38 of EventCast, which has int there.
+struct CommandCastNpc {
+    virtual void vf00(), vf01(), vf02(), vf03(), vf04(), vf05(), vf06(), vf07();
+    virtual void vf08(), vf09(), vf10(), vf11(), vf12(), vf13(), vf14(), vf15();
+    virtual void vf16(), vf17(), vf18(), vf19(), vf20(), vf21(), vf22(), vf23();
+    virtual void vf24(), vf25(), vf26(), vf27(), vf28(), vf29(), vf30(), vf31();
+    virtual void vf32(), vf33(), vf34(), vf35(), vf36(), vf37();
+    virtual CommandNpc* GetNpc();
+};
+// The net service, only as a table of slots.
+struct CommandNet {
+    virtual void vf00(), vf01(), vf02(), vf03(), vf04(), vf05(), vf06(), vf07();
+    virtual void vf08(), vf09(), vf10(), vf11(), vf12(), vf13(), vf14(), vf15();
+    virtual void vf16(), vf17(), vf18(), vf19(), vf20(), vf21(), vf22(), vf23();
+    virtual void vf24(), vf25(), vf26(), vf27(), vf28(), vf29(), vf30(), vf31();
+    virtual void vf32(), vf33(), vf34(), vf35(), vf36(), vf37(), vf38(), vf39();
+    virtual void vf40(), vf41(), vf42(), vf43(), vf44(), vf45(), vf46(), vf47();
+    virtual void vf48(), vf49(), vf50(), vf51(), vf52(), vf53(), vf54(), vf55();
+    virtual void vf56(), vf57(), vf58(), vf59(), vf60(), vf61(), vf62(), vf63();
+    virtual void vf64(), vf65(), vf66(), vf67(), vf68();
+    virtual int vf69(int arg);
+    virtual void vf70(int arg, float seconds);
+};
+int sub_14076b3f0();
+CommandNet* sub_14076ac50();
+struct CommandRefresher {
+    void sub_140066310();
+};
+CommandRefresher* sub_140064940();
+
 struct CommandAsync : XG::Monitor {
     unsigned char m_unknown28[0x30 - sizeof(XG::Monitor)];
     bool m_isWaiting30;
@@ -206,7 +290,13 @@ struct CommandQuest {
     CommandLists* GetLists();                             // 0x14080e010
     int Test42(int first, int second, int third);         // 0x14080eec0
     int IsLeader();                                       // 0x14080ef20
-    void SetFlag(int flag, int on);                       // 0x140812590
+    void SetFlag(unsigned __int64 flag, int on);          // 0x140812590
+    EventCast* FindCast(int index);                       // 0x14006a7a0, the same as GetCast
+    void sub_14080bb20(int id);
+    void sub_1408138c0(int id);
+    void sub_1408138a0();
+    void sub_140810000();
+    void sub_140810eb0();
     int SetGate(int stage, int target, int open, int demo, int message);  // 0x140810c10
     void sub_140812670(int value);
     void sub_1408124c0(const char* name, int a, int kind, int b);  // reaches the save data: not read
@@ -215,7 +305,8 @@ struct CommandQuest {
 
     int GetKind() const { return m_kinda0 >= 0x13 ? 0x12 : m_kinda0; }
     int GetCastCount() { return m_casts960 != nullptr ? m_casts960->GetCount() : 0; }
-    EventCast* GetCast(int index) {
+    // The game has this expanded in most commands and also as a function, 0x14006a7a0.
+    __forceinline EventCast* GetCast(int index) {
         if (m_casts960 != nullptr && index >= 0 && index < m_casts960->GetCount()) {
             return m_casts960->Get(index);
         }
@@ -251,7 +342,9 @@ struct CommandQuest {
     unsigned char m_unknown0d0[0xd8 - 0xd0];
     int m_flags0d8[64];
     int m_values1d8[128];
-    unsigned char m_unknown3d8[0x908 - 0x3d8];
+    unsigned char m_unknown3d8[0x3e8 - 0x3d8];
+    int m_value3e8;
+    unsigned char m_unknown3ec[0x908 - 0x3ec];
     AreaChange* m_areaChange908;
     unsigned char m_unknown910[0x918 - 0x910];
     CommandObjects* m_objects918;
@@ -259,7 +352,9 @@ struct CommandQuest {
     CommandFlow* m_flow930;
     CommandGiants* m_giants938;
     CommandTalk* m_talk940;
-    unsigned char m_unknown948[0x960 - 0x948];
+    unsigned char m_unknown948[0x950 - 0x948];
+    QuestBGM* m_bgm950;
+    unsigned char m_unknown958[0x960 - 0x958];
     CommandCasts* m_casts960;
     unsigned char m_unknown968[0xa00 - 0x968];
     QuestStyleInterface* m_stylea00;
@@ -316,7 +411,29 @@ int TestStatsNumbers(QuestScript* script, EventContext* context);         // 0x1
 // who speaks, how (talk state) and with which looks. -1: from the file.
 void RequestTalk(int table, int talk, int priority, int chara, int state, int value, int wait, int costume, int face,
                  int cast, int value2);  // 0x140819930
+int GetQuestBgmBank();                                                    // 0x140816c20
+int sub_140818df0(int flag);
+int sub_140857960();              // reaches the save data: not read
+int sub_140817650(int* value);    // reaches the save data: not read
+void sub_1401b40d0(Battle::HudCockpit* hud);
+void sub_140078380(CommandMob* mob, CommandMob* target, int arg);  // aims at the target
+void RequestState(QuestScript* script, int state, int event);  // 0x1407efc70
 const char* GetCastCode(int cast);       // 0x140815d10, "NULL" for none
+
+// Actions with a function of their own that is not written yet.
+int sub_1407f1810(QuestScript* script, EventContext* context);
+int sub_1407f1920(QuestScript* script, EventContext* context);
+int sub_1407f1b80(QuestScript* script, EventContext* context);
+int sub_1407f1c20(QuestScript* script, EventContext* context);
+int sub_1407f1f30(QuestScript* script, EventContext* context, int on);
+int sub_1407f2410(QuestScript* script, EventContext* context);
+int sub_1407f2910(QuestScript* script, EventContext* context);
+int sub_1407f3040(QuestScript* script, EventContext* context);
+int sub_1407f55d0(QuestScript* script, EventContext* context, int a, int b, int c, int d);
+int sub_1407f58e0(QuestScript* script, EventContext* context, int a, int b, int c, float d, int e);
+int LoadDemo(QuestScript* script, EventContext* context);                  // 0x1407f1250
+int StartDemo(QuestScript* script, EventContext* context);                 // 0x1407f1590
+int AppearWithDemo(QuestScript* script, EventContext* context, int kind);  // 0x1407f3fd0
 
 // Actions with a function of their own, in QuestCommandParts.cpp.
 int EndDemo(QuestScript* script, EventContext* context);                  // 0x1407f0f00

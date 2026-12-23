@@ -7,7 +7,10 @@
 #include "Game/Quest/QuestCommands.h"
 
 #include "Game/Quest/QuestCommandViews.h"
+#include "Game/Battle/CameraManager.h"
 #include "Game/Battle/HudSub_34.h"
+#include "Game/Quest/QuestBGM.h"
+#include "Game/Sound/System.h"
 
 namespace XG {
 namespace Game {
@@ -32,6 +35,19 @@ inline CommandMob* GetMob(EventCast* cast) { return reinterpret_cast<CommandMob*
 // EventCast calls it GetCharaCode, but action 58, the change of the stage,
 // sets this number to the new stage.
 inline int GetStage(EventCast* cast) { return cast->GetCharaCode(); }
+inline CommandTitle* GetTitle(Battle::HudCockpit* hud) {
+    return reinterpret_cast<CommandTitle*>(reinterpret_cast<char*>(hud) + 0x1b4a8);
+}
+inline float CountDown(EventCommandWork* work) {
+    float time = work->GetTime();
+    time -= Common::GetFrameDelta();
+    work->SetTime(time);
+    return time;
+}
+// For EventCast::ForEach.
+void JoinCast(EventCast* cast) { cast->JoinAlly(); }
+void LeaveCast(EventCast* cast) { cast->vf22(); }
+void ResetCastMotion(EventCast* cast) { cast->ResetMotion(); }
 inline float GetLifePercent(const EventCast* cast) { return cast->m_life308 / cast->m_lifeMax314 * 100.0f; }
 
 // Whether a character is of this kind: `own` 0 one of the quest's list, 1 one
@@ -988,6 +1004,601 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
     case 95:
     case 123:
         break;
+
+    case kActSetB0:
+        g_1415681b8->m_valueb0 = 1;
+        break;
+
+    case kActHelper2:
+        result = sub_1407f1f30(script, context, 1);
+        break;
+
+    case kActHelper3:
+        result = sub_1407f1f30(script, context, 0);
+        break;
+
+    case kActPlayBgm: {
+        if (g_1415681b8->HasState(28)) {
+            xv2p_DprintfPatched2("CustomBgm Enable. EventCancel!");
+            break;
+        }
+        const QuestArg* args = GetArgs(script, context);
+        EventCommandWork* work = context->m_work;
+        if (work == nullptr) {
+            break;
+        }
+        int bank = -1;
+        switch (args[0].i) {
+        case 0:
+            bank = GetQuestBgmBank();
+            break;
+        case 1:
+            bank = 2;
+            break;
+        }
+        switch (work->GetState()) {
+        case 0:
+            if (args[0].i == 0) {
+                Sound::StopBankType(1, 0);
+            }
+            if (bank >= 0) {
+                Sound::CreateAndPlayCue(bank, args[1].i, 0, nullptr, nullptr, nullptr, nullptr, -1.0f, args[2].i, 0, 0);
+            }
+            work->SetTime(static_cast<float>(args[2].i) * 0.001f);
+            work->SetState(4);
+            result = 0;
+            break;
+        case 4:
+            if (CountDown(work) > 0.0f) {
+                result = 0;
+            }
+            break;
+        }
+        break;
+    }
+
+    case kActStopBgm: {
+        if (g_1415681b8->HasState(28)) {
+            xv2p_DprintfPatched2("CustomBgm Enable. EventCancel!");
+            break;
+        }
+        if (sub_140818df0(5) && sub_140857960()) {
+            break;
+        }
+        const QuestArg* args = GetArgs(script, context);
+        EventCommandWork* work = context->m_work;
+        if (work == nullptr || g_1415681b8 == nullptr) {
+            break;
+        }
+        switch (work->GetState()) {
+        case 0:
+            switch (args[0].i) {
+            case 0:
+                Sound::StopBankType(1, args[2].i);
+                break;
+            case 1:
+                Sound::StopCue(0x19a, args[2].i);
+                break;
+            }
+            work->SetTime(static_cast<float>(args[2].i) * 0.001f);
+            work->SetState(4);
+            result = 0;
+            break;
+        case 4:
+            if (CountDown(work) > 0.0f) {
+                result = 0;
+            }
+            break;
+        }
+        break;
+    }
+
+    case kActLoadDemo:
+        result = LoadDemo(script, context);
+        break;
+
+    case kActAddDemoActor: {
+        EventWork* work = context->m_eventWork;
+        if (context->m_vars != nullptr && work != nullptr) {
+            if (static_cast<unsigned int>(work->m_unk20) < 7) {
+                work->m_values04[work->m_unk20] = GetArgs(script, context)[0].i;
+                work->m_unk20++;
+            } else {
+                xv2p_DprintfPatched2("ActorRegistMax! [Max:%d]", 7);
+            }
+        }
+        break;
+    }
+
+    case kActStartDemo:
+        result = StartDemo(script, context);
+        break;
+
+    case kActResetCast: {
+        const QuestArg* args = GetArgs(script, context);
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast != nullptr) {
+            cast->SetState(1, 1);
+            CommandMob* mob = GetMob(cast);
+            if (mob != nullptr) {
+                mob->ChangeState(1);
+                mob->PlayAction(0);
+            }
+        }
+        ScriptLog(script, 0, "%s.%d", GetCastCode(args[0].i), args[1].i);
+        break;
+    }
+
+    case kActSetFace: {
+        const QuestArg* args = GetArgs(script, context);
+        int face = args[1].i;
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast != nullptr) {
+            cast->m_value368 = face;
+            cast->vf27(face);
+        }
+        ScriptLog(script, 0, "%s.%d", GetCastCode(args[0].i), args[1].i);
+        break;
+    }
+
+    case kActHelper12:
+    case kActHelper16:
+        result = sub_1407f1b80(script, context);
+        break;
+
+    case kActHelper13:
+    case kActHelper17:
+        result = sub_1407f1920(script, context);
+        break;
+
+    case kActHelper14:
+    case kActHelper18:
+        result = sub_1407f1810(script, context);
+        break;
+
+    case kActHeal: {
+        const QuestArg* args = GetArgs(script, context);
+        float percent = args[1].f;
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast != nullptr) {
+            cast->SetState(0, 1);
+            float life_max = cast->m_lifeMax314;
+            float life = percent * life_max * 0.01f + cast->m_life308;
+            cast->m_life308 = life < life_max ? life : life_max;
+            cast->vf42();
+        }
+        ScriptLog(script, 0, "%s:%f", GetCastCode(args[0].i), args[1].f);
+        break;
+    }
+
+    case kActHideStart: {
+        CommandBattle* battle = g_1415681c0;
+        CommandQuest* quest = g_1415681b8;
+        EventCast* host = quest->GetHost();
+        if (host != nullptr && host->m_spec40.GetQuestCharaId() >= 0 && quest->m_talk940 != nullptr &&
+            quest->m_talk940->GetCommonTalk() != nullptr) {
+            quest->m_talk940->GetCommonTalk()->SayRandom(8, 1, 0);
+        }
+        if (battle->m_hud4a58 != nullptr) {
+            HideMessage(battle->m_hud4a58, 0x5f);
+        }
+        quest->SetFlag(0x20000, 0);
+        break;
+    }
+
+    case kActAction21: {
+        CommandQuest* quest = g_1415681b8;
+        quest->sub_1408138a0();
+        Battle::HudCockpit* hud = g_1415681c0->m_hud4a58;
+        HideMessage(hud, 0x5f);
+        sub_1401b40d0(hud);
+        CommandMob* subject = reinterpret_cast<CommandMob*>(Battle::CameraManager::GetInstancePtr()->GetSubject());
+        if (subject != nullptr) {
+            hud->ChangeValueB74(0, subject->m_index44);
+        }
+        quest->SetFlag(4, 0);
+        quest->SetFlag(0x100, 1);
+        CommandRefresher* refresher = sub_140064940();
+        if (refresher != nullptr) {
+            refresher->sub_140066310();
+        }
+        break;
+    }
+
+    case kActHidePlayers: {
+        int hidden = GetArgs(script, context)[0].i == 1;
+        CommandBattle* battle = g_1415681c0;
+        for (int i = 0; i < GetPlayerCount(); i++) {
+            EventCast* cast = FindTeamCast(battle->GetPlayer(i));
+            if (cast != nullptr) {
+                cast->vf29(hidden);
+            }
+        }
+        break;
+    }
+
+    case kActChangeState:
+    case kActChangeState69:
+        RequestState(script, GetArgs(script, context)[0].i, context->m_index);
+        break;
+
+    case kActAppear1:
+        result = AppearWithDemo(script, context, 1);
+        break;
+
+    case kActLeaveDemo:
+        result = sub_1407f2410(script, context);
+        break;
+
+    case kActShowResult: {
+        int is_online = IsDialogOnline();
+        CommandQuest* quest = g_1415681b8;
+        const QuestArg* args = GetArgs(script, context);
+        if (is_online) {
+            int first = args[0].i;
+            int is_direct = args[1].i;
+            if (quest->HasState(13)) {
+                xv2p_DprintfPatched2("TTLResult CallOverlap! Check to QED!");
+                break;
+            }
+            quest->sub_140810eb0();
+            if (is_direct == 1) {
+                quest->sub_140810000();
+            } else {
+                quest->SetFlag(0x2000000, 1);
+                quest->SetFlag(0x4000000, first != 1);
+            }
+            break;
+        }
+        int first = args[0].i == 1;
+        if (args[1].i == 1) {
+            if (quest->HasState(32)) {
+                quest->SetFlag(0x800, 1);
+            }
+            quest->sub_140810000();
+            break;
+        }
+        int value = 0;
+        if (sub_140817650(&value) && value != 0) {
+            quest->SetFlag(0x80000000, 1);
+            script->m_dialog50 = 1;
+            script->m_dialog54 = first;
+            if (g_1415681c0 != nullptr && g_1415681c0->m_hud4a58 != nullptr) {
+                g_1415681c0->m_hud4a58->SetFlags23a44(1, 0);
+            }
+        } else {
+            sub_1407efff0(script, first);
+        }
+        break;
+    }
+
+    case kActShowTheme:
+        result = sub_1407f2910(script, context);
+        break;
+
+    case kActSetSkin: {
+        const QuestArg* args = GetArgs(script, context);
+        int skin = args[1].i;
+        EventCast* cast = g_1415681b8->GetCast(args[0].i);
+        if (cast != nullptr) {
+            cast->SetSkin(skin);
+        }
+        ScriptLog(script, 0, "%s,%d", GetCastCode(args[0].i), args[1].i);
+        break;
+    }
+
+    case kActSetValue3e8: {
+        const QuestArg* args = GetArgs(script, context);
+        CommandQuest* quest = g_1415681b8;
+        quest->SetFlag(2, 1);
+        quest->m_value3e8 = args[0].i;
+        break;
+    }
+
+    case kActShowTitle: {
+        const QuestArg* args = GetArgs(script, context);
+        CommandQuest* quest = g_1415681b8;
+        EventCommandWork* work = context->m_work;
+        if (work == nullptr) {
+            break;
+        }
+        Battle::HudCockpit* hud = g_1415681c0->m_hud4a58;
+        if (hud == nullptr) {
+            break;
+        }
+        switch (work->GetState()) {
+        case 0:
+            switch (args[0].i) {
+            case 0:
+                GetTitle(hud)->Show(2);
+                quest->SetFlag(0x10, 1);
+                break;
+            case 1:
+                GetTitle(hud)->Show(3);
+                quest->SetFlag(0x10, 1);
+                quest->SetFlag(0x20, 1);
+                break;
+            case 2:
+                GetTitle(hud)->Show(4);
+                quest->SetFlag(0x800, 1);
+                break;
+            case 3:
+                quest->SetFlag(0x100000000, 1);
+                break;
+            }
+            work->SetTime(1.6f);
+            work->SetState(7);
+            result = 0;
+            break;
+        case 7:
+            if (CountDown(work) > 0.0f) {
+                result = 0;
+                break;
+            }
+            switch (args[0].i) {
+            case 0:
+            case 1:
+            case 2:
+                GetTitle(hud)->Hide();
+                break;
+            }
+            work->m_values[0] = 0;
+            break;
+        default:
+            result = 0;
+            break;
+        }
+        break;
+    }
+
+    case kActWaitPlayers: {
+        EventCommandWork* work = context->m_work;
+        if (work == nullptr || g_1415681c0->m_hud4a58 == nullptr) {
+            break;
+        }
+        CommandTitle* title = GetTitle(g_1415681c0->m_hud4a58);
+        switch (work->GetState()) {
+        case 0:
+            if (sub_14076b3f0()) {
+                sub_14076ac50()->vf70(0, 2.0f);
+            }
+            work->SetState(7);
+            result = 0;
+            break;
+        case 7:
+            if (sub_14076b3f0() && !sub_14076ac50()->vf69(1)) {
+                result = 0;
+                break;
+            }
+            title->Start(3);
+            work->SetState(8);
+            result = 0;
+            break;
+        case 8:
+            if (!title->IsRunning()) {
+                work->SetState(10);
+            }
+            result = 0;
+            break;
+        case 10: {
+            work->SetState(0);
+            CommandQuest* quest = g_1415681b8;
+            quest->SetFlag(0x400, 1);
+            if (quest->m_bgm950 != nullptr) {
+                quest->m_bgm950->SetFlag(1);
+            }
+            break;
+        }
+        default:
+            result = 0;
+            break;
+        }
+        break;
+    }
+
+    case kActSetClock: {
+        const QuestArg* args = GetArgs(script, context);
+        CommandQuest* quest = g_1415681b8;
+        CommandBattleTime* time = &g_1415681c0->m_time58;
+        if (time == nullptr) {
+            break;
+        }
+        float elapsed = time->GetElapsed();
+        float limit = time->GetLimit();
+        switch (args[0].i) {
+        case 0:
+            elapsed -= args[1].f;
+            time->SetElapsed(elapsed > 0.0f ? elapsed : 0.0f);
+            break;
+        case 1:
+            elapsed += args[1].f;
+            time->SetElapsed(limit > elapsed ? elapsed : limit);
+            break;
+        case 2:
+            time->SetElapsed(args[1].f);
+            break;
+        }
+        quest->SetFlag(8, 1);
+        break;
+    }
+
+    case kActSetInvincible: {
+        const QuestArg* args = GetArgs(script, context);
+        EventCast* cast = g_1415681b8->GetCast(args[1].i);
+        if (cast != nullptr) {
+            cast->vf30(args[0].i == 1, args[2].f);
+            ScriptLog(script, 0, "%s,%s,%f", cast->m_spec40.GetCode(), args[0].i ? "TRUE" : "FALSE", args[2].f);
+        }
+        break;
+    }
+
+    case kActStopTalk:
+        if (g_1415681b8->m_talk940 != nullptr) {
+            g_1415681b8->m_talk940->Stop();
+        }
+        break;
+
+    case kActSetStat:
+        result = sub_1407f3040(script, context);
+        break;
+
+    case kActSetBit16: {
+        const QuestArg* args = GetArgs(script, context);
+        int on = args[1].i;
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast != nullptr) {
+            if (on == 1) {
+                cast->SetFlag16();
+            } else {
+                cast->ClearFlag16();
+            }
+            ScriptLog(script, 0, "%s,%s", GetCastCode(args[0].i), args[1].i ? "TRUE" : "FALSE");
+        }
+        break;
+    }
+
+    case kActSetGoal: {
+        const QuestArg* args = GetArgs(script, context);
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast == nullptr || !cast->IsSpawned()) {
+            break;
+        }
+        int goal = 8;
+        switch (args[1].i) {
+        case 0:
+            goal = 8;
+            break;
+        case 1:
+            goal = 9;
+            break;
+        case 2:
+            goal = 10;
+            break;
+        case 3:
+            goal = 11;
+            break;
+        case 4:
+            goal = 12;
+            break;
+        case 5:
+            goal = 13;
+            break;
+        case 6:
+            goal = 5;
+            break;
+        }
+        cast->vf65(args[2].i == 1 ? goal : 0, -1, -1, -1.0f, -1.0f, -1.0f);
+        CommandMob* mob = GetMob(cast);
+        if (mob != nullptr && mob->m_ai11a0 != nullptr) {
+            mob->m_ai11a0->SetGoal(goal, -1, -1, -1.0f, -1.0f, -1.0f);
+        }
+        ScriptLog(script, 0, "%s,%d", cast->m_spec40.GetCode(), goal);
+        break;
+    }
+
+    case kActSetTarget: {
+        const QuestArg* args = GetArgs(script, context);
+        int id = args[1].i;
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast == nullptr) {
+            break;
+        }
+        EventCast* target = QmlIdToEventCast(id);
+        if (target == nullptr) {
+            break;
+        }
+        CommandMob* mob = GetMob(cast);
+        if (mob == nullptr) {
+            break;
+        }
+        CommandMob* target_mob = GetMob(target);
+        if (target_mob == nullptr || cast->IsActionDone()) {
+            break;
+        }
+        CommandAI* ai = mob->m_ai11a0;
+        if (ai != nullptr) {
+            mob->m_targets1fd0.Clear();
+            sub_140078380(mob, target_mob, 0);
+            CommandAIRule rule(ai->m_rule20);
+            rule.m_valuec0 = 0;
+            rule.m_valuec4 = 0;
+            rule.m_valuec6 = 0x78;
+            ai->m_rule20 = rule;
+            ai->m_value128 = args[2].i == 1;
+            ScriptLog(script, 0, "%s,%d", cast->m_spec40.GetCode(), args[1].i);
+        }
+        break;
+    }
+
+    case kActSetActive: {
+        const QuestArg* args = GetArgs(script, context);
+        EventCast* cast = g_1415681b8->FindCast(args[0].i);
+        if (cast != nullptr) {
+            cast->ForEach(args[1].i == 1 ? JoinCast : LeaveCast);
+            if (args[2].i == 1) {
+                cast->ForEach(ResetCastMotion);
+            }
+            ScriptLog(script, 0, "%s,%s", cast->m_spec40.GetCode(), args[1].i ? "TRUE" : "FALSE");
+        }
+        break;
+    }
+
+    case kActAppear2:
+        result = AppearWithDemo(script, context, 2);
+        break;
+
+    case kActAppear3:
+        result = AppearWithDemo(script, context, 3);
+        break;
+
+    case kActHelper46:
+        result = sub_1407f1c20(script, context);
+        break;
+
+    case kActSetNpcTalk: {
+        const QuestArg* args = GetArgs(script, context);
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast == nullptr) {
+            break;
+        }
+        CommandNpc* npc = reinterpret_cast<CommandCastNpc*>(cast)->GetNpc();
+        if (npc != nullptr) {
+            int value = args[1].i;
+            npc->SetCastValue(value);
+            if (value < 0) {
+                cast->vf106();
+                cast->m_flagWord2f8 &= ~0x40000000;
+            } else {
+                cast->vf105();
+                cast->m_flagWord2f8 |= 0x40000000;
+            }
+            ScriptLog(script, 0, "%s,%d", cast->m_spec40.GetCode(), args[1].i);
+        }
+        break;
+    }
+
+    case kActHelper48: {
+        const QuestArg* args = GetArgs(script, context);
+        result = sub_1407f58e0(script, context, args[0].i, args[1].i, args[2].i, args[3].f, -1);
+        break;
+    }
+
+    case kActHelper49: {
+        const QuestArg* args = GetArgs(script, context);
+        result = sub_1407f55d0(script, context, args[0].i, args[1].i, args[2].i, -1);
+        break;
+    }
+
+    case kActSetMember: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args[1].i == 1) {
+            g_1415681b8->sub_14080bb20(args[0].i);
+        } else {
+            g_1415681b8->sub_1408138c0(args[0].i);
+        }
+        ScriptLog(script, 0, "%d,%s", args[0].i, args[1].i ? "TRUE" : "FALSE");
+        break;
+    }
 
     case kActEndDemo:
         result = EndDemo(script, context);

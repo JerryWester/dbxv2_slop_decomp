@@ -30,6 +30,9 @@ struct EventCommandWork {
     int GetState() const;      // 0x140043140, folded with other getters
     void SetState(int state);  // 0x14007d760, folded with other setters
 
+    float GetTime() const { return reinterpret_cast<const float&>(m_values[0]); }
+    void SetTime(float time) { reinterpret_cast<float&>(m_values[0]) = time; }
+
     int m_values[3];
     int m_random[5];
 };
