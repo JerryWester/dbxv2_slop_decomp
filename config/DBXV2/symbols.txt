@@ -16735,11 +16735,11 @@
 0x14035af50 0x284 ?MoveToBoneMatrix@SecondaryBody@XG@@QEAAXPEBUEmMatrix@Eva@2@MH@Z kind=func  # #1875
 0x14035b1e0 0x225 ?SetMatrix@SecondaryBody@XG@@QEAAXPEBUEmMatrix@Eva@2@H@Z kind=func  # #1875
 0x14035b410 0x194 sub_14035b410 kind=func
-0x14035b5b0 0x159 sub_14035b5b0 kind=func
-0x14035b710 0x2b3 sub_14035b710 kind=func
-0x14035b9d0 0x1b7 sub_14035b9d0 kind=func
-0x14035bb90 0x252 sub_14035bb90 kind=func
-0x14035bdf0 0x2ac sub_14035bdf0 kind=func
+0x14035b5b0 0x159 ?CreateBall@SecondaryConstraint@XG@@CAXPEAV12@PEAVSecondaryBody@2@1PEBUSecondaryConstraintParam@2@H@Z kind=func  # #1892
+0x14035b710 0x2b3 ?CreateDistance@SecondaryConstraint@XG@@CAXPEAV12@PEAVSecondaryBody@2@1PEBUSecondaryConstraintParam@2@H@Z kind=func  # #1892
+0x14035b9d0 0x1b7 ?CreateHinge@SecondaryConstraint@XG@@CAXPEAV12@PEAVSecondaryBody@2@1PEBUSecondaryConstraintParam@2@H@Z kind=func  # #1892
+0x14035bb90 0x252 ?CreateLimitedHinge@SecondaryConstraint@XG@@CAXPEAV12@PEAVSecondaryBody@2@1PEBUSecondaryConstraintParam@2@H@Z kind=func  # #1892
+0x14035bdf0 0x2ac ?CreateRagdoll@SecondaryConstraint@XG@@CAXPEAV12@PEAVSecondaryBody@2@1PEBUSecondaryConstraintParam@2@H@Z kind=func  # #1892
 0x14035c0a0 0xad ??$QueueHavokCallback@VSecondaryConstraint@XG@@@XG@@YAXPEAUMapPhysicsWorld@0@HPEAVSecondaryConstraint@0@P820@EAAX0HPEAX@Z23@Z kind=func  # #1871
 0x14035c150 0xac ??$QueueHavokCallback@VSecondaryConstraint@XG@@@XG@@YAXPEAUMapPhysicsWorld@0@HPEAVSecondaryConstraint@0@P820@EAAX0HPEAX@Z2@Z kind=func  # #1871
 0x14035c200 0xa8 ??0SecondaryConstraint@XG@@QEAA@PEAUMapPhysicsWorld@1@PEAVSecondaryBody@1@1PEBUSecondaryConstraintParam@1@H@Z kind=func  # #1871

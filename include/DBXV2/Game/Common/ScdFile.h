@@ -254,7 +254,7 @@ struct ScdJoint : ScdChunk {
     unsigned int name[2];  // +0x08, the two bodies
     int kind;              // +0x10
     float pivot[2][3];     // +0x14, length
-    float unknown2c;
+    float stabilization;  // +0x2c, GUESS: name
     float limit;  // +0x30, the joint breaks above it; 0 for never
     union {
         float numbers[6];  // +0x34
@@ -268,30 +268,30 @@ static_assert(sizeof(ScdJoint) == 0x64, "ScdJoint");
 
 // "SCR0"
 struct ScdJoint0 : ScdJoint {
-    float unknown64;  // kind 3 and 6
-    float unknown68;  // kind 3 and 6
-    float unknown6c;  // kind 6
-    float unknown70;  // kind 6
-    float unknown74;  // kind 6
+    float max_angle;  // +0x64, about `axis`, degrees; kind 3 and 6
+    float min_angle;
+    float plane_max;  // +0x6c, degrees; kind 6
+    float plane_min;
+    float cone_max;
 };
 static_assert(sizeof(ScdJoint0) == 0x78, "ScdJoint0");
 
 // "SCR1"
 struct ScdJoint1 : ScdJoint {
-    float unknown64[4];  // kind 3; kind 6 as well
-    float unknown74;     // the rest: kind 6
-    float unknown78;
-    float unknown7c;
+    float limits[4];  // +0x64, see SecondaryConstraintParam; kind 3 and 6
+    float plane_max;  // +0x74, degrees; the rest: kind 6
+    float plane_min;
+    float cone_max;
     int unknown80;
 };
 static_assert(sizeof(ScdJoint1) == 0x84, "ScdJoint1");
 
 // "SCR2"
 struct ScdJoint2 : ScdJoint {
-    float unknown64[4];  // kind 3; kind 6 as well
-    float unknown74;     // kind 6
-    float unknown78;     // kind 6
-    float unknown7c;     // kind 6
+    float limits[4];  // +0x64, see SecondaryConstraintParam; kind 3 and 6
+    float plane_max;     // +0x74, degrees; kind 6
+    float plane_min;     // kind 6
+    float cone_max;      // kind 6
     int unknown80;       // kind 6
     int unknown84;       // kind 3 and 6
     float unknown88[4];  // kind 3 and 6

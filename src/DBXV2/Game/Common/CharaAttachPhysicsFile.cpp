@@ -514,7 +514,7 @@ int CharaAttachPhysics::ReadJoint0(const ScdChunk* chunk, int swap, int deferred
     SecondaryConstraintParam param;
     param.kind = data.kind;
     for (int i = 0; i < 6; ++i) param.pivot[0][i] = data.pivot[0][i] * m_scale;
-    param.unknown1c = data.unknown2c;
+    param.stabilization = data.stabilization;
     param.limit = data.limit;
     switch (data.kind) {
         case 0:
@@ -533,10 +533,10 @@ int CharaAttachPhysics::ReadJoint0(const ScdChunk* chunk, int swap, int deferred
                 const EmVector second = ToVector(data.second_axis[i]);
                 Store(param.second_axis[i], Cross(Cross(axis, second), axis));
             }
-            param.unknown54[0] = data.unknown64;
-            param.unknown54[1] = data.unknown68;
-            param.unknown54[2] = 0.0f;
-            param.unknown54[3] = 0.15f;
+            param.limits[0] = data.max_angle;
+            param.limits[1] = data.min_angle;
+            param.limits[2] = 0.0f;
+            param.limits[3] = 0.15f;
             param.kind3.unknown64 = 0;
             break;
         case 6:
@@ -547,13 +547,13 @@ int CharaAttachPhysics::ReadJoint0(const ScdChunk* chunk, int swap, int deferred
                 const EmVector second = ToVector(data.second_axis[i]);
                 Store(param.second_axis[i], Cross(Cross(axis, second), axis));
             }
-            param.unknown54[0] = data.unknown64;
-            param.unknown54[1] = data.unknown68;
-            param.unknown54[2] = 0.0f;
-            param.unknown54[3] = 0.15f;
-            param.kind6.unknown64[0] = data.unknown6c;
-            param.kind6.unknown64[1] = data.unknown70;
-            param.kind6.unknown64[2] = data.unknown74;
+            param.limits[0] = data.max_angle;
+            param.limits[1] = data.min_angle;
+            param.limits[2] = 0.0f;
+            param.limits[3] = 0.15f;
+            param.kind6.swing[0] = data.plane_max;
+            param.kind6.swing[1] = data.plane_min;
+            param.kind6.swing[2] = data.cone_max;
             param.kind6.unknown70 = 0;
             param.kind6.unknown74 = 0;
             break;
@@ -584,7 +584,7 @@ int CharaAttachPhysics::ReadJoint1(const ScdChunk* chunk, int swap, int deferred
     SecondaryConstraintParam param;
     param.kind = data.kind;
     for (int i = 0; i < 6; ++i) param.pivot[0][i] = data.pivot[0][i] * m_scale;
-    param.unknown1c = data.unknown2c;
+    param.stabilization = data.stabilization;
     param.limit = data.limit;
     switch (data.kind) {
         case 0:
@@ -603,7 +603,7 @@ int CharaAttachPhysics::ReadJoint1(const ScdChunk* chunk, int swap, int deferred
                 const EmVector second = ToVector(data.second_axis[i]);
                 Store(param.second_axis[i], Cross(Cross(axis, second), axis));
             }
-            for (int i = 0; i < 4; ++i) param.unknown54[i] = data.unknown64[i];
+            for (int i = 0; i < 4; ++i) param.limits[i] = data.limits[i];
             param.kind3.unknown64 = 0;
             break;
         case 6:
@@ -614,13 +614,13 @@ int CharaAttachPhysics::ReadJoint1(const ScdChunk* chunk, int swap, int deferred
                 const EmVector second = ToVector(data.second_axis[i]);
                 Store(param.second_axis[i], Cross(Cross(axis, second), axis));
             }
-            param.unknown54[0] = data.unknown64[0];
-            param.unknown54[1] = data.unknown64[1];
-            param.unknown54[2] = data.unknown64[2];
-            param.unknown54[3] = data.unknown64[3];
-            param.kind6.unknown64[0] = data.unknown74;
-            param.kind6.unknown64[1] = data.unknown78;
-            param.kind6.unknown64[2] = data.unknown7c;
+            param.limits[0] = data.limits[0];
+            param.limits[1] = data.limits[1];
+            param.limits[2] = data.limits[2];
+            param.limits[3] = data.limits[3];
+            param.kind6.swing[0] = data.plane_max;
+            param.kind6.swing[1] = data.plane_min;
+            param.kind6.swing[2] = data.cone_max;
             param.kind6.unknown70 = data.unknown80;
             param.kind6.unknown74 = 0;
             break;
@@ -651,7 +651,7 @@ int CharaAttachPhysics::ReadJoint2(const ScdChunk* chunk, int swap, int deferred
     SecondaryConstraintParam param;
     param.kind = data.kind;
     for (int i = 0; i < 6; ++i) param.pivot[0][i] = data.pivot[0][i] * m_scale;
-    param.unknown1c = data.unknown2c;
+    param.stabilization = data.stabilization;
     param.limit = data.limit;
     switch (data.kind) {
         case 0:
@@ -670,7 +670,7 @@ int CharaAttachPhysics::ReadJoint2(const ScdChunk* chunk, int swap, int deferred
                 const EmVector second = ToVector(data.second_axis[i]);
                 Store(param.second_axis[i], Cross(Cross(axis, second), axis));
             }
-            for (int i = 0; i < 4; ++i) param.unknown54[i] = data.unknown64[i];
+            for (int i = 0; i < 4; ++i) param.limits[i] = data.limits[i];
             param.kind3.unknown64 = data.unknown84;
             for (int i = 0; i < 4; ++i) param.kind3.unknown68[i] = data.unknown88[i];
             break;
@@ -682,13 +682,13 @@ int CharaAttachPhysics::ReadJoint2(const ScdChunk* chunk, int swap, int deferred
                 const EmVector second = ToVector(data.second_axis[i]);
                 Store(param.second_axis[i], Cross(Cross(axis, second), axis));
             }
-            param.unknown54[0] = data.unknown64[0];
-            param.unknown54[1] = data.unknown64[1];
-            param.unknown54[2] = data.unknown64[2];
-            param.unknown54[3] = data.unknown64[3];
-            param.kind6.unknown64[0] = data.unknown74;
-            param.kind6.unknown64[1] = data.unknown78;
-            param.kind6.unknown64[2] = data.unknown7c;
+            param.limits[0] = data.limits[0];
+            param.limits[1] = data.limits[1];
+            param.limits[2] = data.limits[2];
+            param.limits[3] = data.limits[3];
+            param.kind6.swing[0] = data.plane_max;
+            param.kind6.swing[1] = data.plane_min;
+            param.kind6.swing[2] = data.cone_max;
             param.kind6.unknown70 = data.unknown80;
             param.kind6.unknown74 = data.unknown84;
             for (int i = 0; i < 4; ++i) param.kind6.unknown78[i] = data.unknown88[i];

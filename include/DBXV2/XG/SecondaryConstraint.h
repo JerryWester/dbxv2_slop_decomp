@@ -28,23 +28,25 @@ public:
 // What a SecondaryConstraint is made from. The numbers after `limit` depend on
 // the kind; see Game/Common/ScdFile.h.
 struct SecondaryConstraintParam {
-    int kind;           // 0 to 13; files make 0, 1, 2, 3 and 6
+    int kind;           // 0 ball and socket, 1 distance, 2 hinge, 3 limited hinge, 6 ragdoll; up to 13
     float pivot[2][3];  // +0x04, in the space of each body
-    float unknown1c;
+    float stabilization;  // +0x1c, GUESS: name
     float limit;  // +0x20, the joint breaks above it; 0 for never
     union {
-        float numbers[6];  // +0x24, kind 1 uses one, kind 2 all
+        float numbers[6];  // +0x24, kind 1: the distance, below 0 for the present one; kind 2: axis
         struct {           // kind 3 and 6
-            float axis[2][3];         // +0x24
+            float axis[2][3];         // +0x24, of the hinge or of the twist
             float second_axis[2][3];  // +0x3c, at right angles to `axis`
-            float unknown54[4];
+            // The highest and the lowest angle about `axis` in degrees, the friction (GUESS), and one
+            // number for all limits (GUESS: how fast the joint goes back between them).
+            float limits[4];  // +0x54
             union {
                 struct {
                     int unknown64;
                     float unknown68[4];
                 } kind3;
                 struct {
-                    float unknown64[3];
+                    float swing[3];  // degrees: highest and lowest angle to the plane, cone
                     int unknown70;
                     int unknown74;
                     float unknown78[4];
@@ -90,6 +92,17 @@ private:
     void OnDisable(MapPhysicsWorld* world, int arg, void* user);       // 0x14035cc10
     void DeleteSelf(MapPhysicsWorld* world, int arg, void* user);      // folded: 0x140326100
 
+    // One for each kind.
+    static void CreateBall(SecondaryConstraint* self, SecondaryBody* body_a, SecondaryBody* body_b, const SecondaryConstraintParam* param,
+                           int deferred);  // 0x14035b5b0
+    static void CreateDistance(SecondaryConstraint* self, SecondaryBody* body_a, SecondaryBody* body_b, const SecondaryConstraintParam* param,
+                               int deferred);  // 0x14035b710
+    static void CreateHinge(SecondaryConstraint* self, SecondaryBody* body_a, SecondaryBody* body_b, const SecondaryConstraintParam* param,
+                            int deferred);  // 0x14035b9d0
+    static void CreateLimitedHinge(SecondaryConstraint* self, SecondaryBody* body_a, SecondaryBody* body_b, const SecondaryConstraintParam* param,
+                                   int deferred);  // 0x14035bb90
+    static void CreateRagdoll(SecondaryConstraint* self, SecondaryBody* body_a, SecondaryBody* body_b, const SecondaryConstraintParam* param,
+                              int deferred);  // 0x14035bdf0
     static CreateFunc s_create[14];  // 0x1414952b0, by kind
 
     MapPhysicsWorld* m_world;  // +0x08
