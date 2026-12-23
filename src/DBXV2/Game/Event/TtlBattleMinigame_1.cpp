@@ -2,6 +2,7 @@
 #include <cstring>
 #include "Game/Battle/CameraManager.h"
 #include "Game/Battle/CameraMotion.h"
+#include "Game/Battle/Mob.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Common/TtlCommonTimer.h"
 #include "XG/Heap.h"
@@ -12,48 +13,9 @@ namespace Battle {
 
 extern NeNetworkManager* g_14157f0b0;
 
-// View of the body of a figure. GUESS: names.
-class TtlMobBody {
-public:
-    virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
-    virtual void vf04(); virtual void vf05(); virtual void vf06(); virtual void vf07();
-    virtual void vf08(); virtual void vf09(); virtual void vf10(); virtual void vf11();
-    virtual void vf12(); virtual void vf13(); virtual void vf14(); virtual void vf15();
-    virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19();
-    virtual void vf20(); virtual void vf21(); virtual void vf22(); virtual void vf23();
-    virtual void vf24(); virtual void vf25(); virtual void vf26(); virtual void vf27();
-    virtual void vf28(); virtual void vf29();
-    virtual int GetKind();
-    virtual void vf31(); virtual void vf32(); virtual void vf33(); virtual void vf34();
-    virtual void vf35(); virtual void vf36(); virtual void vf37(); virtual void vf38();
-    virtual void vf39(); virtual void vf40(); virtual void vf41(); virtual void vf42();
-    virtual void vf43(); virtual void vf44(); virtual void vf45(); virtual void vf46();
-    virtual void vf47(); virtual void vf48(); virtual void vf49(); virtual void vf50();
-    virtual void vf51(); virtual void vf52(); virtual void vf53(); virtual void vf54();
-    virtual void vf55(); virtual void vf56(); virtual void vf57(); virtual void vf58();
-    virtual void vf59(); virtual void vf60(); virtual void vf61(); virtual void vf62();
-    virtual void vf63(); virtual void vf64(); virtual void vf65(); virtual void vf66();
-    virtual void vf67(); virtual void vf68(); virtual void vf69(); virtual void vf70();
-    virtual void vf71(); virtual void vf72(); virtual void vf73(); virtual void vf74();
-    virtual void vf75(); virtual void vf76(); virtual void vf77(); virtual void vf78();
-    virtual void vf79();
-    virtual void vf80(int unk0);
-    virtual void vf81(); virtual void vf82(); virtual void vf83(); virtual void vf84();
-    virtual void vf85(); virtual void vf86(); virtual void vf87(); virtual void vf88();
-    virtual void vf89(); virtual void vf90(); virtual void vf91(); virtual void vf92();
-    virtual void vf93(); virtual void vf94(); virtual void vf95(); virtual void vf96();
-    virtual void vf97(); virtual void vf98(); virtual void vf99(); virtual void vf100();
-    virtual void vf101();
-    virtual void vf102(int unk0);
-};
-
-int Func2900C0(int kind);                                       // 0x1402900c0
 void Func8734E0(unsigned int camera, const CameraFixed& blend);  // 0x1408734e0
 void Func873550(Mob* mob);                                      // 0x140873550
 void Func873640(const Eva::EmVector* position);                 // 0x140873640
-
-void PlayFigureAction(Mob* mob, int action);  // 0x1408a25e0
-int IsFigureActionFinished(Mob* mob, int unk1);  // 0x1408a2600
 
 }  // namespace Battle
 
@@ -61,12 +23,8 @@ namespace Event {
 
 int Func6195D0();                                   // 0x1406195d0
 void ResetSyncUnits();                              // 0x14089b100
-Eva::EmVector GetTeamPosition(int team);            // 0x14089db20
 int IsTimingReached(int unk0);                      // 0x14089e5e0
-void PlaceMob(int mob, int unk1, int unk2, const Eva::EmVector* position, int unk4);  // 0x14089eea0
 void Func89FBB0(TtlFigure* figure);                 // 0x14089fbb0
-void ShowActions(int show, int unk1);               // 0x14089fd30
-int IsWaitOver(unsigned int updates, int unk1);     // 0x14089fd90
 
 IPhase* TtlBattleMinigame_1::Create(int mode) {
     return XG_NEW TtlBattleMinigame_1();
@@ -100,7 +58,7 @@ void TtlBattleMinigame_1::Start() {
             }
         }
     }
-    if (logic->IsDecided()) {
+    if (logic->IsFirstTurn()) {
         m_finished = 1;
     } else {
         SetState(&TtlBattleMinigame_1::StateBegin);
@@ -394,7 +352,7 @@ void TtlBattleMinigame_1::StateDecide() {
         if (Battle::CameraManager* manager = Singleton<Battle::CameraManager>::GetInstancePtr()) {
             if (Battle::CameraMotion* camera = static_cast<Battle::CameraMotion*>(manager->GetSlot(2))) {
                 Eva::EmVector center;
-                center = GetTeamPosition(0);
+                center = GetPlacePosition(0);
                 camera->SetCenter(&center);
             }
         }

@@ -166,8 +166,8 @@ public:
         float m_unk290 = 0.125f;
         int m_unk294 = 5;
         float m_unk298 = 2.5f;
-        int m_unk29c = 0;
-        int m_unk2a0 = 0;
+        float m_unk29c = 0.0f;
+        float m_unk2a0 = 0.0f;
         float m_unk2a4 = 0.25f;
         float m_unk2a8 = 0.333333f;
         float m_unk2ac = 0.5f;
@@ -217,7 +217,7 @@ public:
 
         // Easing that bounces three times before it rests at 1.
         float EaseOutBounce(float t);  // 0x1408a1330
-        const Table& GetTable();       // 0x1408a13c0
+        static const Table& GetTable();  // 0x1408a13c0
 
         int m_unk48;               // +0x48
         int m_figure;              // +0x4c index of the battle character, -1: none
@@ -234,6 +234,8 @@ public:
     static void Destroy();                   // 0x1408a1300
     static TtlFigureAction* GetInstance();   // 0x1408a1430
     void Setup();                            // 0x1408a1490
+    void Func8A21B0(int mob, int unk1);      // 0x1408a21b0
+    void Func8A2560();                       // 0x1408a2560
 
 private:
     static TtlFigureAction* s_instance;  // 0x14158f430

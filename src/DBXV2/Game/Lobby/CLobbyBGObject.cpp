@@ -77,7 +77,7 @@ BgObjVfxOwner* CLobbyBGObject::GetVfxOwner() {
     return m_vfx_owner;
 }
 
-void CLobbyBGObject::Start(const LobbyBGObjectParam* param) {
+void CLobbyBGObject::Start(const LobbyBGObjectParam* param, const std::string& /*name*/) {
     Create(param);
     sub_140385160(param->m_id);
     m_visible = 1;

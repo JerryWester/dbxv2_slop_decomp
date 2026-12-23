@@ -1,6 +1,7 @@
 #pragma once
 #include "Game/Battle/CharacterFileTable.h"
 #include "Game/Common/Message/File.h"
+#include "Game/Menu/ButtonGuide.h"
 #include "Game/Menu/CmnDialog.h"
 #include "Game/Menu/FesReceptionState.h"
 #include "Game/Menu/OggyBaseSe.h"
@@ -23,7 +24,6 @@ public:
     virtual void vf10();
     virtual void Draw(Eva::EmDrawContext* ctx);  // [11]
     int IsSuspended();                          // sub_14066d5a0 (Menu::OggyBase)
-    void Func56490(int a, int b, int c);        // sub_140656490
 };
 
 // GUESS: the tutorial window allocated by vf17_at1F0 (0x510 bytes).
@@ -183,7 +183,7 @@ private:
     StateFunc m_proc;                       // +0x240
     TitlePoly* m_obj250;                    // +0x250
     TitlePoly* m_obj258;                    // +0x258
-    TitlePoly* m_obj260;                    // +0x260
+    ButtonGuide* m_obj260;                  // +0x260
     unsigned char m_pad268[0x10];           // +0x268
     TitleSub278 m_sub278;                   // +0x278
     TitleSub20 m_sub298;                    // +0x298

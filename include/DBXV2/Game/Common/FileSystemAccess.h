@@ -16,6 +16,9 @@ Battle::CharacterFileHandle* RequestFile(const char* path, unsigned int loadFlag
 Battle::CharacterFileHandle* OpenFileImmediate(const char* path);
 void ReleaseFile(Battle::CharacterFileHandle* handle);
 IFileSystem* GetFileSystem();
+void CreateFileSystem();               // 0x1402dc940
+void DestroyFileSystem();              // 0x1402dc9c0
+int FileExists(const char* path);      // 0x1402dca90
 int HasFileSystem();
 
 }  // namespace Common

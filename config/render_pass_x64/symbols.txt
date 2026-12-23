@@ -724,7 +724,7 @@
 0x180026110 0x41 std::_Func_impl_no_alloc<class_<lambda_0ccf58bde5746a0e1324293c888e6d9d>,_void,_class_XG::Eva::EmDrawContext_*>::vf02 kind=func  # guess
 0x180026180 0x5 ?clear@GameRenderPass@Common@Game@XG@@IEAAXXZ kind=leaf  # exact (export)
 0x180026190 0x8 ?createCanvas@GameRenderPass@Common@Game@XG@@IEAAXII@Z kind=leaf  # exact
-0x1800261a0 0x1d1d sub_1800261a0 kind=func
+0x1800261a0 0x1d1d ?CreateCanvases@RenderPass@XG@@YAXHII@Z kind=func  # guess
 0x180027ec0 0x62 ?createSampler@GameRenderPass@Common@Game@XG@@IEAAXXZ kind=func  # exact
 0x180027f30 0x47 sub_180027f30 kind=func
 0x180027f80 0x5 ?destroySampler@GameRenderPass@Common@Game@XG@@IEAAXXZ kind=leaf  # exact (export)

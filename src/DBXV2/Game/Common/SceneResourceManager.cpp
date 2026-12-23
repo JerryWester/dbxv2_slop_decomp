@@ -154,6 +154,10 @@ SceneResourceManager::~SceneResourceManager() {
     Clear();
 }
 
+inline int SceneResourceManager::IsState(unsigned int slot, int state) const {
+    return slot < SLOT_NUM && m_slots[slot].state == state;
+}
+
 int SceneResourceManager::GetTextureIds(TextureIds& out, const unsigned int& slot) const {
     if (slot <= SLOT_NUM - 1 && m_slots[slot].state == STATE_SET_UP) {
         out = m_slots[slot].ids;
@@ -206,9 +210,9 @@ unsigned int SceneResourceManager::Request(const LoadParameter& parameter) {
 
 inline int SceneResourceManager::SetUpSlot(unsigned int index, Scene* scene) {
     if (index >= SLOT_NUM) return 0;
-    if (m_slots[index].state == STATE_LOADING) return 0;
+    if (IsState(index, STATE_LOADING)) return 0;
     if (m_slots[index].file == nullptr) return 0;
-    if (m_slots[index].state == STATE_SET_UP) return 0;
+    if (IsState(index, STATE_SET_UP)) return 0;
     std::function<int(ResourceSlot&, Scene*)> set_up[TYPE_NUM] = {
         SetUpLighting, SetUpEnvToon, SetUpOffEnvToon, SetUpNoise, SetUpEnvToon,
     };
@@ -225,7 +229,8 @@ inline int SceneResourceManager::SetUpSlot(unsigned int index, Scene* scene) {
 }
 
 int SceneResourceManager::SetUp(Scene* scene) {
-    if (scene == nullptr || !IsLoadCompleted()) return 0;
+    if (scene == nullptr) return 0;
+    if (!IsLoadCompleted()) return 0;
     int result = 1;
     for (unsigned int i = 0; i < SLOT_NUM; ++i) result &= SetUpSlot(i, scene);
     return result;

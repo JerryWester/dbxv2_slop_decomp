@@ -3,6 +3,7 @@
 #include "Eva/EmSprite.h"
 #include "XG/Heap.h"
 #include <cstddef>
+#include <cstring>
 
 namespace XG { namespace Game { namespace Sprite {
 // Only the called entries are modeled; no unreviewed virtual signatures or
@@ -15,11 +16,6 @@ static inline R invoke(void* object, A... args) {
     return reinterpret_cast<Function>(table[Slot])(object, args...);
 }
 struct FrameInfoView { unsigned char unknown[0x20]; int frames; };
-template <std::size_t N>
-static inline bool sameName(const char* name, const char (&literal)[N]) {
-    for (std::size_t i = 0; i != N; ++i) if (name[i] != literal[i]) return false;
-    return true;
-}
 Sprite::Sprite()
     : m_frame_offset(Fix::FromInt(1)), m_provider(nullptr), m_auxiliary(nullptr),
       m_running(0), m_visible(1), m_flags(0), m_frame(Fix::FromInt(0)),
@@ -29,6 +25,9 @@ static inline float frameFloat(const Sprite::Fix& frame) {
     Sprite::Fix::Value value = frame.value;
     return static_cast<float>(value & 0xffffffff) * (1.0f / 4294967296.0f) +
            static_cast<float>(value >> 32);
+}
+static inline Sprite::Fix floatFrame(float frame) {
+    return Sprite::Fix::FromRaw(static_cast<Sprite::Fix::Value>(frame * 4294967296.0f));
 }
 float Sprite::GetFrameFloat() const { return frameFloat(m_frame); }
 Sprite::Fix Sprite::GetFrameFix() const { return m_frame; }
@@ -72,6 +71,26 @@ static inline Eva::EmSpriteAccum* drawAccumulator(void* node) {
     invoke<void, 43>(node, 0x20000u, 1);
     return invoke<Eva::EmSpriteAccum*, 21>(node);
 }
+// The frame of the sprite, or an override when it is not negative.
+inline void Sprite::ApplyFrames(void* node, Fix frame, Fix channel3, Fix channel1, Fix channel0) {
+    for (int channel = 0; channel < 9; ++channel) {
+        Fix selected = m_frame;
+        if (frame.value >= 0) selected = frame;
+        selected -= m_frame_offset;
+        switch (channel) {
+        case 0:
+            if (channel0.value >= 0) selected = channel0 - Fix::FromInt(1);
+            break;
+        case 1:
+            if (channel1.value >= 0) selected = channel1 - Fix::FromInt(1);
+            break;
+        case 3:
+            if (channel3.value >= 0) selected = channel3 - Fix::FromInt(1);
+            break;
+        }
+        ApplyFrame(node, channel, selected, 1, m_boundary);
+    }
+}
 void Sprite::Draw(int index, float frame, float channel3Frame, float channel1Frame,
                   float channel0Frame, float rotate, float scaleX, float scaleY,
                   float transScaleX, float transScaleY, float alpha,
@@ -86,29 +105,12 @@ void Sprite::Draw(int index, float frame, float channel3Frame, float channel1Fra
     if (position != nullptr) {
         Eva::EmSpriteAccum* accum = drawAccumulator(node);
         Eva::EMS_VALUE value;
+        std::memset(&value, 0, sizeof(value));
         value.vectors[0] = Eva::EmVector(position[0], position[1], position[2], 1.0f);
-        value.vectors[1] = Eva::EmVector(0.0f, 0.0f, 0.0f, 0.0f);
         accum->SetTrans(&value.trans);
     }
-    Fix baseFrame = Fix::FromRaw(static_cast<Fix::Value>(frame * 4294967296.0f));
-    Fix override3 = Fix::FromRaw(static_cast<Fix::Value>(channel3Frame * 4294967296.0f));
-    Fix override1 = Fix::FromRaw(static_cast<Fix::Value>(channel1Frame * 4294967296.0f));
-    Fix override0 = Fix::FromRaw(static_cast<Fix::Value>(channel0Frame * 4294967296.0f));
-    for (int channel = 0; channel < 9; ++channel) {
-        Fix selected = Fix::FromRaw(baseFrame.value < 0 ? m_frame.value : baseFrame.value) - m_frame_offset;
-        switch (channel) {
-        case 0:
-            if (override0.value >= 0) selected = override0 - Fix::FromInt(1);
-            break;
-        case 1:
-            if (override1.value >= 0) selected = override1 - Fix::FromInt(1);
-            break;
-        case 3:
-            if (override3.value >= 0) selected = override3 - Fix::FromInt(1);
-            break;
-        }
-        ApplyFrame(node, channel, selected, 1, m_boundary);
-    }
+    ApplyFrames(node, floatFrame(frame), floatFrame(channel3Frame), floatFrame(channel1Frame),
+                floatFrame(channel0Frame));
     if (nodeParameters != nullptr) invoke<void, 26>(node, nodeParameters);
     drawAccumulator(node)->SetColor(1.0f, 1.0f, 1.0f, alpha);
     if (fade != nullptr) drawAccumulator(node)->SetFade(*fade);
@@ -137,8 +139,8 @@ void Sprite::ApplyFrame(void* node, int channel, Fix frame, int recursive, Fix b
         Fix value = frame;
         Fix one = Fix::FromInt(1);
         if (channel == 3) {
-            if (sameName(invoke<const char*, 23>(node), "btn2") ||
-                sameName(invoke<const char*, 23>(node), "btn22")) value = boundary - one;
+            if (std::strcmp(invoke<const char*, 23>(node), "btn2") == 0 ||
+                std::strcmp(invoke<const char*, 23>(node), "btn22") == 0) value = boundary - one;
         }
         if (control->GetFrameCountFix().value < value.value && !control->IsLoop())
             value = control->GetFrameCountFix() - one;

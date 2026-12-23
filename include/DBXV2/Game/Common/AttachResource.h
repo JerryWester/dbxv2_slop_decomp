@@ -15,6 +15,7 @@ typedef SceneMaterialParameterApplyingMCbFunctor SubBufferFunctor;
 // offsets from the entry, 0 for none. GUESS: names.
 struct AttachModelData {
     enum {
+        FLAG_SHARE_TOON = 1 << 0,  // uses the toon texture and flags of the part it is attached to
         FLAG_TOON_OF_TEXTURE = 1 << 1,  // the toon textures lie beside the textures, not beside the model
         FLAG_SINGLE_LOD = 1 << 2,
     };
@@ -35,6 +36,7 @@ struct AttachModelData {
     unsigned int m_animation;    // +0x34
     unsigned int m_node_name;    // +0x38
     unsigned int m_physics;      // +0x3c
+    int m_unk40[2];              // the entries of a ModelPartData lie 0x48 bytes apart
 };
 
 // The resource of an attached model. Keeps one skeleton per level of detail.

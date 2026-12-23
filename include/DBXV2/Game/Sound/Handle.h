@@ -19,6 +19,7 @@ public:
     void BeginFadeOut(int duration);  // 0x140361200
     int QueryOwner(void* output);  // 0x140361220
     int GetOwnerStatus();  // 0x140361240
+    void* GetOwner();  // GUESS name; ICF 0x140022660, m_owner; declaration only
     void* GetPlayer();  // 0x140361260
     int GetPlayerValue();  // 0x140361270
     std::int64_t GetPlaybackValue();  // 0x140361290

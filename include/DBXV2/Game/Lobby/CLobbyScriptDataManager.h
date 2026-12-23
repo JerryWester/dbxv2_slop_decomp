@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Lobby/CSingleton.h"
 #include "XG/Monitor.h"
 #include <map>
 #include <string>
@@ -7,12 +8,6 @@
 namespace XG {
 namespace Game {
 namespace Lobby {
-
-template <class T>
-class CSingleton {
-public:
-    virtual ~CSingleton() {}
-};
 
 class CLobbyScriptDataManager : public CSingleton<CLobbyScriptDataManager> {
 public:

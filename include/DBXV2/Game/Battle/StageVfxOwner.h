@@ -26,7 +26,7 @@ public:
     inline Vfx::EffectSfix32 GetMotionStep() override;
     int vf14() override;
     inline void vf15(Eva::EmVector& out) override;
-    inline void vf16(Eva::EmVector& out) override;
+    inline void vf16(Eva::EmVector& out, int node) override;
     void* vf17() override;
     int IsVisible() override;
     // Slots12/19..21 retain the current inherited defaults and their unresolved

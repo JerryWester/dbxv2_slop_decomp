@@ -1,6 +1,6 @@
 #include "XG/Heap.h"
 #include "Game/Menu/DArtBookMainUI.h"
-#include "Game/Common/Message/File.h"
+#include "Game/Menu/DArtBookResource.h"
 
 namespace XG { namespace Game { namespace Menu {
 // GUESS: helper names. Bodies stay external.
@@ -10,11 +10,6 @@ void sub_1402c8340(OggyBase* self, int index, const wchar_t* text);
 void sub_1402c83e0(OggyBase* self, int first, int second);
 void sub_14066d830(OggyBase* self, int mask, int enabled);
 void sub_14066d850(OggyBase* self, int value);
-
-// GUESS: art book data owner; only its message file lookup is used here.
-struct DArtBookDataPrefix;
-extern DArtBookDataPrefix* dat_141587dd8;
-const Common::Message::File* sub_1404c1b90(DArtBookDataPrefix* data, int index);
 
 namespace {
 const char* s_files[2] = {"data/ui/iggy/ARTBOOK_TOP.iggy", "data/ui/iggy/ARTBOOK_TOP.iggytex"};
@@ -69,7 +64,7 @@ void DArtBookMainUI::vf09(float elapsed) {
             return;
         }
         OggyBase::vf08(1, -1, -1);
-        const Common::Message::File* messages = sub_1404c1b90(dat_141587dd8, 0);
+        const Common::Message::File* messages = DArtBookResource::GetInstancePtr()->GetMessage(DArtBookResource::kMessageArtBook);
         const wchar_t* illust = messages->ResolveTextW(L"DAB_BTN_ILLUST", 0);
         const wchar_t* movie = messages->ResolveTextW(L"DAB_BTN_MOVIE", 0);
         sub_1402c82a0(this, 0, m_selected1f0);

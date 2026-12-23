@@ -29,8 +29,8 @@ struct DArtMovieSearchData {
     std::bitset<256> m_flags;                   // +0xb8
     unsigned char unknownd8[0x18];
     int m_valuef0;                              // +0xf0
-    int m_valuef4;                              // +0xf4
-    int m_valuef8;                              // +0xf8
+    int m_select_indexf4;                       // +0xf4
+    int m_start_indexf8;                        // +0xf8
 };
 
 // Movie search filter state (vtable dat_1410a8b70); sibling of DArtIllustSearch.
@@ -53,6 +53,11 @@ public:
     void vf13(int group, unsigned int index) override;           // 0x1404d2f10
     void vf14(int group) override;                               // 0x1404d2df0
     void vf15(int enable, int force) override;                   // 0x1404d2c70
+    void vf16() override {}                                      // folded: 0x14001f580
+    void vf17() override {}                                      // folded: 0x14001f580
+    void SetCursor(int select, int start) override;              // 0x1404d38d0
+    int GetSelectIndex() override;                               // 0x1404d3180
+    int GetStartIndex() override;                                // 0x1404d3190
 
     // GUESS: names. Non-virtual.
     const void* GetValue08(int id);                              // 0x1404d31a0
@@ -64,7 +69,6 @@ public:
     int IsRecordVisible(int category, int id);                   // 0x1404d34b0
     int IsUnlocked(int id);                                      // 0x1404d3580
     int IsRecordAvailable(int category, int id);                 // 0x1404d36b0
-    void SetValuesF4(int first, int second);                     // 0x1404d38d0
 private:
     DArtMovieSearchData* Data() const { return static_cast<DArtMovieSearchData*>(m_data); }
 };

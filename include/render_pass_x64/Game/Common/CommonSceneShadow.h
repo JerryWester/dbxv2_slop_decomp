@@ -8,7 +8,12 @@
 #include "Eva/EmMath.h"
 
 namespace XG {
-namespace Eva { class EmCamera; }
+namespace Eva {
+class EmCamera;
+class EmObject;
+class Skeleton;
+union EMG_BOUNDING;
+}
 namespace Game {
 namespace Common {
 
@@ -108,7 +113,13 @@ public:
 
     void calcBegin(const Eva::EmCamera* camera, const Eva::EmVector& light_dir);
     void calcEnd();
+    // Tests a caster; one in reach widens the fitted box.
+    int addObject(Eva::Skeleton* skeleton, const Eva::EmMatrix& world, float radius, float height);
+    int addObject(Eva::EmObject* object, float radius, float height);
+    int addObject(Eva::EMG_BOUNDING* bounding, float height);
+    int addObject(Eva::EmVector& position, float radius, float height);
     int isAvailable() const;
+    int isCullingShadowEnable() const;
     int isCullingShadow(const Eva::EmVector& position, const float& radius) const;
 
     float getShadowFar() const { return m_shadow_far; }

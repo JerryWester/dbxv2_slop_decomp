@@ -30,7 +30,7 @@ public:
     virtual EffectSfix32 GetMotionStep() { return EffectSfix32(0); }                  // [13] +0x68
     virtual int vf14() { return 0; }                                                  // [14] +0x70
     virtual void vf15(Eva::EmVector& out) {}                                          // [15] +0x78
-    virtual void vf16(Eva::EmVector& out) {}                                          // [16] +0x80
+    virtual void vf16(Eva::EmVector& out, int node) {}                                          // [16] +0x80
     virtual void* vf17() { return nullptr; }                                          // [17] +0x88
     virtual int IsVisible() { return 0; }                                             // [18] +0x90
     virtual int IsMotionSyncEnabled() { return 0; }                                   // [19] +0x98
