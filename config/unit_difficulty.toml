@@ -7680,6 +7680,22 @@ discoveries = ["0x1402ca240 is the constructor of TextDraw: besides its two dest
 scope_functions = ["0x1403c2c70", "0x1403c2ce0", "0x1403c2db0", "0x1403c2e90", "0x1403c2ed0", "0x1403c3040", "0x1403c32c0"]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CLobbyObjNameView"
+band = 3
+reason = "Issue #1902: the view that draws the names of the lobby objects. All 13 listed functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Lifetime, drawing and the simple methods. Class name from RTTI (vtable 0x14108b010), other names are guesses. Not listed and not read: 0x140404b80, 0x140405270 and 0x1404054e0 use the player object, 0x140404860 and 0x140404a30 (they make a name for ILobbyObject) call 0x1403b4c70, which is not identified."
+class_recovery = "partial"
+recovery_notes = "Layout 0x4068 bytes: 100 names of 0x68 bytes, 746 pairs of unknown use at 0x28b0, the names to draw, a texture container, a vector of ints at 0x4020 (guess: the element is a trivial 4 byte type), a monitor and two ids."
+behavior = "Initialize loads the textures (system file 12) and sets up a text for each of 100 names. Draw shows at most the number of names that the configuration allows, from the end of the list; a name can have a sprite in front of its text, which is placed at the centre of the text and takes its scale. ShowNames sets the names of all used entries again. Giving a text back releases its sprite."
+elapsed_hours = 0.2
+iterations = 14
+discoveries = ["The first text of every name is \"none\"; the comparison of instructions does not show a wrong string, the review of the relocations does.", "The TextDraw that ILobbyObject holds is the first part of a name entry; the sprite follows it at 0x58.", "ILobbyObject.cpp and ILobbyChara.cpp keep their own opaque declarations of this class; the names of the two functions they call are kept."]
+scope_functions = ["0x140403b00", "0x1404040b0", "0x1404040e0", "0x1404040f0", "0x140404130", "0x1404041d0", "0x1404042d0", "0x140404690", "0x1404046a0", "0x1404046b0", "0x1404046c0", "0x1404047c0", "0x140405180"]
+
+[[unit]]
 module = "xgcore"
 name = "GE/CmdPool"
 band = 3

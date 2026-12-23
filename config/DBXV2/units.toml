@@ -5295,6 +5295,26 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyObjNameView"
+complete = true
+inline_level = 2
+functions = [
+    "0x140403b00",
+    "0x1404040b0",
+    "0x1404040e0",
+    "0x1404040f0",
+    "0x140404130",
+    "0x1404041d0",
+    "0x1404042d0",
+    "0x140404690",
+    "0x1404046a0",
+    "0x1404046b0",
+    "0x1404046c0",
+    "0x1404047c0",
+    "0x140405180",
+]
+
+[[unit]]
 name = "Game/Lobby/CLobbyObjectManager"
 complete = true
 functions = [
