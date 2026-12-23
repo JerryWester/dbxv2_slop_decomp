@@ -6308,6 +6308,16 @@ complete = true
 functions = ["0x1405f31c0", "0x1405f3230", "0x1405f3280", "0x1405f3290", "0x1405f3300"]
 
 [[unit]]
+name = "Game/Menu/TitlePV"
+complete = false
+inline_level = 2
+functions = [
+  "0x14060c2e0", "0x14060c3d0", "0x14060c500", "0x14060c550",
+  "0x14060c5e0", "0x14060c670", "0x14060c7e0", "0x14060c820",
+  "0x14060c850", "0x14060ca10", "0x14060cab0", "0x14060cb00",
+]
+
+[[unit]]
 name = "Game/Menu/TrainingGauge"
 complete = false
 functions = ["0x14060daa0", "0x14060db60", "0x14060dbc0", "0x14060dca0"]

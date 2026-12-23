@@ -14490,6 +14490,23 @@ discoveries = ["Claim #868: Open accepts message 0x16, but the table dat_1410ce9
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TitlePV"
+band = 2
+reason = "#1807: 12 functions, the largest with 615 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1807: RTTI names Single<TitlePV> and Job::Helper (+0x48) as the parents, vtable 0x1410d4330. All functions of the class before MenuTraining are listed, with its job registration 0x14060c2e0. The members end at 0xa8; the allocation is not checked. The bodies of CmnDemoPlayer stay unread."
+scope_functions = ["0x14060c2e0", "0x14060c3d0", "0x14060c500", "0x14060c550", "0x14060c5e0", "0x14060c670", "0x14060c7e0", "0x14060c820", "0x14060c850", "0x14060ca10", "0x14060cab0", "0x14060cb00"]
+class_recovery = "partial"
+recovery_notes = "#1807: 11/12 functions exact. Method and member names are guesses. CmnDemoPlayer.h is a new view with only the calls used here, by address."
+behavior = "Loads a demo scene for the title screen, plays it until it ends or a pad presses the confirm button or button 0x800000, and releases it."
+elapsed_hours = 0.5
+iterations = 20
+discoveries = ["#1807: whether cl expands the copy constructor of std::string for the argument of the inlined Load depends on Load being outside of an else branch.", "#1807: without an extern template for std::string both early returns of Load keep their own destructor call, as in retail.", "#1807: the update callback is SingleBase::Update alone and shares 0x1404d2510 with DArtMoviePlayer; Play is called from 0x14060a5e0, the constructor and Load from 0x14060ad10 of the title menu."]
+deferred_reason = "Play differs in one place: retail destroys its argument on its own path after Release() and joins the path after SetState with the end; here both paths join. An early return after Release alone also splits the SetState path, and Load in an else branch makes cl call the copy constructor of std::string instead of expanding it. What is missing is a control flow in which Load is not in an else branch and only the Release path returns."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TrainingGauge"
 band = 2
 blockers = ["Needs evidence of the original clamp helper (a matched function with the same branchy clamp) before another attempt; see deferred_reason."]
