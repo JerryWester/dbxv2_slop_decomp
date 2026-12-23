@@ -3573,6 +3573,16 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/MapCollision"
+complete = false
+functions = [
+  "0x140310b20", "0x140310e00", "0x1403110b0", "0x140311530",
+  "0x140311610", "0x1403116e0", "0x140311770", "0x140311820",
+  "0x140311a60", "0x140311a80", "0x140311bb0", "0x140311e60",
+  "0x140311f60",
+]
+
+[[unit]]
 name = "XG/MapConstraint"
 complete = false
 functions = [

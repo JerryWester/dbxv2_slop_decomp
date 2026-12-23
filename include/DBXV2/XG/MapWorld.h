@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "Eva/EmMath.h"
+#include "XG/MapCollision.h"
 #include "XG/MapObject.h"
 
 namespace XG {
@@ -33,7 +34,6 @@ public:
 };
 
 // Resources of the map, held by the map in lists. Opaque.
-struct MapResource258 { ~MapResource258(); };  // 0x1403116e0
 struct MapResource2a0 { ~MapResource2a0(); };  // 0x1403219f0
 struct MapResource2b8 { ~MapResource2b8(); };  // 0x1403217d0
 struct MapResource2d0 { ~MapResource2d0(); };  // 0x140321950
@@ -281,7 +281,7 @@ public:
     MapBodyId m_body;                        // +0x230
     MapShape* m_shape;                       // +0x238, the compound shape of all fixed objects
     std::vector<MapNode**> m_shape_nodes;    // +0x240, by child of the compound shape
-    std::vector<MapResource258*> m_unknown258;       // +0x258
+    std::vector<MapCollisionFile*> m_unknown258;       // +0x258
     std::vector<MapObject*> m_objects;       // +0x270
     std::vector<MapModelNode*> m_nodes;           // +0x288
     std::vector<MapResource2a0*> m_unknown2a0;  // +0x2a0

@@ -959,7 +959,7 @@ void MapWorld::Clear() {
     m_objects.clear();
     count = static_cast<int>(m_unknown258.size());
     for (int i = 0; i < count; ++i) {
-        MapResource258* entry = m_unknown258[i];
+        MapCollisionFile* entry = m_unknown258[i];
         if (entry) delete entry;
     }
     m_unknown258.clear();
