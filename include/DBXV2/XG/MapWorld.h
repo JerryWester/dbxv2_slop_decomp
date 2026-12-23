@@ -267,8 +267,9 @@ public:
     static void RestartAt(int index);           // 0x140348ae0
     static void SortAll(int pass);               // 0x14034a1c0
 
-    int AttachPhysics(MapPhysicsWorld* physics, unsigned int arg2, int arg3, unsigned int arg4, int arg5);  // 0x140344520
-    int AttachPhysics(MapPhysicsWorld* physics, int arg, unsigned __int64 flags);  // 0x140344bc0
+    // Puts the map into a physics world, or into a new one without `physics`. `start` lets the bodies move.
+    void AttachPhysics(MapPhysicsWorld* physics, int start, int arg3, unsigned int arg4, int deferred);  // 0x140344520
+    void AttachPhysics(MapPhysicsWorld* physics, int arg, unsigned __int64 flags);  // 0x140344bc0
     void ReleasePhysics(int deferred);    // 0x140348590
     void OnReleasePhysics(void* world);   // 0x1403486f0
     void AddMaterials();                  // 0x140344020, tells the physics world the materials of the map
@@ -285,6 +286,12 @@ public:
     void ReleaseBuffer(Eva::EmDrawContext* context, GE::VertexBuffer* buffer);  // 0x140342be0, once it is not drawn
 
     void ClearJobs();                     // 0x140342aa0
+    // Two points of a line, start and end.
+    struct Line {
+        float m_start[3];
+        float m_end[3];
+    };
+    int LimitNodesOnLines(const std::vector<Line>& lines, unsigned int filter);  // 0x140348030, whether one was hit
 
     int AddToShadow(MapShadow* shadow);  // 0x140343b40
     void ForwardToObjects3b40(void* arg1, int arg2, void* arg3);  // 0x140345000
@@ -338,6 +345,7 @@ public:
     // Spread the objects over the jobs so that each gets about the same work; `reserved` jobs are left to others.
     void SortUpdateJobs(int reserved);  // 0x1403435c0
     void SortDrawJobs(int reserved);    // 0x140343020
+    void QueueObjectUpdate(MapJobQueue* queue, float dt, int arg3, int deferred, int only_active);  // 0x14034a750
     int Restart();             // 0x140348840
     void Sort(int pass);       // 0x1403498a0
     void DeleteRemoved(int deferred);  // 0x14034b210

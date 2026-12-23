@@ -2,15 +2,19 @@
 #include "XG/MapWorld.h"
 #include "XG/MapLight.h"
 
+#include <float.h>
 #include <string.h>
 #include <algorithm>
+#include <functional>
 #include <list>
 
 #include "Game/Battle/FpfMath.h"
 #include "Game/Common/Chara.h"
 #include "Job/Functor.h"
 #include "XG/Heap.h"
+#include "XG/HavokWorld.h"
 #include "XG/MapBodyInfo.h"
+#include "XG/MapBreakOffModifier.h"
 #include "XG/MapFileEva.h"
 #include "XG/MapHelper.h"
 #include "XG/Monitor.h"
@@ -178,6 +182,207 @@ union MapPhysicsVector {
 void sub_140c7ff60(MapPhysicsWorld* physics, MapGroupFilter* filter);
 void sub_140c7ff40(MapPhysicsWorld* physics, const MapPhysicsVector& gravity);
 
+inline void* MapBreakOffModifier::operator new(size_t size) { return AllocPhysics(static_cast<int>(size)); }
+void MapBreakOffModifier::operator delete(void* memory, size_t) {
+    if (memory) FreePhysics(memory, sizeof(MapBreakOffModifier));
+}
+
+// Shapes, as far as this file needs them; XG/MapAttachment.cpp has more of them.
+struct MapListAllocator {
+    virtual void vf00();
+    virtual void vf08();
+    virtual void vf10();
+    virtual void vf18();
+    virtual void Free(void* memory, int size);
+};
+MapListAllocator* sub_140ab7dc0();
+void sub_140ab7df0(void* object);  // adds a reference
+
+struct MapShapePart {
+    unsigned char m_unknown00[0x50];
+    MapPhysicsRef m_shape;  // +0x50
+    unsigned char m_unknown58[0x28];
+};
+struct MapShapePartList {
+    MapShapePartList() : m_parts(nullptr), m_num(0), m_capacity(0x80000000) {}
+    __forceinline ~MapShapePartList() {  // GUESS: forced, as in XG/MapAttachment.cpp
+        MapListAllocator* allocator = sub_140ab7dc0();
+        MapShapePart* parts = m_parts;
+        for (int i = m_num - 1; i >= 0; --i) parts[i].~MapShapePart();
+        m_num = 0;
+        if (static_cast<int>(m_capacity) >= 0) {
+            const int size = static_cast<int>(m_capacity & 0x3fffffff) * static_cast<int>(sizeof(MapShapePart));
+            allocator->Free(m_parts, size);
+        }
+    }
+
+    MapShapePart* m_parts;
+    int m_num;
+    unsigned int m_capacity;
+};
+struct MapMaterialTags : MapPhysicsObject {
+    static void* operator new(size_t, int size) { return AllocPhysics(size); }
+
+    void* m_entries = nullptr;  // +0x10
+    int m_num = 0;
+    unsigned int m_capacity = 0x80000000;
+};
+static_assert(sizeof(MapMaterialTags) == 0x20, "allocation size");
+struct MapCompoundInfo {
+    MapCompoundInfo(const MapShapePart* parts, int num, int arg3);  // 0x140c8d310
+
+    void* m_unknown00[5];
+};
+struct MapCompoundShape {
+    static void* operator new(size_t size) { return AllocPhysics(static_cast<int>(size)); }
+    static void operator delete(void*, size_t) {}
+    explicit MapCompoundShape(const MapCompoundInfo& info);  // 0x140c8ea90
+
+    unsigned char m_unknown00[0xe0];
+};
+struct MapShapeTags : MapShapeTable {
+    void sub_140caaa90(void* shape, MapMaterialTags* tags);  // GUESS: keeps the tags of a shape
+};
+
+// What a physics world is made from.
+struct MapPhysicsWorldInfo {
+    MapPhysicsWorldInfo();   // 0x140ca9150
+    ~MapPhysicsWorldInfo();  // 0x140ca93a0
+
+    int m_body_capacity;  // GUESS
+    int m_unknown04[3];
+    int m_motion_capacity;  // +0x10, GUESS
+    int m_unknown14[0x13];
+    __m128 m_gravity;  // +0x60
+    int m_unknown70[4];
+    __m128 m_min;  // +0x80
+    __m128 m_max;  // +0x90
+    int m_unknowna0[0x18];
+};
+HavokWorld* sub_140303690(MapPhysicsWorldInfo* info, int arg2, int arg3, int arg4, unsigned int arg5);
+void sub_1403334b0(MapObject* object, MapPhysicsWorld* physics, int arg);  // GUESS: makes the bodies of its nodes
+
+inline MapShapeTags* GetShapes(const MapPhysicsWorld* physics) { return static_cast<MapShapeTags*>(physics->m_shapes); }
+inline bool HasBody(const MapPhysicsWorld* physics, MapBodyId id) {
+    const unsigned int index = id.value & 0xffffff;
+    if (index == 0xffffff || index >= physics->m_body_num) return false;
+    const MapPhysicsBody& body = physics->m_bodies[index];
+    return (body.m_flags & 3) != 0 && body.m_id == id.value;
+}
+inline bool IsSimulated(const MapPhysicsWorld* physics, MapBodyId id) {
+    const unsigned int index = id.value & 0xffffff;
+    if (index >= physics->m_body_num) return false;
+    const MapPhysicsBody& body = physics->m_bodies[index];
+    return (body.m_flags & 3) != 0 && body.m_id == id.value &&
+           physics->m_bodies[id.value & 0xffffff].m_unknown78 + 1 != 0;
+}
+
+// Casting a line into the world.
+extern const MapVector4 g_1414c6be0;
+extern const MapVector4 g_141182660;  // twos
+extern const MapVector4 dat_1414c69f0;  // ones
+struct MapRay {
+    void Set(const __m128& start, const __m128& end) {
+        __m128 direction = _mm_sub_ps(end, start);
+        direction = _mm_shuffle_ps(direction, _mm_unpackhi_ps(direction, dat_1414c69f0.v), _MM_SHUFFLE(3, 0, 1, 0));
+        direction = _mm_andnot_ps(_mm_cmpeq_ps(_mm_setzero_ps(), direction), direction);
+        const __m128 none = _mm_cmpeq_ps(_mm_setzero_ps(), direction);
+        const __m128 guess = _mm_rcp_ps(direction);
+        const __m128 inverse = _mm_mul_ps(_mm_sub_ps(g_141182660.v, _mm_mul_ps(guess, direction)), guess);
+        MapPhysicsVector result;
+        result.v = _mm_or_ps(_mm_and_ps(_mm_set1_ps(FLT_MAX), none), _mm_andnot_ps(none, inverse));
+        reinterpret_cast<int*>(result.f)[3] =
+            (_mm_movemask_ps(_mm_cmple_ps(_mm_setzero_ps(), direction)) & 7) | 0x3f000000;  // the signs
+        m_direction = direction;
+        m_inverse = result.v;
+        m_start = start;
+    }
+
+    __m128 m_start;
+    __m128 m_direction;  // +0x10
+    __m128 m_inverse;    // +0x20
+};
+struct MapRayQuery {
+    MapRayQuery() : m_material(0xffff), m_unknown18(nullptr), m_unknown20(2), m_unknown60(0) {}
+
+    void* m_shapes;           // +0x00
+    MapGroupFilter* m_group_filter;
+    unsigned short m_material;  // +0x10
+    unsigned int m_filter;    // +0x14
+    void* m_unknown18;
+    int m_unknown20;
+    MapRay m_ray;  // +0x30
+    int m_unknown60;
+};
+struct MapHitCollector : MapPhysicsBaseObject {
+    MapHitCollector() : m_unknown08(0), m_unknown0c(0) {}
+    virtual ~MapHitCollector() {}
+    virtual void vf01() = 0;
+    virtual void AddHit(const void* hit) = 0;
+
+    int m_unknown08;
+    int m_unknown0c;
+};
+// A list that has room for its first elements. GUESS: forced, as the lists of XG/MapAttachment.cpp are.
+template <class T, int N>
+struct MapInlineList {
+    __forceinline MapInlineList() : m_data(m_inline), m_num(0), m_capacity(0x80000000 | N) {}
+    __forceinline ~MapInlineList() {
+        MapListAllocator* allocator = sub_140ab7dc0();
+        m_num = 0;
+        if (static_cast<int>(m_capacity) >= 0) {
+            const int size = static_cast<int>(m_capacity & 0x3fffffff) * static_cast<int>(sizeof(T));
+            allocator->Free(m_data, size);
+        }
+        m_data = nullptr;
+        m_capacity = 0x80000000;
+    }
+
+    T* m_data;
+    int m_num;
+    unsigned int m_capacity;
+    T m_inline[N];
+};
+struct MapHit {
+    void* m_unknown00[14];
+};
+struct MapHitList : MapHitCollector {
+    static void* operator new(size_t size) { return AllocPhysics(static_cast<int>(size)); }
+    static void operator delete(void* memory, size_t) {
+        if (memory) FreePhysics(memory, sizeof(MapHitList));
+    }
+    __forceinline MapHitList() {}
+    __forceinline virtual ~MapHitList() { Reset(); }
+    void Reset() {
+        m_limit = g_1414c6be0.v;
+        m_unknown0c = 0;
+        m_done = false;
+        m_hits.m_num = 0;
+    }
+
+    bool m_done;     // +0x10
+    __m128 m_limit;  // +0x20
+    MapInlineList<MapHit, 10> m_hits;  // +0x30
+    void* m_unknown4a0[2];
+};
+// Collects the nodes whose bodies are hit.
+class MapAllHitCollector : public MapHitList {
+public:
+    explicit MapAllHitCollector(MapPhysicsWorld* physics) {
+        m_physics = physics;
+        m_nodes.m_num = 0;
+        Reset();
+    }
+    virtual ~MapAllHitCollector() {}
+    virtual void vf01();
+    virtual void AddHit(const void* hit);  // 0x140310300
+
+    MapPhysicsWorld* m_physics;  // +0x4b0
+    MapInlineList<MapNode*, 8> m_nodes;
+};
+static_assert(sizeof(MapAllHitCollector) == 0x510, "MapAllHitCollector");
+void sub_140ca6530(MapPhysicsWorld* physics, const MapRayQuery& query, MapAllHitCollector* collector);
+
 namespace {
 
 // Havok command that calls a functor back between two steps.
@@ -224,9 +429,9 @@ void QueueHavokCallback(MapPhysicsWorld* world, int arg, T* object, void (T::*ca
     }
 }
 
-int MapWorld::AttachPhysics(MapPhysicsWorld* physics, int arg, unsigned __int64 flags) {
+void MapWorld::AttachPhysics(MapPhysicsWorld* physics, int arg, unsigned __int64 flags) {
     unsigned int bits = static_cast<unsigned int>(flags);
-    return AttachPhysics(physics, bits & 0x80000000, arg, flags & 0x7fffffff, 0);
+    AttachPhysics(physics, bits & 0x80000000, arg, flags & 0x7fffffff, 0);
 }
 
 void MapWorld::ForwardToObjects3b40(void* arg1, int arg2, void* arg3) {
@@ -634,12 +839,11 @@ void MapWorld::QueueUpdate(MapJobQueue* queue, float dt, int wait) {
         if (m_timers[i].Update(dt)) m_timer_flags |= 0x100 << i;
     }
     if (m_update_slots.size() > 0) {
-        std::find_if(m_update_slots.begin(), m_update_slots.end(), [queue](const ObjectSlot& slot) -> bool {
+        for (const ObjectSlot& slot : m_update_slots) {
             MapObject* object = slot.m_object;
-            if (!object) return true;
-            queue->Submit(new (nullptr, -1, nullptr) Job::Functor<MapObject>(object, &MapObject::OnUpdateJob), nullptr);
-            return false;
-        });
+            if (!object) break;
+            queue->Submit(new (nullptr, -1, nullptr) Job::Functor<MapObject>(object, &MapObject::sub_1403397a0), nullptr);
+        }
     } else {
         std::for_each(m_objects.begin(), m_objects.end(), [queue, wait](MapObject*& entry) {
             if (entry && (entry->HasAnimation() || entry->HasUnknown7510())) {
@@ -1631,7 +1835,8 @@ void MapWorld::RemoveMotionProperties() {
 }
 
 // Reads the bits of the table, which has one for each pair of layers.
-inline MapGroupFilter* MapWorld::CreateFilter() const {
+// GUESS: forced; the game has it expanded in both of its users.
+__forceinline MapGroupFilter* MapWorld::CreateFilter() const {
     MapGroupFilter* filter = new (static_cast<int>(sizeof(MapGroupFilter))) MapGroupFilter;
     const int* word = reinterpret_cast<const int*>(m_unknown058);
     int bit = 1;
@@ -1799,6 +2004,189 @@ void MapWorld::SortUpdateJobs(int reserved) {
             if (object) object->LinkUpdateAfter(nullptr);
         });
         m_update_slots = std::vector<ObjectSlot>();
+    }
+}
+
+void MapWorld::AttachPhysics(MapPhysicsWorld* physics, int start, int arg3, unsigned int arg4, int deferred) {
+    if (physics && deferred) {
+        const unsigned int flags = start ? arg4 | 0x80000000 : arg4;
+        typedef void (MapWorld::*Attach)(MapPhysicsWorld*, int, unsigned __int64);
+        QueueHavokCallback(physics, arg3, this,
+                           reinterpret_cast<void (MapWorld::*)(void*)>(static_cast<Attach>(&MapWorld::AttachPhysics)),
+                           reinterpret_cast<void*>(static_cast<size_t>(flags)));
+        return;
+    }
+    if (m_physics) {
+        if (m_physics == physics) return;
+        ReleasePhysics(0);
+    }
+    if (physics) {
+        sub_140ab7df0(physics);
+        m_physics = physics;
+    } else {
+        MapPhysicsWorldInfo info;
+        info.m_body_capacity = 0x4000;
+        info.m_motion_capacity = 0x4000;
+        const MapWorldSettings* settings = m_settings;
+        info.m_gravity = _mm_setr_ps(0.0f, settings->m_gravity, 0.0f, 0.0f);
+        const __m128 half = _mm_setr_ps(settings->m_half_size[0], settings->m_half_size[1], settings->m_half_size[2], 0.0f);
+        const __m128 center = _mm_setr_ps(settings->m_center[0], settings->m_center[1], settings->m_center[2], 0.0f);
+        info.m_min = _mm_sub_ps(center, half);
+        info.m_max = _mm_add_ps(center, half);
+        m_physics = reinterpret_cast<MapPhysicsWorld*>(sub_140303690(&info, 1, 1, arg3, arg4));
+        m_physics->m_monitor.Lock();
+        MapPhysicsWorld* created = m_physics;
+        if (m_unknown058) {
+            MapGroupFilter* filter = CreateFilter();
+            sub_140c7ff60(created, filter);
+            sub_140ab7e60(filter);
+        }
+        m_physics->m_monitor.Unlock();
+    }
+    if (!reinterpret_cast<HavokWorld*>(m_physics)->HasOwnedObject()) {
+        MapBreakOffModifier* modifier = new MapBreakOffModifier;
+        reinterpret_cast<HavokWorld*>(m_physics)->SetOwnedObject(0x40000000, reinterpret_cast<HavokOwnedObject*>(modifier));
+    }
+    AddMaterials();
+    AddMotionProperties();
+    m_physics->m_monitor.Lock();
+    if (m_shape) {
+        sub_14030ae00(GetShapes(m_physics), m_shape);
+        sub_140ab7e60(m_shape);
+        m_shape = nullptr;
+    }
+    {
+        MapShapePartList parts;
+        MapMaterialTags* tags = new (static_cast<int>(sizeof(MapMaterialTags))) MapMaterialTags;
+        int num = static_cast<int>(m_objects.size());
+        for (int i = 0; i < num; ++i) {
+            MapObject* object = m_objects[i];
+            if (object && (object->m_flags & 0x11) == 0x11) object->AttachModels(&parts, &m_shape_nodes, m_physics, tags);
+        }
+        if (parts.m_num > 0) {
+            const MapCompoundInfo info(parts.m_parts, parts.m_num, 0);
+            MapCompoundShape* shape = new MapCompoundShape(info);
+            m_shape = reinterpret_cast<MapShape*>(shape);
+            GetShapes(m_physics)->sub_140caaa90(shape, tags);
+            sub_140ab7df0(tags);
+        }
+        sub_140ab7e60(tags);
+        if (m_shape) {
+            MapBodyInfo info;
+            info.m_shape = m_shape;
+            info.m_motion_type = 0;
+            m_body = m_physics->AddBody(info, 0, 0);
+            SetBodyOwner(m_physics, m_body, this, nullptr, 0);
+        }
+        for (int i = 0; i < num; ++i) {
+            if (m_objects[i]) sub_1403334b0(m_objects[i], m_physics, 0);
+        }
+        if (start) {
+            if (HasBody(m_physics, m_body) && !IsSimulated(m_physics, m_body)) {
+                sub_140c80c50(m_physics, &m_body, 1, 2, 0);
+            }
+            int count = static_cast<int>(m_objects.size());
+            for (int i = 0; i < count; ++i) {
+                if (m_objects[i]) m_objects[i]->Wake(0, 0);
+            }
+        }
+        m_physics->m_monitor.Unlock();
+    }
+}
+
+int MapWorld::LimitNodesOnLines(const std::vector<Line>& lines, unsigned int filter) {
+    int result = 0;
+    MapRayQuery query;
+    MapAllHitCollector collector(m_physics);
+    int num = static_cast<int>(lines.size());
+    MapGroupFilter* group_filter = new (static_cast<int>(sizeof(MapGroupFilter))) MapGroupFilter;
+    query.m_group_filter = group_filter;
+    query.m_filter = filter;
+    query.m_shapes = m_physics->m_shapes;
+    for (int i = 0; i < num; ++i) {
+        const __m128 end = _mm_setr_ps(lines[i].m_end[0], lines[i].m_end[1], lines[i].m_end[2], 0.0f);
+        const __m128 start = _mm_setr_ps(lines[i].m_start[0], lines[i].m_start[1], lines[i].m_start[2], 0.0f);
+        query.m_ray.Set(start, end);
+        sub_140ca6530(m_physics, query, &collector);
+    }
+    int hits = collector.m_nodes.m_num;
+    for (int i = 0; i < hits; ++i) {
+        MapNode* node = collector.m_nodes.m_data[i];
+        if (node->m_object->m_world == this) {
+            node->SetLimit(0x80000004, 0);
+            result = 1;
+        }
+    }
+    sub_140ab7e60(query.m_group_filter);
+    return result;
+}
+
+// With `only_active` an object without anything that moves gets no job, and one that runs already no second.
+void MapWorld::QueueObjectUpdate(MapJobQueue* queue, float dt, int arg3, int deferred, int only_active) {
+    DeleteRemoved(deferred);
+    m_dt = dt;
+    m_unknown07c = arg3;
+    if (m_flags & 0x40000000) {
+        SortUpdateJobs(0);
+        m_flags &= ~0x40000000;
+    }
+    if (m_update_slots.size() > 0) {
+        std::find_if(m_update_slots.begin(), m_update_slots.end(), [queue](const ObjectSlot& slot) -> bool {
+            MapObject* object = slot.m_object;
+            if (!object) return true;
+            queue->Submit(new (nullptr, -1, nullptr) Job::Functor<MapObject>(object, &MapObject::sub_1403397a0), nullptr);
+            return false;
+        });
+    } else {
+        auto it = m_objects.begin();
+        for (const auto end = m_objects.end(); it != end; ++it) {
+            MapObject* object = *it;
+            if (object && object->m_unknown020 && object->m_part_num > 0) {
+                if (only_active) {
+                    // Whether something of it still falls or can be moved.
+                    int active = 0;
+                    MapNode* node = object->sub_140337380(0);
+                    if (node) {
+                        if (node->m_break_body.IsValid()) {
+                            if (node->GetBreakTime() > 0.0f || (node->m_flags & 0x10000000)) {
+                                active = 1;
+                            } else {
+                                if (!node->m_breakable) {
+                                    std::function<int(MapNode*)> falling = [&falling](MapNode* fragment) -> int {
+                                        if (!fragment) return 0;
+                                        if (fragment->m_break_time > 0.0f) return 1;
+                                        if (falling(fragment->m_next)) return 1;
+                                        if (falling(fragment->m_child)) return 1;
+                                        return 0;
+                                    };
+                                    active = falling(node);
+                                }
+                                if (!active && node->m_break_body.IsValid()) {
+                                    const MapNodeMoveData* move =
+                                        static_cast<const MapNodeMoveData*>(node->m_data->GetBreakData());
+                                    if (move && move->m_type) active = 1;
+                                }
+                            }
+                        } else if (node->m_body.IsValid()) {
+                            const MapNodeMoveData* move = node->m_data->GetMove();
+                            if (move && move->m_type) active = 1;
+                        }
+                    }
+                    MapObjectJobs& jobs = (*it)->m_jobs;
+                    int queued = jobs.Has(0);
+                    if (active) {
+                        if (!queued) jobs.Set(0, SubmitObjectJob(queue, *it, &MapObject::sub_140339940, nullptr));
+                    } else if (queued) {
+                        jobs.Clear(0);
+                    }
+                } else {
+                    queue->Submit(new (nullptr, -1, nullptr) Job::Functor<MapObject>(object, &MapObject::sub_1403397a0),
+                                  nullptr);
+                }
+            } else if (only_active && object) {
+                object->m_jobs.Clear(0);
+            }
+        }
     }
 }
 

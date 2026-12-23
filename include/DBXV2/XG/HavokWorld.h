@@ -69,6 +69,7 @@ public:
     void ProcessCommands();                         // 0x1403085b0
     // Takes the object over; the one before is deleted. GUESS: arg is a place or a set of events.
     void SetOwnedObject(int arg, HavokOwnedObject* object);  // 0x140308e90
+    bool HasOwnedObject() const { return m_owned_object != nullptr; }
     void RemoveReference();   // 0x140308290
 
     // These wait for the next step. The names follow the callers; Unknown.. where they tell nothing.

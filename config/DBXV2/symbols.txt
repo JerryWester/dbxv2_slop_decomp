@@ -16246,7 +16246,7 @@
 0x1403425c0 0x28 sub_1403425c0 kind=func
 0x1403425f0 0xd7 ??1MapAllHitCollector@XG@@UEAA@XZ kind=func  # medium
 0x1403426d0 0x17e ??1MapWorld@XG@@QEAA@XZ kind=func  # guess
-0x140342850 0x3d sub_140342850 kind=func
+0x140342850 0x3d ??3MapBreakOffModifier@XG@@SAXPEAX_K@Z kind=func  # guess
 0x140342890 0xb5 sub_140342890 kind=func
 0x140342950 0x7b ??_GMapAllHitCollector@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1403429d0 0xcd ??_GMapFileEva@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -16275,8 +16275,8 @@
 0x140343dd0 0x24c sub_140343dd0 kind=func
 0x140344020 0x28c ?AddMaterials@MapWorld@XG@@QEAAXXZ kind=func  # guess
 0x1403442b0 0x26e ?AddMotionProperties@MapWorld@XG@@QEAAXXZ kind=func  # guess
-0x140344520 0x69b sub_140344520 kind=func
-0x140344bc0 0x31 ?AttachPhysics@MapWorld@XG@@QEAAHPEAUMapPhysicsWorld@2@H_K@Z kind=func  # guess
+0x140344520 0x69b ?AttachPhysics@MapWorld@XG@@QEAAXPEAUMapPhysicsWorld@2@HHIH@Z kind=func  # guess
+0x140344bc0 0x31 ?AttachPhysics@MapWorld@XG@@QEAAXPEAUMapPhysicsWorld@2@H_K@Z kind=func  # guess
 0x140344c00 0x1fe ?RemoveMaterials@MapWorld@XG@@QEAAXXZ kind=func  # guess
 0x140344e00 0x1fe ?RemoveMotionProperties@MapWorld@XG@@QEAAXXZ kind=func  # guess
 0x140345000 0x8b ?ForwardToObjects3b40@MapWorld@XG@@QEAAXPEAXH0@Z kind=func  # guess
@@ -16327,7 +16327,7 @@
 0x140347d4c 0x2c9 frag_140347d4c kind=frag
 0x140348015 0xf frag_140348015 kind=frag
 0x140348024 0x6 frag_140348024 kind=frag
-0x140348030 0x2b9 sub_140348030 kind=func
+0x140348030 0x2b9 ?LimitNodesOnLines@MapWorld@XG@@QEAAHAEBV?$vector@ULine@MapWorld@XG@@V?$allocator@ULine@MapWorld@XG@@@std@@@std@@I@Z kind=func  # guess
 0x1403482f0 0xc0 ?DestroyAll@MapWorld@XG@@SAXH@Z kind=func  # guess
 0x1403483b0 0x164 ?ClearDrawLists@MapWorld@XG@@QEAAXXZ kind=func  # guess
 0x140348520 0x64 ?Destroy@MapWorld@XG@@SAXHH@Z kind=func  # guess
@@ -16392,7 +16392,7 @@
 0x14034a6b0 0x47 ?Update@MapWorld@XG@@QEAAXMHH@Z kind=func  # guess
 0x14034a6f7 0x3c frag_14034a6f7 kind=frag
 0x14034a733 0x1b frag_14034a733 kind=frag
-0x14034a750 0x350 sub_14034a750 kind=func
+0x14034a750 0x350 ?QueueObjectUpdate@MapWorld@XG@@QEAAXPEAVMapJobQueue@2@MHHH@Z kind=func  # guess
 0x14034aaa0 0xe ?UpdatePhysicsEffects@MapWorld@XG@@QEAAXM@Z kind=leaf  # guess
 0x14034aab0 0xc ?Update1f8@MapWorld@XG@@QEAAXM@Z kind=leaf  # guess
 0x14034aac0 0x3c ?UpdateTimers@MapWorld@XG@@QEAAXMH@Z kind=func  # guess

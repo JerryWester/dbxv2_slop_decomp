@@ -426,6 +426,8 @@ public:
     void OnCollectListJob(Job::HandlePrefix* job);  // 0x140334900
     void OnFirstAnimationJob(Job::HandlePrefix* job);  // 0x140339380
     void OnAnimationJob(Job::HandlePrefix* job);  // 0x1403392c0
+    void sub_1403397a0(Job::HandlePrefix* job);   // called only
+    void sub_140339940(Job::HandlePrefix* job);   // called only
     void OnUpdateJob(Job::HandlePrefix* job);     // 0x14033a090
     void OnFirstUpdateJob(Job::HandlePrefix* job);  // 0x14033a200, called only
 

@@ -56,6 +56,10 @@ struct MapSimulationContext {
 
 class MapBreakOffModifier {
 public:
+    // Both are defined where the map attaches to a physics world, XG/MapWorld.cpp.
+    static void* operator new(size_t size);
+    static void operator delete(void* memory, size_t size);  // 0x140342850
+
     MapBreakOffModifier();  // 0x1403103a0
     virtual ~MapBreakOffModifier();
     virtual void vf01();

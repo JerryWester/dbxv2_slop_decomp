@@ -53,6 +53,7 @@ static_assert(sizeof(MapBodyInfo) == 0xa0, "MapBodyInfo");
 struct MapPhysicsAllocator {
     virtual void vf00();
     virtual void* BlockAlloc(int size);
+    virtual void BlockFree(void* memory, int size);
 };
 struct MapPhysicsThreadMemory {
     unsigned char m_unknown00[0x58];
@@ -61,6 +62,9 @@ struct MapPhysicsThreadMemory {
 extern unsigned long g_1418873e4;  // TLS index
 inline void* AllocPhysics(int size) {
     return static_cast<MapPhysicsThreadMemory*>(TlsGetValue(g_1418873e4))->m_heap->BlockAlloc(size);
+}
+inline void FreePhysics(void* memory, int size) {
+    static_cast<MapPhysicsThreadMemory*>(TlsGetValue(g_1418873e4))->m_heap->BlockFree(memory, size);
 }
 
 struct MapSphereShape {
