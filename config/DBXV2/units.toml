@@ -4176,6 +4176,7 @@ functions = [
 name = "XG/MapAttachment"
 complete = false
 functions = [
+  "0x14032b500", "0x14032bc40", "0x14032be20",
   "0x14033cda0", "0x14033cdc0", "0x14033d090", "0x14033d210",
   "0x14033d580", "0x14033d820",
 ]
