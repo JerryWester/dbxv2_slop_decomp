@@ -107,6 +107,9 @@ public:
 
     int Load(int index, const MapCollisionNodeData* data, int bits, const MapCollisionNodeExtra* extra);  // 0x1403110b0
     void Clear();                                                                                         // 0x140311530
+    MapCollisionShape* sub_140311090(int index) const;  // a shape by its place, or nullptr
+    // Drops the first object of the node and keeps `object` in its place.
+    void* sub_1403114a0(void* object);
 
     std::string m_name;
     void* m_unknown20;

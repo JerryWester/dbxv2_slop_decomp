@@ -15558,7 +15558,7 @@
 0x140310613 0xd7 frag_140310613 kind=frag
 0x1403106ea 0x16 frag_1403106ea kind=frag
 0x140310700 0x1f frag_140310700 kind=frag
-0x140310730 0x168 sub_140310730 kind=func
+0x140310730 0x168 ??$_Resize@V<lambda_7f7be5e18923f6319c26a53bead5c0e8>@@@?$vector@PEAXV?$allocator@PEAX@std@@@std@@AEAAX_KV<lambda_7f7be5e18923f6319c26a53bead5c0e8>@@@Z kind=func
 0x1403108a0 0x48 sub_1403108a0 kind=func
 0x1403108f0 0x224 sub_1403108f0 kind=func
 0x140310b20 0x7e ??0MapCollisionNode@XG@@QEAA@XZ kind=func  # guess
@@ -15569,9 +15569,9 @@
 0x140310ee0 0x90 ??_GhknpCompoundShape@@UEAAPEAXI@Z kind=func  # medium
 0x140310f70 0x90 ??_GhknpCompoundShapeBase@@UEAAPEAXI@Z kind=func  # medium
 0x140311000 0x90 ??_GhknpShape@@UEAAPEAXI@Z kind=func  # medium
-0x140311090 0x1c sub_140311090 kind=leaf
+0x140311090 0x1c ?sub_140311090@MapCollisionNode@XG@@QEBAPEAVMapCollisionShape@2@H@Z kind=leaf  # guess
 0x1403110b0 0x3ec ?Load@MapCollisionNode@XG@@QEAAHHPEBUMapCollisionNodeData@2@HPEBUMapCollisionNodeExtra@2@@Z kind=func  # guess
-0x1403114a0 0x86 sub_1403114a0 kind=func
+0x1403114a0 0x86 ?sub_1403114a0@MapCollisionNode@XG@@QEAAPEAXPEAX@Z kind=func  # guess
 0x140311530 0xd5 ?Clear@MapCollisionNode@XG@@QEAAXXZ kind=func  # guess
 0x140311610 0xc5 ??0MapCollisionFile@XG@@QEAA@HPEBUMapCollisionFileData@1@HPEBUMapCollisionFileExtra@1@H@Z kind=func  # guess
 0x1403116e0 0x83 ??1MapCollisionFile@XG@@QEAA@XZ kind=func
@@ -15583,8 +15583,8 @@
 0x140311e60 0xf5 ?Finalize@MapCollisionFile@XG@@SAXXZ kind=func  # guess
 0x140311f60 0x2f ??1MapCollisionShape@XG@@QEAA@XZ kind=func  # guess
 0x140311f90 0xa7 ??_GhknpDefaultExternMeshShapeGeometry@@UEAAPEAXI@Z kind=func  # medium
-0x140312040 0x297 sub_140312040 kind=leaf
-0x1403122e0 0xd99 sub_1403122e0 kind=func
+0x140312040 0x297 ?sub_140312040@XG@@YAHPEBUEmMatrix@Eva@1@0M@Z kind=leaf  # guess
+0x1403122e0 0xd99 ?sub_1403122e0@XG@@YAXPEBUResource@Attachment@MapNode@1@PEAX1PEBUEmMatrix@Eva@1@PEBUMapShapeTag@1@1H@Z kind=func  # guess
 0x140313110 0x194e sub_140313110 kind=func
 0x140314a60 0x18c ?CreateBallAndSocket@MapConstraint@XG@@QEAAXH@Z kind=func  # guess
 0x140314bf0 0x277 ?CreateStiffSpring@MapConstraint@XG@@QEAAXH@Z kind=func  # guess
