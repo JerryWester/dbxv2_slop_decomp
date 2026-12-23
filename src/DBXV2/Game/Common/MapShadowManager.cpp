@@ -3,6 +3,7 @@
 
 #include "Eva/EmLight.h"
 #include "XG/Heap.h"
+#include "XG/MapWorld.h"
 
 // Last: a Windows macro in it breaks other headers.
 #include "Game/Common/Scene.h"
@@ -12,7 +13,6 @@ int MobIsZero(const XG::Eva::EmVector* v);  // 0x1400d0e90
 namespace XG {
 extern template class RENDERPASS_API Singleton<Game::Common::Scene>;
 
-void sub_140343b40(MapWorld* world, MapShadow* shadow);
 
 namespace Game {
 namespace Common {
@@ -27,7 +27,7 @@ void MapShadowManager::SetupWorld(MapWorld* world) {
     if (!m_ready || !world) return;
     const CommonSceneShadow* scene_shadow = m_scene.GetTarget();
     if (scene_shadow && scene_shadow->isAvailable()) return;
-    sub_140343b40(world, &m_map);
+    world->AddToShadow(&m_map);
 }
 
 MapShadowManager::Callback MapShadowManager::GetCallback() const {

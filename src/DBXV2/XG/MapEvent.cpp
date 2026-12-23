@@ -754,4 +754,10 @@ void sub_140326690(MapWorld* world, void* data, int event, MapObject* object, vo
     }
 }
 
+// The phantom callback of an object the game gave none.
+void DefaultPhantomCallback(MapObject* object, int arg2, void* arg3, int arg4) {
+    MapWorld* world = object->m_world;
+    sub_140326590(world, object->GetUnknown7490(), arg2, object, nullptr, arg3, arg4);
+}
+
 }  // namespace XG
