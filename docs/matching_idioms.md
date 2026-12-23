@@ -123,6 +123,13 @@ Earlier versions of this page explained the same difference with
   - `i < m_vec.size()` emits `cmp rdx, rax; jb`
   - `for (int i = 0; i < 32u; ++i)` emits `movsxd rcx, edi` for array indexing
     and unsigned `cmp edi, 0x20; jb` for the loop bound (seen in `TtlDeckSelect`).
+- **Range-based `for` vs. a loop with iterators over the value of a map:**
+  `for (T*& x : found->second)` keeps the found node in `rax` and swaps the registers of
+  the end and of a parameter. If retail loads the first element into the register that
+  held the node (`mov rdi, [rbx+20h]; mov rbx, [rbx+18h]`), write
+  `for (auto it = found->second.begin(), end = found->second.end(); it != end; ++it)`
+  with `T*& x = *it;` as its first line. `*it` without the name gives a counted loop.
+  Four functions of `Demo/Sound` match with it (#2254).
 - **Iterator load order:**
   Caching `auto it = v.begin(); auto end = v.end();` before a loop reproduces
   `[rcx+0]` before `[rcx+8]` load ordering (seen in `VfxManager`).
