@@ -4,7 +4,6 @@
 #include "Eva/NodeMapManager.h"
 #include <atomic>
 #include <map>
-#include <string>
 #include <unordered_map>
 #include <vector>
 #include "XG/NonCopyable.h"

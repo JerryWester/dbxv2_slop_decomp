@@ -25,6 +25,7 @@
 #include "Eva/EmMaterialContainer.h"
 #include "Eva/Model.h"
 #include "XG/MapBodyInfo.h"
+#include <string>
 #include <algorithm>
 #include <cfloat>
 #include <cmath>

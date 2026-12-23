@@ -1,7 +1,6 @@
 #pragma once
 #include <algorithm>
 #include <list>
-#include <string>
 #include <unordered_map>
 #include <vector>
 #include "Game/Battle/CharacterFileTable.h"

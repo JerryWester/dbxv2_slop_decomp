@@ -4,7 +4,6 @@
 // slot MemberSlot<MapNode, ...> and the name string "MapNode" given to that
 // slot; all member and method names are GUESSES. Havok objects stay opaque.
 #include <cstddef>
-#include <string>
 #include <vector>
 
 #include "Eva/EmMath.h"
