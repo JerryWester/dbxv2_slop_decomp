@@ -16871,6 +16871,35 @@ discoveries = ["Claim #868: Open accepts message 0x16, but the table dat_1410ce9
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/Subtitles"
+band = 4
+reason = "#2303: the subtitles over a menu or the lobby. 19/21 exact; the largest functions are the split into rows (1313 bytes) and the draw (947 bytes)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Class name from the RTTI of its job functor; not polymorphic, base Job::Helper. 0x14068f430-0x140690d50 with the instances of the string and deque templates that it uses. The instance of its owner is in SubtitlesManager."
+scope_functions = ["0x14068f260", "0x14068f350", "0x14068f430", "0x14068f520", "0x14068f550", "0x14068f600", "0x14068f610", "0x14068f700", "0x14068f710", "0x14068f7f0", "0x14068f820", "0x14068f880", "0x14068fc40", "0x14068fc70", "0x14068fdc0", "0x140690040", "0x140690570", "0x1406907b0", "0x140690950", "0x140690a40", "0x140690d50"]
+class_recovery = "partial"
+recovery_notes = "All members of the 0x88 bytes are known. Names of methods and members are guesses. The values of the background setting are only known as 0 (none), 1 and other."
+behavior = "Loads SUBTITLE.emb and .ems, breaks a text into rows of the width of a sprite node with the name of the speaker in color in front of each, keeps up to five rows with the newest first, and removes a row when its time is over."
+iterations = 6
+discoveries = ["Draw 0x14068f880: same size, instructions and calls; only the stack slots of the scale and the place of the text node are exchanged. Neither the order of the declarations nor a block of its own for the scale changes that.", "Update 0x140690570: the same steps, but the expanded remove_if and erase keep the proxy of the deque and the zero in other registers (0x246 for 0x23d bytes). Tried: remove_if inside the call of erase (0x231), its result in a local iterator (kept) and in a const_iterator (0x253).", "The deque code assigns the text parameters with 0x1402ca6a0, which is therefore TextParam::operator=.", "The rectangle of a node (0x14068f610) is returned by a type with a constructor; with an aggregate the callers load it as one vector."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/SubtitlesManager"
+band = 1
+reason = "#2303: the instance of the owner of the subtitles. 1/1 exact, 254 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Only the instance function 0x140690f10. It calls the constructor of Subtitles, which cl expands when both are in one file with inline_level 2, so it is a unit of its own. The other functions of the class use the matchmaking manager or the save system and are left out."
+scope_functions = ["0x140690f10"]
+class_recovery = "partial"
+recovery_notes = "Size 0xa8 bounded by the guard of the static object. The meaning of the word at +0xa0 is open."
+behavior = "Creates the owner of the subtitles on first use, with the jobs of the subtitles switched off."
+iterations = 2
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TitlePV"
 band = 2
 reason = "#1807: 12 functions, the largest with 615 bytes."

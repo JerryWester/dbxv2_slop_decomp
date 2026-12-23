@@ -8803,6 +8803,24 @@ complete = true
 functions = ["0x1405f31c0", "0x1405f3230", "0x1405f3280", "0x1405f3290", "0x1405f3300"]
 
 [[unit]]
+name = "Game/Menu/Subtitles"
+complete = false
+inline_level = 2
+functions = [
+  "0x14068f260", "0x14068f350", "0x14068f430", "0x14068f520",
+  "0x14068f550", "0x14068f600", "0x14068f610", "0x14068f700",
+  "0x14068f710", "0x14068f7f0", "0x14068f820", "0x14068f880",
+  "0x14068fc40", "0x14068fc70", "0x14068fdc0", "0x140690040",
+  "0x140690570", "0x1406907b0", "0x140690950", "0x140690a40",
+  "0x140690d50",
+]
+
+[[unit]]
+name = "Game/Menu/SubtitlesManager"
+complete = true
+functions = ["0x140690f10"]
+
+[[unit]]
 name = "Game/Menu/TitlePV"
 complete = false
 inline_level = 2
