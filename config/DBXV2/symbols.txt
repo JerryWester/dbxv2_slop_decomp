@@ -4209,7 +4209,7 @@
 0x1400f4ea0 0x63 sub_1400f4ea0 kind=func
 0x1400f4f03 0x1f8 frag_1400f4f03 kind=frag
 0x1400f50fb 0x15 frag_1400f50fb kind=frag
-0x1400f5110 0x70 sub_1400f5110 kind=func
+0x1400f5110 0x70 ?ComputeTimeScale@MobAction@Battle@Game@XG@@QEAAMHH@Z kind=func
 0x1400f5180 0x85 frag_1400f5180 kind=frag
 0x1400f5205 0x284 frag_1400f5205 kind=frag
 0x1400f5489 0x1c frag_1400f5489 kind=frag
@@ -4241,7 +4241,7 @@
 0x1400f6c20 0x31 ?vf03@MobAction@Battle@Game@XG@@UEAAXP81234@EAAXXZ@Z kind=func # guess
 0x1400f6c51 0x25 frag_1400f6c51 kind=frag
 0x1400f6c76 0xb frag_1400f6c76 kind=frag
-0x1400f6c90 0x54 sub_1400f6c90 kind=func
+0x1400f6c90 0x54 ?UpdateTracking@MobAction@Battle@Game@XG@@QEAAXXZ kind=func
 0x1400f6ce4 0x20 frag_1400f6ce4 kind=frag
 0x1400f6d04 0x107 frag_1400f6d04 kind=frag
 0x1400f6e0b 0x20 frag_1400f6e0b kind=frag
@@ -4384,14 +4384,14 @@
 0x1400fc4da 0xa frag_1400fc4da kind=frag
 0x1400fc4e4 0x8 frag_1400fc4e4 kind=frag
 0x1400fc4ec 0x6 frag_1400fc4ec kind=frag
-0x1400fc500 0x62 XG::Game::Battle::MobAction::vf17 kind=func  # guess
+0x1400fc500 0x62 ?vf17@MobAction@Battle@Game@XG@@UEAAXXZ kind=func
 0x1400fc562 0x19 frag_1400fc562 kind=frag
 0x1400fc57b 0xd frag_1400fc57b kind=frag
 0x1400fc588 0x1d3 frag_1400fc588 kind=frag
 0x1400fc75b 0xd5 frag_1400fc75b kind=frag
 0x1400fc830 0x8 frag_1400fc830 kind=frag
 0x1400fc838 0x19 frag_1400fc838 kind=frag
-0x1400fc860 0x49 XG::Game::Battle::MobAction::vf21 kind=func  # guess
+0x1400fc860 0x49 ?vf21@MobAction@Battle@Game@XG@@UEAAXXZ kind=func
 0x1400fc8a9 0x7a frag_1400fc8a9 kind=frag
 0x1400fc923 0x1ea7 frag_1400fc923 kind=frag
 0x1400fe7ca 0x18 frag_1400fe7ca kind=frag

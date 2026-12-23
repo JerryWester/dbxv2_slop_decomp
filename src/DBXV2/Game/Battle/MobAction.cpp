@@ -1,8 +1,16 @@
 // XG::Game::Battle::MobAction (Core Combat Pillar #2: BAC timeline & type-flag dispatcher)
 #include "Game/Battle/MobAction.h"
+#include "Game/Common/Fixed16.h"
+#include "Game/Common/FrameTiming.h"
 #include "Game/Battle/MobCharge.h"
 #include "Game/Battle/FpfMath.h"
+#include "Eva/Skeleton.h"
+#include "Game/Battle/BattleUtil.h"
 #include "Game/Battle/Hit.h"
+#include "Game/Battle/MobSound.h"
+#include "Game/Battle/MobStatsB0.h"
+#include "Game/Battle/MobStateUtil.h"
+#include "Game/Battle/MobTarget.h"
 #include "Game/Battle/MobVfxParam.h"
 #include "Game/Vfx/IVfxOwner.h"
 #include "Game/Vfx/Manager.h"
@@ -43,6 +51,17 @@ struct BattleManagerView;
 struct BattleCameraManagerView;
 struct ShotManagerView;
 struct HudManagerView;
+
+// The type and the number of a skill.
+struct MobSkillKey {
+    void Clear() {
+        m_type00 = 0xffff;
+        m_id02 = 0xffff;
+    }
+
+    std::uint16_t m_type00;  // 0xffff: none
+    std::uint16_t m_id02;
+};
 
 struct MobBodyAnimSeqHolder {
     unsigned char m_pad00[0x08];
@@ -124,6 +143,16 @@ struct MobBodyView {
         void** vt = *reinterpret_cast<void***>(this);
         reinterpret_cast<Fn>(vt[0x240 / 8])(this, out, bone);
     }
+    int GetNodeOfBone208(int bone) {
+        typedef int (*Fn)(MobBodyView*, int);
+        void** vt = *reinterpret_cast<void***>(this);
+        return reinterpret_cast<Fn>(vt[0x208 / 8])(this, bone);
+    }
+    const Eva::Skeleton* GetSkeleton530() {
+        typedef const Eva::Skeleton* (*Fn)(MobBodyView*);
+        void** vt = *reinterpret_cast<void***>(this);
+        return reinterpret_cast<Fn>(vt[0x530 / 8])(this);
+    }
     int UsesAltScale350(int bank) {
         typedef int (*Fn)(MobBodyView*, int);
         void** vt = *reinterpret_cast<void***>(this);
@@ -159,6 +188,21 @@ struct MobBodyView {
         void** vt = *reinterpret_cast<void***>(this);
         return reinterpret_cast<Fn>(vt[0x348 / 8])(this, eanType);
     }
+    void Update28(float arg) {
+        typedef void (*Fn)(MobBodyView*, float);
+        void** vt = *reinterpret_cast<void***>(this);
+        reinterpret_cast<Fn>(vt[0x28 / 8])(this, arg);
+    }
+    void ChangePartSet1D0(int partSet, int arg, float frames) {
+        typedef void (*Fn)(MobBodyView*, int, int, float);
+        void** vt = *reinterpret_cast<void***>(this);
+        reinterpret_cast<Fn>(vt[0x1d0 / 8])(this, partSet, arg, frames);
+    }
+    float GetTimeScale2A0() {
+        typedef float (*Fn)(MobBodyView*);
+        void** vt = *reinterpret_cast<void***>(this);
+        return reinterpret_cast<Fn>(vt[0x2a0 / 8])(this);
+    }
     void SetMaterialValue470(int a, int b, int c, const void* value, int arg) {
         typedef void (*Fn)(MobBodyView*, int, int, int, const void*, int);
         void** vt = *reinterpret_cast<void***>(this);
@@ -186,6 +230,14 @@ struct MobBodyView {
     }
 };
 
+// Random numbers of a fighter.
+struct MobRandomView {
+    virtual void vf00() = 0;
+    virtual void vf01() = 0;
+    virtual void vf02() = 0;
+    virtual unsigned int Next() = 0;  // +0x18
+};
+
 struct MobSkillSlotView {
     unsigned char m_pad00[0x0a];
     std::uint16_t m_id0a;      // +0x0a
@@ -202,11 +254,30 @@ struct MobSub11B8 {
     MobSub11B8Inner* m_inner08;
 };
 
+// Darkens the stage around a fighter (GUESS: name).
+struct MobDarkness {
+    MobDarkness() : m_active00(0), m_value04(0.0f), m_value08(0.0f), m_kind0c(0) {}
+
+    int m_active00;
+    float m_value04;
+    float m_value08;
+    int m_kind0c;
+};
+
 struct MobSub6430 {
+    void ClearDarkness() {
+        m_unkb8 = 0;
+        m_unkc0 = 0;
+    }
+    MobDarkness& Darkness() { return *reinterpret_cast<MobDarkness*>(&m_unkb8); }
+
     unsigned char m_pad00[0x18];
-    std::uint32_t m_unk18;
-    unsigned char m_pad1c[0x9c];
-    std::uint64_t m_unkb8;
+    std::uint32_t m_unk18;       // darkens the stage
+    int m_unk1c;                 // +0x1c
+    unsigned char m_pad20[0x8c];
+    float m_unkac;               // +0xac
+    unsigned char m_padb0[0x08];
+    std::uint64_t m_unkb8;       // +0xb8, a MobDarkness
     std::uint64_t m_unkc0;
 };
 
@@ -223,10 +294,24 @@ struct CharaScaleRecord {
 };
 
 struct MobCommandView {
-    unsigned char m_pad00[0xea8];
+    unsigned char m_pad00[0xd50];
+    const void* m_unkD50;       // +0xd50
+    unsigned char m_padd58[0x150];
     const void* m_bcmFileEa8;   // +0xea8
     const void* m_bcmEntryEb0;  // +0xeb0
+    unsigned char m_padeb8[0x6c];
+    std::int16_t m_stageF24;    // +0xf24, how far the button was charged (GUESS: name)
 };
+
+struct MarkerView {
+    unsigned char m_pad00[0xd0];
+    Eva::EmVector m_posD0;  // +0xd0
+};
+
+static __forceinline const Eva::EmVector* GetPointPos(MobPointSource* point) {
+    typedef const Eva::EmVector* (*Fn)(MobPointSource*);
+    return reinterpret_cast<Fn>((*reinterpret_cast<void***>(point))[0x58 / 8])(point);
+}
 
 struct MobView;
 
@@ -244,16 +329,45 @@ struct MobThrowLink {
         int m_active00;
         unsigned char m_pad04[0x2c];
     };
-    unsigned char m_pad00[0x20];
+    unsigned char m_pad00[0x10];
+    MobView* m_owner10;          // +0x10
+    unsigned char m_pad18[0x08];
     MobView* m_partner20;        // +0x20
-    unsigned char m_pad28[0x28];
+    unsigned char m_pad28[0x18];
+    std::uint16_t m_role40;      // +0x40, 1 or 2 while the two are joined (GUESS: name)
+    unsigned char m_pad42[0x0e];
     Bind m_binds50[2];           // +0x50
     int m_nextActionB0;          // +0xb0
     int m_unkB4;                 // +0xb4
     std::uint32_t m_flagsB8;     // +0xb8
-    unsigned char m_padBC[0x44];
+    unsigned char m_padBC[0x18];
+    float m_valueD4;             // +0xd4
+    int m_valueD8;               // +0xd8
+    unsigned char m_padDC[0x24];
 };
 static_assert(sizeof(MobThrowLink) == 0x100, "MobThrowLink size");
+
+// A shot of a skill slot (Mob + 0x18a0).
+struct MobShotSlot {
+    void* m_shot00;
+    void* m_shown08;
+    void* m_unk10;
+};
+
+struct MobComboView {
+    unsigned char m_pad00[0x4c];
+    int m_count4c;  // +0x4c
+};
+
+struct AuraView {
+    unsigned char m_pad00[0x0c];
+    int m_value0c;  // +0x0c
+};
+
+struct MobPhysicsView {
+    virtual void vf00() = 0;
+    virtual int GetKind() = 0;  // +0x08; 2: XG::Game::Battle::PhysVarChar
+};
 
 struct MobView {
     void** m_vtable;                         // +0x0000
@@ -269,7 +383,9 @@ struct MobView {
     std::uint32_t m_flags68;                 // +0x0068
     unsigned char m_pad006c[0x08];
     std::uint32_t m_flags74;                 // +0x0074
-    unsigned char m_pad0078[0x38];
+    unsigned char m_pad0078[0x14];
+    int m_value8c;                           // +0x008c
+    unsigned char m_random90[0x20];          // +0x0090 (MobRandomView)
     std::uint8_t m_flagsB0;                  // +0x00b0
     unsigned char m_pad00b1[0x0b];
     int m_charaCodeBC;                       // +0x00bc
@@ -279,7 +395,11 @@ struct MobView {
         void* m_unk08;
     };
     SkillEntryPair m_skills268[9];           // +0x0268
-    unsigned char m_pad02f8[0x1d8];
+    unsigned char m_pad02f8[0x138];
+    Eva::EmVector m_center430;               // +0x0430
+    Eva::EmVector m_targetPos440;            // +0x0440 (GUESS: name)
+    Eva::EmVector m_targetPos450;            // +0x0450 (GUESS: name)
+    unsigned char m_pad0460[0x70];
     CharaParamView** m_param4d0;             // +0x04d0
     MobBodyView* m_body4d8;                  // +0x04d8
     void* m_unk4e0;                          // +0x04e0
@@ -287,7 +407,8 @@ struct MobView {
     const BdmFile* m_cmnBdm4f0;              // +0x04f0
     const BdmFile* m_charaBdm4f8;            // +0x04f8
     const BdmFile* m_skillBdm500[9];         // +0x0500
-    unsigned char m_pad0548[0x498];
+    unsigned char m_pad0548[0x490];
+    MobSound* m_sound9d8;                    // +0x09d8
     Vfx::IVfxOwner m_vfxOwner9e0;            // +0x09e0
     unsigned char m_pad09e8[0x08];
     XG::Game::Battle::MobCharge* m_chargeA9f0;         // +0x09f0
@@ -298,11 +419,16 @@ struct MobView {
     unsigned char m_throwCtrlB10[0x10];      // +0x0b10
     unsigned char m_pad0b20[0x698];
     MobSub11B8* m_sub11b8;                   // +0x11b8
-    unsigned char m_pad11c0[0x10];
+    void* m_skillSeal11c0;                   // +0x11c0 (MobSkillSeal)
+    unsigned char m_pad11c8[0x08];
     MobAction m_action11d0;                  // +0x11d0..+0x15bf
     int m_state15c0;                         // +0x15c0
     int m_prevState15c4;                     // +0x15c4
-    unsigned char m_pad15c8[0x490];
+    unsigned char m_pad15c8[0x2b8];
+    int m_value1880;                         // +0x1880
+    unsigned char m_pad1884[0x1c];
+    MobShotSlot m_shots18a0[9];              // +0x18a0
+    unsigned char m_pad1978[0xe0];
     std::vector<MobActiveItem> m_items1a58;  // +0x1a58
     Eva::EmVector m_pos1a70;                 // +0x1a70
     unsigned char m_pad1a80[0x10];
@@ -310,28 +436,89 @@ struct MobView {
     Eva::EmVector m_vel1aa0;                 // +0x1aa0
     unsigned char m_pad1ab0[0x200];
     float m_yaw1cb0;                         // +0x1cb0
-    unsigned char m_pad1cb4[0x1c];
+    unsigned char m_pad1cb4[0x04];
+    float m_pitch1cb8;                       // +0x1cb8
+    unsigned char m_pad1cbc[0x14];
     Eva::EmVector m_dir1cd0;                 // +0x1cd0
-    unsigned char m_pad1ce0[0x140];
+    unsigned char m_pad1ce0[0x138];
+    const MobComboView* m_combo1e18;         // +0x1e18
     MobView* m_link1e20;                     // +0x1e20
-    unsigned char m_pad1e28[0x1f8];
+    unsigned char m_pad1e28[0x20];
+    float m_value1e48;                       // +0x1e48
+    unsigned char m_pad1e4c[0x4c];
+    float m_frames1e98;                      // +0x1e98
+    int m_kind1e9c;                          // +0x1e9c
+    float m_frames1ea0;                      // +0x1ea0
+    unsigned char m_pad1ea4[0x6c];
+    int m_value1f10;                         // +0x1f10
+    int m_value1f14;                         // +0x1f14
+    unsigned char m_pad1f18[0xb8];
+    unsigned char m_target1fd0[0x50];        // +0x1fd0 (MobTarget, goes on after the lock target)
     MobView* m_lockTarget2020;               // +0x2020
-    unsigned char m_pad2028[0x10c];
+    int m_targetPart2028;                    // +0x2028
+    unsigned char m_pad202c[0x108];
     std::uint32_t m_targetMode2134;          // +0x2134
-    unsigned char m_pad2138[0x1a0];
+    unsigned char m_pad2138[0x08];
+    int m_targetLocked2140;                  // +0x2140
+    unsigned char m_pad2144[0x194];
     float m_effectTilt22d8;                  // +0x22d8
-    unsigned char m_pad22dc[0x4154];
+    unsigned char m_pad22dc[0x24];
+    int m_value2300;                         // +0x2300
+    unsigned char m_pad2304[0x574];
+    int m_value2878;                         // +0x2878
+    unsigned char m_pad287c[0x3b64];
+    int m_action63e0;                        // +0x63e0, action that follows (GUESS: names)
+    int m_skillSlot63e4;                     // +0x63e4
+    unsigned char m_pad63e8[0x48];
     MobSub6430 m_sub6430;                    // +0x6430
     unsigned char m_pad64f8[0x17c];
     std::uint16_t m_unk6674;                 // +0x6674
     unsigned char m_pad6676[0x12];
-    std::uint16_t m_skillType6688;           // +0x6688
-    std::uint16_t m_skillId668a;             // +0x668a
+    MobSkillKey m_skill6688;                 // +0x6688
 
     Eva::EmVector GetPos() const { return m_pos1a70; }
+    MobStatsB0* GetStats() { return reinterpret_cast<MobStatsB0*>(&m_flagsB0); }
+    MobTarget* GetTarget() { return reinterpret_cast<MobTarget*>(m_target1fd0); }
+    // The fighter that is aimed at, as in MobTarget::GetTarget.
+    MobView* GetLockTarget() const { return m_targetMode2134 <= 1u ? m_lockTarget2020 : nullptr; }
+    // Factors of what the fighter takes (GUESS: names).
+    float GetBlowDefence() { return GetStats()->Func117E00(m_slotIndex44, 0); }
+    float GetBlastDefence() { return GetStats()->Func117F90(m_slotIndex44, 0); }
+    float GetSkillBlowDefence() {
+        const int index = m_slotIndex44;
+        return GetStats()->Func118080(index, GetSkillSlot(), 0);
+    }
+    float GetSkillBlastDefence() {
+        const int index = m_slotIndex44;
+        return GetStats()->Func118220(index, GetSkillSlot(), 0);
+    }
+    int GetSkillSlot() const;         // 0x1400c8700
+    int GetFormKind() const;          // 0x1400c8bb0
+    int GetRunningSkillKind() const;  // 0x1400c8740
+    void SetPitch(float pitch, int arg);  // 0x1400e7950
     int IsProjectileBlocked208() {
         typedef int (*Fn)(MobView*);
         return reinterpret_cast<Fn>(m_vtable[0x208 / 8])(this);
+    }
+    int IsDown1F0() {
+        typedef int (*Fn)(MobView*);
+        return reinterpret_cast<Fn>(m_vtable[0x1f0 / 8])(this);
+    }
+    void Disappear1F8() {
+        typedef void (*Fn)(MobView*);
+        reinterpret_cast<Fn>(m_vtable[0x1f8 / 8])(this);
+    }
+    void Appear200(int arg) {
+        typedef void (*Fn)(MobView*, int);
+        reinterpret_cast<Fn>(m_vtable[0x200 / 8])(this, arg);
+    }
+    int IsGuardBroken100(int arg) {
+        typedef int (*Fn)(MobView*, int);
+        return reinterpret_cast<Fn>(m_vtable[0x100 / 8])(this, arg);
+    }
+    void TakeStaminaDamage278(float damage, MobView* attacker, int arg3, int arg4, int arg5) {
+        typedef void (*Fn)(MobView*, float, MobView*, int, int, int);
+        reinterpret_cast<Fn>(m_vtable[0x278 / 8])(this, damage, attacker, arg3, arg4, arg5);
     }
     void SetInvulnerability270(int type, unsigned int flags) {
         typedef void (*Fn)(MobView*, int, unsigned int);
@@ -343,7 +530,10 @@ static_assert(offsetof(MobView, m_body4d8) == 0x4d8, "MobView::m_body4d8");
 static_assert(offsetof(MobView, m_throwCtrlB10) == 0xb10, "MobView::m_throwCtrlB10");
 static_assert(offsetof(MobView, m_action11d0) == 0x11d0, "MobView::m_action11d0");
 static_assert(offsetof(MobView, m_lockTarget2020) == 0x2020, "MobView::m_lockTarget2020");
-static_assert(offsetof(MobView, m_skillType6688) == 0x6688, "MobView::m_skillType6688");
+static_assert(offsetof(MobView, m_skill6688) == 0x6688, "MobView::m_skill6688");
+static_assert(offsetof(MobView, m_shots18a0) == 0x18a0, "MobView::m_shots18a0");
+static_assert(offsetof(MobView, m_value1f10) == 0x1f10, "MobView::m_value1f10");
+static_assert(offsetof(MobView, m_action63e0) == 0x63e0, "MobView::m_action63e0");
 
 struct AwokenSub4A80 {
     unsigned char m_pad00[0x34];
@@ -363,9 +553,16 @@ struct BattleManagerView {
     int m_mode80;                            // +0x80
     unsigned char m_pad84[0x39d4];
     MobView* m_mobs3a58[14];                 // +0x3a58
-    unsigned char m_pad3ac8[0xfb8];
+    unsigned char m_pad3ac8[0xf98];
+    void* m_unk4a60;                         // +0x4a60
+    unsigned char* m_unk4a68;                // +0x4a68
+    unsigned char m_pad4a70[0x10];
     AwokenSub4A80* m_awoken4a80;             // +0x4a80
-    unsigned char m_pad4a88[0x8148];
+    unsigned char m_pad4a88[0x30];
+    void* m_events4ab8;                      // +0x4ab8
+    unsigned char m_pad4ac0[0x308];
+    unsigned char m_combination4dc8[8];      // +0x4dc8 (CombinationManager, goes on)
+    unsigned char m_pad4dd0[0x7e00];
     int m_unkcbd0;                           // +0xcbd0
     unsigned char m_padcbd4[0x974];
     BattleSubD548* m_unkd548;                // +0xd548
@@ -376,6 +573,12 @@ static_assert(offsetof(BattleManagerView, m_unkd548) == 0xd548, "BattleManagerVi
 struct QuestResourceView {
     unsigned char m_pad00[0x28];
     MapWorld* m_map28;                       // +0x28
+};
+
+// Objects of a quest that can be aimed at (GUESS: name).
+struct QuestTargetView {
+    unsigned char m_pad00[0xaa0];
+    std::vector<int> m_objectsAa0;           // +0xaa0
 };
 
 // Actor of the shot manager.
@@ -441,7 +644,14 @@ extern void** g_actionAuxEnd_141587a60;
 extern const BacEntry g_emptyBacEntry_140f6c648;
 extern QuestResourceView* g_questResources_14157f160;
 extern void* g_avatarData_141568240;
+extern void* g_missionRecord_1415681b8;
+extern void* g_overlimitEvent_14157fa08;
+extern QuestTargetView* g_questTargets_1415827e8;
 
+
+extern const float g_mob_turn_min;  // dat_141487c7c, a hundredth of a degree
+
+void GetEulerAngles(const Eva::EmQuat* rotation, float* pitch, float* yaw, float* roll);  // 0x1400afb10
 
 // External helper declarations
 extern "C" {
@@ -471,7 +681,9 @@ int sub_14001fa10(const BacItemHeader* item);
 int sub_140121020(MobView* mob);
 int sub_1401f7480(const void* cmdResult);  // Command::IsResultTerminal
 const Eva::EmVector* sub_1400c8550(MobView* mob, Eva::EmVector* outDir);
-float sub_1400f5110(MobAction* self, int prevFrame, int curFrame);
+struct TimeScaleState;
+void sub_1400f42f0(MobAction* self, int index);  // adds the state of an item
+TimeScaleState* sub_1400f4bc0(MobAction* self, int index);  // finds the state of an item
 void* sub_14025d420(ShotManagerView* mgr, const BacType09Projectile* item, MobView* owner, MobView* target, int unk);
 unsigned int sub_14025d620(ShotManagerView* mgr, int bank, int bsaId, MobView* owner);
 void sub_1400f69d0(MobView* mob, void* shot, int skillSlot);
@@ -535,11 +747,112 @@ const void* sub_140279a10(const char* name, MapWorld* map, Eva::EmVector* pos, E
 void sub_1400d9290(MobView* mob, const Eva::EmVector* pos, int arg);  // SetPos
 void sub_1400d8e90(MobView* mob, const Eva::EmVector* dir, int arg);  // SetDir
 void sub_1400d8ef0(MobView* mob, float yaw, int arg);                 // SetYaw
+int sub_140064490(void* events, int arg1, MobView* mob, MobView* owner, std::uint16_t role, const MobSkillSlotView* skill,
+                  int arg6);
+float sub_1400646f0(void* events, MobView* mob, MobView* attacker);
+void sub_1400657a0(void* events, MobView* mob, MobView* owner, float damage, int hits);
+void sub_1400687b0(void* events, int id, MobView* mob, int voice);
+void sub_140069a50(void* events, MobView* mob, MobView* owner, int arg3, int skillId);
+void sub_14006cd50(int event, int id);
+void sub_140077b10(Eva::EmVector* dir);  // makes it a unit vector
+void sub_140078380(MobView* mob, MobView* target, int arg);  // aims at a fighter
+int sub_140092050(void* rules);
+int sub_1400b9260(BattleCameraManagerView* cam, const void* camera);  // GetIndex
+void sub_1400b9a90(BattleCameraManagerView* cam, float a, float b, float c, float d, float e);  // Divide
+void sub_1400b9bc0(BattleCameraManagerView* cam);                     // EndDivide
+float sub_1400baa00(MobView* mob);
+float sub_1400baa30(MobView* mob);
+float sub_1400baa60(MobView* mob);
+float sub_1400baa90(MobView* mob);
+int sub_1400bae60(MobView* mob);
+void sub_1400bafe0(MobView* mob);
+void sub_1400c0c90(MobView* mob, float ki, int arg);                  // AddKi
+void sub_1400c0e00(MobView* mob, float health);                       // Heal
+void sub_1400c2ee0(MobView* mob, int on, int arg, float value);       // SetRequest
+void sub_1400c2f10(MobView* mob, int on, float value);                // SetAimRequest
+void sub_1400c3be0(MobView* mob, int action);                         // PlayAction
+void sub_1400c44b0(MobView* mob, int partSet, int arg);               // SetPartSet
+void sub_1400c4570(MobView* mob, int state);                          // ChangeState
+int sub_1400c6ae0(MobView* mob, float damage, float arg2, int arg3, int heals, int arg5, int arg6);  // Damage
+float sub_1400c7fd0(const MobView* mob);                              // GetValue6694
+int sub_1400c8670(const MobView* mob);                                // GetOverrideSlot
+int sub_1400c8770(MobView* mob);                                      // Func0C8770
+int sub_1400c8840(const MobView* mob);                                // GetFormVoice
+int sub_1400c98d0(const MobView* mob);                                // GetValue66d0
+void sub_1400c9a20(MobView* mob, int arg1, int arg2);                 // RevertForm
+void sub_1400ca320(MobView* mob, int partSet, int arg2, int voice, int arg4, int stage, int arg6, float value);  // StartForm
+int sub_1400cffe0(MobView* mob);                                      // Func0CFFE0
+void sub_1400d4a20(MobView* mob, MobView* by);                        // Revive
+void sub_1400d5590(MobView* mob);                                     // ClearValue6694
+void sub_1400d5630(MobView* mob);                                     // RestoreRadius
+void sub_1400d6f60(MobView* mob);                                     // Func0D6F60
+void sub_1400d7100(MobView* mob, float value);                        // SetValue6638
+void sub_1400d7110(MobView* mob, float value);                        // SetSwayCost
+void sub_1400d86c0(MobView* mob, int value);                          // SetValue63e8
+void sub_1400d8d60(MobView* mob, const MobView* other, int slot);     // SetHitSkill
+void sub_1400d95e0(MobView* mob, float value);                        // SetValue1f3c
+void sub_1400d9610(MobView* mob, int value);                          // SetValue1f40
+void sub_1400d9910(MobView* mob);                                     // ClearRadius
+void sub_1400d9d10(MobView* mob, short a, int b, int c);              // SetCounter18
+void sub_1400d9d30(MobView* mob, short a, int b, int c);              // SetCounter16
+void sub_1400d9d80(MobView* mob, const void* target, int index);      // SetTargetSlot
+void sub_1400d9db0(MobView* mob, int value);                          // SetValue2354
+void sub_1400d9de0(MobView* mob, int value);                          // SetValue66d0
+void sub_1400deff0(MobView* mob, int id, int kind, int level);        // AddSkillLevel
+void sub_1400df080(MobView* mob, int id, int kind);                   // ClearList6678
+void sub_1400df0c0(MobView* mob, float ki, int arg);                  // UseKi
+void sub_1400ef3f0(void* record, int mob, int by, int arg3, int arg4);
+void sub_1400ef740(MobView* mob, int slot);
+ShotActorView* sub_1400f6a30(MobView* mob, int skillSlot);
+void sub_140102370(void* auraCtrl, int arg1, int arg2);
+void sub_140102380(void* auraCtrl);
+float sub_140107440(void* throwCtrl);
+float sub_140107450(void* throwCtrl);
+MobView* sub_1401074e0(void* throwCtrl);
+MobView* sub_140107520(void* throwCtrl);
+void sub_140109a80(void* throwCtrl, float value);
+void sub_140109b40(void* throwCtrl, int start, int duration, float value);
+void sub_140109d90(void* throwCtrl, int enable);
+void sub_140115050(void* seal, int slot, float frames, int arg);      // Seal
+int sub_1401205d0(const MobView* mob);                                // IsInCombi
+int sub_140120bd0(const MobView* mob);                                // IsInLockSkill
+void sub_140141240(MobPhysicsView* physics, int part);
+void sub_140141280(MobPhysicsView* physics, int part);
+void sub_1401412d0(MobPhysicsView* physics, int part, int arg);
+void sub_14014bbf0(void* combination, int step);                      // AddStep
+void sub_140153970(BattleManagerView* mgr, int first, int second);
+int sub_140156480(BattleManagerView* mgr, int first, int second);     // on the same side (GUESS)
+void sub_140156d30(BattleManagerView* mgr, MobView* mob);             // EndMoving
+void sub_140156db0(BattleManagerView* mgr, MobView* mob, float frames);  // StartMoving
+void sub_140156e50(BattleManagerView* mgr, MobView* mob, float damage);  // AddHeldDamage
+void sub_1401eb170(void* obj, int slot, int value);
+void sub_1401f6380(void* command, float seconds, int arg);
+void sub_1401f6390(void* command, float seconds, int arg);
+void sub_1401f63a0(void* command, float seconds, int arg);
+void sub_14021f250(void* event, MobView* mob);                        // Request
+void sub_14025d760(ShotManagerView* mgr, int bank, int id, MobView* mob, float scale, float frames);  // SetTimeScale
+void sub_14025d7a0(ShotManagerView* mgr, MobView* mob, float scale, float frames);  // SetTimeScaleAll
+void sub_14025d810(ShotManagerView* mgr, int bank, int id, MobView* mob, float scale, float frames);  // SetSpeedScale
+const MobSkillSlotView* sub_1402628c0(int kind, int id);
+int sub_140269b00(QuestTargetView* quest, const MapObject* object);
 }
 
+int IsGbbMode();  // 0x140086cb0, same function without the manager
 int sub_140290000(const char* code);  // character code to id
 
 // Inline helper for effective current frame (mirrors 0x1400f4b80)
+// Whether the file has an entry with this index that is in use.
+static inline int HasBacEntry(const BacFile* bac, int index) {
+    if (index < 0 || index >= bac->m_entryCount08) {
+        return 0;
+    }
+    const BacEntry* entries = sub_140195cb0(bac);
+    if (entries == nullptr) {
+        return 0;
+    }
+    return ~(entries[index].m_flags00 >> 31) & 1;
+}
+
 static __forceinline int GetEffectiveFrameInline(const MobAction* self) {
     int frame = self->m_frameD0;
     if (self->m_flags20 & 1u) {
@@ -670,24 +983,22 @@ BacFile* MobAction::ResolveBacFile(int actionId, int* outLocalIdx) const {
         BacFile* bac = m_bacSlots28[i];
         if (bac != nullptr) {
             int localIdx = actionId - g_bacSlotBaseIds_14157f988[i];
-            if (localIdx >= 0 && localIdx < bac->m_entryCount08) {
-                const BacEntry* entries = sub_140195cb0(bac);
-                if (entries != nullptr && ((~(entries[localIdx].m_flags00 >> 31)) & 1u) != 0) {
-                    if (outLocalIdx != nullptr) {
-                        *outLocalIdx = localIdx;
-                    }
-                    if (sub_140195cb0(bac) != nullptr) {
-                        return bac;
-                    }
+            if (HasBacEntry(bac, localIdx) != 0) {
+                if (outLocalIdx != nullptr) {
+                    *outLocalIdx = localIdx;
+                }
+                if (sub_140195cb0(bac) != nullptr) {
+                    return bac;
                 }
             }
         }
     }
+    BacFile* bac = m_bacSlots28[0];
     if (outLocalIdx != nullptr) {
         *outLocalIdx = 0;
     }
     sub_140195cb0(m_bacSlots28[0]);
-    return m_bacSlots28[0];
+    return bac;
 }
 
 // 0x1400ee620
@@ -893,36 +1204,40 @@ int MobAction::GetSkillSlotBaseId(int skillSlot) const {
     return 0;
 }
 
-// 0x1400eeff0
-int MobAction::HasType0EFlag2(int actionId) const {
-    BacFile* bac = nullptr;
-    const BacEntry* entry = nullptr;
+// The entry of an action in the files of the slots, the first entry of the first
+// file when there is none.
+inline const BacEntry* MobAction::FindSlotEntry(int actionId, BacFile** out) const {
     for (int i = 14; i >= 0; --i) {
-        BacFile* cur = m_bacSlots28[i];
-        if (cur != nullptr) {
-            int localIdx = actionId - g_bacSlotBaseIds_14157f988[i];
-            if (localIdx >= 0 && localIdx < cur->m_entryCount08) {
-                const BacEntry* entries = sub_140195cb0(cur);
-                if (entries != nullptr && ((~(entries[localIdx].m_flags00 >> 31)) & 1u) != 0) {
-                    const BacEntry* e2 = sub_140195cb0(cur);
-                    if (e2 != nullptr) {
-                        bac = cur;
-                        entry = &e2[localIdx];
-                        break;
-                    }
+        BacFile* bac = m_bacSlots28[i];
+        if (bac != nullptr) {
+            int index = actionId - g_bacSlotBaseIds_14157f988[i];
+            if (HasBacEntry(bac, index) != 0) {
+                if (out != nullptr) {
+                    *out = bac;
+                }
+                const BacEntry* entries = sub_140195cb0(bac);
+                if (entries != nullptr) {
+                    return &entries[index];
                 }
             }
         }
     }
-    if (entry == nullptr) {
-        bac = m_bacSlots28[0];
-        entry = sub_140195cb0(bac);
+    if (out != nullptr) {
+        *out = m_bacSlots28[0];
     }
+    return sub_140195cb0(m_bacSlots28[0]);
+}
+
+// 0x1400eeff0
+int MobAction::HasType0EFlag2(int actionId) const {
+    BacFile* bac = nullptr;
+    const BacEntry* entry = FindSlotEntry(actionId, &bac);
     const BacTypeList* tl = sub_1400bdfe0(bac, entry, BAC_TYPE_MOB_STATUS_FLAGS);
     if (tl != nullptr) {
         const BacType0EMobStatusFlags* items =
             static_cast<const BacType0EMobStatusFlags*>(sub_140195cf0(tl, bac));
-        for (std::ptrdiff_t i = 0; i < tl->m_count02; ++i) {
+        int count = tl->m_count02;
+        for (int i = 0; i < count; ++i) {
             if (items[i].m_flags08 & 2u) {
                 return 1;
             }
@@ -934,33 +1249,13 @@ int MobAction::HasType0EFlag2(int actionId) const {
 // 0x1400ef0f0
 int MobAction::HasType0FFunc0C(int actionId) const {
     BacFile* bac = nullptr;
-    const BacEntry* entry = nullptr;
-    for (int i = 14; i >= 0; --i) {
-        BacFile* cur = m_bacSlots28[i];
-        if (cur != nullptr) {
-            int localIdx = actionId - g_bacSlotBaseIds_14157f988[i];
-            if (localIdx >= 0 && localIdx < cur->m_entryCount08) {
-                const BacEntry* entries = sub_140195cb0(cur);
-                if (entries != nullptr && ((~(entries[localIdx].m_flags00 >> 31)) & 1u) != 0) {
-                    const BacEntry* e2 = sub_140195cb0(cur);
-                    if (e2 != nullptr) {
-                        bac = cur;
-                        entry = &e2[localIdx];
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    if (entry == nullptr) {
-        bac = m_bacSlots28[0];
-        entry = sub_140195cb0(bac);
-    }
+    const BacEntry* entry = FindSlotEntry(actionId, &bac);
     const BacTypeList* tl = sub_1400bdfe0(bac, entry, BAC_TYPE_FUNCTION);
     if (tl != nullptr) {
         const BacType0FFunction* items =
             static_cast<const BacType0FFunction*>(sub_140195cf0(tl, bac));
-        for (std::ptrdiff_t i = 0; i < tl->m_count02; ++i) {
+        int count = tl->m_count02;
+        for (int i = 0; i < count; ++i) {
             if (items[i].m_funcType08 == 0x0c) {
                 return 1;
             }
@@ -1029,14 +1324,10 @@ __declspec(noinline) int MobAction::HasLockTargetEntry(int hitboxIdx) const {
 // 0x1400ef470
 int MobAction::HasActionEntry(int actionId) const {
     for (int i = 14; i >= 0; --i) {
-        BacFile* bac = m_bacSlots28[i];
+        const BacFile* bac = m_bacSlots28[i];
         if (bac != nullptr) {
-            int localIdx = actionId - g_bacSlotBaseIds_14157f988[i];
-            if (localIdx >= 0 && localIdx < bac->m_entryCount08) {
-                const BacEntry* entries = sub_140195cb0(bac);
-                if (entries != nullptr && ((~(entries[localIdx].m_flags00 >> 31)) & 1u) != 0) {
-                    return 1;
-                }
+            if (HasBacEntry(bac, actionId - g_bacSlotBaseIds_14157f988[i]) != 0) {
+                return 1;
             }
         }
     }
@@ -1074,16 +1365,13 @@ void MobAction::AdvanceFrameVoid(float dt) {
     }
     const BacType00Animation* anim = m_curAnimD8;
     if (anim != nullptr) {
-        int f = static_cast<int>(anim->m_hdr.m_startTime00) << 16;
-        m_frameD0 = f;
-        f -= static_cast<int>(seq->m_curFrame78 * -65536.0f);
-        m_frameD0 = f;
+        m_frameD0 = static_cast<int>(anim->m_hdr.m_startTime00) << 16;
+        m_frameD0 -= Common::Fixed16(-seq->m_curFrame78).m_raw;
         if (anim != m_firstAnimE0) {
-            f -= static_cast<int>(anim->m_frameStart10) << 16;
-            m_frameD0 = f;
+            m_frameD0 -= static_cast<int>(anim->m_frameStart10) << 16;
         }
     } else {
-        m_frameD0 = static_cast<int>(seq->m_curFrame78 * 65536.0f);
+        m_frameD0 = Common::Fixed16(seq->m_curFrame78).m_raw;
     }
 }
 
@@ -1133,26 +1421,24 @@ int MobAction::vf01() {
 
 // 0x1400f4ad0 (vtable slot [2])
 int MobAction::vf02() {
-    const BacType00Animation* last = m_lastAnimE8;
-    if (last == nullptr) {
-        return 0;
-    }
-    int endFrame = last->m_frameEnd12;
-    if (endFrame < 0) {
-        int bank = ResolveEanBank(last->m_eanType08);
-        MobBodyView* body = static_cast<MobBodyView*>(vf41());
-        MobBodyAnimSeqHolder* seq = body->GetAnimSeqHolder(static_cast<std::uint16_t>(bank));
-        if (seq != nullptr && seq->m_animSeq08 != nullptr) {
-            endFrame = static_cast<int>(
-                seq->m_animSeq08->GetAnimationFrameNum(static_cast<unsigned int>(m_lastAnimE8->m_eanIndex0a))) - 1;
+    if (m_lastAnimE8 != nullptr) {
+        int endFrame = m_lastAnimE8->m_frameEnd12;
+        if (endFrame < 0) {
+            int bank = ResolveEanBank(m_lastAnimE8->m_eanType08);
+            MobBodyView* body = static_cast<MobBodyView*>(vf41());
+            MobBodyAnimSeqHolder* seq = body->GetAnimSeqHolder(static_cast<std::uint16_t>(bank));
+            if (seq != nullptr && seq->m_animSeq08 != nullptr) {
+                endFrame = static_cast<int>(
+                    seq->m_animSeq08->GetAnimationFrameNum(static_cast<unsigned int>(m_lastAnimE8->m_eanIndex0a))) - 1;
+            }
         }
+        int total = static_cast<std::uint16_t>(m_lastAnimE8->m_hdr.m_startTime00) + endFrame;
+        if (m_lastAnimE8 != m_firstAnimE0) {
+            total -= static_cast<std::uint16_t>(m_lastAnimE8->m_frameStart10);
+        }
+        return static_cast<int>(static_cast<std::int16_t>(total)) << 16;
     }
-    const BacType00Animation* curLast = m_lastAnimE8;
-    int total = static_cast<std::uint16_t>(curLast->m_hdr.m_startTime00) + endFrame;
-    if (curLast != m_firstAnimE0) {
-        total -= static_cast<std::uint16_t>(curLast->m_frameStart10);
-    }
-    return static_cast<int>(static_cast<std::int16_t>(total)) << 16;
+    return 0;
 }
 
 // 0x1400f6c20 (vtable slot [3])
@@ -1281,23 +1567,83 @@ int MobAction::AdvanceFrame(float dt) {
     if (seq != nullptr) {
         if (seq->m_flagsA4 & 4u) {
             m_frameD0 += static_cast<int>(static_cast<std::int64_t>(dt * 3932160.0f));
-            return isFirst;
-        }
-        const BacType00Animation* anim = m_curAnimD8;
-        if (anim != nullptr) {
-            int f = static_cast<int>(anim->m_hdr.m_startTime00) << 16;
-            m_frameD0 = f;
-            f -= static_cast<int>(seq->m_curFrame78 * -65536.0f);
-            m_frameD0 = f;
+        } else if (m_curAnimD8 != nullptr) {
+            const BacType00Animation* anim = m_curAnimD8;
+            m_frameD0 = static_cast<int>(anim->m_hdr.m_startTime00) << 16;
+            m_frameD0 -= Common::Fixed16(-seq->m_curFrame78).m_raw;
             if (anim != m_firstAnimE0) {
-                f -= static_cast<int>(anim->m_frameStart10) << 16;
-                m_frameD0 = f;
+                m_frameD0 -= static_cast<int>(anim->m_frameStart10) << 16;
             }
         } else {
-            m_frameD0 = static_cast<int>(seq->m_curFrame78 * 65536.0f);
+            m_frameD0 = Common::Fixed16(seq->m_curFrame78).m_raw;
         }
     }
     return isFirst;
+}
+
+inline const BacEntry* MobAction::FindEntry(int actionId, BacFile** out) const {
+    if (m_overrideBacA0 != nullptr) {
+        if (HasBacEntry(m_overrideBacA0, actionId - m_overrideBacBaseIdA8) != 0) {
+            if (out != nullptr) {
+                *out = m_overrideBacA0;
+            }
+            const BacEntry* entries = sub_140195cb0(m_overrideBacA0);
+            if (entries != nullptr) {
+                return &entries[actionId - m_overrideBacBaseIdA8];
+            }
+        }
+    }
+    for (int i = 14; i >= 0; --i) {
+        BacFile* bac = m_bacSlots28[i];
+        if (bac != nullptr) {
+            int index = actionId - g_bacSlotBaseIds_14157f988[i];
+            if (HasBacEntry(bac, index) != 0) {
+                if (out != nullptr) {
+                    *out = bac;
+                }
+                const BacEntry* entries = sub_140195cb0(bac);
+                if (entries != nullptr) {
+                    return &entries[index];
+                }
+            }
+        }
+    }
+    if (out != nullptr) {
+        *out = m_bacSlots28[0];
+    }
+    return sub_140195cb0(m_bacSlots28[0]);
+}
+
+// The first animation of the action on the main layer.
+inline const BacType00Animation* MobAction::FindFirstAnimation() {
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_ANIMATION);
+    if (tl == nullptr) {
+        return nullptr;
+    }
+    const BacType00Animation* item = static_cast<const BacType00Animation*>(sub_140195cf0(tl, m_curBacFileB0));
+    for (int i = 0; i < tl->m_count02; ++i, ++item) {
+        MobBodyView* body = static_cast<MobBodyView*>(vf41());
+        if (body->IsMainAnimLayer(static_cast<std::uint16_t>(item->m_eanType08)) != 0) {
+            return item;
+        }
+    }
+    return nullptr;
+}
+
+inline const BacType00Animation* MobAction::FindLastAnimation() {
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_ANIMATION);
+    if (tl == nullptr) {
+        return nullptr;
+    }
+    const BacType00Animation* items = static_cast<const BacType00Animation*>(sub_140195cf0(tl, m_curBacFileB0));
+    for (int i = tl->m_count02 - 1; i >= 0; --i) {
+        const BacType00Animation* item = &items[i];
+        MobBodyView* body = static_cast<MobBodyView*>(vf41());
+        if (body->IsMainAnimLayer(static_cast<std::uint16_t>(item->m_eanType08)) != 0) {
+            return item;
+        }
+    }
+    return nullptr;
 }
 
 // 0x1400f3da0 (SkillCommand)
@@ -1322,44 +1668,7 @@ void MobAction::StartAction(int actionId) {
     m_overrideBacBaseIdA8 = savedOverrideBase;
     m_actionIdB8 = actionId;
 
-    const BacEntry* foundEntry = nullptr;
-    if (savedOverride != nullptr) {
-        int localIdx = actionId - savedOverrideBase;
-        if (localIdx >= 0 && localIdx < savedOverride->m_entryCount08) {
-            const BacEntry* entries = sub_140195cb0(savedOverride);
-            if (entries != nullptr && ((~(entries[localIdx].m_flags00 >> 31)) & 1u) != 0) {
-                m_curBacFileB0 = m_overrideBacA0;
-                const BacEntry* e2 = sub_140195cb0(m_overrideBacA0);
-                if (e2 != nullptr) {
-                    foundEntry = &e2[actionId - m_overrideBacBaseIdA8];
-                }
-            }
-        }
-    }
-    if (foundEntry == nullptr) {
-        for (int i = 14; i >= 0; --i) {
-            BacFile* bac = m_bacSlots28[i];
-            if (bac != nullptr) {
-                int localIdx = actionId - g_bacSlotBaseIds_14157f988[i];
-                if (localIdx >= 0 && localIdx < bac->m_entryCount08) {
-                    const BacEntry* entries = sub_140195cb0(bac);
-                    if (entries != nullptr && ((~(entries[localIdx].m_flags00 >> 31)) & 1u) != 0) {
-                        m_curBacFileB0 = bac;
-                        const BacEntry* e2 = sub_140195cb0(bac);
-                        if (e2 != nullptr) {
-                            foundEntry = &e2[localIdx];
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-        if (foundEntry == nullptr) {
-            m_curBacFileB0 = m_bacSlots28[0];
-            foundEntry = sub_140195cb0(m_bacSlots28[0]);
-        }
-    }
-    m_curBacEntryC0 = foundEntry;
+    m_curBacEntryC0 = FindEntry(actionId, &m_curBacFileB0);
 
     for (int i = 0; i < 9; ++i) {
         if (m_curBacFileB0 == m_bacSlots28[i + 5]) {
@@ -1371,61 +1680,30 @@ void MobAction::StartAction(int actionId) {
     m_timeScaleMap3d0.clear();
     m_lockTargetMap3e0.clear();
 
-    // Find first main-layer BAC Type 0x00 animation entry
-    const BacType00Animation* firstAnim = nullptr;
-    const BacTypeList* tlFirst = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_ANIMATION);
-    if (tlFirst != nullptr) {
-        const BacType00Animation* items =
-            static_cast<const BacType00Animation*>(sub_140195cf0(tlFirst, m_curBacFileB0));
-        for (int i = 0; i < tlFirst->m_count02; ++i) {
-            MobBodyView* body = static_cast<MobBodyView*>(vf41());
-            if (body->IsMainAnimLayer(static_cast<std::uint16_t>(items[i].m_eanType08)) != 0) {
-                firstAnim = &items[i];
-                break;
-            }
-        }
-    }
-    m_firstAnimE0 = firstAnim;
-
-    // Find last main-layer BAC Type 0x00 animation entry
-    const BacType00Animation* lastAnim = nullptr;
-    const BacTypeList* tlLast = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_ANIMATION);
-    if (tlLast != nullptr) {
-        const BacType00Animation* items =
-            static_cast<const BacType00Animation*>(sub_140195cf0(tlLast, m_curBacFileB0));
-        for (int i = tlLast->m_count02 - 1; i >= 0; --i) {
-            MobBodyView* body = static_cast<MobBodyView*>(vf41());
-            if (body->IsMainAnimLayer(static_cast<std::uint16_t>(items[i].m_eanType08)) != 0) {
-                lastAnim = &items[i];
-                break;
-            }
-        }
-    }
-    m_lastAnimE8 = lastAnim;
+    m_firstAnimE0 = FindFirstAnimation();
+    m_lastAnimE8 = FindLastAnimation();
 
     int startF = vf01();
     m_frameD0 = startF;
     m_fallbackFrameF0 = startF;
     m_endFrameF4 = vf02();
 
-    MobView* mob = reinterpret_cast<MobView*>(m_mob10);
-    if (mob->m_flags5c & 0x80000u) {
-        std::uint16_t wantType = mob->m_skillType6688;
-        std::uint16_t wantId = mob->m_skillId668a;
+    if (reinterpret_cast<MobView*>(m_mob10)->m_flags5c & 0x80000u) {
+        std::uint16_t wantType = reinterpret_cast<MobView*>(m_mob10)->m_skill6688.m_type00;
+        std::uint16_t wantId = reinterpret_cast<MobView*>(m_mob10)->m_skill6688.m_id02;
         bool matchSkill = false;
-        if (mob->m_command4e8 != nullptr) {
+        if (reinterpret_cast<MobView*>(m_mob10)->m_command4e8 != nullptr) {
             int slot = GetActiveSkillSlot();
             if (slot != -1) {
-                MobSkillSlotView* sk = mob->m_skills268[slot].m_skill;
+                MobSkillSlotView* sk = reinterpret_cast<MobView*>(m_mob10)->m_skills268[slot].m_skill;
                 if (sk != nullptr && sk->m_type36 == wantType && sk->m_id0a == wantId) {
                     matchSkill = true;
                 }
             }
         }
         if (!matchSkill) {
-            mob->m_skillType6688 = 0xffffu;
-            mob->m_skillId668a = 0xffffu;
-            mob->m_flags5c &= ~0x80000u;
+            reinterpret_cast<MobView*>(m_mob10)->m_skill6688.Clear();
+            reinterpret_cast<MobView*>(m_mob10)->m_flags5c &= ~0x80000u;
         }
     }
 
@@ -1594,7 +1872,7 @@ void MobAction::Reset() {
     m_activeSkillSlot364 = -1;
     m_hitboxHitCounts368.clear();
     m_unk380 = -1.0f;
-    m_unk3c0 = 0.0f;
+    m_unk3c0 = 0;
     m_overrideBlendTime3c4 = 0.0f;
 
     m_hitboxIdMap388.clear();
@@ -1689,6 +1967,21 @@ void MobAction::vf04() {
     }
 }
 
+// A movement whose velocity is worked out for the current frame.
+struct MovementStep {
+    MovementStep() {}
+
+    BacItemHeader m_hdr;
+    std::uint32_t m_flags08;
+    float m_velX0c;
+    float m_velY10;
+    float m_velZ14;
+    float m_accelX18;
+    float m_accelY1c;
+    float m_accelZ20;
+};
+static_assert(sizeof(MovementStep) == sizeof(BacType02Movement), "MovementStep size");
+
 // 0x1400faad0 (vtable slot [6]: BAC Type 0x02 Movement)
 void MobAction::vf06() {
     const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_MOVEMENT);
@@ -1725,32 +2018,34 @@ void MobAction::vf06() {
         }
 
         int dtFixed = 0;
+        const int prevFrame = m_prevFrameCC;
         switch (trig) {
             case BAC_TRIGGER_ENTER:          dtFixed = curFrame - startFixed; break;
-            case BAC_TRIGGER_STAY:           dtFixed = curFrame - m_prevFrameCC; break;
-            case BAC_TRIGGER_EXIT:           dtFixed = endFixed - m_prevFrameCC; break;
+            case BAC_TRIGGER_STAY:           dtFixed = curFrame - prevFrame; break;
+            case BAC_TRIGGER_EXIT:           dtFixed = endFixed - prevFrame; break;
             case BAC_TRIGGER_ENTER_AND_EXIT: dtFixed = endFixed - startFixed; break;
             default: break;
         }
 
-        BacType02Movement copy = *item;
+        MovementStep copy = *reinterpret_cast<const MovementStep*>(item);
         int elapsedFixed = curFrame - startFixed;
         float elapsedSec = static_cast<float>(elapsedFixed >> 16) * (1.0f / 60.0f) +
                            static_cast<float>(static_cast<std::uint16_t>(elapsedFixed)) * (1.0f / (60.0f * 65536.0f));
 
         if (m_replayCount100 > 0) {
             unsigned int repFrame = static_cast<unsigned int>(m_replayFrame108);
-            unsigned int repStart = static_cast<unsigned int>(m_replayStart104);
             if (repFrame <= static_cast<unsigned int>(endFixed) &&
-                repStart >= static_cast<unsigned int>(startFixed)) {
+                static_cast<unsigned int>(m_replayStart104) >= static_cast<unsigned int>(startFixed)) {
                 int reps = (m_flags20 & 1u) ? (m_replayCount100 - 1) : m_replayCount100;
                 if (reps > 0) {
-                    unsigned int hi = (static_cast<unsigned int>(endFixed) < repFrame)
-                                          ? static_cast<unsigned int>(endFixed)
-                                          : repFrame;
-                    unsigned int lo = (static_cast<unsigned int>(startFixed) > repStart)
-                                          ? static_cast<unsigned int>(startFixed)
-                                          : repStart;
+                    unsigned int hi = static_cast<unsigned int>(endFixed);
+                    if (hi >= repFrame) {
+                        hi = repFrame;
+                    }
+                    unsigned int lo = static_cast<unsigned int>(startFixed);
+                    if (lo <= static_cast<unsigned int>(m_replayStart104)) {
+                        lo = static_cast<unsigned int>(m_replayStart104);
+                    }
                     int span = static_cast<int>(hi - lo);
                     float spanSec = static_cast<float>(span >> 16) * (1.0f / 60.0f) +
                                     static_cast<float>(static_cast<std::uint16_t>(span)) * (1.0f / (60.0f * 65536.0f));
@@ -1759,14 +2054,13 @@ void MobAction::vf06() {
             }
         }
 
-        float elapsedFrames = elapsedSec * 60.0f;
-        copy.m_velX0c += elapsedFrames * copy.m_accelX18;
-        copy.m_velY10 += elapsedFrames * copy.m_accelY1c;
-        copy.m_velZ14 += elapsedFrames * copy.m_accelZ20;
+        copy.m_velX0c += elapsedSec * 60.0f * copy.m_accelX18;
+        copy.m_velY10 += elapsedSec * 60.0f * copy.m_accelY1c;
+        copy.m_velZ14 += elapsedSec * 60.0f * copy.m_accelZ20;
         copy.m_accelX18 = 0.0f;
         copy.m_accelY1c = 0.0f;
         copy.m_accelZ20 = 0.0f;
-        vf07(&copy, dtFixed);
+        vf07(reinterpret_cast<const BacType02Movement*>(&copy), dtFixed);
     }
 }
 
@@ -1798,6 +2092,101 @@ void MobAction::vf08() {
     }
 }
 
+// The speed a type 0x04 item plays at.
+struct TimeScaleState {
+    unsigned int m_frame00;  // 16.16, the frame it was last worked out for
+    float m_scale04;
+};
+
+// 0x1400f5110 (GUESS: name)
+float MobAction::ComputeTimeScale(int prevFrame, int curFrame) {
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_TIMESCALE);
+    if (tl == nullptr) {
+        return 1.0f;
+    }
+    const BacType04TimeScale* items = static_cast<const BacType04TimeScale*>(sub_140195cf0(tl, m_curBacFileB0));
+    float scale = 1.0f;
+    for (int i = 0; i < tl->m_count02; ++i) {
+        const BacType04TimeScale* item = &items[i];
+        int trig = CheckBacEntryCondition(prevFrame, curFrame, &item->m_hdr, m_endFrameF4);
+        if (trig == BAC_TRIGGER_INACTIVE) {
+            continue;
+        }
+        const float end = static_cast<float>(static_cast<std::uint16_t>(item->m_hdr.m_duration02) +
+                                             static_cast<std::uint16_t>(item->m_hdr.m_startTime00));
+        switch (trig) {
+        case BAC_TRIGGER_ENTER: {
+            sub_1400f42f0(this, i);
+            TimeScaleState* state = sub_1400f4bc0(this, i);
+            if (state != nullptr) {
+                float frames = static_cast<float>(static_cast<std::uint16_t>(item->m_hdr.m_duration02));
+                const float speed = fabsf(item->m_timeScale08);
+                float now = FixedToFloat(curFrame);
+                if (prevFrame == -1 &&
+                    static_cast<float>(static_cast<std::uint16_t>(item->m_hdr.m_startTime00)) < now) {
+                    if (FixedToFloat(m_fallbackFrameF0) >= now) {
+                        now = 0.0f;
+                    }
+                    frames = end - now;
+                }
+                if (Common::IsRenderRate60() == 0) {
+                    // At 30 pictures a second the frame that does not fit is added.
+                    const int parts = static_cast<int>(item->m_timeScale08 * 1000.0f);
+                    const Common::Fixed16 step(item->m_timeScale08);
+                    if (static_cast<std::uint16_t>(item->m_hdr.m_duration02) * 1000 % parts == 0 &&
+                        FixedToFloat(step.m_raw) < item->m_timeScale08) {
+                        frames += item->m_timeScale08;
+                    }
+                }
+                const float inverse = 1.0f / speed;
+                state->m_scale04 = (end - now) * inverse / (inverse * frames) * speed;
+            }
+        }
+        // fall through
+        case BAC_TRIGGER_STAY: {
+            TimeScaleState* state = sub_1400f4bc0(this, i);
+            if (state != nullptr) {
+                if (curFrame != 0 && state->m_frame00 >= static_cast<unsigned int>(curFrame)) {
+                    scale = state->m_scale04;
+                    break;
+                }
+                scale = state->m_scale04;
+                if (item->m_timeScale08 < 0.0f) {
+                    const float now = FixedToFloat(curFrame);
+                    const float next = Common::GetNominalFrameRate() * m_deltaTime3c8 * scale + now;
+                    if (next > end) {
+                        scale = (end - now) / (next - now) * state->m_scale04;
+                    }
+                }
+                state->m_scale04 = scale;
+                state->m_frame00 = curFrame;
+            } else {
+                scale = fabsf(item->m_timeScale08);
+            }
+            break;
+        }
+        default:
+            scale = 1.0f;
+            break;
+        }
+    }
+
+    if (m_deltaTime3c8 > 0.0f && prevFrame != -1) {
+        const float rate = m_deltaTime3c8 / (1.0f / Common::GetNominalFrameRate());
+        const Common::Fixed16 step(-(rate * scale));
+        const int nextPrev = prevFrame - step.m_raw;
+        const int nextCur = curFrame - step.m_raw;
+        const BacType04TimeScale* item = items;
+        for (int i = 0; i < tl->m_count02; ++i, ++item) {
+            if (CheckBacEntryCondition(nextPrev, nextCur, &item->m_hdr, m_endFrameF4) == BAC_TRIGGER_ENTER_AND_EXIT) {
+                scale = (static_cast<float>(static_cast<std::uint16_t>(item->m_hdr.m_startTime00)) - FixedToFloat(curFrame) +
+                         static_cast<float>(static_cast<std::uint16_t>(item->m_hdr.m_duration02)) * 0.1f) / rate;
+            }
+        }
+    }
+    return scale;
+}
+
 // 0x1400faa30 (vtable slot [9]: BAC Type 0x04 TimeScale)
 void MobAction::vf09() {
     MobView* mob = reinterpret_cast<MobView*>(m_mob10);
@@ -1811,7 +2200,7 @@ void MobAction::vf09() {
     }
     MobBodyView* body = static_cast<MobBodyView*>(vf42());
     int curFrame = GetEffectiveFrameInline(this);
-    float scale = sub_1400f5110(this, m_prevFrameCC, curFrame);
+    float scale = ComputeTimeScale(m_prevFrameCC, curFrame);
     body->SetTimeScale(scale);
 }
 
@@ -1852,6 +2241,145 @@ void MobAction::vf10() {
             m_trackingMode14c = 0;
             m_trackingFlags150 = 0;
         }
+    }
+}
+
+static __forceinline float AbsoluteOf(float value) {
+    *reinterpret_cast<int*>(&value) &= 0x7fffffff;
+    return value;
+}
+
+// 0x1400f6c90 (GUESS: name)
+// Turns the fighter to the one it aims at, by the rate of the type 0x05 item.
+void MobAction::UpdateTracking() {
+    if (sub_140121020(reinterpret_cast<MobView*>(m_mob10)) == 0) {
+        MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+        if (mob->m_state15c0 != 0x50 && mob->m_kind40 != 1 && mob->m_kind40 != 2) {
+            return;
+        }
+    }
+    if ((m_trackingFlags150 & 8u) && reinterpret_cast<MobView*>(m_mob10)->m_value2878 == 0) {
+        return;
+    }
+    const float rate = m_trackingRate148;
+    if (rate <= 0.0f) {
+        return;
+    }
+
+    int form = -1;
+    int nearest = 0;
+    Eva::EmVector pos;
+    MobView* target = reinterpret_cast<MobView*>(m_mob10)->GetLockTarget();
+    if (target != nullptr) {
+        form = target->GetFormKind();
+        if (m_trackingMode14c == 1) {
+            Mob* enemy = MobStateUtil::FindNearestEnemy(m_mob10);
+            if (enemy != nullptr) {
+                target = reinterpret_cast<MobView*>(enemy);
+                nearest = 1;
+            }
+        }
+        if ((target->m_flags54 & 0x10000000u) && target->m_state15c0 != 0x2c) {
+            return;
+        }
+        if (nearest != 0) {
+            pos.v = target->m_center430.v;
+        } else {
+            pos.v = reinterpret_cast<MobView*>(m_mob10)->m_targetPos440.v;
+        }
+    } else {
+        MobPointSource* point = reinterpret_cast<MobView*>(m_mob10)->GetTarget()->GetPoint();
+        if (point != nullptr) {
+            pos.v = GetPointPos(point)->v;
+        } else {
+            MobLockOnTarget* marker = reinterpret_cast<MobView*>(m_mob10)->GetTarget()->GetMarker();
+            if (marker == nullptr) {
+                return;
+            }
+            pos.v = reinterpret_cast<MarkerView*>(marker)->m_posD0.v;
+        }
+    }
+
+    if (reinterpret_cast<MobView*>(m_mob10)->m_value2878 != 0 && reinterpret_cast<MobView*>(m_mob10)->m_value1880 == 0 &&
+        !(m_trackingFlags150 & 4u)) {
+        return;
+    }
+    const int turns = ~m_trackingFlags150 & 1;
+    const int tilts = reinterpret_cast<MobView*>(m_mob10)->m_flags54 & 0x10;
+    if (turns == 0 && tilts == 0) {
+        return;
+    }
+
+    Eva::EmVector dir;
+    dir.v = _mm_sub_ps(pos.v, reinterpret_cast<MobView*>(m_mob10)->m_center430.v);
+    if (form == 0xc) {
+        pos.v = reinterpret_cast<MobView*>(m_mob10)->GetTarget()->GetPos().v;
+        dir.v = _mm_sub_ps(pos.v, reinterpret_cast<MobView*>(m_mob10)->m_center430.v);
+    } else {
+        const int action = reinterpret_cast<MobView*>(m_mob10)->m_action11d0.m_actionIdB8;
+        if (action >= 0x208 && action <= 0x211) {
+            Eva::EmVector from = Eva::EmMathConst::vW;
+            static_cast<MobBodyView*>(vf42())->GetSlotPosition210(&from, 1);
+            dir.v = _mm_sub_ps(pos.v, from.v);
+        } else if ((action >= 0x12c && action <= 0x199) ||
+                   reinterpret_cast<MobView*>(m_mob10)->GetRunningSkillKind() == 0) {
+            if (reinterpret_cast<MobView*>(m_mob10)->GetLockTarget() != nullptr) {
+                pos.v = reinterpret_cast<MobView*>(m_mob10)->m_targetPos450.v;
+                dir.v = _mm_sub_ps(pos.v, reinterpret_cast<MobView*>(m_mob10)->m_center430.v);
+            }
+        }
+    }
+
+    // Right above or below the target it keeps to where it started from.
+    int above = 0;
+    Eva::EmVector look = dir;
+    if (AbsoluteOf(look.y) > 1.0f) {
+        look.y = 0.0f;
+        if (look.z * look.z + look.x * look.x < 1.0f) {
+            above = 1;
+        }
+    }
+    if (above == 0) {
+        SaveMobPosAndDir();
+    }
+
+    if (turns != 0) {
+        const float current = reinterpret_cast<MobView*>(m_mob10)->m_yaw1cb0;
+        if (above != 0) {
+            look.v = _mm_sub_ps(pos.v, m_savedPos160.v);
+        } else {
+            look.v = dir.v;
+        }
+        if (m_trackingFlags150 & 0x10u) {
+            look.v = _mm_mul_ps(look.v, _mm_set1_ps(-1.0f));
+        }
+        float yaw;
+        MobStateUtil::DirToAngles(&look, nullptr, &yaw);
+        MobBodyView* body = static_cast<MobBodyView*>(vf42());
+        const Eva::Skeleton* skeleton = body->GetSkeleton530();
+        const Eva::Transform& root = skeleton->GetNodeLocalTransform(body->GetNodeOfBone208(0));
+        Eva::EmVector angles;
+        GetEulerAngles(reinterpret_cast<const Eva::EmQuat*>(&root.rotate), &angles.x, &angles.y, &angles.z);
+        if (AbsoluteOf(angles.y) > g_mob_turn_min) {
+            yaw -= angles.y;
+        }
+        yaw = BattleUtil::NearestAngle(current, yaw);
+        sub_1400d8ef0(reinterpret_cast<MobView*>(m_mob10), (yaw - current) * rate + current, 1);
+    }
+    if (tilts != 0) {
+        const float current = reinterpret_cast<MobView*>(m_mob10)->m_pitch1cb8;
+        if (above != 0) {
+            look.v = _mm_sub_ps(pos.v, m_savedDir170.v);
+        } else {
+            look.v = dir.v;
+        }
+        if (m_trackingFlags150 & 0x20u) {
+            look.v = _mm_mul_ps(look.v, _mm_set1_ps(-1.0f));
+        }
+        float pitch;
+        MobStateUtil::DirToAngles(&look, &pitch, nullptr);
+        pitch = BattleUtil::NearestAngle(current, pitch);
+        reinterpret_cast<MobView*>(m_mob10)->SetPitch((pitch - current) * rate + current, 0);
     }
 }
 
@@ -1995,6 +2523,82 @@ void MobAction::vf15() {
                     sub_140179750(g_hudManager_14157f0b8, reinterpret_cast<MobView*>(m_mob10)->m_slotIndex44);
                 }
             }
+        }
+    }
+}
+
+// 0x1400fc500 (vtable slot [17]: BAC Type 0x0b Sound)
+void MobAction::vf17() {
+    if (m_unk3a8 == 0 && m_mob10 != nullptr && reinterpret_cast<MobView*>(m_mob10)->IsProjectileBlocked208() != 0) {
+        return;
+    }
+    if (m_unk3c0 == 1) {
+        return;
+    }
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_SOUND);
+    if (tl == nullptr) {
+        return;
+    }
+    // Of the items with flag 4 that start together one is picked at random.
+    int count = 0;
+    const BacType0BSound* choices[32] = {};
+    const BacType0BSound* items = static_cast<const BacType0BSound*>(sub_140195cf0(tl, m_curBacFileB0));
+    int curFrame = GetEffectiveFrameInline(this);
+
+    for (int i = 0; i < tl->m_count02; ++i) {
+        const BacType0BSound* item = &items[i];
+        int trig = CheckBacEntryCondition(m_prevFrameCC, curFrame, &item->m_hdr, m_endFrameF4);
+        if (trig == BAC_TRIGGER_INACTIVE) {
+            continue;
+        }
+        const int kind = item->m_kind08;
+        if (m_unk3c0 == 2 && (kind == 1 || kind == 3 || kind == 0xb || kind == 0xc)) {
+            continue;
+        }
+        if (item->m_flags0a & 2u) {
+            if (trig == BAC_TRIGGER_ENTER) {
+                reinterpret_cast<MobView*>(m_mob10)->m_sound9d8->Play(kind, item->m_cue0c, item->m_flags0a);
+            } else if (trig == BAC_TRIGGER_EXIT) {
+                reinterpret_cast<MobView*>(m_mob10)->m_sound9d8->StopFollowing(kind, item->m_cue0c);
+            }
+        } else if (item->m_flags0a & 4u) {
+            if (count < 32) {
+                choices[count++] = item;
+            }
+        } else {
+            if ((item->m_flags0a & 0x20u) && !(reinterpret_cast<MobView*>(m_mob10)->m_chargeA9f0->m_flags10 & 1u) &&
+                !(reinterpret_cast<MobView*>(m_mob10)->m_chargeB9f8->m_flags10 & 1u)) {
+                continue;
+            }
+            if (item->m_flags0a & 0x200u) {
+                reinterpret_cast<MobView*>(m_mob10)->m_sound9d8->StopAll100();
+            } else if (item->m_flags0a & 0x400u) {
+                reinterpret_cast<MobView*>(m_mob10)->m_sound9d8->Stop100(kind, item->m_cue0c);
+            } else if (trig == BAC_TRIGGER_ENTER || trig == BAC_TRIGGER_ENTER_AND_EXIT) {
+                reinterpret_cast<MobView*>(m_mob10)->m_sound9d8->Play(kind, item->m_cue0c, item->m_flags0a);
+            }
+        }
+    }
+
+    for (int i = 0; i < count; ++i) {
+        const BacType0BSound* first = choices[i];
+        if (first == nullptr) {
+            continue;
+        }
+        int found = 0;
+        const BacType0BSound* together[32] = {};
+        for (int j = 0; j < count; ++j) {
+            const BacType0BSound* other = choices[j];
+            if (other != nullptr && first->m_hdr.m_startTime00 == other->m_hdr.m_startTime00) {
+                together[found++] = other;
+                choices[j] = nullptr;
+            }
+        }
+        if (found > 0) {
+            const int pick =
+                reinterpret_cast<MobRandomView*>(reinterpret_cast<MobView*>(m_mob10)->m_random90)->Next() % found;
+            const BacType0BSound* item = together[pick];
+            reinterpret_cast<MobView*>(m_mob10)->m_sound9d8->Play(item->m_kind08, item->m_cue0c, item->m_flags0a);
         }
     }
 }
@@ -2910,7 +3514,7 @@ int MobAction::GetFrameAfter(int step, int frame, float* rate) const {
     unsigned int current = m_fallbackFrameF0;
     unsigned int previous = current - 1;
     while (current < static_cast<unsigned int>(frame)) {
-        float speed = sub_1400f5110(const_cast<MobAction*>(this), previous, current);
+        float speed = const_cast<MobAction*>(this)->ComputeTimeScale(previous, current);
         float scaled = speed;
         const BacType00Animation* anim = sub_1400f4ea0(const_cast<MobAction*>(this), previous, current);
         if (anim != nullptr) {
@@ -2944,10 +3548,9 @@ static __forceinline void MultiplyAxes(Eva::EmMatrix& out, const Eva::EmMatrix& 
 }
 
 static __forceinline __m128 TurnVector(const Eva::EmVector& v, const Eva::EmMatrix& m) {
-    const __m128 z = _mm_mul_ps(_mm_load_ps(m.m[2]), _mm_set1_ps(v.z));
-    const __m128 y = _mm_mul_ps(_mm_load_ps(m.m[1]), _mm_set1_ps(v.y));
-    const __m128 x = _mm_mul_ps(_mm_load_ps(m.m[0]), _mm_set1_ps(v.x));
-    return _mm_add_ps(_mm_add_ps(x, y), z);
+    return _mm_add_ps(_mm_add_ps(_mm_mul_ps(m.r[0], _mm_shuffle_ps(v.v, v.v, 0x00)),
+                                 _mm_mul_ps(m.r[1], _mm_set1_ps(v.y))),
+                      _mm_mul_ps(m.r[2], _mm_set1_ps(v.z)));
 }
 
 static __forceinline float LengthSquared(const Eva::EmVector& v) {
@@ -2987,6 +3590,18 @@ static __forceinline float Normalize(Eva::EmVector& v) {
         v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
     }
     return length;
+}
+
+static __forceinline Eva::EmVector Turn(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, TurnVector(v, m));
+    return r;
+}
+
+static __forceinline Eva::EmVector AddTo(const Eva::EmVector& a, const Eva::EmVector& b) {
+    Eva::EmVector r = a;
+    r.v = _mm_add_ps(r.v, b.v);
+    return r;
 }
 
 static __forceinline bool IsCollectingEffects(AwokenSub4A80* awoken) {
@@ -3071,7 +3686,7 @@ void MobAction::vf13() {
         body->GetBoneMatrix240(&bone, item->m_bone0a);
         Eva::EmVector offset;
         _mm_store_ps(&offset.x, _mm_set_ps(1.0f, item->m_posZ1c, item->m_posY18, item->m_posX14));
-        param.m_pos10.v = _mm_add_ps(_mm_load_ps(bone.m[3]), TurnVector(offset, bone));
+        param.m_pos10 = AddTo(bone.Row(3), Turn(offset, bone));
         param.m_effectId00 = item->m_effectId10;
         param.m_owner08 = &owner->m_vfxOwner9e0;
 
@@ -3615,6 +4230,1494 @@ void MobAction::vf40() {
         case BAC_TRIGGER_ENTER_AND_EXIT:
             reinterpret_cast<MobView*>(m_mob10)->m_items1a58.push_back(MobActiveItem(1, item));
             break;
+        }
+    }
+}
+
+static __forceinline Eva::EmVector Negate(const Eva::EmVector& v) {
+    Eva::EmVector r;
+    r.v = _mm_setr_ps(-v.x, -v.y, -v.z, -v.w);
+    return r;
+}
+
+static __forceinline MobView* ViewOf(const MobAction* self) { return reinterpret_cast<MobView*>(self->m_mob10); }
+
+static __forceinline void SetLockTarget(MobView* mob, MobView* target) {
+    mob->m_targetMode2134 = static_cast<std::uint32_t>(-1);
+    mob->m_lockTarget2020 = target;
+    if (target == mob) {
+        mob->m_targetPart2028 = -1;
+        mob->m_targetLocked2140 = 0;
+    } else {
+        mob->m_targetPart2028 = 0;
+    }
+}
+
+static __forceinline bool IsStarting(int trig) {
+    return trig == BAC_TRIGGER_ENTER || trig == BAC_TRIGGER_ENTER_AND_EXIT;
+}
+
+// How many frames (16.16) of an item have passed since the last update.
+static __forceinline int GetPassedFrames(const MobAction* self, int trig, int curFrame, const BacItemHeader& item) {
+    int start = static_cast<int>(item.m_startTime00) << 16;
+    const int end = start + (static_cast<int>(item.m_duration02) << 16);
+    const int prevFrame = self->m_prevFrameCC;
+    if (static_cast<unsigned int>(start) < static_cast<unsigned int>(self->m_fallbackFrameF0)) {
+        start = self->m_fallbackFrameF0;
+    }
+    int passed = 0;
+    switch (trig) {
+    case BAC_TRIGGER_ENTER:
+        passed = curFrame - start;
+        break;
+    case BAC_TRIGGER_STAY:
+        passed = curFrame - prevFrame;
+        break;
+    case BAC_TRIGGER_EXIT:
+        passed = end - prevFrame;
+        break;
+    case BAC_TRIGGER_ENTER_AND_EXIT:
+        passed = end - start;
+        break;
+    }
+    return passed;
+}
+
+// Whole frames until the item ends.
+static __forceinline float GetRestFrames(const BacItemHeader& item, int curFrame) {
+    return static_cast<float>(static_cast<std::uint16_t>(item.m_duration02) - static_cast<std::int16_t>(curFrame >> 16) +
+                              static_cast<std::uint16_t>(item.m_startTime00));
+}
+
+static __forceinline float GetSeconds(const BacItemHeader& item) {
+    return static_cast<float>(static_cast<std::uint16_t>(item.m_duration02)) * (1.0f / 60.0f);
+}
+
+static __forceinline MobView* GetMobAt(BattleManagerView* manager, int slot) {
+    MobView* mob = nullptr;
+    if (static_cast<unsigned int>(slot) < 14u) {
+        mob = manager->m_mobs3a58[slot];
+    }
+    return mob;
+}
+
+// The post effects of the battle.
+static __forceinline void* GetBattlePostEffect() {
+    if (g_battleManager_1415681c0 == nullptr || g_battleManager_1415681c0->m_unk4a68 == nullptr) {
+        return nullptr;
+    }
+    return g_battleManager_1415681c0->m_unk4a68 + 0xb50;
+}
+
+// The nearest fighter of the other side within the distance, which becomes the
+// square of the distance to it.
+static __forceinline MobView* FindNearestEnemy(const MobAction* self, BattleManagerView* manager, float& range) {
+    MobView* nearest = nullptr;
+    for (int i = 0; i < 14; ++i) {
+        MobView* mob = GetMobAt(manager, i);
+        if (mob == nullptr || mob == ViewOf(self) || mob->IsProjectileBlocked208() != 0 || mob->IsDown1F0() != 0 ||
+            (mob->m_flags58 & 0x100000u) || sub_140156480(manager, mob->m_slotIndex44, ViewOf(self)->m_slotIndex44) != 0) {
+            continue;
+        }
+        const float distance = AbsoluteOf(LengthSquared(Subtract(mob->m_pos1a70, ViewOf(self)->m_pos1a70)));
+        if (distance < range) {
+            range = distance;
+            nearest = mob;
+        }
+    }
+    return nearest;
+}
+
+// The factors of the attacker and of the fighter that is hit, for blows and for
+// ki blasts. One of the boss kind has factors of its own.
+static __forceinline void GetBlowFactors(const MobAction* self, int skillType, MobView* attacker, MobView* boss, int isBoss,
+                                         float& attack, float& defence) {
+    if (skillType == -1) {
+        if (attacker != nullptr) {
+            attack = attacker->GetStats()->Func17E80(attacker->m_slotIndex44);
+        }
+        if (isBoss != 0 && boss != nullptr) {
+            defence = sub_1400baa00(boss);
+        } else {
+            defence = ViewOf(self)->GetBlowDefence();
+        }
+    } else {
+        if (attacker != nullptr) {
+            attack = attacker->GetStats()->Func181B0(attacker->m_slotIndex44);
+        }
+        if (isBoss != 0 && boss != nullptr) {
+            defence = sub_1400baa60(boss);
+        } else {
+            defence = ViewOf(self)->GetSkillBlowDefence();
+        }
+    }
+}
+
+static __forceinline void GetBlastFactors(const MobAction* self, int skillType, MobView* attacker, MobView* boss, int isBoss,
+                                          float& attack, float& defence) {
+    if (skillType == -1) {
+        if (attacker != nullptr) {
+            attack = attacker->GetStats()->Func18010(attacker->m_slotIndex44);
+        }
+        if (isBoss != 0 && boss != nullptr) {
+            defence = sub_1400baa30(boss);
+        } else {
+            defence = ViewOf(self)->GetBlastDefence();
+        }
+    } else {
+        if (attacker != nullptr) {
+            attack = attacker->GetStats()->Func18350(attacker->m_slotIndex44);
+        }
+        if (isBoss != 0 && boss != nullptr) {
+            defence = sub_1400baa90(boss);
+        } else {
+            defence = ViewOf(self)->GetSkillBlastDefence();
+        }
+    }
+}
+
+static __forceinline void SetFlag(std::uint32_t& flags, std::uint32_t flag, bool on) {
+    if (on) {
+        flags |= flag;
+    } else {
+        flags &= ~flag;
+    }
+}
+
+// 0x1400fc860 (vtable slot [21]: BAC Type 0x0f Functions)
+void MobAction::vf21() {
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_FUNCTION);
+    if (tl == nullptr) {
+        return;
+    }
+    BattleManagerView* manager = g_battleManager_1415681c0;
+    const BacType0FFunction* items = static_cast<const BacType0FFunction*>(sub_140195cf0(tl, m_curBacFileB0));
+    int curFrame = GetEffectiveFrameInline(this);
+
+    for (int i = 0; i < tl->m_count02; ++i) {
+        const BacType0FFunction* item = &items[i];
+        const int trig = CheckBacEntryCondition(m_prevFrameCC, curFrame, &item->m_hdr, m_endFrameF4);
+        if (trig == BAC_TRIGGER_INACTIVE) {
+            continue;
+        }
+        const std::uint16_t type = item->m_funcType08;
+
+        if (type == 0x02) {
+            // Damage to the fighter itself, or health for it when negative.
+            if (!IsStarting(trig)) {
+                continue;
+            }
+            float damage = item->m_param0c;
+            const int heals = damage < 0.0f ? 1 : 0;
+            const int arg = static_cast<int>(item->m_param10);
+            const int kind = static_cast<int>(item->m_param14);
+            if (heals != 0) {
+                damage = -damage;
+            }
+            if (sub_140120520(ViewOf(this)) != 0) {
+                void* control = ViewOf(this)->m_throwCtrlB10;
+                if (control != nullptr) {
+                    MobView* leader = sub_140107470(control);
+                    if (leader != nullptr) {
+                        const int slot = sub_1400c8670(leader);
+                        sub_1400d8d60(ViewOf(this), leader, slot);
+                    }
+                }
+                damage *= sub_140107450(ViewOf(this)->m_throwCtrlB10);
+                damage *= sub_140107440(ViewOf(this)->m_throwCtrlB10);
+                if (damage == 0.0f) {
+                    continue;
+                }
+                if (heals == 0) {
+                    if (IsGbbMode() != 0) {
+                        void* record = g_missionRecord_1415681b8;
+                        if (record != nullptr) {
+                            int by = -1;
+                            MobView* target = sub_140107520(ViewOf(this)->m_throwCtrlB10);
+                            if (target != nullptr) {
+                                by = target->m_value2300;
+                            }
+                            sub_1400ef3f0(record, ViewOf(this)->m_value2300, by, ViewOf(this)->m_value1f10,
+                                          ViewOf(this)->m_value1f14);
+                        }
+                    }
+                    sub_1400c6ae0(ViewOf(this), damage, 0.0f, 1, 0, arg, 1);
+                } else {
+                    sub_1400c6ae0(ViewOf(this), damage, 0.0f, 1, 1, arg, 1);
+                }
+                continue;
+            }
+
+            int isBoss = 0;
+            MobView* boss = nullptr;
+            if (ViewOf(this)->m_kind40 == 3) {
+                boss = ViewOf(this);
+                if (sub_1400bae60(boss) == 0) {
+                    isBoss = 1;
+                }
+            }
+            float attack = 1.0f;
+            float defence = 1.0f;
+            MobView* attacker = ViewOf(this)->m_throwLinkA10.m_owner10;
+            const std::uint16_t role = ViewOf(this)->m_throwLinkA10.m_role40;
+            if (role != 1 && role != 2) {
+                const int skillType = sub_1400c87a0(ViewOf(this));
+                if (kind == 2) {
+                    GetBlastFactors(this, skillType, attacker, boss, isBoss, attack, defence);
+                } else {
+                    GetBlowFactors(this, skillType, attacker, boss, isBoss, attack, defence);
+                }
+            }
+            if (ViewOf(this)->m_throwLinkA10.m_role40 == 1) {
+                const int skillType = sub_1400c87a0(ViewOf(this));
+                if (kind == 1) {
+                    GetBlowFactors(this, skillType, attacker, boss, isBoss, attack, defence);
+                } else {
+                    GetBlastFactors(this, skillType, attacker, boss, isBoss, attack, defence);
+                }
+            }
+
+            void* events = manager->m_events4ab8;
+            if (events != nullptr) {
+                MobView* partner = ViewOf(this)->m_throwLinkA10.m_partner20;
+                MobView* owner = ViewOf(this)->m_throwLinkA10.m_owner10;
+                const std::uint16_t ownerRole = ViewOf(this)->m_throwLinkA10.m_role40;
+                const MobSkillSlotView* skill =
+                    partner != nullptr ? sub_1402628c0(partner->m_value1f10, partner->m_value1f14) : nullptr;
+                int skillId = -1;
+                if (skill != nullptr) {
+                    skillId = static_cast<std::int16_t>(skill->m_id0a);
+                }
+                const int result = sub_140064490(events, 0, partner, owner, ownerRole, skill, 0);
+                if (partner != nullptr) {
+                    sub_140069a50(events, partner, owner, result, skillId);
+                }
+                defence *= sub_1400646f0(events, ViewOf(this), attacker);
+                const float shown = defence * damage > 0.0f ? defence * damage : 0.0f;
+                if (partner != nullptr) {
+                    sub_1400657a0(events, partner, owner, shown, partner->m_combo1e18 != nullptr ? partner->m_combo1e18->m_count4c : 0);
+                }
+            }
+            attack = attack * damage * defence;
+            if (attack == 0.0f) {
+                continue;
+            }
+            if (isBoss != 0 && boss != nullptr) {
+                boss->TakeStaminaDamage278(attack, attacker, -1, 0, -1);
+                if (boss->IsGuardBroken100(-1) != 0 && sub_1400bae60(boss) == 0) {
+                    sub_1400bafe0(boss);
+                }
+                continue;
+            }
+            if (heals == 0) {
+                if (IsGbbMode() != 0) {
+                    void* record = g_missionRecord_1415681b8;
+                    if (record != nullptr) {
+                        MobView* self = ViewOf(this);
+                        int by = -1;
+                        MobView* from = attacker;
+                        if (from != nullptr) {
+                            if (from == self && self->GetLockTarget() != nullptr) {
+                                from = self->GetLockTarget();
+                            }
+                            if (from != nullptr) {
+                                by = from->m_value2300;
+                            }
+                        }
+                        sub_1400ef3f0(record, self->m_value2300, by, self->m_value1f10, self->m_value1f14);
+                    }
+                }
+                sub_1400c6ae0(ViewOf(this), attack, 0.0f, 1, 0, arg, 1);
+            } else {
+                sub_1400c6ae0(ViewOf(this), attack, 0.0f, 1, 1, arg, 1);
+            }
+        } else if (type == 0x04) {
+            // Ki for each frame: positive is spent, negative is given.
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT: {
+                const int passed = GetPassedFrames(this, trig, curFrame, item->m_hdr);
+                if (item->m_param0c > 0.0f) {
+                    sub_1400df0c0(ViewOf(this), FixedToFloat(passed) * item->m_param0c, 1);
+                } else if (item->m_param0c < 0.0f) {
+                    sub_1400c0c90(ViewOf(this), -(FixedToFloat(passed) * item->m_param0c), 1);
+                }
+                break;
+            }
+            }
+        } else if (type == 0x06) {
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+                if (Common::IsDoubleRateEnabled() != 0 && static_cast<std::uint16_t>(item->m_hdr.m_duration02) <= 1) {
+                    continue;
+                }
+                ViewOf(this)->m_flags74 |= 1u;
+                break;
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                ViewOf(this)->m_flags74 &= ~1u;
+                break;
+            }
+        } else if (type == 0x07) {
+            if (IsStarting(trig)) {
+                const Eva::EmVector dir = Negate(ViewOf(this)->m_dir1cd0);
+                sub_1400d8e90(ViewOf(this), &dir, 0);
+            }
+        } else if (type == 0x08) {
+            if (trig == BAC_TRIGGER_ENTER && ViewOf(this)->m_command4e8 != nullptr) {
+                sub_1401f6390(ViewOf(this)->m_command4e8, GetSeconds(item->m_hdr), 0);
+            }
+        } else if (type == 0x09) {
+            if (trig == BAC_TRIGGER_ENTER && ViewOf(this)->m_command4e8 != nullptr) {
+                sub_1401f63a0(ViewOf(this)->m_command4e8, GetSeconds(item->m_hdr), 0);
+            }
+        } else if (type == 0x0a) {
+            if (trig == BAC_TRIGGER_ENTER && ViewOf(this)->m_command4e8 != nullptr) {
+                sub_1401f6380(ViewOf(this)->m_command4e8, GetSeconds(item->m_hdr), 0);
+            }
+        } else if (type == 0x0b) {
+            if (IsStarting(trig)) {
+                ViewOf(this)->m_throwLinkA10.m_valueD8 = 0;
+                ViewOf(this)->m_throwLinkA10.m_valueD4 = item->m_param0c;
+            }
+        } else if (type == 0x0c) {
+            // Stops the others while the item runs.
+            switch (trig) {
+            case BAC_TRIGGER_ENTER: {
+                float frames = GetRestFrames(item->m_hdr, curFrame);
+                const float rate = static_cast<MobBodyView*>(vf42())->GetTimeScale2A0();
+                if (rate > 0.0f) {
+                    frames /= rate;
+                }
+                sub_140156db0(manager, ViewOf(this), frames);
+                break;
+            }
+            case BAC_TRIGGER_STAY:
+                if (m_replayCount100 > 0) {
+                    sub_140156db0(manager, ViewOf(this), GetRestFrames(item->m_hdr, curFrame));
+                }
+                break;
+            case BAC_TRIGGER_EXIT:
+                sub_140156d30(manager, ViewOf(this));
+                break;
+            }
+        } else if (type == 0x0d) {
+            // The transformation of the running skill, by how long the button was held.
+            if (IsStarting(trig)) {
+                int stage = 0;
+                const MobCommandView* command = static_cast<const MobCommandView*>(ViewOf(this)->m_command4e8);
+                if (command != nullptr && command->m_unkD50 != nullptr) {
+                    stage = command->m_stageF24;
+                }
+                const MobStatsB0::SkillData* skill = static_cast<const MobStatsB0::SkillData*>(GetActiveSkillData());
+                if (skill != nullptr) {
+                    if (skill->m_flags58 & 4u) {
+                        sub_1400ca320(ViewOf(this), skill->GetPartSets()[stage], 1, skill->m_firstKind3a + stage, 0, stage, 0,
+                                      0.0f);
+                    } else {
+                        const short partSet = skill->m_partSet40;
+                        sub_1400ca320(ViewOf(this), partSet > -1 ? partSet + stage : partSet, 1, skill->m_firstKind3a + stage, 0, 0, 0, item->m_param0c);
+                    }
+                }
+            }
+        } else if (type == 0x0e) {
+            if (IsStarting(trig)) {
+                sub_1400c9a20(ViewOf(this), 1, 0);
+            }
+        } else if (type == 0x0f) {
+            // Damage that the fighters of the other side take when the others move again.
+            if (IsStarting(trig)) {
+                const float damage = item->m_param0c;
+                if (damage > 0.0f) {
+                    for (int j = 0; j < 14; ++j) {
+                        if (sub_140156480(manager, ViewOf(this)->m_slotIndex44, j) != 0) {
+                            sub_140156e50(manager, GetMobAt(manager, j), damage);
+                        }
+                    }
+                }
+            }
+        } else if (type == 0x10) {
+            if (IsStarting(trig)) {
+                sub_14025d7a0(g_shotManager_14157f960, ViewOf(this), item->m_param0c, 0.0f);
+            }
+        } else if (type == 0x11) {
+            if (IsStarting(trig)) {
+                MobThrowLink* link = &ViewOf(this)->m_throwLinkA10;
+                MobView* first = nullptr;
+                MobView* second = nullptr;
+                if (link != nullptr) {
+                    first = link->m_owner10;
+                    second = link->m_partner20;
+                } else if (ViewOf(this)->GetLockTarget() != nullptr) {
+                    first = ViewOf(this);
+                    second = ViewOf(this)->GetLockTarget();
+                }
+                if (first != nullptr && second != nullptr) {
+                    sub_140153970(manager, first->m_slotIndex44, second->m_slotIndex44);
+                }
+            }
+        } else if (type == 0x12) {
+            if (IsStarting(trig)) {
+                SetLockTarget(ViewOf(this), nullptr);
+                sub_1400d6f60(ViewOf(this));
+            }
+        } else if (type == 0x13 || type == 0x14) {
+            if (IsStarting(trig)) {
+                sub_1400c44b0(ViewOf(this), static_cast<int>(item->m_param0c), type == 0x13);
+            }
+        } else if (type == 0x57) {
+            if (IsStarting(trig)) {
+                int partSet = static_cast<int>(item->m_param10);
+                if (ViewOf(this)->GetStats()->m_value10 == 0x32) {
+                    partSet = static_cast<int>(item->m_param0c);
+                }
+                sub_1400c44b0(ViewOf(this), partSet, 0);
+            }
+        } else if (type == 0x15) {
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+                ViewOf(this)->Disappear1F8();
+                break;
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                ViewOf(this)->Appear200(0);
+                break;
+            }
+        } else if (type == 0x16) {
+            // Stamina for each frame: positive is taken, negative is given.
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                if (sub_1400d0210(ViewOf(this)) != 0 && sub_1400cffe0(ViewOf(this)) == 0) {
+                    const float passed = FixedToFloat(GetPassedFrames(this, trig, curFrame, item->m_hdr));
+                    float amount = passed > 0.0f ? passed : 0.0f;
+                    if (item->m_param0c > 0.0f) {
+                        amount *= item->m_param0c;
+                        ViewOf(this)->TakeStaminaDamage278(amount, ViewOf(this), -1, -1, -1);
+                    } else if (item->m_param0c < 0.0f) {
+                        amount *= item->m_param0c;
+                        float gain = -amount;
+                        if (ViewOf(this)->GetFormKind() == 4 || ViewOf(this)->GetFormKind() == 5 ||
+                            ViewOf(this)->GetFormKind() == 6) {
+                            gain = 0.0f;
+                        }
+                        MobView* mob = ViewOf(this);
+                        if (mob->GetStats()->m_factor0c4 <= 0.0f) {
+                            gain = 0.0f;
+                        }
+                        MobStatsB0 changed = *mob->GetStats();
+                        if (gain + mob->GetStats()->m_hp0bc < mob->GetStats()->m_factor0c0) {
+                            changed.m_hp0bc = gain + mob->GetStats()->m_hp0bc;
+                        } else {
+                            changed.m_hp0bc = mob->GetStats()->m_factor0c0;
+                        }
+                        *mob->GetStats() = changed;
+                    }
+                }
+                break;
+            }
+        } else if (type == 0x17) {
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+                ViewOf(this)->m_flags54 |= 0x10000000u;
+                break;
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                ViewOf(this)->m_flags54 &= ~0x10000000u;
+                break;
+            }
+        } else if (type == 0x18) {
+            if (IsStarting(trig)) {
+                sub_1400c0e00(ViewOf(this), item->m_param0c);
+            }
+        } else if (type == 0x19) {
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+                sub_1400c2ee0(ViewOf(this), 1, 0, item->m_param0c);
+                break;
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                sub_1400c2ee0(ViewOf(this), 0, 0, 0.0f);
+                break;
+            }
+        } else if (type == 0x1a) {
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+                sub_1400c2f10(ViewOf(this), 1, item->m_param0c);
+                break;
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                sub_1400c2f10(ViewOf(this), 0, 0.0f);
+                break;
+            }
+        } else if (type == 0x29) {
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+                ViewOf(this)->m_flags58 |= 0x100000u;
+                ViewOf(this)->m_flags60 |= 0x1000u;
+                break;
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                ViewOf(this)->m_flags58 &= ~0x100000u;
+                ViewOf(this)->m_flags60 &= ~0x1000u;
+                break;
+            }
+        } else if (type == 0x1b) {
+            if (IsStarting(trig)) {
+                void* events = sub_140064940();
+                if (events != nullptr) {
+                    int id = ViewOf(this)->m_slotIndex44;
+                    if (sub_140086cb0(g_battleManager_1415681c0) != 0) {
+                        id = ViewOf(this)->m_value2300;
+                    }
+                    const int voice = sub_1400c8840(ViewOf(this));
+                    sub_1400687b0(events, id, ViewOf(this), voice);
+                }
+            }
+        } else if (type == 0x1c) {
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+                sub_1400d9db0(ViewOf(this), 1);
+                break;
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                sub_1400d9db0(ViewOf(this), 0);
+                break;
+            }
+        } else if (type == 0x1d) {
+            // The action that follows a counter.
+            if (IsStarting(trig)) {
+                MobView* mob = ViewOf(this);
+                const int arg = static_cast<int>(item->m_param10);
+                mob->m_action63e0 = mob->m_action11d0.GetCurrentBacBaseId() + static_cast<int>(item->m_param0c);
+                ViewOf(this)->m_skillSlot63e4 = m_activeSkillSlot364;
+                sub_1400d86c0(ViewOf(this), arg);
+            }
+        } else if (type == 0x1e) {
+            if (IsStarting(trig)) {
+                sub_1400c4570(ViewOf(this), 0x43);
+            }
+        } else if (type == 0x1f) {
+            if (IsStarting(trig)) {
+                sub_1400c4570(ViewOf(this), 0x44);
+            }
+        } else if (type == 0x20) {
+            if (IsStarting(trig)) {
+                sub_1400c4570(ViewOf(this), 0x45);
+            }
+        } else if (type == 0x21) {
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+                ViewOf(this)->m_flags58 |= 0x800u;
+                sub_1400d9910(ViewOf(this));
+                break;
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                ViewOf(this)->m_flags58 &= ~0x800u;
+                sub_1400d5630(ViewOf(this));
+                break;
+            }
+        } else if (type == 0x23) {
+            // Darkens the stage.
+            if (item->m_param0c >= 1.0f && !(ViewOf(this)->m_flagsB0 & 0x10)) {
+                return;
+            }
+            if (GetBattlePostEffect() != nullptr) {
+                switch (trig) {
+                case BAC_TRIGGER_ENTER:
+                    ViewOf(this)->m_sub6430.ClearDarkness();
+                    ViewOf(this)->m_sub6430.m_unk18 = 1;
+                    break;
+                case BAC_TRIGGER_EXIT:
+                    ViewOf(this)->m_sub6430.m_unk18 = 0;
+                    break;
+                }
+            }
+        } else if (type == 0x4b) {
+            if (item->m_param18 >= 1.0f && !(ViewOf(this)->m_flagsB0 & 0x10)) {
+                return;
+            }
+            if (GetBattlePostEffect() != nullptr) {
+                switch (trig) {
+                case BAC_TRIGGER_ENTER: {
+                    MobDarkness darkness;
+                    darkness.m_active00 = 1;
+                    darkness.m_value04 = item->m_param0c;
+                    darkness.m_value08 = item->m_param10;
+                    darkness.m_kind0c = item->m_param14 > 0.0f ? 1 : 0;
+                    MobView* mob = ViewOf(this);
+                    mob->m_sub6430.m_unk18 = 1;
+                    mob->m_sub6430.Darkness() = darkness;
+                    break;
+                }
+                case BAC_TRIGGER_EXIT: {
+                    MobView* mob = ViewOf(this);
+                    mob->m_sub6430.m_unk18 = 0;
+                    mob->m_sub6430.ClearDarkness();
+                    break;
+                }
+                }
+            }
+        } else if (type == 0x24) {
+            if (GetBattlePostEffect() != nullptr) {
+                switch (trig) {
+                case BAC_TRIGGER_ENTER:
+                    ViewOf(this)->m_sub6430.m_unk1c = 1;
+                    switch (ViewOf(this)->GetFormKind()) {
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 8:
+                    case 9:
+                        ViewOf(this)->m_sub6430.m_unkac = 80.0f;
+                        break;
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                        ViewOf(this)->m_sub6430.m_unkac = 15.0f;
+                        break;
+                    default:
+                        ViewOf(this)->m_sub6430.m_unkac = 15.0f;
+                        break;
+                    }
+                    break;
+                case BAC_TRIGGER_EXIT:
+                    ViewOf(this)->m_sub6430.m_unk1c = 0;
+                    ViewOf(this)->m_sub6430.m_unkac = 15.0f;
+                    break;
+                }
+            }
+        } else if (type == 0x25) {
+            // Goes on with another action when its last shot of a kind is the one of the skill.
+            if (IsStarting(trig)) {
+                MobView* mob = ViewOf(this);
+                const int bank = static_cast<int>(item->m_param10);
+                const int id = static_cast<int>(item->m_param14);
+                const int action = mob->m_action11d0.GetCurrentBacBaseId() + static_cast<int>(item->m_param0c);
+                ShotManagerView* shots = g_shotManager_14157f960;
+                const int count = sub_14025d620(shots, bank, id, mob);
+                if (count > 0) {
+                    ShotActorView* last = sub_14025d5c0(shots, bank, id, ViewOf(this), count - 1);
+                    if (last != nullptr && last == sub_1400f6a30(ViewOf(this), m_activeSkillSlot364)) {
+                        sub_1400c3be0(ViewOf(this), action);
+                        MobBodyView* body = static_cast<MobBodyView*>(vf42());
+                        if (body != nullptr) {
+                            body->Update28(0.0f);
+                        }
+                        const int slot = m_activeSkillSlot364;
+                        if (static_cast<unsigned int>(slot) <= 8u) {
+                            MobShotSlot& shot = ViewOf(this)->m_shots18a0[slot];
+                            shot.m_shown08 = shot.m_shot00;
+                        }
+                    }
+                }
+            }
+        } else if (type == 0x26) {
+            ShotManagerView* shots = g_shotManager_14157f960;
+            if (IsStarting(trig)) {
+                const int bank = static_cast<int>(item->m_param10);
+                const int id = static_cast<int>(item->m_param14);
+                if (item->m_param18 >= 1.0f) {
+                    sub_14025d810(shots, bank, id, ViewOf(this),
+                                  item->m_param0c, item->m_param1c);
+                } else {
+                    sub_14025d760(shots, bank, id, ViewOf(this),
+                                  item->m_param0c, item->m_param1c);
+                }
+            }
+        } else if (type == 0x27) {
+            // Keeps the animation in step with the fighter that throws it.
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT: {
+                MobThrowLink* link = &ViewOf(this)->m_throwLinkA10;
+                if (link != nullptr && link->m_owner10 != nullptr) {
+                    MobView* owner = link->m_owner10;
+                    MobBodyView* body = static_cast<MobBodyView*>(vf42());
+                    if (body != nullptr) {
+                        MobBodyAnimSeqHolder* seq = body->GetAnimSeqHolder(-1);
+                        if (seq != nullptr) {
+                            m_frameD0 = owner->m_action11d0.m_frameD0;
+                            sub_14028b8f0(seq, FixedToFloat(m_frameD0));
+                        }
+                    }
+                }
+                break;
+            }
+            }
+        } else if (type == 0x28) {
+            // Hides the others while the camera of the action runs.
+            if (sub_140155f80(manager) != 0) {
+                continue;
+            }
+            if (sub_1400d0230(ViewOf(this)) == 0) {
+                if (trig == BAC_TRIGGER_EXIT && (ViewOf(this)->m_flags5c & 0x20000u)) {
+                    for (int j = 0; j < 14; ++j) {
+                        MobView* mob = GetMobAt(manager, j);
+                        if (mob != nullptr && mob != ViewOf(this)) {
+                            mob->m_flags74 &= ~0x10u;
+                        }
+                    }
+                    ViewOf(this)->m_flags5c &= ~0x20000u;
+                }
+                continue;
+            }
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+                for (int j = 0; j < 14; ++j) {
+                    MobView* mob = GetMobAt(manager, j);
+                    if (mob != nullptr && mob != ViewOf(this)) {
+                        SetFlag(mob->m_flags74, 0x10u, sub_1400b9260(g_battleCamMgr_14157f168, 0) == 2);
+                    }
+                }
+                ViewOf(this)->m_flags5c |= 0x20000u;
+                break;
+            case BAC_TRIGGER_EXIT:
+                for (int j = 0; j < 14; ++j) {
+                    MobView* mob = GetMobAt(manager, j);
+                    if (mob != nullptr && mob != ViewOf(this)) {
+                        mob->m_flags74 &= ~0x10u;
+                    }
+                }
+                ViewOf(this)->m_flags5c &= ~0x20000u;
+                break;
+            }
+        } else if (type == 0x2a) {
+            if (IsStarting(trig)) {
+                MobBodyView* body = static_cast<MobBodyView*>(vf42());
+                if (body != nullptr) {
+                    int partSet = static_cast<int>(item->m_param0c);
+                    if (partSet < 0) {
+                        partSet = ViewOf(this)->GetStats()->m_bodyPartSet14;
+                    }
+                    body->ChangePartSet1D0(partSet, 1, static_cast<float>(static_cast<std::uint16_t>(item->m_hdr.m_duration02)));
+                }
+            }
+        } else if (type == 0x2b) {
+            // Aims at the nearest enemy or, when asked to, at the nearest object of a quest.
+            if (ViewOf(this) == nullptr) {
+                continue;
+            }
+            float range = item->m_param0c * item->m_param0c;
+            const int withObjects = static_cast<int>(item->m_param10);
+            MapObject* nearestObject = nullptr;
+            int nearestIndex = -1;
+            MobView* nearest = FindNearestEnemy(this, manager, range);
+            if (withObjects != 0) {
+                QuestTargetView* quest = g_questTargets_1415827e8;
+                if (quest != nullptr) {
+                    MapWorld* map = static_cast<int>(g_actionAuxEnd_141587a60 - g_actionAuxBegin_141587a58) > 0
+                                        ? static_cast<MapWorld*>(g_actionAuxBegin_141587a58[0])
+                                        : nullptr;
+                    if (map != nullptr) {
+                        for (int j = 0, count = static_cast<int>(quest->m_objectsAa0.size()); j < count; ++j) {
+                            const int index = j >= 0 && j < static_cast<int>(quest->m_objectsAa0.size())
+                                                  ? quest->m_objectsAa0[j]
+                                                  : -1;
+                            MapObject* object = map->GetObject(index);
+                            if (object == nullptr || object->m_unknown020 == 0 || object->IsShown() == 0 ||
+                                sub_140269b00(quest, object) != 0) {
+                                continue;
+                            }
+                            const float distance =
+                                LengthSquared(Subtract(ViewOf(this)->m_center430, object->m_matrix.Row(3)));
+                            if (distance < range) {
+                                range = distance;
+                                nearestObject = object;
+                                nearestIndex = index;
+                                nearest = nullptr;
+                            }
+                        }
+                    }
+                }
+            }
+            if (nearest != nullptr) {
+                ViewOf(this)->GetTarget()->Clear();
+                sub_140078380(ViewOf(this), nearest, 0);
+            } else if (nearestObject != nullptr) {
+                ViewOf(this)->GetTarget()->Clear();
+                sub_1400d9d80(ViewOf(this), nearestObject, nearestIndex);
+            }
+        } else if (type == 0x2c) {
+            if (IsStarting(trig)) {
+                MobPhysicsView* physics = static_cast<MobPhysicsView*>(ViewOf(this)->m_unk4e0);
+                if (physics != nullptr && physics->GetKind() == 2) {
+                    sub_1401412d0(physics, static_cast<int>(item->m_param0c), 0);
+                }
+            }
+        } else if (type == 0x2d) {
+            if (IsStarting(trig)) {
+                MobPhysicsView* physics = static_cast<MobPhysicsView*>(ViewOf(this)->m_unk4e0);
+                if (physics != nullptr && physics->GetKind() == 2) {
+                    sub_140141240(physics, static_cast<int>(item->m_param0c));
+                }
+            }
+        } else if (type == 0x2e) {
+            if (IsStarting(trig)) {
+                MobPhysicsView* physics = static_cast<MobPhysicsView*>(ViewOf(this)->m_unk4e0);
+                if (physics != nullptr && physics->GetKind() == 2) {
+                    const int part = static_cast<int>(item->m_param0c);
+                    if (part == 0) {
+                        for (int j = 0; j < 14; ++j) {
+                            MobView* mob = GetMobAt(manager, j);
+                            if (mob != nullptr && mob != ViewOf(this) && mob->IsProjectileBlocked208() == 0) {
+                                sub_1400ef740(mob, ViewOf(this)->m_slotIndex44);
+                            }
+                        }
+                    }
+                    sub_140141280(physics, part);
+                }
+            }
+        } else if (type == 0x2f) {
+            // Hides those who have no part in a throw from the picture of those who do, and the other way round.
+            MobThrowLink* link = &ViewOf(this)->m_throwLinkA10;
+            if (link != nullptr) {
+                MobView* owner = link->m_owner10;
+                MobView* partner = link->m_partner20;
+                int watched = 0;
+                if (owner == sub_1400b9210(g_battleCamMgr_14157f168) ||
+                    partner == sub_1400b9210(g_battleCamMgr_14157f168)) {
+                    watched = 1;
+                }
+                for (int j = 0; j < 14; ++j) {
+                    MobView* mob = GetMobAt(manager, j);
+                    if (mob == nullptr) {
+                        continue;
+                    }
+                    int takesPart = 0;
+                    if (mob == owner || mob == partner) {
+                        takesPart = 1;
+                    }
+                    switch (trig) {
+                    case BAC_TRIGGER_ENTER:
+                        if (watched != takesPart) {
+                            mob->m_flags74 |= 0x20u;
+                        }
+                        break;
+                    case BAC_TRIGGER_EXIT:
+                        if (watched != takesPart) {
+                            mob->m_flags74 &= ~0x20u;
+                        }
+                        break;
+                    }
+                }
+            }
+        } else if (type == 0x30) {
+            MobView* mob = ViewOf(this);
+            if (mob == sub_1400b9210(g_battleCamMgr_14157f168) && sub_1400d0210(mob) != 0) {
+                switch (trig) {
+                case BAC_TRIGGER_ENTER:
+                    sub_140157cc0(manager, 0);
+                    break;
+                case BAC_TRIGGER_EXIT:
+                    sub_140157cc0(manager, 1);
+                    break;
+                }
+            }
+        } else if (type == 0x31) {
+            // Gives a share of the health, in percent, over the time of the item.
+            switch (trig) {
+            case BAC_TRIGGER_STAY: {
+                float share = 1.0f;
+                const float health = ViewOf(this)->GetStats()->m_factor054 * item->m_param0c;
+                const std::uint16_t duration = item->m_hdr.m_duration02;
+                if (duration != 0) {
+                    share = 1.0f / static_cast<float>(duration);
+                }
+                const float gain = Common::GetFrameRateRatio() * share * health * 0.01f;
+                sub_1400c0e00(ViewOf(this), gain);
+                break;
+            }
+            case BAC_TRIGGER_EXIT: {
+                const float now = FixedToFloat(curFrame) - Common::GetNominalFrameRate() * m_deltaTime3c8;
+                const std::uint16_t duration = item->m_hdr.m_duration02;
+                const float rest =
+                    static_cast<float>(static_cast<std::uint16_t>(item->m_hdr.m_startTime00) + duration) - now;
+                if (rest > 0.0f) {
+                    float share = 1.0f;
+                    const float health = ViewOf(this)->GetStats()->m_factor054 * item->m_param0c;
+                    if (duration != 0) {
+                        share = 1.0f / static_cast<float>(duration);
+                    }
+                    sub_1400c0e00(ViewOf(this), share * rest * health * 0.01f);
+                }
+                break;
+            }
+            }
+        } else if (type == 0x35) {
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY: {
+                float value = item->m_param0c;
+                if (value < 0.0f) {
+                    value = 0.0f;
+                } else if (value > 1.0f) {
+                    value = 1.0f;
+                }
+                m_unk380 = value;
+                break;
+            }
+            case BAC_TRIGGER_EXIT:
+                m_unk380 = -1.0f;
+                break;
+            }
+        } else if (type == 0x36) {
+            if (IsStarting(trig)) {
+                typedef void (*Callback)(float, float, float, float, float, void*);
+                Callback callback = reinterpret_cast<Callback>(m_unk3b0);
+                if (callback != nullptr) {
+                    callback(item->m_param0c, item->m_param10, item->m_param14, item->m_param18, item->m_param1c, m_unk3b8);
+                }
+            }
+        } else if (type == 0x37) {
+            if (IsStarting(trig)) {
+                const float rest = item->m_param0c - static_cast<float>(static_cast<std::int16_t>(curFrame >> 16) -
+                                                                        static_cast<std::uint16_t>(item->m_hdr.m_startTime00));
+                if (rest > 0.0f) {
+                    ViewOf(this)->m_frames1e98 = rest;
+                }
+            }
+        } else if (type == 0x38) {
+            if (IsStarting(trig)) {
+                MobView* target = ViewOf(this)->GetLockTarget();
+                if (target != nullptr) {
+                    target->m_flags68 &= ~0x20u;
+                }
+            }
+        } else if (type == 0x39) {
+            // Splits the picture.
+            switch (trig) {
+            case BAC_TRIGGER_ENTER: {
+                BattleCameraManagerView* camera = g_battleCamMgr_14157f168;
+                if (camera != nullptr && sub_1400b93e0(camera, ViewOf(this)) != 0 && sub_1400d0230(ViewOf(this)) != 0) {
+                    sub_1400b9a90(camera, item->m_param0c, item->m_param10, item->m_param14, item->m_param18, item->m_param1c);
+                }
+                break;
+            }
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT: {
+                BattleCameraManagerView* camera = g_battleCamMgr_14157f168;
+                if (camera != nullptr && sub_1400b93e0(camera, ViewOf(this)) != 0 && sub_1400d0230(ViewOf(this)) != 0) {
+                    sub_1400b9bc0(camera);
+                }
+                break;
+            }
+            }
+        } else if (type == 0x3a) {
+            if (sub_140120520(ViewOf(this)) != 0) {
+                sub_14014bbf0(&manager->m_combination4dc8, 2);
+            }
+        } else if (type == 0x3b) {
+            if (sub_140120520(ViewOf(this)) != 0) {
+                sub_14014bbf0(&manager->m_combination4dc8, 4);
+            }
+        } else if (type == 0x3c) {
+            if (trig == BAC_TRIGGER_ENTER) {
+                sub_140109b40(ViewOf(this)->m_throwCtrlB10, static_cast<std::uint16_t>(item->m_hdr.m_startTime00),
+                              static_cast<std::uint16_t>(item->m_hdr.m_duration02), item->m_param0c);
+            }
+        } else if (type == 0x3e) {
+            if (IsStarting(trig)) {
+                sub_140109a80(ViewOf(this)->m_throwCtrlB10, item->m_param0c);
+            }
+        } else if (type == 0x3f) {
+            if (IsStarting(trig)) {
+                sub_14021f250(g_overlimitEvent_14157fa08, ViewOf(this));
+            }
+        } else if (type == 0x40) {
+            if (ViewOf(this) == nullptr) {
+                continue;
+            }
+            MobView* target = nullptr;
+            if (sub_1401205d0(ViewOf(this)) != 0) {
+                target = sub_1401074e0(ViewOf(this)->m_throwCtrlB10);
+            }
+            if (target == nullptr) {
+                float range = item->m_param0c * item->m_param0c;
+                target = FindNearestEnemy(this, manager, range);
+            }
+            if (target != nullptr) {
+                sub_140078380(ViewOf(this), target, 0);
+            }
+        } else if (type == 0x41) {
+            if (IsStarting(trig)) {
+                MobView* target = ViewOf(this)->GetLockTarget();
+                if (target != nullptr) {
+                    sub_1400d4a20(target, ViewOf(this));
+                }
+            }
+        } else if (type == 0x42) {
+            // As 0x2f, for the three of a combination skill.
+            if (sub_140120520(ViewOf(this)) != 0) {
+                MobView* first = sub_140107470(ViewOf(this)->m_throwCtrlB10);
+                MobView* second = sub_1401074a0(ViewOf(this)->m_throwCtrlB10);
+                MobView* target = sub_1401074e0(ViewOf(this)->m_throwCtrlB10);
+                int watched = 0;
+                if (first == sub_1400b9210(g_battleCamMgr_14157f168) ||
+                    second == sub_1400b9210(g_battleCamMgr_14157f168) ||
+                    target == sub_1400b9210(g_battleCamMgr_14157f168)) {
+                    watched = 1;
+                }
+                for (int j = 0; j < 14; ++j) {
+                    MobView* mob = GetMobAt(manager, j);
+                    if (mob == nullptr) {
+                        continue;
+                    }
+                    int takesPart = 0;
+                    if (mob == first || mob == second || mob == target) {
+                        takesPart = 1;
+                    }
+                    switch (trig) {
+                    case BAC_TRIGGER_ENTER:
+                        if (watched != takesPart) {
+                            mob->m_flags74 |= 0x40u;
+                        }
+                        break;
+                    case BAC_TRIGGER_EXIT:
+                        if (watched != takesPart) {
+                            mob->m_flags74 &= ~0x40u;
+                        }
+                        break;
+                    }
+                }
+            }
+        } else if (type == 0x43) {
+            MobView* mob = ViewOf(this);
+            if (mob != nullptr) {
+                switch (trig) {
+                case BAC_TRIGGER_ENTER:
+                case BAC_TRIGGER_STAY:
+                    sub_1400d7110(mob, item->m_param0c);
+                    ViewOf(this)->m_flags5c |= 0x100u;
+                    break;
+                case BAC_TRIGGER_EXIT:
+                    mob->m_flags5c &= ~0x100u;
+                    break;
+                }
+            }
+        } else if (type == 0x58) {
+            MobView* mob = ViewOf(this);
+            if (mob != nullptr) {
+                switch (trig) {
+                case BAC_TRIGGER_ENTER:
+                case BAC_TRIGGER_STAY:
+                    sub_1400d9d30(mob, static_cast<int>(item->m_param0c), static_cast<int>(item->m_param10),
+                                  static_cast<int>(item->m_param14));
+                    ViewOf(this)->m_flags5c |= 0x1000000u;
+                    break;
+                case BAC_TRIGGER_EXIT:
+                    mob->m_flags5c &= ~0x1000000u;
+                    break;
+                }
+            }
+        } else if (type == 0x44) {
+            // Damage in percent of the full health.
+            MobView* mob = ViewOf(this);
+            if (mob != nullptr && IsStarting(trig) && (mob->m_state15c0 != 0x50 || !(mob->m_flags60 & 0x20u))) {
+                const float damage = mob->GetStats()->m_factor054 * item->m_param0c * 0.01f;
+                sub_1400c6ae0(mob, fabsf(damage), 0.0f, 0, damage < 0.0f ? 1 : 0, 0, 1);
+            }
+        } else if (type == 0x45) {
+            if (sub_140120520(ViewOf(this)) != 0) {
+                sub_140109d90(ViewOf(this)->m_throwCtrlB10, 1);
+            }
+        } else if (type == 0x46) {
+            if (sub_140120520(ViewOf(this)) != 0) {
+                sub_140109d90(ViewOf(this)->m_throwCtrlB10, 0);
+            }
+        } else if (type == 0x47) {
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+                ViewOf(this)->m_flags5c |= 0x200u;
+                break;
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                ViewOf(this)->m_flags5c &= ~0x200u;
+                break;
+            }
+        } else if (type == 0x48) {
+            void* physics = ViewOf(this)->m_unk4e0;
+            if (physics != nullptr) {
+                sub_140140210(physics, 1);
+            }
+        } else if (type == 0x49) {
+            void* physics = ViewOf(this)->m_unk4e0;
+            if (physics != nullptr) {
+                sub_140140210(physics, 0);
+            }
+        } else if (type == 0x4a) {
+            // Seals the running skill for a while.
+            if (IsStarting(trig) && item->m_param0c > 0.0f) {
+                void* seal = ViewOf(this)->m_skillSeal11c0;
+                if (seal != nullptr) {
+                    const int slot = ViewOf(this)->GetSkillSlot();
+                    const int arg = sub_1400c8770(ViewOf(this));
+                    sub_140115050(seal, slot, item->m_param0c, arg);
+                }
+            }
+        } else if (type == 0x4c) {
+            if (IsStarting(trig)) {
+                void* events = sub_140064940();
+                if (events != nullptr) {
+                    int id = ViewOf(this)->m_slotIndex44;
+                    if (sub_140086cb0(g_battleManager_1415681c0) != 0) {
+                        id = ViewOf(this)->m_value2300;
+                    }
+                    sub_1400687b0(events, id, ViewOf(this), static_cast<int>(item->m_param0c));
+                }
+            }
+        } else if (type == 0x4e) {
+            if (IsStarting(trig)) {
+                if (static_cast<int>(item->m_param18) == 0) {
+                    sub_1400deff0(ViewOf(this), static_cast<int>(item->m_param0c), static_cast<int>(item->m_param10),
+                                  static_cast<int>(item->m_param14));
+                } else {
+                    sub_1400df080(ViewOf(this), static_cast<int>(item->m_param0c), static_cast<int>(item->m_param10));
+                }
+            }
+        } else if (type == 0x4f) {
+            if (IsStarting(trig)) {
+                const Eva::EmVector dir = Negate(ViewOf(this)->m_dir1cd0);
+                sub_1400d8e90(ViewOf(this), &dir, 1);
+            }
+        } else if (type == 0x50) {
+            if (IsStarting(trig)) {
+                ViewOf(this)->m_throwLinkA10.m_valueD8 = 0;
+                ViewOf(this)->m_throwLinkA10.m_valueD4 = item->m_param0c;
+                ViewOf(this)->m_value1e48 = item->m_param10;
+                sub_1400d9610(ViewOf(this), 1);
+                sub_1400d95e0(ViewOf(this), item->m_param14);
+            }
+        } else if (type == 0x51) {
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+                ViewOf(this)->m_flags5c |= 0x40000u;
+                break;
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                ViewOf(this)->m_flags5c &= ~0x40000u;
+                break;
+            }
+        } else if (type == 0x52) {
+            if (IsStarting(trig) && ViewOf(this)->m_command4e8 != nullptr) {
+                const MobSkillSlotView* skill = static_cast<const MobSkillSlotView*>(GetActiveSkillData());
+                if (skill != nullptr) {
+                    const std::uint16_t id = skill->m_id0a;
+                    const std::uint16_t skillType = skill->m_type36;
+                    MobView* mob = ViewOf(this);
+                    mob->m_skill6688.m_type00 = skillType;
+                    mob->m_skill6688.m_id02 = id;
+                    ViewOf(this)->m_flags5c |= 0x80000u;
+                }
+            }
+        } else if (type == 0x53) {
+            if (IsStarting(trig) && ViewOf(this)->m_command4e8 != nullptr) {
+                if (GetActiveSkillData() != nullptr) {
+                    ViewOf(this)->m_skill6688.Clear();
+                    ViewOf(this)->m_flags5c &= ~0x80000u;
+                }
+            }
+        } else if (type == 0x54) {
+            if (IsStarting(trig)) {
+                ViewOf(this)->m_throwLinkA10.m_valueD8 = 1;
+                ViewOf(this)->m_throwLinkA10.m_valueD4 = item->m_param0c;
+            }
+        } else if (type == 0x55) {
+            // Another aura while the item runs.
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+                sub_140102370(ViewOf(this)->m_auraCtrlA00, static_cast<int>(item->m_param0c), static_cast<int>(item->m_param10));
+                break;
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                if ((ViewOf(this)->m_flagsB0 & 0x10) ||
+                    static_cast<const AuraView*>(ViewOf(this)->m_auraCtrlA00)->m_value0c >= 0) {
+                    sub_140102380(ViewOf(this)->m_auraCtrlA00);
+                }
+                break;
+            }
+        } else if (type == 0x56) {
+            const int slot = m_activeSkillSlot364;
+            if (static_cast<unsigned int>(slot) <= 8u) {
+                MobShotSlot& shot = ViewOf(this)->m_shots18a0[slot];
+                shot.m_shown08 = shot.m_shot00;
+            }
+        } else if (type == 0x59) {
+            if (IsStarting(trig)) {
+                MobView* owner = ViewOf(this)->m_throwLinkA10.m_owner10;
+                ViewOf(this)->GetTarget()->Clear();
+                sub_140078380(ViewOf(this), owner, 0);
+            }
+        } else if (type == 0x5a) {
+            // Hides those who have no part in a throw while the camera is on it.
+            MobThrowLink* link = &ViewOf(this)->m_throwLinkA10;
+            if (link != nullptr) {
+                MobView* owner = link->m_owner10;
+                MobView* partner = link->m_partner20;
+                if (owner != sub_1400b9210(g_battleCamMgr_14157f168) && partner != sub_1400b9210(g_battleCamMgr_14157f168)) {
+                    continue;
+                }
+                for (int j = 0; j < 14; ++j) {
+                    MobView* mob = GetMobAt(manager, j);
+                    if (mob == nullptr) {
+                        continue;
+                    }
+                    int takesPart = 0;
+                    if (mob == owner || mob == partner) {
+                        takesPart = 1;
+                    }
+                    switch (trig) {
+                    case BAC_TRIGGER_ENTER:
+                        if (takesPart == 0) {
+                            mob->m_flags74 |= 0x80u;
+                        }
+                        break;
+                    case BAC_TRIGGER_EXIT:
+                        if (takesPart == 0) {
+                            mob->m_flags74 &= ~0x80u;
+                        }
+                        break;
+                    }
+                }
+            }
+        } else if (type == 0x5b) {
+            MobView* mob = ViewOf(this);
+            if (mob == sub_1400b9210(g_battleCamMgr_14157f168) && sub_1400d0210(mob) != 0) {
+                switch (trig) {
+                case BAC_TRIGGER_ENTER:
+                    Common::Scene::GetInstancePtr()->EnableNotDrawFog(1);
+                    break;
+                case BAC_TRIGGER_EXIT:
+                case BAC_TRIGGER_ENTER_AND_EXIT:
+                    Common::Scene::GetInstancePtr()->EnableNotDrawFog(0);
+                    break;
+                }
+            }
+        } else if (type == 0x5c) {
+            if (IsStarting(trig)) {
+                ViewOf(this)->m_flags5c |= 0x80000000u;
+            }
+        } else if (type == 0x5d) {
+            if (IsStarting(trig)) {
+                ViewOf(this)->m_flags5c &= ~0x80000000u;
+            }
+        } else if (type == 0x5e) {
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+                ViewOf(this)->m_flags60 |= 1u;
+                break;
+            case BAC_TRIGGER_EXIT:
+            case BAC_TRIGGER_ENTER_AND_EXIT:
+                ViewOf(this)->m_flags60 &= ~1u;
+                break;
+            }
+        } else if (type == 0x5f) {
+            MobView* mob = ViewOf(this);
+            if (mob != nullptr) {
+                switch (trig) {
+                case BAC_TRIGGER_ENTER:
+                case BAC_TRIGGER_STAY: {
+                    float percent = item->m_param10;
+                    if (percent < 0.0f) {
+                        percent = 0.0f;
+                    } else if (percent > 100.0f) {
+                        percent = 100.0f;
+                    }
+                    sub_1400d7110(mob, item->m_param0c);
+                    sub_1400d7100(ViewOf(this), percent);
+                    ViewOf(this)->m_flags60 |= 0x10u;
+                    break;
+                }
+                case BAC_TRIGGER_EXIT:
+                    mob->m_flags60 &= ~0x10u;
+                    break;
+                }
+            }
+        } else if (type == 0x60) {
+            if (IsStarting(trig)) {
+                void* events = sub_140064940();
+                if (events != nullptr) {
+                    sub_1400653c0(events, ViewOf(this), 0x61, -1, -1);
+                }
+            }
+        } else if (type == 0x61) {
+            // Hides the fighter itself while its own camera is a certain one.
+            if (sub_140155f80(manager) != 0) {
+                continue;
+            }
+            if (sub_1400d0230(ViewOf(this)) == 0) {
+                if (trig == BAC_TRIGGER_EXIT && (ViewOf(this)->m_flags60 & 0x80u)) {
+                    ViewOf(this)->m_flags74 &= ~0x2000u;
+                    ViewOf(this)->m_flags60 &= ~0x80u;
+                }
+                continue;
+            }
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+            case BAC_TRIGGER_STAY:
+                if (sub_1400b9260(g_battleCamMgr_14157f168, 0) == 2) {
+                    ViewOf(this)->m_flags74 |= 0x2000u;
+                    ViewOf(this)->m_flags60 |= 0x80u;
+                } else {
+                    ViewOf(this)->m_flags74 &= ~0x2000u;
+                    ViewOf(this)->m_flags60 |= 0x80u;
+                }
+                break;
+            case BAC_TRIGGER_EXIT:
+                ViewOf(this)->m_flags74 &= ~0x2000u;
+                ViewOf(this)->m_flags60 &= ~0x80u;
+                break;
+            }
+        } else if (type == 0x62) {
+            // Goes on with another action once a sum has grown enough.
+            switch (trig) {
+            case BAC_TRIGGER_ENTER:
+                sub_1400d5590(ViewOf(this));
+                break;
+            case BAC_TRIGGER_STAY:
+                if (sub_1400d0210(ViewOf(this)) != 0 && sub_1400c7fd0(ViewOf(this)) >= item->m_param0c) {
+                    MobView* mob = ViewOf(this);
+                    sub_1400c3be0(mob, static_cast<int>(static_cast<float>(mob->m_action11d0.GetCurrentBacBaseId()) +
+                                                        item->m_param10));
+                    MobBodyView* body = static_cast<MobBodyView*>(vf42());
+                    if (body != nullptr) {
+                        body->Update28(0.0f);
+                    }
+                }
+                break;
+            }
+        } else if (type == 0x63) {
+            if (IsStarting(trig)) {
+                const float rest = item->m_param0c - static_cast<float>(static_cast<std::int16_t>(curFrame >> 16) -
+                                                                        static_cast<std::uint16_t>(item->m_hdr.m_startTime00));
+                if (rest > 0.0f) {
+                    const int kind = static_cast<int>(item->m_param10);
+                    MobView* mob = ViewOf(this);
+                    mob->m_frames1ea0 = rest;
+                    mob->m_kind1e9c = kind;
+                }
+            }
+        } else if (type == 0x64) {
+            MobView* mob = ViewOf(this);
+            if (mob != nullptr) {
+                switch (trig) {
+                case BAC_TRIGGER_ENTER:
+                case BAC_TRIGGER_STAY:
+                    sub_1400d9d10(mob, static_cast<int>(item->m_param0c), static_cast<int>(item->m_param10),
+                                  static_cast<int>(item->m_param14));
+                    ViewOf(this)->m_flags60 |= 0x100u;
+                    break;
+                case BAC_TRIGGER_EXIT:
+                    mob->m_flags60 &= ~0x100u;
+                    break;
+                }
+            }
+        } else if (type == 0x65) {
+            // As 0x5f, in one form only.
+            MobView* mob = ViewOf(this);
+            if (mob != nullptr) {
+                switch (trig) {
+                case BAC_TRIGGER_ENTER:
+                case BAC_TRIGGER_STAY:
+                    if (static_cast<int>(item->m_param14) == mob->GetFormKind()) {
+                        float percent = item->m_param10;
+                        if (percent < 0.0f) {
+                            percent = 0.0f;
+                        } else if (percent > 100.0f) {
+                            percent = 100.0f;
+                        }
+                        sub_1400d7110(ViewOf(this), item->m_param0c);
+                        sub_1400d7100(ViewOf(this), percent);
+                        ViewOf(this)->m_flags60 |= 0x200u;
+                    }
+                    break;
+                case BAC_TRIGGER_EXIT:
+                    mob->m_flags60 &= ~0x200u;
+                    break;
+                }
+            }
+        } else if (type == 0x66) {
+            if (ViewOf(this) == nullptr) {
+                continue;
+            }
+            const int player = sub_140092050(&manager->m_unk7c);
+            if (static_cast<unsigned int>(player) < 14u) {
+                MobView* own = manager->m_mobs3a58[player];
+                if (own != nullptr && ViewOf(this)->m_slotIndex44 == own->m_slotIndex44) {
+                    MobView* shown = sub_1400b9210(g_battleCamMgr_14157f168);
+                    if (shown != nullptr && ViewOf(this)->m_slotIndex44 == shown->m_slotIndex44 && IsStarting(trig)) {
+                        const int value = sub_1400c98d0(ViewOf(this));
+                        if (value != -1) {
+                            const int id = sub_140086cb0(manager) != 0 ? ViewOf(this)->m_value2300 : ViewOf(this)->m_slotIndex44;
+                            sub_14006cd50(300, id);
+                            if (manager->m_unk4a60 != nullptr) {
+                                sub_1401eb170(manager->m_unk4a60, ViewOf(this)->m_slotIndex44, value);
+                            }
+                        }
+                        sub_1400d9de0(ViewOf(this), -1);
+                    }
+                }
+            }
+        } else if (type == 0x67) {
+            MobView* mob = ViewOf(this);
+            if (mob != nullptr) {
+                switch (trig) {
+                case BAC_TRIGGER_ENTER:
+                case BAC_TRIGGER_STAY:
+                case BAC_TRIGGER_ENTER_AND_EXIT:
+                    mob->m_flags60 |= 0x4000u;
+                    break;
+                case BAC_TRIGGER_EXIT:
+                    mob->m_flags60 &= ~0x4000u;
+                    break;
+                }
+            }
+        } else if (type == 0x68) {
+            // Turns the two of a throw to each other.
+            if (IsStarting(trig) && sub_140120bd0(ViewOf(this)) != 0) {
+                MobView* mob = ViewOf(this);
+                MobView* owner = mob->m_throwLinkA10.m_owner10;
+                MobView* partner = mob->m_throwLinkA10.m_partner20;
+                if (owner != nullptr && partner != nullptr) {
+                    Eva::EmVector dir = mob->m_dir1cd0;
+                    if (owner->m_slotIndex44 == mob->m_slotIndex44) {
+                        Eva::EmVector from;
+                        Eva::EmVector to;
+                        const Eva::EmVector* start = sub_1400c8550(owner, &from);
+                        dir.v = _mm_sub_ps(sub_1400c8550(partner, &to)->v, start->v);
+                    } else {
+                        Eva::EmVector from;
+                        Eva::EmVector to;
+                        const Eva::EmVector* start = sub_1400c8550(partner, &from);
+                        dir.v = _mm_sub_ps(sub_1400c8550(owner, &to)->v, start->v);
+                    }
+                    sub_140077b10(&dir);
+                    ViewOf(this)->m_value8c = 1;
+                    sub_1400d8e90(ViewOf(this), &dir, 1);
+                }
+            }
+        } else if (type == 0x69) {
+            if (IsStarting(trig)) {
+                ViewOf(this)->m_flags60 |= 0x80000u;
+            }
         }
     }
 }

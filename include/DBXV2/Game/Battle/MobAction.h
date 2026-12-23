@@ -291,6 +291,16 @@ struct BacType0ACamera {
 };
 static_assert(sizeof(BacType0ACamera) == 0x4c, "BacType0ACamera size");
 
+// BAC Type 0x0b: Sound (0x10 bytes)
+struct BacType0BSound {
+    BacItemHeader m_hdr;            // +0x00..+0x07
+    std::uint16_t m_kind08;         // +0x08 (which cue sheet, see MobSound::Play)
+    std::uint16_t m_flags0a;        // +0x0a (0x2 = until the end of the item, 0x4 = one of several at random,
+                                    //        0x20 = only while charging, 0x200 = stop all, 0x400 = stop this one)
+    int m_cue0c;                    // +0x0c
+};
+static_assert(sizeof(BacType0BSound) == 0x10, "BacType0BSound size");
+
 // BAC Type 0x0c: Targeting / Collision Flags (0x0c bytes)
 struct BacType0CTargetColFlags {
     BacItemHeader m_hdr;            // +0x00..+0x07
@@ -594,9 +604,17 @@ public:
     // BAC entry timing + condition-flag evaluator (called by vf04..vf40)
     int CheckBacEntryCondition(int prevFrame, int curFrame, const BacItemHeader* item, int endFrame);  // 0x1400ee660
 
+    // Type 0x04: the speed of the running action between two frames
+    float ComputeTimeScale(int prevFrame, int curFrame);           // 0x1400f5110 (GUESS: name)
+    void UpdateTracking();                                         // 0x1400f6c90 (GUESS: name)
+
     // Cancel-window query API (queried by Command / BCM cancel tree)
     CancelRangeVector* GetCancelWindowList(unsigned int flagBit);   // 0x1400f4c90
     int GetCancelWindowCount(unsigned int flagBit);                 // 0x1400f4db0
+    const BacEntry* FindSlotEntry(int actionId, BacFile** out) const;  // inline in the two functions with a type flag
+    const BacEntry* FindEntry(int actionId, BacFile** out) const;   // inline in StartAction
+    const BacType00Animation* FindFirstAnimation();                 // inline in StartAction
+    const BacType00Animation* FindLastAnimation();                  // inline in StartAction
     int IsInCancelWindow(unsigned int flagBit, int frame);          // 0x1400f5730
 
     // Data members (alignof == 16 from EmVector, so m_mob10 starts at +0x10; total size 0x3f0 bytes)
@@ -657,7 +675,7 @@ public:
     std::uint32_t m_pad3ac;                                // +0x3ac
     void* m_unk3b0;                                        // +0x3b0
     void* m_unk3b8;                                        // +0x3b8
-    float m_unk3c0;                                        // +0x3c0
+    int m_unk3c0;                                          // +0x3c0 (1 = no sounds, 2 = no sounds of the kinds 1, 3, 11, 12)
     float m_overrideBlendTime3c4;                          // +0x3c4
     float m_deltaTime3c8;                                  // +0x3c8
     std::uint32_t m_pad3cc;                                // +0x3cc
