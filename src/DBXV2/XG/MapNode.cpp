@@ -216,15 +216,10 @@ struct MapPhysicsBaseObject {
 struct MapPhysicsObject : MapPhysicsBaseObject {
     virtual ~MapPhysicsObject() {}
 
-    unsigned int m_size_and_references;  // +0x08
-
-protected:
-    MapPhysicsObject() : m_size_and_references(0x1ffff) {}
+    unsigned int m_size_and_references = 0x1ffff;  // +0x08
 };
 struct MapMassPropertiesObject : MapPhysicsObject {
-    static void* operator new(size_t size) noexcept {
-        return static_cast<MapPhysicsThreadMemory*>(TlsGetValue(g_1418873e4))->m_heap->BlockAlloc(static_cast<int>(size));
-    }
+    static void* operator new(size_t size) { return AllocPhysics(static_cast<int>(size)); }
     static void operator delete(void*, size_t) {}
     MapMassPropertiesObject() { sub_140ab9340(&m_center, 0xff, 0x30); }
     static void sub_140ab9340(void* data, int value, int size);  // fills
@@ -710,22 +705,28 @@ void MapNode::CreatePhysics(MapPhysicsWorld* physics) {
     const float* m = m_data->m_matrix;
     SetMatrix43(&m_to_parent, m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11]);
     const MapNode* parent = m_parent;
+    MapObject* object;
     if (parent) {
-        m_local = Multiply(m_to_parent, parent->m_local);
-        m_matrix = Multiply(m_to_parent, parent->m_matrix);
+        const EmMatrix& local = parent->m_local;
+        m_local = Multiply(m_to_parent, local);
+        const EmMatrix& matrix = parent->m_matrix;
+        m_matrix = Multiply(m_to_parent, matrix);
+        object = m_object;
     } else {
         m_local = m_to_parent;
-        m_matrix = Multiply(m_to_parent, m_object->m_matrix);
+        object = m_object;
+        const EmMatrix& matrix = object->m_matrix;
+        m_matrix = Multiply(m_to_parent, matrix);
     }
     m_unknown190 = m_local;
     m_flags &= ~0x10000;
     m_break_time = 0.0f;
     *reinterpret_cast<int*>(m_unknown07c) = 0;
     m_limit = 7;
-    const MapNames* world = static_cast<const MapNames*>(m_object->m_world);
+    const MapNames* world = static_cast<const MapNames*>(object->m_world);
     m_physics = physics;
     const MapEventData* event = m_event;
-    const MapEventData* object_event = static_cast<const MapEventData*>(m_object->GetUnknown7490());
+    const MapEventData* object_event = static_cast<const MapEventData*>(object->GetUnknown7490());
 
     const MapEventData* object_data = static_cast<const MapEventData*>(m_object->m_unknown228);
     if (object_data && static_cast<int>(object_data->m_flags) < 0) {
