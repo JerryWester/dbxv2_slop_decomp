@@ -1118,7 +1118,7 @@ static const unsigned int s_buttons[3][5] = {
 void TtlBattleAction::StateOpenCommand() {
     if (m_scene == nullptr) return;
     unsigned int buttons[kButtonCount];
-    for (unsigned int i = 0; i < kButtonCount; ++i) buttons[i] = s_buttons[m_attacker.m_pursuit_kind][i];
+    for (int i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i) buttons[i] = s_buttons[m_attacker.m_pursuit_kind][i];
     m_scene->m_command.Show(&buttons);
     float rate = 1.0f;
     if (const PursuitTable* table = GetPursuitTable()) rate = table->m_time_rate;
