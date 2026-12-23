@@ -618,6 +618,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/StringUtil"
+complete = false
+functions = [
+  "0x1402aad60", "0x1402aaf50", "0x1402ab010", "0x1402ab100",
+  "0x1402ab2e0", "0x1402ab350", "0x1402ab3c0", "0x1402ab540",
+  "0x1402ab5d0", "0x1402ab680", "0x1402ab850",
+]
+
+[[unit]]
 name = "Game/Demo/Actor"
 complete = false
 functions = [

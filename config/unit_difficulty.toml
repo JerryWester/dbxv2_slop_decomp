@@ -2571,6 +2571,26 @@ deferred_reason = "GetStatSheet 0x140295180: the products of a rate and a level 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/StringUtil"
+band = 3
+reason = "Conversions, copies and prints with a limit; string temporaries with expanded library members (#2133)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Claim #2133: free functions, no class. 0x1402ab920 behind them is std::wstring::push_back and stays out. Units that still declare them by address (under Game/): 0x1402aad60: Battle/HudSub_14, Menu/DArtIllustSearchMenu, Menu/DArtMovieSearchMenu; 0x1402aaf50: Battle/NetworkErrorManager, Common/CKeyboardUI, Event/TtlRoomControl, Menu/DuelDialog, Menu/MatchingDialog, Menu/PartyDialog, Menu/Present, Menu/RecordMain, Menu/RoomControl, Menu/StpDialog; 0x1402ab010: Menu/DuelDialog, Menu/PartyDialog; 0x1402ab2e0: Common/FileBind, Common/FileRequestManager; 0x1402ab540: Battle/MobCharacterFiles, Battle/TtlBtlHudCharaTexture, Battle/TtlBtlHudImage, Lobby/CLobbySound, Menu/ArtBookBg, Menu/DArtBookResource, Menu/DArtIllustViewer, Menu/DArtMoviePlayer, Menu/DArtMovieViewer, Menu/LoadNormal, Menu/LobbyMenuBg; 0x1402ab5d0: Battle/HudOverLimit, Battle/HudSub_13, Battle/HudSub_14, Battle/HudSub_29, Battle/NetworkErrorManager, Battle/TtlHudEmotion, Lobby/ILobbyObject, Menu/BulletinBoardUI, Menu/DArtIllustViewer, Menu/DArtImageList, Menu/DArtMovieViewer, Menu/DuelDialog, Menu/IfChallengeUI, Menu/ImageList, Menu/LevelUp, Menu/LimitedLoginBonusUI, Menu/LoadNormal, Menu/LoginBonus, Menu/MatchingDialog, Menu/MenuPhotoSettingsHud, Menu/MenuTrainingHud, Menu/OptionForGallery, Menu/OptionForStandAlone, Menu/PartyDialog, Menu/RecordMain, Menu/RecordMaster, Menu/RecordStats, Menu/RecordTenkaichi, Menu/RecordTop, Menu/RecordXvs, Menu/StampList, Menu/StpDialog, Menu/ThankYouMenu, Menu/TtlMenuGashaHud, Menu/TtlMenuPopup, Menu/TtlTrendGauge, Menu/VoteSelectUI; 0x1402ab850: Common/Message/TextDrawMulti, Menu/RecordTop."
+scope_functions = [
+  "0x1402aad60", "0x1402aaf50", "0x1402ab010", "0x1402ab100",
+  "0x1402ab2e0", "0x1402ab350", "0x1402ab3c0", "0x1402ab540",
+  "0x1402ab5d0", "0x1402ab680", "0x1402ab850",
+]
+behavior = "UTF-8 to wide text and back, markup characters to entities, copies and formatted prints that are cut to the buffer."
+discoveries = [
+  "#2133: 5/11 exact. 0x1402ab100 needs append for the first three entities and an operator+= that is not expanded for the two quotes, as in Battle/HudCockpit.",
+  "0x1402ab3c0 knows only %ls. Two percent signs are copied as two, and the second may be written one place behind the buffer.",
+]
+deferred_reason = "0x1402aad60 and 0x1402ab680: the game expands assign(pointer, count) with its reallocation, cl calls it; construction from the pointer, with a length, and inline_level 2 were tried. 0x1402aaf50 and 0x1402ab850: cl doubles the tail behind the free of the copy. 0x1402ab5d0: the game keeps count - 1 twice, in two registers. 0x1402ab3c0: registers and the place of the counter's increment."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/SubSceneProcedureManager"
 band = 1
 reason = "Claim #2122: five small methods of a table with 20 entries."
