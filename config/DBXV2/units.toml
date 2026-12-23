@@ -3714,6 +3714,21 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/LobbyCharaSound"
+complete = true
+inline_level = 2
+functions = [
+    "0x1404a16d0",
+    "0x1404a1760",
+    "0x1404a1810",
+    "0x1404a1870",
+    "0x1404a1cd0",
+    "0x1404a1d70",
+    "0x1404a1df0",
+    "0x1404a1e30",
+]
+
+[[unit]]
 name = "Game/Lobby/PetEffectVfxOwner"
 functions = [
     "0x1404ae040",

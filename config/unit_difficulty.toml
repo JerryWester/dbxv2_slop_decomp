@@ -12029,6 +12029,22 @@ scope_functions = ["0x1404af890", "0x1404af8d0", "0x1404af900", "0x1404af950", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/LobbyCharaSound"
+band = 2
+reason = "Issue #1854: the sounds of a lobby character. All eight listed functions exact."
+scope_reviewed = false
+layout_known = true
+scope_notes = "Not listed and not read: 0x1404a1900 (plays at a place) and 0x1404a1e80 (updates the sounds), which use the camera of the lobby."
+class_recovery = "partial"
+recovery_notes = "The whole layout to 0x98 is typed. How the four sounds at +0x10 differ from those at +0x50 is not known beyond the methods: only the first four are asked for by cue."
+behavior = "Holds two groups of four sounds with their cues. Tells whether a cue plays, starts one at the place of the character, stops one at once or with a release time, fades out either group in half a second, and mutes both."
+elapsed_hours = 0.15
+iterations = 4
+discoveries = ["A sound is stopped with a release time of 500 ms when its group is stopped; the second group also forgets the cue."]
+scope_functions = ["0x1404a16d0", "0x1404a1760", "0x1404a1810", "0x1404a1870", "0x1404a1cd0", "0x1404a1d70", "0x1404a1df0", "0x1404a1e30"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CPhysicsManager"
 band = 3
 reason = "Issue #1830: the manager that numbers the bodies of the lobby objects. All five functions exact."

@@ -17,6 +17,10 @@ namespace Common {
 class IChara;
 }
 
+namespace Sound {
+class Handle;
+}
+
 namespace Lobby {
 
 class CharaRide;
@@ -82,18 +86,34 @@ struct LobbyCharaAction {
 // argument is a cue number.
 class LobbyCharaSound {
 public:
+    explicit LobbyCharaSound(ILobbyChara* chara);             // 0x1404a16d0
     int sub_1404a1810(int arg1, int cue);                     // 0x1404a1810 whether it plays
     void sub_1404a1870(int arg1, int cue, int arg3);          // 0x1404a1870 plays
     void sub_1404a1d70(int arg1, int cue, int releaseMs);     // 0x1404a1d70 stops
-    void sub_1404a1cd0(int muted);                            // 0x1404a1cd0 GUESS: the argument
-    void sub_1404a1df0();                                     // 0x1404a1df0
-    void sub_1404a1e30();                                     // 0x1404a1e30
+    void sub_1404a1cd0(int muted);                            // 0x1404a1cd0
+    void sub_1404a1df0();                                     // 0x1404a1df0 stops the sounds at +0x10
+    void sub_1404a1e30();                                     // 0x1404a1e30 stops the sounds at +0x50
     void sub_1404a1900(int arg1, int cue, Eva::EmVector position, Eva::EmVector direction, int arg5);  // 0x1404a1900 plays at a place
     ~LobbyCharaSound();                                       // 0x1404a1760
 
-    unsigned char m_pad00[0xc];
-    int m_unk0c;  // +0x0c -1: none
+    // One sound that plays.
+    struct Entry {
+        Entry() : m_handle(nullptr), m_unk08(0), m_cue(-1) {}
+        void Release();
+
+        Sound::Handle* m_handle;
+        int m_unk08;  // +0x08 the first argument of the methods above
+        int m_cue;    // +0x0c
+    };
+
+    ILobbyChara* m_chara00;
+    int m_unk08;            // +0x08
+    int m_unk0c;            // +0x0c -1: none
+    Entry m_sounds10[4];    // +0x10
+    Entry m_sounds50[4];    // +0x50
+    int m_muted90;          // +0x90
 };
+static_assert(sizeof(LobbyCharaSound) == 0x98, "LobbyCharaSound size");
 
 class PhysCharLayoutFixer {
 public:
