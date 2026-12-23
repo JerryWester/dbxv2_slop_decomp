@@ -1,6 +1,11 @@
 #include "Game/Common/Message/OverrideMgr.h"
 #include "XG/Heap.h"
 
+// The game calls these members instead of expanding them.
+namespace std {
+extern template basic_string<wchar_t>::basic_string(const wchar_t*);  // 0x1401ca950
+}
+
 namespace XG {
 namespace Game {
 namespace Common {
