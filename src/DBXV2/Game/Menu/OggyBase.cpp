@@ -2,7 +2,6 @@
 #include "Game/Menu/OggyBaseSe.h"
 #include "XG/OggyManager.h"
 #include "Game/Common/Message/File.h"
-#include <string>
 #include <cstring>
 #include <cwchar>
 

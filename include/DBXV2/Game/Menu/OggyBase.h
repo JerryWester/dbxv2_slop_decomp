@@ -1,8 +1,9 @@
 #pragma once
 #include "Game/Battle/CharacterFileTable.h"
 #include "Job/Helper.h"
+// No <string> here: it changes how cl expands std::wstring in every file that includes
+// this header (docs/matching_idioms.md). <list> and <vector> bring the string classes.
 #include <list>
-#include <string>
 #include <vector>
 #include <cstddef>
 #include <cstdint>
