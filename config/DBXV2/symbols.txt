@@ -15676,7 +15676,7 @@
 0x140310300 0x9d XG::MapAllHitCollector::vf03 kind=func  # guess
 0x1403103a0 0xe sub_1403103a0 kind=leaf
 0x1403103b0 0x64 ??_GhknpModifier@@UEAAPEAXI@Z kind=func  # medium
-0x140310420 0x145 ??_GMapBreakOffModifier@XG@@UEAAPEAXI@Z kind=func  # medium
+0x140310420 0x145 ?OnManifold@MapBreakOffModifier@XG@@UEAAXAEAUMapSimulationContext@2@PEAXAEBUMapCollisionBody@2@2AEAUMapManifoldInfo@2@@Z kind=func  # guess
 0x140310565 0xae frag_140310565 kind=frag
 0x140310613 0xd7 frag_140310613 kind=frag
 0x1403106ea 0x16 frag_1403106ea kind=frag

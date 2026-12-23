@@ -3583,6 +3583,13 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/MapBreakOffModifier"
+complete = false
+functions = [
+  "0x140310420",
+]
+
+[[unit]]
 name = "XG/MapCollision"
 complete = false
 functions = [

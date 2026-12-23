@@ -8964,6 +8964,23 @@ deferred_reason = "Release #360 with missing external collector/allocator ABI an
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapBreakOffModifier"
+band = 3
+reason = "Claim #1887: one virtual function of 0x2ff bytes with vector arithmetic and property lookups of the physics library written inline."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x140fcdbb0 (RTTI MapBreakOffModifier). Only slot 3 has a body of its own; slot 0 is the folded deleting destructor 0x1403103b0, the others are empty or belong to the library. The former name ??_G of 0x140310420 was wrong. Where the object is made is not known."
+scope_functions = ["0x140310420"]
+class_recovery = "partial"
+recovery_notes = "The class has no data of its own as far as seen. The records of the library are described only as far as they are read; all their names, and the name of the virtual function, are guesses."
+behavior = "When two bodies touch, finds the map nodes of both, estimates the impulse from the speed towards each other times the sum of both masses, and for each node that can break and has not begun to asks the break check callback, or without one compares with the limit of the node. If it breaks, a command with both bodies goes to the event list of the world and the contact loses its effect."
+elapsed_hours = 0.1
+iterations = 6
+discoveries = ["MapNode::m_break_check_callback gets the node, the context, the shared data, both bodies and the contact.", "The command needs an array of two handles for the security cookie that the game has.", "__forceinline on the lookup is an inference: the game has it expanded twice, cl calls it otherwise.", "0x14032c700 returns a float of a MapNode, the limit of the impulse; its body was not read (the name hkMemoryMeshMaterial::vf17 is that of a folded alias)."]
+deferred_reason = "0 of 1 exact (18.00%, 0x304 instead of 0x2ff bytes). All calls and branches are written. The game shares the stack slots of key and default between both lookups and the command, cl gives each its own (as an inline function with a result or an output argument, and as blocks in the function); the vector instructions of the two masses are in another order. Next step: another function that uses the lookup of a property with 0x140c7d3d0, such as 0x14030f7f0, to see its form."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapCollision"
 band = 3
 reason = "Claim #1885: 13 functions, the largest 0x3ec bytes (loading a node); arrays with constructors, a table of pointers and streams of the physics library."
