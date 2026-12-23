@@ -337,6 +337,9 @@ public:
     EmResult Create(const EMM_MATERIAL_INFO* info, const EMM_TECHNIQUE_CONFIG_HEAD* tech_config, int user);
     void Release();
     EmContextParameter* GetContextParameter();
+#ifndef XGCORE_EXPORTS
+    const EmContextParameter* GetContextParameter() const;  // DBXV2 imports it
+#endif
     int RegisterCallback(EmMaterialCallbackId id, IEmMaterialCallbackFunctor* functor);
     int UnregisterCallback(EmMaterialCallbackId id, IEmMaterialCallbackFunctor* functor);
     void ClearContextParameter();

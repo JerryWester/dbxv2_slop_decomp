@@ -31,6 +31,9 @@ public:
     ~MaterialManager() throw();
     const Material* GetMaterial(unsigned int index) const;
     void ResetAnimation();
+#ifndef XGCORE_EXPORTS
+    const EmMaterialContainer* GetCore() const;  // DBXV2 imports it
+#endif
 
     EmMaterialContainer* container;
     int owns_container;

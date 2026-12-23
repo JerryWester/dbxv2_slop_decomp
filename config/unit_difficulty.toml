@@ -2506,6 +2506,25 @@ deferred_reason = "DrawModel (89.25%, all but the end of the loop over the model
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/ModelRenderer"
+band = 4
+reason = "Model renderer with palette loops and material dispatch; the source follows xgcore's Eva::ModelRenderer (#2127)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Claim #2127: two kinds of the game's own model renderer, layout as Eva::ModelRenderer of xgcore up to +0x140. Callers: 0x14027a830 (Game/Common/ModelDraw) and DrawWithMaterials of XG/MapObjectModel, which declares the second kind itself. The matrix at +0x70 of the motion parameters has no reader here."
+scope_functions = [
+  "0x1402a77f0", "0x1402a7a90", "0x1402a7aa0", "0x1402a7ae0",
+  "0x1402a7dd0", "0x1402a7fd0", "0x1402a80c0", "0x1402a8140",
+  "0x1402a8460", "0x1402a8620", "0x1402a8710", "0x1402a8a30",
+]
+behavior = "Draws a model part by part: frustum test, material with animated colours and texture offsets, textures and samplers, skinning rows, two-sided materials with the back faces first. The first kind also gives the matrices of the last frame and leaves out hidden materials and material groups that are off; the second kind takes the materials of another container."
+discoveries = [
+  "#2127: 10/12 exact. The functions both kinds share (0x1402a77f0, 0x1402a80c0) are folded; the empty last argument of the material functions shows the tag dispatch of xgcore's template.",
+]
+deferred_reason = "0x1402a77f0 differs in the registers of the primitive type and the mesh count and in where the loop over the last frame's matrices adds the base; struct copies, pointer walks, memcpy and a DrawMesh helper were tried. 0x1402a7dd0 differs only in the register that holds the result of BeginContext (and a nop); a local, a combined condition and another container test gave the same code."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/SceneShaderParam"
 band = 4
 reason = "#1884: new unit of 24 functions; the largest (Blend, 0xe5a bytes) is long but plain, the rest are loops over fixed arrays."

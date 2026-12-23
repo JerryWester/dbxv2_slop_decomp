@@ -24,6 +24,9 @@ public:
     ~ModelSamplerArray() throw();
     unsigned int GetMaterialSampler(unsigned int index) const;
     unsigned int GetMeshSampler(unsigned int index) const;
+#ifndef XGCORE_EXPORTS
+    unsigned int GetSamplerNum() const;  // DBXV2 imports it
+#endif
     static const unsigned int c_invalid_sampler_handle = ~0u;
 
 private:
@@ -48,6 +51,10 @@ public:
     int GetNodeIndex(unsigned int index) const;
     void SetNodeIndex(unsigned int index, int node_index);
     unsigned int GetNodeNum() const;
+#ifndef XGCORE_EXPORTS
+    const ModelMeshCore* GetCore() const;  // DBXV2 imports these two
+    const int* GetNodeIndices() const;
+#endif
 
     ModelMeshCore* core;
     unsigned int node_count;
@@ -70,6 +77,10 @@ public:
     unsigned int GetMeshNum() const;
     const ModelMesh* GetMesh(unsigned int index) const;
     const ModelMeshGroupCore* GetCore() const;
+#ifndef XGCORE_EXPORTS
+    int GetMaterialIndex() const;  // DBXV2 imports these two
+    const ModelSamplerArray* GetSamplers() const;
+#endif
 
     ModelMeshGroupCore* core;
     int material_index;

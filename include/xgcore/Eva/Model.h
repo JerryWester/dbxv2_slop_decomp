@@ -35,7 +35,8 @@ public:
     void AssignTexture(EmTextureContainer* container, int owned);
     void UnassignTexture();
 #ifndef XGCORE_EXPORTS
-    MaterialManager* GetMaterialManager();  // DBXV2 imports it
+    MaterialManager* GetMaterialManager();  // DBXV2 imports these two
+    const MaterialManager* GetMaterialManager() const;
 #endif
 
 private:

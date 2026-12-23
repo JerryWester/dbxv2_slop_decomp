@@ -485,6 +485,9 @@ public:
     EmResult GetTechniqueData(int& index, EmShaderDriverFlagSet& flags, const char* name) const;
     int GetIndex(const char* name) const;
     int GetSize() const;  // from the import of DBXV2
+#ifndef XGCORE_EXPORTS
+    int GetDefaultTechniqueIndex() const;  // DBXV2 imports it
+#endif
     const char* GetName(int index) const;
     void GetShaderIndex(int& vs, int& ps, int index) const;
     void ApplyTechnique(EmDrawContext* context, int index);

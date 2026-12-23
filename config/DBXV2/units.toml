@@ -598,6 +598,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/ModelRenderer"
+complete = false
+functions = [
+  "0x1402a77f0", "0x1402a7a90", "0x1402a7aa0", "0x1402a7ae0",
+  "0x1402a7dd0", "0x1402a7fd0", "0x1402a80c0", "0x1402a8140",
+  "0x1402a8460", "0x1402a8620", "0x1402a8710", "0x1402a8a30",
+]
+
+[[unit]]
 name = "Game/Common/SpecParamSystem"
 complete = false
 inline_level = 2
