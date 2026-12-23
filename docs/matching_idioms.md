@@ -42,8 +42,8 @@ false `noexcept`, or replacement STL internals.
 
 ### Expanded or called string assignment
 
-cl 19.16 expands `basic_string::assign(pointer, count)` together with its
-reallocation when the function itself calls it **inside a loop**. The rule was
+In a file that includes `<string>` (see the end of this section), cl 19.16 expands
+`basic_string::assign(pointer, count)` together with its reallocation when the function itself calls it **inside a loop**. The rule was
 found with scratch files and holds at `/Ob1` and `/Ob2`, for `char` and
 `wchar_t`, and for `append(pointer, count)` too:
 
@@ -71,20 +71,29 @@ a search loop, but calls it when `if (kind != 9 || chara == -1) continue;` stand
 before the search. If retail expands and ours calls, look at the tests around the
 call before trying other forms of the call.
 
-**Expanded without a loop, with `unsigned short` as the element type:** for
-`std::basic_string<unsigned short>` (`Game/Common/Message/Utf16String.h`) cl expands
-`assign(pointer, count)` and its reallocation outside a loop as well; for `wchar_t`
-and `char16_t` it calls them. With nothing but this type `OptionForGallery::AddItem`,
-`OptionForStandAlone::AddItem` and `MakeTextKey` of `MenuTrainingHud` and
-`MenuPhotoSettingsHud` went from under 1% to exact (#2136, #2142, #2143, #2145), and the
-shared `assign(pointer)` at 0x140158980 is byte for byte the one of `unsigned short`.
+**It depends on the includes: a file with or without `<string>`.** All rules above hold
+for a file that includes `<string>`, directly or through a header. In a file that gets
+`std::string` and `std::wstring` only through `<vector>`, `<list>`, `<stdexcept>` or
+`<functional>` (all include `<xstring>`, not `<string>`), cl also expands
+`assign(pointer, count)` and its reallocation outside a loop, for `=` and for a
+constructor from a pointer too, and it expands the destructor of a local string without an
+`extern template`. Which headers bring `<string>`: `<sstream>`, `<locale>`, `<regex>`,
+`<bitset>`, and many headers of this project.
 
-This does not prove that the game uses the type. One and the same argument, the string
-for the constructor of `CmnGuideWindow`, is built through 0x1401ba050 in `MenuOption` and
-`Result` (as cl does for `wchar_t`) and through 0x140158980 in `LobbyMenu` and
-`TtlBtlHudResult` (#2144). The form goes with the file; what sets it there is open. Use the
-type only for private members and locals of a unit with this difference, not in
-interfaces between units.
+- Exact only without `<string>`: `AddItem` of `OptionForGallery` and `OptionForStandAlone`,
+  `MakeTextKey` of `MenuTrainingHud` and `MenuPhotoSettingsHud`, `CmnGuideWindow::SetText`,
+  `Menu/OggyBase::SetMessageSourceFile`, `TtlHudDetailWindow::UpdateTexts` (#2207, #2162).
+- Exact only with `<string>`: the constructor and destructor of `MenuOption`,
+  `StringUtil::EscapeMarkup`, two map functions of `Message/OverrideMgr`.
+
+GUESS on the cause: `<string>` holds inline functions such as `to_wstring`, which use the
+members of the string before the file does. If the game expands a string function and ours
+calls it, or the other way round, look at the includes first, also at those of the
+project headers. Do not put `<string>` into a widely used header when `<vector>` or
+`<stdexcept>` is enough; `Menu/OggyBase.h` has none for this reason.
+
+Earlier versions of this page explained the same difference with
+`std::basic_string<unsigned short>` (#2136 to #2145). Nothing uses that type any more.
 
 ## Loops, Comparisons & Call Boundaries
 
