@@ -83,6 +83,9 @@ struct CharaSubBufferDrawParam {
     // Offset evidence: ApplyCharaSubBufferDrawFigureDefaultParam (0x180039bc0) initializes
     // 0x20 bytes from {1.1f, 0.2f, 0.8f, 0.1f} and {8.0f, 0.4f, 1.0f, 0.6f}.
     struct Figure {
+        // User-provided: without it every caller in DBXV2 that makes a default
+        // parameter gets a stack cookie the game does not have.
+        Figure() {}
         void SetDefault() {  // GUESS: name
             f0 = 1.1f;
             f1 = 0.2f;

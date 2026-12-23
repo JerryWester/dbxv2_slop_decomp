@@ -485,6 +485,7 @@ public:
     EmResult GetTechniqueData(int& index, EmShaderDriverFlagSet& flags, const char* name) const;
     int GetIndex(const char* name) const;
     const char* GetName(int index) const;
+    int GetSize() const;
     void GetShaderIndex(int& vs, int& ps, int index) const;
     void ApplyTechnique(EmDrawContext* context, int index);
     void ApplyVertexShader(EmDrawContext* context, int index);

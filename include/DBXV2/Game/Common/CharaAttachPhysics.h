@@ -35,7 +35,8 @@ struct CharaAttachPhysics : CharaPartModel {
         m_rate_changed = 1;
     }
 
-    unsigned char m_pad010[0xfc];
+    unsigned char m_pad010[0xf8];
+    int m_unk108;        // +0x108 (Chara sets it for its parts)
     int m_rate_changed;  // +0x10c
     float m_rate110;     // +0x110
     float m_rate114;     // +0x114
