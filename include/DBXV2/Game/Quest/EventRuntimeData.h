@@ -95,6 +95,7 @@ public:
 static_assert(sizeof(EventRuntimeData) == 0x198, "observed allocation");
 
 // One script of the running quest. GUESS: names.
+struct CommandPlayer;
 struct QuestScript {
     void Start();               // 0x1407efad0
     void Update(float frames);  // 0x1407efcf0
@@ -104,7 +105,8 @@ struct QuestScript {
     int m_value08;    // +0x08
     int m_pad0c;
     QedFile* m_file10;
-    unsigned char m_unknown18[0x28 - 0x18];
+    CommandPlayer* m_object18;  // what action 93 plays and 102 waits for
+    unsigned char m_unknown20[0x28 - 0x20];
     Menu::OggyBase* m_menu28;  // the dialog that an action opened
     unsigned char m_unknown30[0x48 - 0x30];
     EventRuntimeData* m_runtime48;

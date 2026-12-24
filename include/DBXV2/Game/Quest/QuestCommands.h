@@ -158,11 +158,60 @@ enum QuestAction {
     kActHelper48 = 48,      // (int, int, int, float): function 0x1407f58e0
     kActHelper49 = 49,      // (int, int, int): function 0x1407f55d0
     kActSetMember = 50,     // (id, 1 on, else off): 0x14080bb20 or 0x1408138c0. GUESS
-    kActChangeState69 = 69,
+    kActSendEvent6 = 51,    // (cast, number): sends event 6 to attachment 2 of the cast
+    kActSwapCast = 52,      // (char[24] name, cast): another character file for the cast; the local player
+                            // loses the target
+    kActSetMark = 53,       // (cast; 1 on, else off): mark of an object or NPC. GUESS
+    kActHelper54 = 54,      // function 0x1407f20b0 with 1, 83 with 0: a cutscene with speech of a cast. GUESS
+    kActAppear = 55,        // (cast): appears, with those that belong to it; waits until they are there
+    kActClearBit12 = 56,    // (cast): clears bit 12 of the flags of the cast
+    kActWait = 57,          // (float seconds): waits
     kActChangeStage = 58,   // (stage, fade): 1 black, 2 no picture, 3 no fade, else white. Moves the player there and
                             // waits until the stage has changed
+    kActHelper59 = 59,      // function 0x1407f3a60
+    kActDamage = 60,        // (cast, float percent of the maximum; 100 and more: 101): damage, only on the side that
+                            // runs the quest
+    kActSetRemark = 61,     // (cast, kind of remark, number, number): what the cast says of the players on an occasion
+    kActHelper62 = 62,      // function 0x1407f0230
+    kActSetValue404 = 63,   // (cast, float number): GUESS, stored as int
+    kActAddPair = 64,       // (number, number): adds a pair to the state of the battle. GUESS: files to load
+    kActHelper65 = 65,      // function 0x1407f0d10: one of several objects at random. GUESS
+    kActSetMobFlag4 = 66,   // (cast; 1 clears, else sets): flag 4 of the fighter
+    kActSetText67 = 67,     // (char[] text): goes to the state of the battle
+    kActSetCollision = 68,  // (cast; 1 off, else on): whether others bump into the fighter ("Atari")
+    kActChangeState69 = 69,
+    kActTalkGroup = 70,     // (0-2 who begins or 3 for all; three casts): an exchange between the
+                            // casts, if all are there
+    kActHelper71 = 71,      // function 0x1407f4590: the tutorial window
+    kActGiveObject = 72,    // (cast, id): hands an object to a fighter; waits for flag 4 (see 66). GUESS
+    kActHelper73 = 73,      // (cast): function 0x1407efdb0 with 0
+    kActSlot28 = 74,        // (cast): vf28 of the cast
+    kActSetFlag4 = 75,      // (1 "PLAY" clears, else "STOP" sets): flag 4 of the quest; the log calls only 0 "STOP"
+    kActCopyLife = 76,      // (from cast, to cast): the same life
+    kActSetStatePair = 80,  // (number, number): two numbers in the state of the battle (+0x310)
+    kActHelper81 = 81,      // (cast; 1 on, else off): function 0x1407efdb0
     kActTalkCast = 82,      // (conversation, priority, stage or -1, not used, cast): like 26 with the looks of the cast
+    kActHelper83 = 83,
+    kActSendEvent0 = 84,    // (number): sends event 0 to attachment 3 of the own cast. GUESS
+    kActAddTime = 85,       // (0, float seconds): more time, shown by the HUD; other kinds do nothing
+    kActShowPart9 = 86,     // (0 hide, else show; number): the score part of the HUD. GUESS
+    kActShowParts11 = 87,   // (0 hide, else show): two parts of the HUD
+    kActSetSkillLock = 88,  // (cast; 1 on, else off; mask): vf55 of the cast. Bit 0 all, bits 1-9 one slot each,
+                            // bits 30 and 31 also tell the HUD. GUESS
+    kActSetBit11 = 89,      // (cast; 1 clears, else sets): bit 11 of the flags of the cast
+    kActShowCombo = 90,     // (1 to be done, else to be shown; combo or -1 to hide; cast): the combo list of the HUD
+    kActShowPart35 = 91,    // (1 0x1401b2c70, else 0x1401b28c0): a part of the HUD
+    kActHideCast = 92,      // (1 on, else off; cast): vf29, for one cast what 22 does for the players
+    kActHelper93 = 93,      // function 0x1407f2df0: starts what 102 waits for
+    kActToggleBit30 = 94,   // no arguments: turns bit 30 of the quest over
+    kActShowText27 = 96,    // (char[20] text, 1 show, else hide): a text of the HUD
+    kActStyleCommand = 97,  // (4 numbers): a command for the quest styles 4 and 5; waits for its end
+    kActSetInput = 99,      // (number): 0x1401014d0 of the input of the battle
     kActStockLine = 100,    // (line): a stock line, "CAT_<character>_<number>"
+    kActSetBreak = 101,     // (1 on, else off): flag 14 of the battle, with a message when on. GUESS
+    kActWaitObject18 = 102, // no arguments: waits for the end of what 93 has started and deletes it
+    kActClear414 = 103,     // (cast): clears two numbers of the cast (+0x414)
+    kActResetCamera = 104,  // no arguments: puts the camera back
     // 34 (drops), 78, 79, 98, 137 and 142 (save data) are left out
 };
 
