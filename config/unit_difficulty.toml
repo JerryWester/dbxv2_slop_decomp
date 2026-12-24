@@ -7784,7 +7784,7 @@ scope_notes = "#2354: partial by design. Nine cases stay out and were not read: 
 scope_functions = ["0x1407e9af0", "0x1407edca0"]
 class_recovery = "partial"
 recovery_notes = "#2354: no names in the game; the enums, the views and all names are guesses. What the open cases do and the types of their arguments are read from the code."
-behavior = "Tests the conditions of a quest script: an enum with a name, the arguments and their types for each number."
+behavior = "Tests the conditions of a quest script and runs its actions: an enum with a name, the arguments and their types for each number. All open numbers are written: actions 1 to 157 without 34, 78, 79, 98, 137, 142; 0, 24, 77, 95 and 123 do nothing."
 
 [[unit]]
 module = "DBXV2"

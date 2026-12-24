@@ -28,10 +28,20 @@ extern MainSystem* g_1415681e0;
 namespace Sound {
 int CreateAndPlayCue(int bank, int cue, int tag, void* source, void* velocity, void* listener, void* forward,
                      float maximum, int attack_ms, int bypass, int flags);
+int PlayExistingCue(int bank, int cue, void* handle, int tag, void* source, void* velocity, void* listener,
+                    void* forward, float maximum, int attack_ms, int bypass, int block);  // 0x1403639f0
 }  // namespace Sound
+
+namespace Battle {
+struct MobPartRow;
+}  // namespace Battle
+namespace Vfx {
+class IVfxOwner;
+}  // namespace Vfx
 
 namespace Quest {
 
+class EventDemo;
 class QuestBGM;
 using Cast::EventCast;
 
@@ -86,6 +96,10 @@ struct CommandMobObject11A8 {
     void Func11CCB0();  // 0x14011ccb0
 };
 
+struct CommandMobAction {
+    const Battle::MobPartRow* GetActiveSkillData() const;  // 0x1400eea10
+};
+
 // Battle::Mob. Its own header keeps most of these private.
 struct CommandMob {
     const CommandBcs* GetBcs() const;  // 0x1400c8290
@@ -97,11 +111,21 @@ struct CommandMob {
     void Func0C7F90(int id, int a);    // 0x1400c7f90
     void Func0D6F60();                 // 0x1400d6f60
     void SetControl(int enable);       // 0x1400d9990
+    void SetYaw(float yaw, int at_once);  // 0x1400d8ef0
+    void SetValue6630(int value);      // 0x1400d9dd0
+    void StartForm(int part, int show_aura, int kind, int a, int b, int c, float seconds);  // 0x1400ca320
+    // Only for fighters of the kind 3.
+    void sub_1400bb0d0(float value, int a);
+    void sub_1400bb160(float value);
+    void sub_1400bb170(float r, float g, float b, float d, float e, float f, float h, float i, float j, float k,
+                       float l);
+    void sub_1400bb280();
 
     // The one it aims at.
     CommandMob* GetTarget() const { return m_targetKind2134 <= 1 ? m_target2020 : nullptr; }
 
-    unsigned char m_unknown0000[0x44];
+    unsigned char m_unknown0000[0x40];
+    int m_kind40;
     int m_index44;
     unsigned char m_unknown0048[0x58 - 0x48];
     unsigned int m_flags58;
@@ -120,7 +144,11 @@ struct CommandMob {
     unsigned char m_unknown0a08[0x11a0 - 0xa08];
     CommandAI* m_ai11a0;
     CommandMobObject11A8* m_object11a8;
-    unsigned char m_unknown11b0[0x1fd0 - 0x11b0];
+    unsigned char m_unknown11b0[0x11d0 - 0x11b0];
+    CommandMobAction m_action11d0;
+    unsigned char m_unknown11d1[0x1cb0 - 0x11d1];
+    float m_yaw1cb0;
+    unsigned char m_unknown1cb4[0x1fd0 - 0x1cb4];
     CommandTargets m_targets1fd0;
     unsigned char m_unknown1fd1[0x2020 - 0x1fd1];
     CommandMob* m_target2020;
@@ -152,6 +180,8 @@ struct CommandBattleState {
     int GetPhase();       // 0x140181ba0
     int AreFilesReady();  // 0x140182590
     void sub_140182b70(const char* text);
+    int sub_140181aa0();
+    void sub_140183fe0(int value);
 
     unsigned char m_unknown00[0x24];
     int m_value24;
@@ -163,8 +193,19 @@ struct CommandBattleState {
     int m_value310;
     int m_value314;
 };
+struct CommandCrystalPlaces {
+    void sub_1401a55c0(int which, int id, const QuestArg* position);
+    void sub_1401a5680(int which, int id, const QuestArg* position);
+};
 struct CommandCrystals {
     int GetValue(int item);  // 0x1401a1e80
+    void sub_1401a0a80(int player, int value, int kind, int is_added, signed char a, signed char b);
+
+    unsigned char m_unknown0000[0x1cd0];
+    CommandCrystalPlaces m_places1cd0;
+};
+struct CommandBattlePart {
+    void sub_14016e2e0(int value);
 };
 struct CommandInput {
     int GetKind(int which);                // 0x14007d6e0
@@ -179,6 +220,9 @@ struct CommandBattle {
     int IsSameSide(int first, int second);  // 0x140156480
     CommandMob* GetLocalMob();           // 0x14014d100
     void SetFlag14Off(int is_off);       // 0x140157d00
+    void SwapBodies(int first, int second);  // 0x140153970
+    void ShowNotice(int index, int before, int value);  // 0x140156ca0
+    void StartBgm(int list, int stop, int mode);        // 0x1401569c0
 
     CommandMob* GetPlayer(int index) { return static_cast<unsigned int>(index) < 14 ? m_players3a58[index] : nullptr; }
     CommandMob* GetLocalPlayer() { return GetPlayer(nt_training_qol_140092050(m_local7c)); }
@@ -195,7 +239,9 @@ struct CommandBattle {
     CommandBalls* m_balls4a70;
     unsigned char m_unknown4a78[0x4a80 - 0x4a78];
     CommandBattleState* m_state4a80;
-    unsigned char m_unknown4a88[0x6f20 - 0x4a88];
+    unsigned char m_unknown4a88[0x4ef0 - 0x4a88];
+    CommandBattlePart m_part4ef0;
+    unsigned char m_unknown4ef1[0x6f20 - 0x4ef1];
     int m_stage6f20;     // the present stage
     int m_previous6f24;  // the one before
     int m_isChanging6f28;
@@ -204,9 +250,24 @@ struct CommandBattle {
 };
 extern CommandBattle* g_1415681c0;
 
+// What is told to the other players about an event; opaque beyond that.
+struct CommandNotice {
+    CommandNotice() : m_value10(-1), m_value14(0), m_value18(0) {}
+
+    int m_script00;
+    int m_value04;
+    int m_index08;
+    short m_kind0c;
+    short m_pad0e;
+    int m_value10;
+    int m_value14;
+    int m_value18;
+};
 struct CommandFlow {
     int GetCount();  // 0x140805db0
     int sub_1408064f0();
+    int sub_140806580();
+    void sub_140806f80(const CommandNotice* notice);  // the other players: not read
 };
 struct CommandBattleTalk {
     void sub_1407b7940(int value);
@@ -247,6 +308,9 @@ struct CommandCasts : Cast::CastList {
     EventCast* GetMob(unsigned int index);  // 0x1407e3000
     unsigned int GetMobCount();             // 0x1407e3080
     EventCast* sub_1407e32f0();
+    void sub_1407e3e30(int value);
+    void sub_1407e3fe0(int index, int value);
+    void sub_1407e4000(int value);
 };
 struct CommandGiant {
     unsigned char m_unknown00[0x28];
@@ -278,6 +342,11 @@ struct CommandHudPart {
     void sub_1401b2c70();
     void sub_1401b28c0(int value);
     void sub_1401c06e0();
+    void sub_140248170(int value);
+    void sub_140248360(int value);
+    void sub_1402487a0();
+    void sub_1402487f0(int index, float value);
+    void sub_140248b50();
 };
 struct CommandHud {
     void ShowAddedTime(int seconds);  // 0x1401b8da0
@@ -328,12 +397,13 @@ struct CommandNet {
 int sub_14076b3f0();
 CommandNet* sub_14076ac50();
 struct CommandRefresher {
+    void sub_140063ce0(int a, int b);
     void sub_140066310();
 };
 CommandRefresher* sub_140064940();
 
 struct CommandAsync : XG::Monitor {
-    unsigned char m_unknown28[0x30 - sizeof(XG::Monitor)];
+    void* m_handle28;  // the sound player of the music
     bool m_isWaiting30;
     bool m_isDone31;
 };
@@ -346,6 +416,11 @@ struct CommandLists {
 // Style::StyleShenronBattle with its private members.
 struct CommandShenron {
     int GetErodeState();  // 0x140821330
+    void SetMode(int mode);             // 0x140821280
+    void StartErode(int a, int b, int c, float ratio, const QuestArg* rest);  // 0x140821290
+    void Count();                       // 0x140821370
+    void ShowErode(int is_shown);       // 0x1408213e0
+    void SetPhase(int kind, int phase);  // 0x140821490
 
     unsigned char m_unknown00[0x10];
     int m_mode10;
@@ -360,6 +435,8 @@ struct CommandQuest {
     int IsLeader();                                       // 0x14080ef20
     void SetFlag(unsigned __int64 flag, int on);          // 0x140812590
     EventCast* FindCast(int index);                       // 0x14006a7a0, the same as GetCast
+    int sub_140053600();
+    int sub_1400d03b0();  // folded; whether this is a quest of the style with the eroded dragon. GUESS
     void sub_14080bb20(int id);
     void sub_1408138c0(int id);
     void sub_1408138a0();
@@ -414,7 +491,7 @@ struct CommandQuest {
     int m_value3e8;
     unsigned char m_unknown3ec[0x908 - 0x3ec];
     AreaChange* m_areaChange908;
-    unsigned char m_unknown910[0x918 - 0x910];
+    EventDemo* m_eventDemo910;
     CommandObjects* m_objects918;
     CommandObjectList* m_objectList920;
     unsigned char m_unknown928[0x930 - 0x928];
@@ -423,7 +500,7 @@ struct CommandQuest {
     CommandTalk* m_talk940;
     unsigned char m_unknown948[0x950 - 0x948];
     QuestBGM* m_bgm950;
-    unsigned char m_unknown958[0x960 - 0x958];
+    Vfx::IVfxOwner* m_vfxOwner958;
     CommandCasts* m_casts960;
     unsigned char m_unknown968[0xa00 - 0x968];
     QuestStyleInterface* m_stylea00;
@@ -484,6 +561,28 @@ void RequestTalk(int table, int talk, int priority, int chara, int state, int va
                  int cast, int value2);  // 0x140819930
 int GetRemarkLine(int kind);  // 0x140814fd0, 18: all lines
 void sub_1407efdb0(EventCast* cast, int on);
+// The arguments of action 150 are packed.
+struct HideArgs {
+    unsigned char cast;
+    unsigned char color[3];
+    short value04;
+    short value06;
+    float values[6];
+};
+struct CommandVoices {
+    int IsReady();  // 0x140172760
+    void Load();    // 0x1401729b0
+};
+extern CommandVoices* g_14157fa70;
+int IsEventDemoBusy();                       // 0x1407efa60
+int GetOperand(int kind, int value);         // 0x1408165f0
+void SetCastStat(int cast, int stat, int value, const char* text);  // 0x140819a90
+void SetVar(EventVars* vars, int index, const char* text);          // 0x1407e9600
+void OnMusicEvent(void* async);                                     // 0x1407e99d0
+void SetPlayerCallback(void* player, void (*callback)(void*), void* object);  // 0x140363f80
+int sub_140816c90();
+int sub_140818590();
+void sub_14082c650(const std::string& text);  // reaches the save data: not read
 int GetQuestBgmBank();                                                    // 0x140816c20
 int sub_140818df0(int flag);
 int sub_140857960();              // reaches the save data: not read
@@ -494,6 +593,7 @@ void RequestState(QuestScript* script, int state, int event);  // 0x1407efc70
 const char* GetCastCode(int cast);       // 0x140815d10, "NULL" for none
 
 // Actions with a function of their own that is not written yet.
+int sub_1407f0410(QuestScript* script, EventContext* context);
 int sub_1407f1810(QuestScript* script, EventContext* context);
 int sub_1407f1920(QuestScript* script, EventContext* context);
 int sub_1407f1b80(QuestScript* script, EventContext* context);
@@ -503,11 +603,17 @@ int sub_1407f0230(QuestScript* script, EventContext* context);
 int sub_1407f0d10(QuestScript* script, EventContext* context);
 int sub_1407f20b0(QuestScript* script, EventContext* context, int on);
 int sub_1407f2410(QuestScript* script, EventContext* context);
+int sub_1407f2620(QuestScript* script, EventContext* context);
 int sub_1407f2910(QuestScript* script, EventContext* context);
+int sub_1407f2ae0(QuestScript* script, EventContext* context);
+int sub_1407f2c60(QuestScript* script, EventContext* context);  // reaches the save data: not read
 int sub_1407f2df0(QuestScript* script, EventContext* context);
 int sub_1407f3040(QuestScript* script, EventContext* context);
+int sub_1407f3530(QuestScript* script, EventContext* context);
 int sub_1407f3a60(QuestScript* script, EventContext* context);
+int sub_1407f3e20(QuestScript* script, EventContext* context);
 int sub_1407f4590(QuestScript* script, EventContext* context);
+int sub_1407f5550(QuestScript* script, int a, int b, int c, int d);
 int sub_1407f55d0(QuestScript* script, EventContext* context, int a, int b, int c, int d);
 int sub_1407f58e0(QuestScript* script, EventContext* context, int a, int b, int c, float d, int e);
 int LoadDemo(QuestScript* script, EventContext* context);                  // 0x1407f1250

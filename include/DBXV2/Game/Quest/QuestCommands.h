@@ -36,7 +36,7 @@ enum QuestCondition {
     kCondFade = 7,             // (in): the screen has finished to fade out (0) or in (1)
     kCondBattleTime = 8,       // (below, float seconds): the clock of the battle
     kCondCastLife = 9,         // (below, cast, float percent)
-    kCondHelper10 = 10,        // helper 0x1407f4af0 (not read): a cast and its numbers in the statistics; 13 is the same
+    kCondHelper10 = 10,        // helper 0x1407f4af0 (not read): a cast and its numbers in the statistics; also 13
     kCondCastOnStage = 11,     // (cast, 0 for the own one; stage; 1 also waits for the end of a demo): it has arrived
     kCondChance = 12,          // (percent): drawn once when the script is loaded
     kCondHelper13 = 13,
@@ -212,6 +212,61 @@ enum QuestAction {
     kActWaitObject18 = 102, // no arguments: waits for the end of what 93 has started and deletes it
     kActClear414 = 103,     // (cast): clears two numbers of the cast (+0x414)
     kActResetCamera = 104,  // no arguments: puts the camera back
+    kActHelper105 = 105,    // function 0x1407f2ae0
+    kActSwapBodies = 106,   // (cast, cast): the two change bodies; not while the stage changes
+    kActSetCastNumbers = 107, // (7 numbers, the last below 0 for 16): numbers of the list of casts; sets flags 0x100,
+                            // 0x40000 and 0x800000 of the quest
+    kActHideMessage = 108,  // (0 message 0x5f, 1 message 3; 0 hides more of the HUD, else shows it). GUESS
+    kActSetCastFlags3e0 = 109, // (cast; 0 off, else on; mask of 1, 2, 4; float): vf102 of the cast
+    kActShowHint = 110,     // (char[20] text, must be 0): the hint of the HUD
+    kActHelper111 = 111,    // (int, int, int, int, float): like 48, with one more number
+    kActHelper112 = 112,    // (int, int, int, int): like 49, with one more number
+    kActSetVar = 113,       // (char[24] text, index): a text variable of the script, 0x1407e9600
+    kActHelper114 = 114,    // function 0x1407f3530
+    kActHelper115 = 115,    // (int, int, int, int): function 0x1407f5550
+    kActStartCustomBgm = 116, // (cue, int milliseconds to fade in): music that 4, 5, 128 and 138 cannot change
+    kActStopCustomBgm = 117, // no arguments: ends the music of 116
+    kActReloadCast = 118,   // (cast): sets the cast up again, vf19; not with other players
+    kActSetMobValue6630 = 119, // (cast; 0 off, else on): a number of the fighter (+0x6630)
+    kActCalculate = 120,    // (value 0-127; 0 =, 1 +, 2 -, 3 *, 4 /, 5 %; kind of operand, operand): changes
+                            // a value of the quest
+    kActSetStatFromValue = 121, // (cast, stat, value 0-127): a stat of the cast from a value of the quest
+    kActLimitLife = 122,    // (cast, value 0-127): life is at most this percentage, which is held to 1-100
+    kActShareLife = 124,    // (from cast, to cast, float percent): gives away a part of the life and of the maximum
+    kActAddCrystals = 125,  // (kind of player; 0 add, 1 take; float number): points of a mission
+                            // for many players. GUESS
+    kActSendEvent126 = 126, // (event): tells the other players of an event. GUESS
+    kActSetCrystalPlaces = 127, // (id; 0 or 1 how; two float positions of 3): places in a
+                            // mission for many players. GUESS
+    kActPlayMusic = 128,    // (0-3 bank, cue, int milliseconds to fade in): like 4
+    kActSetErodeMode = 129, // (mode): of the eroded dragon (StyleShenronBattle), also 130 to 134
+    kActCountErode = 130,   // no arguments: counts one up and shows it
+    kActStartErode = 131,   // (int, int, int, float percent, more): 0x140821290
+    kActShowErode = 132,    // (1 or 0)
+    kActHelper133 = 133,    // function 0x1407f3e20
+    kActSetErodePhase = 134, // (phase)
+    kActPlayShenronEvent = 135, // (number): plays an event cutscene of the kind 2 and waits for its end
+    kActHelper136 = 136,    // function 0x1407f2620
+    kActPlayMusicWithBeat = 138, // (0-3 bank; cue; int block; int milliseconds to fade in): like 128, and the quest
+                            // hears of the events in the music. GUESS: block
+    kActSetMusicBlock = 139, // (0-3 bank, number): SetCuePlaybackFlag for the bank
+    kActPlayVfx = 140,      // (kind, id, effect): an effect
+    kActStopVfx = 141,      // (kind, id, effect): ends it
+    kActShowErodeGauge = 143, // (1 or 2 for a change, else none; not 0: also set up for the mode of 129): the HUD
+    kActText144 = 144,      // (char[] text): 0x14082c650, not read (save data)
+    kActEndEvent = 145,     // no arguments: waits for the end of all dialogue, then tells the other players. GUESS
+    kActHelper146 = 146,    // function 0x1407f0410
+    kActSlot56 = 147,       // (cast; 1 on, else off): vf56 of a cast from the list of the quest
+    kActStartForm = 148,    // (cast, form): the fighter transforms
+    kActSetBattlePart4ef0 = 149, // (1 or 2): 0x14016e2e0
+    kActStartHide = 150,    // (packed, see HideArgs): only for fighters of the kind 3, 0x1400bb170
+    kActCallHelp = 151,     // (int, int): 0x140063ce0
+    kActKind3First = 152,   // (cast, int): only for fighters of the kind 3, 0x1400bb0d0
+    kActHelper153 = 153,    // function 0x1407f2c60, not read (save data)
+    kActLoadVoices = 154,   // no arguments: loads sound banks for the casts and waits for them. GUESS: voices
+    kActMobObjectA00 = 155, // (cast): 0x140102810 of the fighter
+    kActKind3Second = 156,  // (cast, float): only for fighters of the kind 3, 0x1400bb160
+    kActKind3Third = 157,   // (cast): only for fighters of the kind 3, 0x1400bb280
     // 34 (drops), 78, 79, 98, 137 and 142 (save data) are left out
 };
 

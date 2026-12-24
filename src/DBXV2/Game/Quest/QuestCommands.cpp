@@ -9,13 +9,19 @@
 #include "Game/Quest/QuestCommandViews.h"
 #include "Game/Battle/CameraManager.h"
 #include "Game/Battle/HudSub_34.h"
+#include "Game/Battle/MobStateUtil.h"
+#include "Game/Battle/MobVfxParam.h"
+#include "Game/Battle/TtlBtlHudHint.h"
+#include "Game/Quest/EventDemo.h"
 #include "Game/Quest/QuestBGM.h"
 #include "Game/Sound/System.h"
+#include "Game/Vfx/Manager.h"
 
 namespace XG {
 namespace Game {
 namespace Quest {
 
+extern const int g_14110fe80[4];  // sound banks with music: actions 128, 138 and 139
 extern const int g_141110230[3];  // the types that condition 65 can ask for
 
 // `below` as in the comment of the conditions.
@@ -43,6 +49,11 @@ inline T* GetHudPart(Battle::HudCockpit* hud, int offset) {
 inline CommandTitle* GetTitle(Battle::HudCockpit* hud) {
     return GetHudPart<CommandTitle>(hud, 0x1b4a8);
 }
+inline float Clamp(float value, float low, float high) {
+    value = value < low ? low : value;
+    return value < high ? value : high;
+}
+inline float AtLeast(float value, float low) { return value > low ? value : low; }
 inline float CountDown(EventCommandWork* work) {
     float time = work->GetTime();
     time -= Common::GetFrameDelta();
@@ -2264,6 +2275,886 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         if (camera != nullptr) {
             camera->Reset();
             camera->AddFlags(8, 0.0f, 0.0f);
+        }
+        break;
+    }
+
+    case kActHelper105:
+        result = sub_1407f2ae0(script, context);
+        break;
+
+    case kActSwapBodies: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args == nullptr) {
+            break;
+        }
+        CommandQuest* quest = g_1415681b8;
+        if (sub_140818590() && !quest->m_flow930->sub_140806580()) {
+            xv2p_DprintfPatched2("SystemBodyChange NotUse Online");
+            break;
+        }
+        if (sub_140816c90()) {
+            xv2p_DprintfPatched2("SystemBodyChange NotUse AreaChange");
+            break;
+        }
+        int second_id = args[1].i;
+        EventCast* first = QmlIdToEventCast(args[0].i);
+        EventCast* second = QmlIdToEventCast(second_id);
+        if (first == nullptr) {
+            xv2p_DprintfPatched2("SystemBodyChange Failed CastMissing A");
+            break;
+        }
+        if (second == nullptr) {
+            xv2p_DprintfPatched2("SystemBodyChange Failed CastMissing B");
+            break;
+        }
+        CommandMob* first_mob = GetMob(first);
+        CommandMob* second_mob = GetMob(second);
+        if (first_mob == nullptr || second_mob == nullptr || g_1415681c0 == nullptr) {
+            result = 0;
+            break;
+        }
+        float first_yaw = first_mob->m_yaw1cb0;
+        float second_yaw = second_mob->m_yaw1cb0;
+        g_1415681c0->SwapBodies(first_mob->m_index44, second_mob->m_index44);
+        first_mob->SetYaw(first_yaw, 1);
+        second_mob->SetYaw(second_yaw, 1);
+        break;
+    }
+
+    case kActSetCastNumbers: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args == nullptr) {
+            break;
+        }
+        int first = args[0].i;
+        int value0 = args[1].i;
+        int value1 = args[2].i;
+        int value2 = args[3].i;
+        int value3 = args[4].i;
+        int value4 = args[5].i;
+        int last = args[6].i;
+        if (last < 0) {
+            last = 16;
+        }
+        CommandQuest* quest = g_1415681b8;
+        if (quest == nullptr) {
+            break;
+        }
+        if (quest->m_casts960 != nullptr) {
+            quest->m_casts960->sub_1407e4000(first);
+        }
+        if (quest->m_casts960 != nullptr) {
+            quest->m_casts960->sub_1407e3fe0(0, value0);
+        }
+        if (quest->m_casts960 != nullptr) {
+            quest->m_casts960->sub_1407e3fe0(1, value1);
+        }
+        if (quest->m_casts960 != nullptr) {
+            quest->m_casts960->sub_1407e3fe0(2, value2);
+        }
+        if (quest->m_casts960 != nullptr) {
+            quest->m_casts960->sub_1407e3fe0(3, value3);
+        }
+        if (quest->m_casts960 != nullptr) {
+            quest->m_casts960->sub_1407e3fe0(4, value4);
+        }
+        if (quest->m_casts960 != nullptr) {
+            quest->m_casts960->sub_1407e3e30(last);
+        }
+        if (!quest->HasState(8)) {
+            quest->sub_1408138a0();
+        }
+        quest->SetFlag(0x100, 1);
+        quest->SetFlag(0x40000, 1);
+        quest->SetFlag(0x800000, 1);
+        break;
+    }
+
+    case kActHideMessage: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args == nullptr) {
+            break;
+        }
+        int kind = args[0].i;
+        if (g_1415681c0 == nullptr) {
+            break;
+        }
+        Battle::HudCockpit* hud = g_1415681c0->m_hud4a58;
+        if (hud == nullptr) {
+            break;
+        }
+        hud->SetFlags23a44(1, args[1].i == 0);
+        switch (kind) {
+        case 0:
+            HideMessage(hud, 0x5f);
+            break;
+        case 1:
+            HideMessage(hud, 3);
+            break;
+        }
+        break;
+    }
+
+    case kActSetCastFlags3e0: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args == nullptr) {
+            break;
+        }
+        int on = args[1].i != 0;
+        int mask = args[2].i;
+        float value = args[3].f;
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast != nullptr) {
+            cast->vf102(on, mask, value);
+        }
+        break;
+    }
+
+    case kActShowHint: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args == nullptr) {
+            break;
+        }
+        if (args[5].i != 0) {
+            xv2p_DprintfPatched2("HintTextNotEntry");
+            break;
+        }
+        wchar_t text[20];
+        mbstowcs(text, reinterpret_cast<const char*>(args), 20);
+        Battle::TtlBtlHudHint::SetMessage(text);
+        break;
+    }
+
+    case kActHelper111: {
+        const QuestArg* args = GetArgs(script, context);
+        result = sub_1407f58e0(script, context, args[0].i, args[1].i, args[2].i, args[4].f, args[3].i);
+        break;
+    }
+
+    case kActHelper112: {
+        const QuestArg* args = GetArgs(script, context);
+        result = sub_1407f55d0(script, context, args[0].i, args[1].i, args[2].i, args[3].i);
+        break;
+    }
+
+    case kActSetVar: {
+        const QuestArg* args = GetArgs(script, context);
+        if (context->m_vars != nullptr) {
+            SetVar(context->m_vars, args[6].i, reinterpret_cast<const char*>(args));
+        }
+        break;
+    }
+
+    case kActHelper114:
+        result = sub_1407f3530(script, context);
+        break;
+
+    case kActHelper115: {
+        const QuestArg* args = GetArgs(script, context);
+        result = sub_1407f5550(script, args[0].i, args[1].i, args[2].i, args[3].i);
+        break;
+    }
+
+    case kActStartCustomBgm: {
+        CommandQuest* quest = g_1415681b8;
+        if (quest->HasState(28)) {
+            xv2p_DprintfPatched2("[CustomBgmActiveStart] CustomBgmRun. EventCancel!");
+            break;
+        }
+        CommandBattle* battle = g_1415681c0;
+        QuestBGM* bgm = quest->m_bgm950;
+        if (bgm == nullptr) {
+            xv2p_DprintfPatched2("[CustomBgmActiveStart] QuestBgmSystemNone. EventCancel!");
+            break;
+        }
+        if (bgm->GetType() != 0) {
+            xv2p_DprintfPatched2("[CustomBgmActiveStart] QuestBgmSystemNotDefault. EventCancel!");
+            break;
+        }
+        const QuestArg* args = GetArgs(script, context);
+        int cue = args[0].i;
+        int fade = args[1].i;
+        Sound::StopBankType(1, 0);
+        quest->SetFlag(0x10000000, 1);
+        battle->StartBgm(sub_140857960(), 1, fade);
+        bgm->PlayDirect(cue, 100, fade);
+        break;
+    }
+
+    case kActStopCustomBgm: {
+        CommandQuest* quest = g_1415681b8;
+        if (!quest->HasState(28)) {
+            xv2p_DprintfPatched2("[CustomBgmActiveFinish] CustomBgmRun. EventCancel!");
+            break;
+        }
+        CommandBattle* battle = g_1415681c0;
+        QuestBGM* bgm = quest->m_bgm950;
+        if (bgm == nullptr) {
+            xv2p_DprintfPatched2("[CustomBgmActiveFinish] QuestBgmSystemNone. EventCancel!");
+            break;
+        }
+        if (bgm->GetType() != 0) {
+            xv2p_DprintfPatched2("[CustomBgmActiveFinish] QuestBgmSystemNotDefault. EventCancel!");
+            break;
+        }
+        quest->SetFlag(0x10000000, 0);
+        battle->StartBgm(0, 0, 0);
+        bgm->FadeOut(0, 1);
+        Sound::StopBankType(1, 0);
+        break;
+    }
+
+    case kActReloadCast: {
+        if (sub_140818590()) {
+            xv2p_DprintfPatched2("CharaReset SingleOnly!");
+            break;
+        }
+        EventCast* cast = QmlIdToEventCast(GetArgs(script, context)[0].i);
+        if (cast != nullptr) {
+            cast->vf19(0, 1, 1);
+        }
+        break;
+    }
+
+    case kActSetMobValue6630: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args == nullptr) {
+            break;
+        }
+        int on = args[1].i != 0;
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast == nullptr) {
+            break;
+        }
+        CommandMob* mob = GetMob(cast);
+        if (mob != nullptr) {
+            mob->SetValue6630(on);
+        }
+        break;
+    }
+
+    case kActCalculate: {
+        const QuestArg* args = GetArgs(script, context);
+        CommandQuest* quest = g_1415681b8;
+        int index = args[0].i;
+        int operation = args[1].i;
+        int value = 0;
+        int old = quest->GetValue(index);
+        int operand = GetOperand(args[2].i, args[3].i);
+        switch (operation) {
+        case 0:
+            value = operand;
+            break;
+        case 1:
+            value = old + operand;
+            break;
+        case 2:
+            value = old - operand;
+            break;
+        case 3:
+            value = old * operand;
+            break;
+        case 4:
+            if (operand != 0) {
+                value = old / operand;
+            }
+            break;
+        case 5:
+            if (operand != 0) {
+                value = old % operand;
+            }
+            break;
+        default:
+            xv2p_DprintfPatched2("eventExec_QuestValue Error!! Not Found Operator Type");
+            break;
+        }
+        if (static_cast<unsigned int>(index) <= 127) {
+            int before = quest->m_values1d8[index];
+            quest->m_values1d8[index] = value;
+            g_1415681c0->ShowNotice(index, before, value);
+        }
+        xv2p_DprintfPatched2("**Packet Send [%d:%d,%d][QuestValue]%d,%d", script->m_value08, context->m_state,
+                             context->m_event, args[0].i, args[1].i);
+        break;
+    }
+
+    case kActSetStatFromValue: {
+        const QuestArg* args = GetArgs(script, context);
+        int value = g_1415681b8->GetValue(args[2].i);
+        SetCastStat(args[0].i, args[1].i, value, "");
+        GetCastCode(args[0].i);
+        break;
+    }
+
+    case kActLimitLife: {
+        const QuestArg* args = GetArgs(script, context);
+        CommandQuest* quest = g_1415681b8;
+        int id = args[0].i;
+        float ratio = Clamp(static_cast<float>(quest->GetValue(args[1].i)) * 0.01f, 0.01f, 1.0f);
+        EventCast* cast = QmlIdToEventCast(id);
+        if (cast == nullptr) {
+            break;
+        }
+        if (!quest->m_flow930->sub_1408064f0()) {
+            if (!(cast->m_flags304 & 0x100) || !cast->IsSpawned()) {
+                break;
+            }
+        }
+        float life = ratio * cast->m_lifeMax314;
+        if (life < cast->m_life308) {
+            cast->m_life308 = life;
+            cast->vf42();
+            ScriptLog(script, 0, "%s:%f", cast->m_spec40.GetCode(), life);
+        }
+        break;
+    }
+
+    case kActShareLife: {
+        const QuestArg* args = GetArgs(script, context);
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast == nullptr) {
+            break;
+        }
+        EventCast* target = QmlIdToEventCast(args[1].i);
+        if (target == nullptr) {
+            break;
+        }
+        float life_max = cast->m_lifeMax314;
+        float life = cast->m_life308;
+        float given = args[2].f * 0.01f;
+        float rest = Clamp(1.0f - given, 0.0f, 1.0f);
+        given = Clamp(given, 0.0f, 1.0f);
+        cast->m_lifeMax314 = AtLeast(rest * life_max, 1.0f);
+        cast->m_life308 = AtLeast(rest * life, 1.0f);
+        cast->vf42();
+        cast->vf43();
+        target->m_lifeMax314 = AtLeast(given * life_max, 1.0f);
+        target->m_life308 = AtLeast(given * life, 1.0f);
+        target->vf42();
+        target->vf43();
+        break;
+    }
+
+    case kActAddCrystals: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args == nullptr || g_14157f958 == nullptr) {
+            break;
+        }
+        CommandBattle* battle = g_1415681c0;
+        if (!battle->IsGbb()) {
+            break;
+        }
+        CommandCrystals* crystals = &battle->m_crystalsd5e0;
+        if (crystals == nullptr) {
+            break;
+        }
+        EventCast* cast = QmlIdToEventCast(-1);
+        if (cast == nullptr || cast->m_kind2dc != args[0].i) {
+            break;
+        }
+        CommandMob* mob = GetMob(cast);
+        if (mob == nullptr || mob->m_index44 < 0) {
+            break;
+        }
+        switch (args[1].i) {
+        case 0:
+            crystals->sub_1401a0a80(mob->m_index44, static_cast<int>(args[2].f), 7, 1, -1, -1);
+            break;
+        case 1:
+            crystals->sub_1401a0a80(mob->m_index44, static_cast<int>(-args[2].f), 7, 0, -1, -1);
+            break;
+        }
+        break;
+    }
+
+    case kActSendEvent126: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args == nullptr) {
+            break;
+        }
+        int index = context->m_index;
+        int event = args[0].i;
+        if (script->m_runtime48 != nullptr) {
+            script->m_runtime48->AddFlags(1);
+        }
+        if (g_1415681b8 != nullptr) {
+            CommandNotice notice;
+            notice.m_script00 = script->m_value08;
+            notice.m_value04 = event;
+            notice.m_index08 = index;
+            notice.m_kind0c = 0x110;
+            g_1415681b8->m_flow930->sub_140806f80(&notice);
+        }
+        break;
+    }
+
+    case kActSetCrystalPlaces: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args == nullptr) {
+            break;
+        }
+        CommandBattle* battle = g_1415681c0;
+        if (!battle->IsGbb()) {
+            break;
+        }
+        CommandCrystals* crystals = &battle->m_crystalsd5e0;
+        if (crystals == nullptr) {
+            break;
+        }
+        CommandCrystalPlaces* places = &crystals->m_places1cd0;
+        if (places == nullptr) {
+            break;
+        }
+        switch (args[1].i) {
+        case 0:
+            places->sub_1401a55c0(1, args[0].i, &args[2]);
+            places->sub_1401a55c0(2, args[0].i, &args[5]);
+            break;
+        case 1:
+            places->sub_1401a5680(1, args[0].i, &args[2]);
+            places->sub_1401a5680(2, args[0].i, &args[5]);
+            break;
+        }
+        break;
+    }
+
+    case kActPlayMusic: {
+        if (g_1415681b8->HasState(28)) {
+            xv2p_DprintfPatched2("CustomBgm Enable. EventCancel!");
+            break;
+        }
+        const QuestArg* args = GetArgs(script, context);
+        EventCommandWork* work = context->m_work;
+        if (work == nullptr || static_cast<unsigned int>(args[0].i) > 3) {
+            break;
+        }
+        int bank = g_14110fe80[args[0].i];
+        switch (work->GetState()) {
+        case 0:
+            Sound::StopBankType(1, 0);
+            if (bank >= 0) {
+                Sound::CreateAndPlayCue(bank, args[1].i, 0, nullptr, nullptr, nullptr, nullptr, -1.0f, args[2].i, 0, 0);
+            }
+            work->SetTime(static_cast<float>(args[2].i) * 0.001f);
+            work->SetState(4);
+            result = 0;
+            break;
+        case 4:
+            if (CountDown(work) > 0.0f) {
+                result = 0;
+            }
+            break;
+        }
+        break;
+    }
+
+    case kActSetErodeMode: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args != nullptr && g_1415681b8->m_shenrona18 != nullptr) {
+            g_1415681b8->m_shenrona18->SetMode(args[0].i);
+        }
+        break;
+    }
+
+    case kActCountErode: {
+        CommandQuest* quest = g_1415681b8;
+        if (quest->m_shenrona18 != nullptr) {
+            quest->m_shenrona18->Count();
+        }
+        Battle::HudCockpit* hud = g_1415681c0->m_hud4a58;
+        if (hud == nullptr) {
+            result = 0;
+            break;
+        }
+        CommandHudPart* part = GetHudPart<CommandHudPart>(hud, 0x228f0);
+        part->sub_1402487a0();
+        part->SetFlag(4, 1);
+        if (quest->m_shenrona18 == nullptr || quest->m_shenrona18->m_count14 < 3) {
+            part->SetFlag(0x10, 1);
+        }
+        break;
+    }
+
+    case kActStartErode: {
+        const QuestArg* args = GetArgs(script, context);
+        CommandQuest* quest = g_1415681b8;
+        if (args != nullptr && quest != nullptr && quest->sub_1400d03b0() && quest->m_shenrona18 != nullptr) {
+            quest->m_shenrona18->StartErode(args[0].i, args[1].i, args[2].i, args[3].f * 0.01f, &args[4]);
+        }
+        break;
+    }
+
+    case kActShowErode: {
+        const QuestArg* args = GetArgs(script, context);
+        CommandQuest* quest = g_1415681b8;
+        if (args != nullptr && quest != nullptr && quest->sub_1400d03b0() && quest->m_shenrona18 != nullptr) {
+            quest->m_shenrona18->ShowErode(args[0].i);
+        }
+        break;
+    }
+
+    case kActHelper133:
+        result = sub_1407f3e20(script, context);
+        break;
+
+    case kActSetErodePhase: {
+        const QuestArg* args = GetArgs(script, context);
+        CommandQuest* quest = g_1415681b8;
+        if (args != nullptr && quest != nullptr && quest->sub_1400d03b0() && quest->m_shenrona18 != nullptr) {
+            quest->m_shenrona18->SetPhase(0, args[0].i);
+        }
+        break;
+    }
+
+    case kActPlayShenronEvent: {
+        const QuestArg* args = GetArgs(script, context);
+        EventCommandWork* work = context->m_work;
+        if (work == nullptr) {
+            break;
+        }
+        CommandQuest* quest = g_1415681b8;
+        CommandBattle* battle = g_1415681c0;
+        if (battle->m_hud4a58 == nullptr) {
+            result = 0;
+            break;
+        }
+        if (IsEventDemoBusy()) {
+            xv2p_DprintfPatched2("eventExec_PlayShenronEvent wait....");
+            result = 0;
+            break;
+        }
+        switch (work->GetState()) {
+        case 0:
+            if (quest->m_eventDemo910 != nullptr) {
+                quest->m_eventDemo910->Setup(2, args[0].i, battle->m_stage6f20, -1, 0.0f, nullptr);
+            }
+            if (quest->m_eventDemo910 != nullptr) {
+                quest->m_eventDemo910->Start(1, 0);
+            }
+            work->SetState(7);
+            result = 0;
+            break;
+        case 7:
+            if (quest->m_eventDemo910 != nullptr && quest->m_eventDemo910->IsActive()) {
+                result = 0;
+            }
+            break;
+        default:
+            result = 0;
+            break;
+        }
+        break;
+    }
+
+    case kActHelper136:
+        result = sub_1407f2620(script, context);
+        break;
+
+    case kActPlayMusicWithBeat: {
+        if (g_1415681b8->HasState(28)) {
+            xv2p_DprintfPatched2("CustomBgm Enable. EventCancel!");
+            break;
+        }
+        const QuestArg* args = GetArgs(script, context);
+        EventCommandWork* work = context->m_work;
+        if (work == nullptr || static_cast<unsigned int>(args[0].i) > 3) {
+            break;
+        }
+        int bank = g_14110fe80[args[0].i];
+        switch (work->GetState()) {
+        case 0:
+            Sound::StopBankType(1, 0);
+            if (bank >= 0) {
+                Sound::Handle* handle = Sound::CreateHandle(bank, 0);
+                CommandQuest* quest = g_1415681b8;
+                quest->GetAsync()->m_handle28 = handle;
+                CommandAsync* async = quest->GetAsync();
+                SetPlayerCallback(handle->GetPlayer(), OnMusicEvent, async);
+                Sound::PlayExistingCue(bank, args[1].i, handle, 0, nullptr, nullptr, nullptr, nullptr, -1.0f, args[3].i,
+                                       0, args[2].i);
+            }
+            work->SetTime(static_cast<float>(args[3].i) * 0.001f);
+            work->SetState(4);
+            result = 0;
+            break;
+        case 4:
+            if (CountDown(work) > 0.0f) {
+                result = 0;
+            }
+            break;
+        }
+        break;
+    }
+
+    case kActSetMusicBlock: {
+        const QuestArg* args = GetArgs(script, context);
+        Sound::SetCuePlaybackFlag(g_14110fe80[args[0].i], args[1].i);
+        break;
+    }
+
+    case kActPlayVfx: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args != nullptr) {
+            MobVfxParam param;
+            param.m_effectId00 = args[2].i;
+            param.m_owner08 = g_1415681b8->m_vfxOwner958;
+            Vfx::Manager::GetInstancePtr()->Play(&param, args[0].i, args[1].i, 0, -1, -1);
+        }
+        break;
+    }
+
+    case kActStopVfx: {
+        const QuestArg* args = GetArgs(script, context);
+        if (args != nullptr) {
+            MobVfxParam param;
+            param.m_effectId00 = args[2].i;
+            param.m_owner08 = g_1415681b8->m_vfxOwner958;
+            Vfx::Manager::GetInstancePtr()->Stop(&param, args[0].i, args[1].i);
+        }
+        break;
+    }
+
+    case kActShowErodeGauge: {
+        const QuestArg* args = GetArgs(script, context);
+        CommandQuest* quest = g_1415681b8;
+        Battle::HudCockpit* hud = g_1415681c0->m_hud4a58;
+        if (hud == nullptr) {
+            result = 0;
+            break;
+        }
+        CommandHudPart* part = GetHudPart<CommandHudPart>(hud, 0x228f0);
+        switch (args[0].i) {
+        case 1:
+            part->sub_140248b50();
+            break;
+        case 2:
+            part->sub_140248360(1);
+            break;
+        }
+        if (args[1].i == 0) {
+            break;
+        }
+        switch (quest->m_shenrona18 != nullptr ? quest->m_shenrona18->m_mode10 : -1) {
+        case 0:
+            part->SetFlag(8, 0);
+            part->sub_1402487f0(9, 50.0f);
+            part->sub_140248170(1);
+            break;
+        case 1:
+            part->SetFlag(8, 1);
+            part->sub_1402487f0(9, 0.0f);
+            part->sub_140248170(0);
+            break;
+        }
+        break;
+    }
+
+    case kActText144: {
+        const char* text = reinterpret_cast<const char*>(GetArgs(script, context));
+        if (text != nullptr) {
+            sub_14082c650(std::string(text));
+        }
+        break;
+    }
+
+    case kActEndEvent: {
+        EventCommandWork* work = context->m_work;
+        CommandQuest* quest = g_1415681b8;
+        switch (work->GetState()) {
+        case 0:
+            if (script->m_runtime48 != nullptr) {
+                script->m_runtime48->AddFlags(1);
+            }
+            work->SetState(4);
+            result = 0;
+            break;
+        case 4:
+            if (quest->m_talk940 != nullptr && quest->m_talk940->IsFinished(-1)) {
+                work->SetState(7);
+            }
+            result = 0;
+            break;
+        case 7: {
+            CommandNotice notice;
+            notice.m_script00 = script->m_value08;
+            notice.m_value04 = context->m_state;
+            notice.m_index08 = context->m_index;
+            notice.m_kind0c = 0x120;
+            quest->m_flow930->sub_140806f80(&notice);
+            break;
+        }
+        }
+        break;
+    }
+
+    case kActHelper146:
+        result = sub_1407f0410(script, context);
+        break;
+
+    case kActSlot56: {
+        const QuestArg* args = GetArgs(script, context);
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast == nullptr) {
+            break;
+        }
+        int on = 0;
+        if (args[1].i == 1) {
+            on = 1;
+        }
+        if (cast->m_spec40.GetQuestCharaId() >= 0) {
+            cast->vf56(on);
+        }
+        break;
+    }
+
+    case kActStartForm: {
+        const QuestArg* args = GetArgs(script, context);
+        int form = args[1].i;
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast == nullptr) {
+            break;
+        }
+        CommandMob* mob = GetMob(cast);
+        if (mob == nullptr) {
+            break;
+        }
+        CommandBattleState* state = g_1415681c0->m_state4a80;
+        if (state == nullptr) {
+            break;
+        }
+        int old = state->sub_140181aa0();
+        state->sub_140183fe0(8);
+        int part = 0;
+        int place = 0;
+        if (Battle::MobStateUtil::GetPart(mob->m_action11d0.GetActiveSkillData(), form, &part, &place)) {
+            mob->StartForm(part, 1, place, 0, 0, 0, 0.0f);
+        }
+        state->sub_140183fe0(old);
+        break;
+    }
+
+    case kActSetBattlePart4ef0: {
+        int value = GetArgs(script, context)[0].i;
+        if (value != 1 && value != 2) {
+            break;
+        }
+        if (g_1415681c0 != nullptr) {
+            CommandBattlePart* part = &g_1415681c0->m_part4ef0;
+            if (part != nullptr) {
+                part->sub_14016e2e0(value);
+            }
+        }
+        break;
+    }
+
+    case kActStartHide: {
+        const HideArgs* args = reinterpret_cast<const HideArgs*>(GetArgs(script, context));
+        EventCast* cast = QmlIdToEventCast(args->cast);
+        if (cast == nullptr) {
+            break;
+        }
+        CommandMob* mob = GetMob(cast);
+        if (mob != nullptr && mob->m_kind40 == 3) {
+            mob->sub_1400bb170(args->color[0], args->color[1], args->color[2], args->value06, args->value04,
+                               args->values[4], args->values[0], args->values[1], args->values[2], args->values[3],
+                               args->values[5]);
+        }
+        break;
+    }
+
+    case kActCallHelp: {
+        const QuestArg* args = GetArgs(script, context);
+        if (g_1415681b8 != nullptr && g_1415681b8->sub_140053600()) {
+            CommandRefresher* refresher = sub_140064940();
+            if (refresher != nullptr) {
+                refresher->sub_140063ce0(args[0].i, args[1].i);
+            }
+        }
+        break;
+    }
+
+    case kActKind3First: {
+        const QuestArg* args = GetArgs(script, context);
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast == nullptr) {
+            break;
+        }
+        CommandMob* mob = GetMob(cast);
+        if (mob != nullptr && mob->m_kind40 == 3) {
+            mob->sub_1400bb0d0(static_cast<float>(args[1].i), 0);
+        }
+        break;
+    }
+
+    case kActHelper153:
+        result = sub_1407f2c60(script, context);
+        break;
+
+    case kActLoadVoices: {
+        EventCommandWork* work = context->m_work;
+        if (work == nullptr) {
+            break;
+        }
+        CommandVoices* voices = g_14157fa70;
+        if (voices == nullptr) {
+            break;
+        }
+        switch (work->GetState()) {
+        case 0:
+            voices->Load();
+            work->SetState(7);
+            result = 0;
+            break;
+        case 7:
+            if (!voices->IsReady()) {
+                result = 0;
+            }
+            break;
+        default:
+            result = 0;
+            break;
+        }
+        break;
+    }
+
+    case kActMobObjectA00: {
+        int id = GetArgs(script, context)[0].i;
+        if (g_1415681b8 == nullptr) {
+            break;
+        }
+        EventCast* cast = g_1415681b8->FindCast(id);
+        if (cast == nullptr) {
+            break;
+        }
+        CommandMob* mob = GetMob(cast);
+        if (mob != nullptr && mob->m_objecta00 != nullptr) {
+            mob->m_objecta00->Func102810();
+        }
+        break;
+    }
+
+    case kActKind3Second: {
+        const QuestArg* args = GetArgs(script, context);
+        EventCast* cast = QmlIdToEventCast(args[0].i);
+        if (cast == nullptr) {
+            break;
+        }
+        CommandMob* mob = GetMob(cast);
+        if (mob != nullptr && mob->m_kind40 == 3) {
+            mob->sub_1400bb160(args[1].f);
+        }
+        break;
+    }
+
+    case kActKind3Third: {
+        EventCast* cast = QmlIdToEventCast(GetArgs(script, context)[0].i);
+        if (cast == nullptr) {
+            break;
+        }
+        CommandMob* mob = GetMob(cast);
+        if (mob != nullptr && mob->m_kind40 == 3) {
+            mob->sub_1400bb280();
         }
         break;
     }
