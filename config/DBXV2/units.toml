@@ -6018,8 +6018,13 @@ functions = ["0x1400082c0", "0x140008310", "0x1407c9cf0", "0x1407c9d50", "0x1407
 
 [[unit]]
 name = "Game/Quest/QuestAutoTalk"
-complete = true
-functions = ["0x1407b3f40", "0x1407b3ff0", "0x1407b4150"]
+complete = false
+functions = [
+  "0x1407b3f40", "0x1407b3ff0", "0x1407b4150", "0x1407b4190",
+  "0x1407b4330", "0x1407b4370", "0x1407b43b0", "0x1407b44c0",
+  "0x1407b47a0", "0x1407b47b0", "0x1407b47c0", "0x1407b48c0",
+  "0x1407b4bc0", "0x1407b4bd0", "0x1407b4d20", "0x1407b4fd0",
+]
 
 [[unit]]
 name = "Game/Menu/MenuCheFriendshipGaugeUI"

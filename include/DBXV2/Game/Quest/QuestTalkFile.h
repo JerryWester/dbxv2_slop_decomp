@@ -34,6 +34,25 @@ public:
         unsigned char m_unknown18[0x28];
     };
 
+    // A talk of kind kSpecial starts by itself when its condition holds
+    // (QuestAutoTalk); the same size and first fields as Talk.
+    struct AutoTalk {
+        int m_id00;
+        unsigned int m_firstEntry04;
+        unsigned short m_entryCount08;
+        int m_action0c;     // QuestAutoTalk::Action
+        int m_times10;      // the condition acts when it holds for this time, 0: always
+        int m_condition14;  // QuestAutoTalk::ConditionKind
+        int m_test18;       // QuestAutoTalk::Test
+        int m_number1c;     // of members, for the tests that count
+        int m_stage20;      // for kOnStage
+        int m_group24;      // QuestAutoTalk::Group
+        int m_cast28;       // for kGroupOne
+        int m_delay2c;      // in frames
+        int m_flags30;      // 1: not twice in a row
+        unsigned char m_unknown34[0xc];
+    };
+
     struct Text {
         char m_name[0x20];
     };
@@ -47,6 +66,22 @@ public:
     const Talk* GetChoice(unsigned int index) const {
         if (index < m_talkCount0c && index < m_choiceCount12) {
             return GetTalks(m_choice1c) + index;
+        }
+        return nullptr;
+    }
+    const AutoTalk* GetAutoTalk(unsigned int index) const {
+        if (index < m_talkCount0c && index < m_specialCount14) {
+            return reinterpret_cast<const AutoTalk*>(GetTalks(m_special20) + index);
+        }
+        return nullptr;
+    }
+    unsigned int GetAutoTalkCount() const { return m_specialCount14; }
+    // Number of an auto talk among the talks of all kinds.
+    int GetAutoTalkNumber(int index) const { return index + (m_choiceCount12 + m_kindCount10); }
+    const Entry* GetAutoTalkEntry(unsigned int index) const {
+        const AutoTalk* talk = GetAutoTalk(index);
+        if (talk) {
+            return GetEntries() + talk->m_firstEntry04;
         }
         return nullptr;
     }
@@ -90,6 +125,7 @@ private:
 static_assert(sizeof(QuestTalkFile) == 0x24, "size of the header");
 static_assert(sizeof(QuestTalkFile::Entry) == 0x14, "size of an entry");
 static_assert(sizeof(QuestTalkFile::Talk) == 0x40, "size of a talk");
+static_assert(sizeof(QuestTalkFile::AutoTalk) == 0x40, "size of a talk");
 
 }  // namespace Quest
 }  // namespace Game
