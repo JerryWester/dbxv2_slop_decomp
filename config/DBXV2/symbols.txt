@@ -24088,6 +24088,7 @@
 0x140509040 0x319 sub_140509040 kind=func
 0x140509360 0x263 ??0CSSkillSelect@Menu@Game@XG@@QEAA@HH@Z kind=func  # #2535 guess
 0x1405095d0 0x8e ??_GCSSkillSelect@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
+0x140509660 0xb ?vf13@CSSkillSelect@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # vtable slot 13
 0x1405096a0 0x1b3 ?SetHelpText@CSSkillSelect@Menu@Game@XG@@QEAAXPEB_W@Z kind=func  # #2535 guess
 0x140509860 0x4a ?vf11@CSSkillSelect@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # #2535 guess
 0x1405098b0 0x14 ?Open@CSSkillSelect@Menu@Game@XG@@QEAAXXZ kind=leaf  # #2535 guess

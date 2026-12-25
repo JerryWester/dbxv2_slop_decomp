@@ -74,6 +74,10 @@ namespace {
 inline bool IsSameKey(const wchar_t* a, const wchar_t* b) { return wcscmp(a, b) == 0; }
 }  // namespace
 
+void CSSkillSelect::vf13(const OggyEventPrefix*) {
+    m_state1f8 = kStateClose;
+}
+
 void CSSkillSelect::SetHelpText(const wchar_t* text) {
     if (!m_help208) return;
     if (text) {

@@ -17,6 +17,7 @@ public:
     void vf04() override;                             // 0x1405098d0
     void vf09(float elapsed) override;                // 0x140509de0
     void vf11(Eva::EmDrawContext* context) override;  // 0x140509860
+    void vf13(const OggyEventPrefix*) override;       // 0x140509660, closes it
 
     void SetHelpText(const wchar_t* text);  // 0x1405096a0, null: the text of the choice
     void Open();                            // 0x1405098b0

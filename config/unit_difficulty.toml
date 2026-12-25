@@ -18778,8 +18778,8 @@ class_recovery = "partial"
 recovery_notes = "Names are guesses. What sets the state to 4 (close) and changes the choice is not in the listed functions; the slots of the movie events are not overridden."
 behavior = "Loads POPUP_SKILLSEL.iggy, shows a title, three buttons and the help text of the choice, waits for Open if it does not open at once, and closes in one of two ways. In the character editor it also sets the menu title and the motion of the figure."
 iterations = 4
-discoveries = ["The comparison of the message key is an inline function that returns bool: a direct wcscmp()==0 takes other registers for the characters."]
-scope_functions = ["0x140509360", "0x1405095d0", "0x1405096a0", "0x140509860", "0x1405098b0", "0x1405098d0", "0x140509930", "0x140509940", "0x140509950", "0x140509dd0", "0x140509de0"]
+discoveries = ["The comparison of the message key is an inline function that returns bool: a direct wcscmp()==0 takes other registers for the characters.", "#2890: vtable slot 13 (0x140509660) sets the state to 4, close; 12/12 exact."]
+scope_functions = ["0x140509360", "0x1405095d0", "0x140509660", "0x1405096a0", "0x140509860", "0x1405098b0", "0x1405098d0", "0x140509930", "0x140509940", "0x140509950", "0x140509dd0", "0x140509de0"]
 
 [[unit]]
 module = "DBXV2"

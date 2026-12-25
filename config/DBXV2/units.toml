@@ -982,6 +982,7 @@ name = "Game/Menu/CSSkillSelect"
 functions = [
     "0x140509360",
     "0x1405095d0",
+    "0x140509660",
     "0x1405096a0",
     "0x140509860",
     "0x1405098b0",
