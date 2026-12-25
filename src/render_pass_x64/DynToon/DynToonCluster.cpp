@@ -49,8 +49,9 @@ void DynToonCluster::EstimateClusterSize(unsigned int* width, unsigned int* heig
     if (height) *height = block_height;
 }
 
-void DynToonCluster::EstimateVertexDataSize(unsigned int* size, unsigned int* count,
+void DynToonCluster::EstimateVertexDataSize(unsigned int* size, unsigned int* number,
                                             unsigned int* vertex_size) const {
+    unsigned int* count = number;
     unsigned int total_size = 0;
     unsigned int total_count = 0;
     if (size || count) {
