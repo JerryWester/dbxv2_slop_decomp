@@ -10,8 +10,14 @@ namespace Job {
 class JobItem {
 public:
     virtual ~JobItem();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+
     unsigned char m_unk08[0x18];
-    int m_state;  // 0x20  0: ready, 2: skipped by the workers, 3: deleted after it ran
+    int m_state;  // 0x20  0: ready, 2: finished, 3: deleted after it ran
 };
 static_assert(sizeof(Scheduler::WorkQueue) == 0x48, "WorkQueue size");
 
@@ -19,8 +25,6 @@ struct IPushJobFunctor {
     virtual ~IPushJobFunctor() {}
     virtual void Invoke(JobItem* item) = 0;
 };
-
-extern void sub_1800d4050(Section* section);
 
 namespace {
 
@@ -30,19 +34,71 @@ struct CriticalSectionGuard {
     ~CriticalSectionGuard() { LeaveCriticalSection(cs); }
 };
 
+inline bool exchangeIfEqual(volatile int* value, int expected, int desired) {
+    return _InterlockedCompareExchange(reinterpret_cast<volatile long*>(value), desired, expected) == expected;
+}
+
+struct TryCriticalSectionGuard {
+    CRITICAL_SECTION* cs;
+    int locked;
+    explicit TryCriticalSectionGuard(CRITICAL_SECTION* c) : cs(c), locked(TryEnterCriticalSection(c)) {}
+    ~TryCriticalSectionGuard() {
+        if (locked) LeaveCriticalSection(cs);
+    }
+};
+
+}  // namespace
+
 struct PushJobFunctor : public IPushJobFunctor {
     explicit PushJobFunctor(Scheduler* s) : scheduler(s) {}
     virtual void Invoke(JobItem* item);
     Scheduler* scheduler;
 };
 
+inline void Scheduler::JobQueue::Push(JobItem* const& item) {
+    CriticalSectionGuard lock(&m_lock);
+    m_items.push_back(item);
+}
+
+void PushJobFunctor::Invoke(JobItem* item) { scheduler->m_global_queue.Push(item); }
+
 // Gives a job that a job creates to the queue of the worker that runs it.
 struct WorkerPushFunctor : public IPushJobFunctor {
     WorkerPushFunctor(Scheduler* s, unsigned int i) : scheduler(s), index(i) {}
     virtual void Invoke(JobItem* item);
+    // Wakes one worker that has run out of jobs.
+    void Wake() {
+        const int finished = scheduler->m_finished_workers;
+        if (finished && exchangeIfEqual(&scheduler->m_finished_workers, finished, finished - 1)) {
+            scheduler->m_sync_sem->Release(1);
+        }
+    }
     Scheduler* scheduler;
     unsigned int index;
 };
+
+void WorkerPushFunctor::Invoke(JobItem* item) {
+    scheduler->m_queues[index].Push(item);
+    Wake();
+}
+
+// A job that calls the function of the threads. GUESS: the class.
+class ThreadCallbackJob {
+public:
+    virtual ~ThreadCallbackJob();
+    virtual void vf01();
+    virtual unsigned int GetIndex();        // [2]
+    virtual ThreadCallback GetCallback();  // [3]
+
+    void Call();
+};
+
+void ThreadCallbackJob::Call() {
+    ThreadCallback callback = GetCallback();
+    if (callback) callback(static_cast<ThreadEventType>(2), GetIndex());
+}
+
+namespace {
 
 static inline long long forEachReadyJob(Section& section, IPushJobFunctor& fn) {
     long long count = 0;
@@ -71,6 +127,44 @@ void SetThreadCallback(ThreadCallback callback) {
     Scheduler::WorkerDesc desc = Scheduler::GetInstancePtr()->GetWorkerDesc();
     desc.callback = callback;
     Scheduler::GetInstancePtr()->SetWorkerDesc(desc);
+}
+
+// ---- Section ----
+
+Section::~Section() {
+    Clear();
+    DeleteCriticalSection(&m_lock);
+}
+
+void Section::CallJob(JobItem* item) {
+    CriticalSectionGuard lock(&m_lock);
+    item->vf05();
+}
+
+void Section::Clear() {
+    for (std::list<JobItem*>::iterator it = m_jobs.begin(); it != m_jobs.end(); ++it) delete *it;
+    m_jobs.clear();
+}
+
+void Section::Pause() {
+    CriticalSectionGuard lock(&m_lock);
+    if (m_state == STATE_READY) m_state = STATE_PAUSED;
+}
+
+void Section::Resume() {
+    CriticalSectionGuard lock(&m_lock);
+    if (m_state == STATE_PAUSED) m_state = STATE_READY;
+}
+
+void Section::RemoveFinishedJobs() {
+    for (std::list<JobItem*>::iterator it = m_jobs.begin(); it != m_jobs.end();) {
+        if ((*it)->m_state == 2) {
+            delete *it;
+            it = m_jobs.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 // ---- Scheduler ----
@@ -105,11 +199,12 @@ void Scheduler::ExecuteSection(Section& section, int enable) {
     m_executer->Execute(section);
 }
 
-void Scheduler::DeleteSection(const char* name) {
+// inline here: the functions above contain these four, others call them.
+inline void Scheduler::DeleteSection(const char* name) {
     Section* section = FindSection(name);
     if (section) {
         EnterCriticalSection(&section->m_lock);
-        section->m_deleted = 1;
+        section->m_state = Section::STATE_DELETED;
         LeaveCriticalSection(&section->m_lock);
     }
 }
@@ -122,7 +217,7 @@ Section* Scheduler::FindSection(const char* name) {
 
 void Scheduler::CleanupSection() {
     for (std::list<Section*>::iterator it = m_sections.begin(); it != m_sections.end();) {
-        if ((*it)->m_deleted == 1) {
+        if ((*it)->m_state == Section::STATE_DELETED) {
             delete *it;
             it = m_sections.erase(it);
         } else {
@@ -131,16 +226,16 @@ void Scheduler::CleanupSection() {
     }
 }
 
-void Scheduler::SetWorkerDesc(const WorkerDesc& desc) {
+inline void Scheduler::SetWorkerDesc(const WorkerDesc& desc) {
     m_pending_desc = desc;
     m_desc_dirty = 1;
 }
 
-void Scheduler::SetExecuter(Executer* executer) { m_executer = executer ? executer : &m_default_executer; }
+inline void Scheduler::SetExecuter(Executer* executer) { m_executer = executer ? executer : &m_default_executer; }
 
-void Scheduler::SetInvoker(Invoker* invoker) { m_invoker = invoker ? invoker : &m_default_invoker; }
+inline void Scheduler::SetInvoker(Invoker* invoker) { m_invoker = invoker ? invoker : &m_default_invoker; }
 
-int Scheduler::trySteal(JobItem*& item, WorkerData& worker) {
+inline int Scheduler::trySteal(JobItem*& item, WorkerData& worker) {
     if (worker.state < 0) return 0;
     if (m_queues[static_cast<unsigned int>(worker.state) % m_worker_count].Steal(item)) {
         worker.state = static_cast<int>(worker.index) + 1;
@@ -152,6 +247,29 @@ int Scheduler::trySteal(JobItem*& item, WorkerData& worker) {
         return 0;
     }
     return 1;
+}
+
+Scheduler::WorkQueue::WorkQueue() {
+    InitializeCriticalSectionAndSpinCount(&m_lock, 0);
+    m_items = nullptr;
+    m_head = 0;
+    m_tail = 0;
+    m_mask = 0;
+}
+
+int Scheduler::WorkQueue::Steal(JobItem*& item) {
+    if (m_head >= m_tail) return 0;
+    TryCriticalSectionGuard lock(&m_lock);
+    if (lock.locked) {
+        const unsigned __int64 head =
+            static_cast<unsigned int>(_InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&m_head), 1));
+        if (head < m_tail) {
+            item = m_items[head & m_mask];
+            return 1;
+        }
+        m_head = static_cast<unsigned int>(head);
+    }
+    return 0;
 }
 
 inline int Scheduler::WorkQueue::Pop(JobItem*& item) {
@@ -190,14 +308,14 @@ int Scheduler::worker_main(void* arg) {
             JobItem* stolen = nullptr;
             if (!queue.Pop(item)) {
                 if (!global_empty) {
-                    EnterCriticalSection(&m_queue_lock);
-                    if (m_global_queue.empty()) {
-                        LeaveCriticalSection(&m_queue_lock);
+                    EnterCriticalSection(&m_global_queue.m_lock);
+                    if (m_global_queue.m_items.empty()) {
+                        LeaveCriticalSection(&m_global_queue.m_lock);
                         global_empty = 1;
                     } else {
-                        item = m_global_queue.front();
-                        m_global_queue.pop_front();
-                        LeaveCriticalSection(&m_queue_lock);
+                        item = m_global_queue.m_items.front();
+                        m_global_queue.m_items.pop_front();
+                        LeaveCriticalSection(&m_global_queue.m_lock);
                     }
                 } else {
                     if (!trySteal(stolen, worker)) {
@@ -225,16 +343,16 @@ void Scheduler::execute(Section& section) {
     PushJobFunctor push(this);
     long long ready_count = forEachReadyJob(section, push);
 
-    size_t count = m_global_queue.size();
+    size_t count = m_global_queue.m_items.size();
     if (count > m_worker_count) count = m_worker_count;
     for (size_t i = 0; i < count; ++i) {
         JobItem* item = nullptr;
-        EnterCriticalSection(&m_queue_lock);
-        if (!m_global_queue.empty()) {
-            item = m_global_queue.front();
-            m_global_queue.pop_front();
+        EnterCriticalSection(&m_global_queue.m_lock);
+        if (!m_global_queue.m_items.empty()) {
+            item = m_global_queue.m_items.front();
+            m_global_queue.m_items.pop_front();
         }
-        LeaveCriticalSection(&m_queue_lock);
+        LeaveCriticalSection(&m_global_queue.m_lock);
         m_queues[i].Push(item);
     }
 
@@ -247,12 +365,12 @@ void Scheduler::execute(Section& section) {
             WaitForSingleObject(done->handle, INFINITE);
         }
         {
-            CriticalSectionGuard lock(&m_queue_lock);
-            m_global_queue.clear();
+            CriticalSectionGuard lock(&m_global_queue.m_lock);
+            m_global_queue.m_items.clear();
         }
     }
 
-    sub_1800d4050(&section);
+    section.RemoveFinishedJobs();
 }
 
 // ---- profiling stats ----

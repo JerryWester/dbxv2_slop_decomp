@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <deque>
 #include <list>
+#include <string>
 
 namespace XG {
 namespace Job {
@@ -31,19 +32,24 @@ public:
 // A named group of jobs. Deleting one only marks it; Scheduler::CleanupSection frees it.
 class XGCORE_API Section : public ISection {
 public:
+    enum { STATE_READY = 0, STATE_DELETED = 1, STATE_PAUSED = 2 };
+
+    virtual ~Section();
     virtual void vf01();
     virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
+    virtual void CallJob(JobItem* item);  // [3] calls slot 5 of the job
+    virtual void Clear();                 // [4] deletes all jobs
+    virtual void Pause();                 // [5] only a ready one
+    virtual void Resume();                // [6] only a paused one
     virtual void vf07();
     virtual const char* GetName() const;  // [8]
 
+    void RemoveFinishedJobs();  // sub_1800d4050
+
     unsigned char m_unk08[0x08];
     std::list<JobItem*> m_jobs;   // 0x10
-    unsigned char m_unk20[0x20];
-    int m_deleted;                // 0x40
+    std::string m_name;           // 0x20
+    int m_state;                  // 0x40
     CRITICAL_SECTION m_lock;      // 0x48
 };
 
@@ -79,7 +85,9 @@ public:
     // The jobs of one worker: it takes them from the tail, others from the head.
     // GUESS: names of the fields and of Pop.
     struct WorkQueue {
-        unsigned char m_unk00[0x08];
+        WorkQueue();
+        virtual ~WorkQueue();
+
         CRITICAL_SECTION m_lock;      // 0x08
         JobItem** m_items;            // 0x30
         volatile unsigned int m_head;  // 0x38
@@ -91,7 +99,17 @@ public:
         int Pop(JobItem*& item);
     };
 
+    // The jobs that belong to no worker yet.
+    struct JobQueue {
+        void Push(JobItem* const& item);
+
+        CRITICAL_SECTION m_lock;       // 0x00
+        std::deque<JobItem*> m_items;  // 0x28
+    };
+
     struct SyncHandle {
+        void Release(int count) { ReleaseSemaphore(handle, count, nullptr); }
+
         HANDLE handle;
     };
 
@@ -127,8 +145,7 @@ public:
     Invoker m_default_invoker;          // 0x28
     Executer* m_executer;               // 0x30
     Invoker* m_invoker;                 // 0x38
-    CRITICAL_SECTION m_queue_lock;      // 0x40
-    std::deque<JobItem*> m_global_queue;// 0x68
+    JobQueue m_global_queue;            // 0x40
     WorkQueue* m_queues;                // 0x90
     WorkerDesc m_worker_desc;           // 0x98
     WorkerDesc m_pending_desc;          // 0xb8
