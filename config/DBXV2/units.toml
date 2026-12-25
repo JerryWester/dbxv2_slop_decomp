@@ -6077,6 +6077,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QuestCommandActions2"
+complete = false
+functions = [
+  "0x1407f0230", "0x1407f0410", "0x1407f0d10", "0x1407f1810",
+  "0x1407f1920", "0x1407f1b80", "0x1407f1c20", "0x1407f2620",
+  "0x1407f2ae0", "0x1407f3a60", "0x1407f3e20", "0x1407f4590",
+  "0x1407f5550", "0x1407f55d0",
+]
+
+[[unit]]
 name = "Game/Corn/Match/NetworkCallback"
 inline_level = 2
 complete = true

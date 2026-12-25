@@ -7762,6 +7762,20 @@ discoveries = ["2/4 exact. Store and Restore match instruction for instruction e
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestCommandActions2"
+band = 4
+reason = "Helpers of the actions of the quest scripts, second group. Claim #2373."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2373: all 14 bodies read from start to end. The helpers 0x1407f58e0, 0x1407f3530, 0x1407f3040 and 0x1407f2df0 (actions 48, 111, 114, 39, 93) reach the save data and are left unread."
+scope_functions = ["0x1407f0230", "0x1407f0410", "0x1407f0d10", "0x1407f1810", "0x1407f1920", "0x1407f1b80", "0x1407f1c20", "0x1407f2620", "0x1407f2ae0", "0x1407f3a60", "0x1407f3e20", "0x1407f4590", "0x1407f5550", "0x1407f55d0"]
+class_recovery = "partial"
+recovery_notes = "#2373: all names are guesses. The systems are views local to the file."
+behavior = "What 18 actions of the quest scripts do: casts leave or come to a place, cutscenes with up to seven casts, skills forbidden to a cast, Dragon Balls put on the map, map objects shown or hidden, the tutorial window, the choice of effects in the All-Star battle, the points of the dragon in the Shenron battle."
+deferred_reason = "0x1407f3a60 (97.5%): only the first element of the array of casts is stored after instead of before the zeros of the others. 0x1407f0d10 (22%): register assignment and the zeroing of the vector. 0x1407f0410 (4%): the constructor of the HUD data is folded into vector constants here, one by one in the game; the rest differs by registers. Next: how AllstarHUDRecord is initialised in AllstarHUD."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestCommandParts"
 band = 4
 reason = "#2354: commands of the quest scripts that have a function of their own."
