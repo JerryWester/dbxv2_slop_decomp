@@ -1,4 +1,5 @@
 #include "Eva/EmSpriteBatch.h"
+#include "Eva/EmSpriteImpl.h"
 #include "Eva/EmSpriteNode.h"
 #include "Eva/EmDrawContext.h"
 #include <string.h>
@@ -391,7 +392,7 @@ __declspec(noinline) void EmSpriteDrawQueue::merge(unsigned int first, unsigned 
 }
 
 void EmSpriteDrawQueue::Draw(EmDrawContext* context) {
-    if (m_count == 0) return;
+    if (m_count <= 0) return;
     GetSpriteWork()->Begin(context);
     EmSpriteContext invalid;
     invalid.SetInvalidValue();
