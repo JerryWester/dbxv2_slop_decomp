@@ -27,6 +27,7 @@ public:
 
     void Create(const TraceDesc* desc);
 
+    void vf00() override { Destroy(); }
     void Update() override;
     void vf02(void* arg) override;
     void DebugDraw(Eva::EmDrawContext* context) override;
