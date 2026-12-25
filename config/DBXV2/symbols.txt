@@ -19847,7 +19847,7 @@
 0x140418bd0 0x40 ?sub_140418bd0@ResourceTables@Lobby@Game@XG@@QEAAPEAUResourcePlace@234@F@Z kind=leaf
 0x140418c10 0x8 sub_140418c10 kind=leaf
 0x140418c20 0x4c ?IsReady@ResourceTables@Lobby@Game@XG@@QEAAHXZ kind=func  # guess
-0x140418c70 0x184 sub_140418c70 kind=func
+0x140418c70 0x184 ?Request@ResourceTables@Lobby@Game@XG@@QEAAXXZ kind=func  # guess
 0x140418e00 0x1a0 sub_140418e00 kind=func
 0x140418fa0 0x8d sub_140418fa0 kind=func
 0x14041902d 0xaa frag_14041902d kind=frag

@@ -41,7 +41,7 @@ struct ResourceTables {
     void Setup();       // 0x140417ef0 parses the first file and frees the files
     void Clear();       // 0x1404187b0
     int IsReady();      // 0x140418c20
-    void Request();     // 0x140418c70, not written
+    void Request();     // 0x140418c70
 
     ResourceRow0c* sub_140418830(short id);             // 0x140418830, or nullptr
     ResourceIds88* sub_140418880(short id);             // 0x140418880, not checked

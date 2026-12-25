@@ -2,11 +2,13 @@
 #include "Game/Sound/System.h"
 #include "XG/Heap.h"
 #include <string.h>
+#include <string>
 
 namespace XG {
 namespace Game {
 
 unsigned int sub_1402b9970();  // installed content level
+void sub_140855da0(std::string* name);  // completes the name of a bank
 
 namespace Lobby {
 
@@ -212,6 +214,22 @@ int ResourceTables::IsReady() {
         }
     }
     return 1;
+}
+
+void ResourceTables::Request() {
+    if (sub_1402b9970() < 2) {
+        return;
+    }
+    if (m_files != nullptr) {
+        delete m_files;
+        m_files = nullptr;
+    }
+    m_files = XG_NEW Battle::CharacterFileTable(1);
+    Battle::SetCharacterFile(m_files, 0, "data/lobby/multiraid_event.med", 1, 0x80);
+    Battle::RequestCharacterFiles(m_files);
+    std::string name("VOX/Sys/CARM_FRZ_VOX", 20);
+    sub_140855da0(&name);
+    g_1415681f0->RequestBank(0x19e, name.c_str(), 0);
 }
 
 }  // namespace Lobby
