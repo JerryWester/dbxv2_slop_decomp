@@ -13,6 +13,7 @@ class OptionForGallery : public OggyBaseSe {
 public:
     OptionForGallery();                     // 0x140588190
     void vf09(float elapsed) override;      // 0x140588900
+    void vf11(Eva::EmDrawContext* ctx) override { OggyBase::vf11(ctx); }
 
     void AddItem(const wchar_t* text);      // 0x140588400
     void End();                             // 0x1405885a0
