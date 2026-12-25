@@ -38,9 +38,12 @@ int AttachRegenerate::vf04(AttachChara* chara) {
     }
     if (m_limit08 >= 0) {
         QuestStats* stats = QuestStats::GetInstancePtr();
-        if (stats != nullptr &&
-            stats->GetPlayerStats(chara->GetPlayerIndex())->m_regenerates0c >= m_limit08) {
-            return 1;
+        if (stats != nullptr) {
+            const QuestStatsElem40* player = stats->GetPlayerStats(chara->GetPlayerIndex());
+            const int limit = m_limit08;
+            if (player->m_regenerates0c >= limit) {
+                return 1;
+            }
         }
     }
     return 0;

@@ -11471,17 +11471,17 @@ discoveries = ["Slot 2 takes the character and a float frame delta (delta arrive
 module = "DBXV2"
 name = "Game/Quest/Attach/AttachRegenerate"
 band = 2
-reason = "Claim #1064: quest attachment AttachRegenerate (RTTI, vtable dat_14110c150, base AttachRoll #1061). 4/5 exact with MSVC v141."
+reason = "Claim #1064: quest attachment AttachRegenerate (RTTI, vtable dat_14110c150, base AttachRoll #1061). 4/5 exact with MSVC v141. #2419: 5/5."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Constructor, deleting destructor, slot 1 (setup), slot 2 (per-frame update) and slot 4 (regenerate limit check). Slot 3 (reset the timer) is ICF-folded."
 scope_functions = ["0x1407cf190", "0x1407cf1c0", "0x1407cf210", "0x1407cf240", "0x1407cf2b0"]
 class_recovery = "partial"
-recovery_notes = "4/5 exact (555 of 653 bytes). Members: regeneration limit (+0x08, -1 = none), configured seconds (+0x0c), frame timer (+0x10). Uses QuestStats (GetPlayerStats/AddRegenerate, GUESS names) and a GUESS view of the battle quest data for the character name."
+recovery_notes = "5/5 exact (653 bytes). Members: regeneration limit (+0x08, -1 = none), configured seconds (+0x0c), frame timer (+0x10). Uses QuestStats (GetPlayerStats/AddRegenerate, GUESS names) and a GUESS view of the battle quest data for the character name."
 behavior = "Marks the character as regenerating (0x10000). While it is down (flag 0x2) the timer counts frames; after the configured time the player's regenerate count in QuestStats goes up, the character is revived (state switch, effect 0xb, sub state cleared) and its display name is reset from the quest data. vf04 returns 1 once the player has regenerated at least the limit (or the attachment is inactive)."
 elapsed_hours = 0.2
-iterations = 2
-discoveries = ["vf04 (93%) differs only in the comparison operand order (retail keeps the limit in a register and reads the count from memory); every arrangement tried gave the mirrored form. Equivalent source.", "Slot 1 takes the character first (AttachRegenerate null-checks it), which fixes the AttachRoll slot signature; AttachPowerUp's symbol was renamed with it."]
+iterations = 6
+discoveries = ["vf04 (93%) differs only in the comparison operand order (retail keeps the limit in a register and reads the count from memory); every arrangement tried gave the mirrored form. Equivalent source.", "#2419 (4 more iterations): vf04 matches when the record of the player and then the limit are named as locals before the compare. An inline helper that takes the limit as an argument reads it before the call; an inline getter for the count changes nothing.", "Slot 1 takes the character first (AttachRegenerate null-checks it), which fixes the AttachRoll slot signature; AttachPowerUp's symbol was renamed with it."]
 
 [[unit]]
 module = "DBXV2"
