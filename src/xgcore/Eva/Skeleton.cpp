@@ -152,12 +152,8 @@ inline const Transform* getCoreBindTransforms(const SkeletonCore* core) {
     return core ? core->m_bind_transforms : 0;
 }
 
-template<class T>
-T* placeArray(std::uintptr_t& address, std::size_t count) {
-    address = (address + alignof(T) - 1) & ~std::uintptr_t(alignof(T) - 1);
-    auto* array = ::new (reinterpret_cast<void*>(address)) T[count];
-    address += count * sizeof(T);
-    return array;
+inline std::uintptr_t alignAddress(std::uintptr_t address, std::size_t alignment) {
+    return (address + alignment - 1) & ~std::uintptr_t(alignment - 1);
 }
 
 template<class T, class Base>
@@ -316,15 +312,19 @@ Skeleton::Skeleton(SkeletonCore* core)
     if (!core)
         return;
 
-    auto address = reinterpret_cast<std::uintptr_t>(this + 1);
+    auto address = reinterpret_cast<std::uintptr_t>(this);
+    address += sizeof(Skeleton);
     m_base_node_index = core->m_base_node_index;
     m_node_count = core->m_node_count;
     if (m_node_count) {
-        const auto count = static_cast<std::size_t>(m_node_count) + 1;
         // Each pose array reserves index -1 for the identity transform of a root's parent.
-        m_bind_transforms = placeArray<Transform>(address, count) + 1;
-        m_local_transforms = placeArray<Transform>(address, count) + 1;
-        m_global_transforms = placeArray<Transform>(address, count) + 1;
+        address = alignAddress(address, alignof(Transform));
+        m_bind_transforms = reinterpret_cast<Transform*>(address) + 1;
+        address += sizeof(Transform) * (m_node_count + 1);
+        m_local_transforms = reinterpret_cast<Transform*>(address) + 1;
+        address += sizeof(Transform) * (m_node_count + 1);
+        m_global_transforms = reinterpret_cast<Transform*>(address) + 1;
+        address += sizeof(Transform) * (m_node_count + 1);
         m_bind_transforms[-1] = identityTransform();
         ResetNodeBindTransforms();
         m_local_transforms[-1] = identityTransform();
@@ -333,22 +333,27 @@ Skeleton::Skeleton(SkeletonCore* core)
         CalcNodeGlobalTransforms();
         SolveNodeGlobalTransforms();
 
-        m_global_matrices = placeArray<EmMatrix>(address, count) + 1;
+        address = alignAddress(address, alignof(EmMatrix));
+        m_global_matrices = reinterpret_cast<EmMatrix*>(address) + 1;
+        address += sizeof(EmMatrix) * (m_node_count + 1);
         m_global_matrices[-1] = EmMathConst::mIdentity;
         CalcNodeGlobalMatrices();
         if (core->m_offset_matrices) {
-            m_skin_matrices = placeArray<EmMatrix>(address, m_node_count);
+            address = alignAddress(address, alignof(EmMatrix));
+            m_skin_matrices = reinterpret_cast<EmMatrix*>(address);
+            address += sizeof(EmMatrix) * m_node_count;
             UpdateEffectiveNodes();
             CalcNodeSkinMatrices(1);
         }
     }
 
+    address = alignAddress(address, 16);
     const SkeletonNodeHead head(core);
-    address = (address + 15) & ~std::uintptr_t(15);
-    m_node_map_manager = sub_1800ada50(reinterpret_cast<void*>(address), head);
+    m_node_map_manager = ::new (reinterpret_cast<void*>(address)) NodeMapManager(head);
     address += sub_1800add10(head);
-    address = (address + 15) & ~std::uintptr_t(15);
+    address = alignAddress(address, 16);
     m_socket_manager = ::new (reinterpret_cast<void*>(address)) SkeletonSocketManager(this);
+    address += sizeof(SkeletonSocketManager);
 }
 
 Skeleton::~Skeleton() {
