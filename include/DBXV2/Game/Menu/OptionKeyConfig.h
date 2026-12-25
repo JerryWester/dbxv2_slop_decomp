@@ -36,7 +36,7 @@ struct OptionKeyDevice {
     int text_kind28;                           // first number of the texts of the actions
     int pad2c;
     std::vector<OptionKeyEntry> players30[2];
-    GUID instance60;                           // of a KIND_PAD
+    GUID product60;                            // of a KIND_PAD
     std::size_t entry_num70;
     int pad78;
     int pad7c;

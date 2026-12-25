@@ -137,7 +137,7 @@ ErrorCode PadModuleWin::vf03(float seconds) {
         const unsigned int buttons = input.buttons;
         input.buttons = 0;
         for (int i = 0; i < 32; ++i) {
-            if (buttons & (1 << i)) input.buttons |= 1u << static_cast<signed char>(device->remap.buttons[i]);
+            if (buttons & (1 << i)) input.buttons |= 1u << device->remap.buttons[i];
         }
 
         float axes[6];
@@ -303,7 +303,7 @@ void PadModuleWin::remapCapabilities(Device* device) {
     }
     for (int i = 0; i < 32; ++i) {
         if (device->capabilities.buttons & (1 << i)) {
-            buttons |= 1u << static_cast<signed char>(device->remap.buttons[i]);
+            buttons |= 1u << device->remap.buttons[i];
         }
     }
     device->capabilities.axes = axes;
@@ -467,9 +467,9 @@ void PadModuleWin::updateDirectInputCapabilities(Device* device) {
     DIDEVICEINSTANCEW instance = {sizeof(instance)};
     if (SUCCEEDED(device->input->GetDeviceInfo(&instance))) {
         capabilities.names[0] = device->name.c_str();
-        capabilities.instance = instance.guidProduct;
+        capabilities.product = instance.guidProduct;
         capabilities.names[1] = device->instance_name.c_str();
-        capabilities.product = instance.guidInstance;
+        capabilities.instance = instance.guidInstance;
         wcscpy(capabilities.product_name, instance.tszProductName);
     }
     if (containsName(s_dualshock_names, capabilities.names[0])) {

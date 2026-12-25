@@ -52,10 +52,10 @@ enum { kKeyInputNum = 22, kPadInputNum = 24, kWheel = 0x20a, kAxisInput = 0x7fbc
 // What InputMgr::GetPadNames returns, the names of Drv::Pad::Capabilities.
 struct PadNames {
     const char* names[2];
-    wchar_t product[260];
-    GUID instance;
+    wchar_t product_name[260];
+    GUID product;
 };
-static_assert(offsetof(PadNames, instance) == 0x218, "copied to OptionKeyDevice::instance60");
+static_assert(offsetof(PadNames, product) == 0x218, "copied to OptionKeyDevice::product60");
 
 static inline std::size_t GetNumber(std::size_t entry, int kind) {
     return kind != OptionKeyDevice::KIND_KEYBOARD ? g_padNumbers1414c0d10[entry] : g_keyNumbers1414c0c60[entry];
@@ -181,10 +181,10 @@ bool OptionKeyConfig::FindPadInput() {
     int value = 1;
     std::vector<int> pads;
     pads.clear();
-    const GUID instance = m_devices70[m_device48].instance60;
+    const GUID product = m_devices70[m_device48].product60;
     const unsigned int num = Drv::GetDeviceNum(Drv::MODULE_PAD);
     for (unsigned int i = 4; i < num; ++i) {
-        if (Drv::Pad::GetStatus(i) == Common::Pad::kConnected && Drv::Pad::GetCapabilities(i).instance == instance) {
+        if (Drv::Pad::GetStatus(i) == Common::Pad::kConnected && Drv::Pad::GetCapabilities(i).product == product) {
             pads.push_back(i);
         }
     }
@@ -395,11 +395,11 @@ void OptionKeyConfig::AddPads() {
         const Drv::Pad::Capabilities& capabilities = Drv::Pad::GetCapabilities(pad);
         Common::InputMgr::PadConfig defaults;
         Common::g_141568158->GetDefaultPadConfig(defaults, pad);
-        device.name08 = GetPadName(this, capabilities.type, names->product);
+        device.name08 = GetPadName(this, capabilities.type, names->product_name);
         device.kind00 = OptionKeyDevice::KIND_PAD;
         device.type04 = capabilities.type;
         device.text_kind28 = 12;
-        device.instance60 = names->instance;
+        device.product60 = names->product;
         device.entry_num70 = kPadInputNum;
         device.pad78 = pad;
         for (unsigned int player = 0; player < 2; ++player) {

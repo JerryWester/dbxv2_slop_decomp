@@ -681,7 +681,7 @@ void InputMgr::SetPadConfig(int player, int pad, const PadConfig& config, bool w
 
 void InputMgr::SetPlayerPad(int player, int pad) {
     m_player_pads[player].pad = pad;
-    m_player_pads[player].product = Drv::Pad::GetCapabilities(pad).product;
+    m_player_pads[player].instance = Drv::Pad::GetCapabilities(pad).instance;
 }
 
 void InputMgr::SetXInputConfig(int player, const PadConfig& config, bool without_saving) {

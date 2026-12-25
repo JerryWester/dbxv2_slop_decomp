@@ -43,10 +43,10 @@ public:
 
     // The pad a player uses.
     struct PlayerPad {
-        PlayerPad() : pad(-1) { std::memset(&product, 0, sizeof(product)); }
+        PlayerPad() : pad(-1) { std::memset(&instance, 0, sizeof(instance)); }
 
         int pad;
-        GUID product;
+        GUID instance;
     };
 
     InputMgr();

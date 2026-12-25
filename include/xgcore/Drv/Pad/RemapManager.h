@@ -18,7 +18,7 @@ struct Remap {
     };
 
     Axis axes[6];
-    unsigned char buttons[32];
+    signed char buttons[32];
     bool is_default;  // GUESS: ApplyRemap sets it on the fallback it registers
 };
 

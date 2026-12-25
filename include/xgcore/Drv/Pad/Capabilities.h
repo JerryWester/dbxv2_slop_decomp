@@ -14,7 +14,7 @@ struct Capabilities {
         names[0] = nullptr;
         names[1] = nullptr;
         // The original leaves the last member as it is.
-        memset(product_name, 0, sizeof(product_name) + sizeof(instance));
+        memset(product_name, 0, sizeof(product_name) + sizeof(product));
     }
 
     unsigned int axes;             // +0x00, 1 and 2 the left stick, 8 and 0x10 the right one
@@ -23,12 +23,10 @@ struct Capabilities {
     int has_vibration;             // +0x0c
     const char* names[2];          // +0x10, keys of the remap tables: default, registered
     wchar_t product_name[260];     // +0x20
-    // The pad module stores the product GUID of DirectInput in the first of
-    // these and the instance GUID in the second: the two names are swapped.
-    GUID instance;                 // +0x228
-    GUID product;                  // +0x238
+    GUID product;                  // +0x228
+    GUID instance;                 // +0x238
 };
-static_assert(offsetof(Capabilities, product) == 0x238, "read by InputMgr::SetPlayerPad");
+static_assert(offsetof(Capabilities, instance) == 0x238, "read by InputMgr::SetPlayerPad");
 
 }  // namespace Pad
 }  // namespace Drv
