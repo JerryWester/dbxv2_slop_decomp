@@ -61,12 +61,16 @@ TRUColorCustomizer::~TRUColorCustomizer() {}
 // --- DynToonRUController ---------------------------------------------------
 
 void DynToonRUController::DetachTRU() {
-    if (m_tru) {
+    IDynToonRenderingUnit* tru;
+    if (!m_tru) {
+        tru = nullptr;
+    } else {
         m_tru->neutralize();
         DynToonRendererInterface::GetInstancePtr()->FreeTRU(m_tru);
+        tru = m_tru;
     }
     if (m_color_customizer) m_color_customizer = nullptr;
-    if (m_tru) m_tru = nullptr;
+    if (tru) m_tru = nullptr;
 }
 
 // --- Drawing ---------------------------------------------------------------
