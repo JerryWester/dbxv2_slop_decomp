@@ -345,8 +345,8 @@ void EmGeDeviceContext::ApplyStencilBufferState() { devStateInt(m_device, CMD_ST
 void EmGeDeviceContext::SetStencilTestFunc(int ref, EmCmpType func, unsigned int read_mask, unsigned int write_mask) {
     devSetStencilFunc(m_device, func, ref, read_mask);
     devStateUint(m_device, CMD_STENCIL_MASK, write_mask);
-    m_stencil_func = func;
     m_stencil_ref = ref;
+    m_stencil_func = func;
     m_stencil_read_mask = read_mask;
     m_stencil_write_mask = write_mask;
 }
