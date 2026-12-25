@@ -27,11 +27,13 @@ public:
 
     void Create(const ParticleDesc* desc);
 
+    void vf00() override { Destroy(); }
     void Update() override;
     void vf02(void* arg) override;
     void DebugDraw(Eva::EmDrawContext* context) override;
     int IsActive() const override;
     void vf20(void* a, void* b) override;
+    void vf21(const Eva::EmMatrix& matrix, int flag) override;
     void Release() override;
     void vf25() override;
     void vf26() override;

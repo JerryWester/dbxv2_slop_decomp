@@ -61,6 +61,12 @@ void Particle::Release() {
     }
 }
 
+void Particle::vf21(const Eva::EmMatrix& matrix, int flag) {
+    if (m_particle != nullptr) {
+        m_particle->SetMatrix(&matrix, flag);
+    }
+}
+
 void Particle::vf25() {
     Effect::vf25();
     if (m_particle != nullptr) {
