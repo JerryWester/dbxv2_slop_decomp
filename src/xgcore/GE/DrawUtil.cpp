@@ -357,10 +357,23 @@ inline Vec4 normalized(const Vec4& v) {
 
 // Unit vector of `v` with w cleared.
 inline Vec4 direction(const Vector4& v) {
-    Vec4 d = store(load(v));
+    Vec4 d;
+    _mm_store_ps(&d.x, load(v));
     d.w = 0.0f;
-    return normalized(d);
+    _mm_store_ps(&d.x, normalize(_mm_load_ps(&d.x)));
+    return d;
 }
+
+// A copy element by element, as the game makes of the arguments of the cross product.
+inline Vec4 elements(const Vec4& v) {
+    Vec4 r;
+    r.x = v.x;
+    r.y = v.y;
+    r.z = v.z;
+    r.w = v.w;
+    return r;
+}
+inline __m128 cross(const Vec4& a, const Vec4& b) { return cross(a.v, b.v); }
 
 
 // A vector perpendicular to the unit vector n.
@@ -752,7 +765,7 @@ void DrawUtil::DrawPyramid(DeviceWin32Dx11& device, const Vector4& base, const V
                            Color color) {
     Vec4 n = direction(top);
     Vec4 p = perpendicular(n);
-    __m128 q = _mm_mul_ps(cross(load(n), load(p)), splat(size));
+    __m128 q = _mm_mul_ps(cross(elements(n), elements(p)), splat(size));
     __m128 s = _mm_mul_ps(load(p), splat(size));
     VertexPC* v = static_cast<VertexPC*>(allocBuffer(device, 5 * sizeof(VertexPC)));
     setVertex(v[0], _mm_add_ps(load(base), load(top)), color);
@@ -769,26 +782,26 @@ void DrawUtil::DrawCone(DeviceWin32Dx11& device, const Vector4& base, const Vect
                         float radius_top, Color color) {
     Vec4 n = direction(top);
     Vec4 p = perpendicular(n);
-    __m128 q = cross(load(n), load(p));
-    __declspec(align(16)) Vector4 center;
-    __declspec(align(16)) Vector4 axis;
-    __declspec(align(16)) Vector4 radius;
+    __m128 q = cross(elements(n), elements(p));
+    Vec4 center;
+    Vec4 axis;
+    Vec4 radius;
 
     __m128 base_center = load(base);
     __m128 base_p = _mm_mul_ps(splat(radius_base), load(p));
     __m128 base_q = _mm_mul_ps(splat(radius_base), q);
-    _mm_store_ps(&center.x, base_center);
-    _mm_store_ps(&axis.x, base_p);
-    _mm_store_ps(&radius.x, base_q);
-    if (radius_base != 0.0f) DrawRing(center, axis, radius, color);
+    center.v = base_center;
+    axis.v = base_p;
+    radius.v = base_q;
+    if (radius_base != 0.0f) DrawRing(asVector(center.v), asVector(axis.v), asVector(radius.v), color);
 
     __m128 top_center = _mm_add_ps(load(base), load(top));
     __m128 top_p = _mm_mul_ps(splat(radius_top), load(p));
     __m128 top_q = _mm_mul_ps(splat(radius_top), q);
-    _mm_store_ps(&center.x, top_center);
-    _mm_store_ps(&axis.x, top_p);
-    _mm_store_ps(&radius.x, top_q);
-    if (radius_top != 0.0f) DrawRing(center, axis, radius, color);
+    center.v = top_center;
+    axis.v = top_p;
+    radius.v = top_q;
+    if (radius_top != 0.0f) DrawRing(asVector(center.v), asVector(axis.v), asVector(radius.v), color);
 
     VertexPC* v = static_cast<VertexPC*>(allocBuffer(device, SEGMENT * 2 * sizeof(VertexPC)));
     float angle = 0.0f;
