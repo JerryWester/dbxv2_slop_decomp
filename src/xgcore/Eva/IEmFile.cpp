@@ -1,21 +1,11 @@
 #include <string.h>
 #include "Eva/EmFileImpl.h"
+#include "Eva/EmZipImpl.h"
 #include "XG/Heap.h"
-#include <algorithm>
 #include <string>
 
 namespace XG {
 namespace Eva {
-
-namespace {
-
-struct ReplaceSlash {
-    char operator()(char c) const {
-        return c == '\\' ? '/' : c;
-    }
-};
-
-}  // namespace
 
 IEmFile::IEmFile() {}
 
@@ -37,9 +27,9 @@ int IEmFile::TryOpen(const char* path, unsigned int flags) {
 int IEmFile::SearchFile(const char* path, char* out_path, unsigned int flags) {
     std::string normalized;
     {
-        std::string src(path);
-        normalized = src;
-        std::transform(src.begin(), src.end(), normalized.begin(), ReplaceSlash());
+        std::string text(path);
+        normalized = text;
+        ToBackslashes(&*text.begin(), &*text.end(), &*normalized.begin());
     }
     int found = 0;
     IEmFileHandle* handle = IEmFileHandle::Open(normalized.c_str(), IEmFileHandle::kMode_Read, flags, out_path);
@@ -110,7 +100,7 @@ int EmFile::Save(const char* name, const void* data, __int64 size) {
     m_buffer = static_cast<unsigned char*>(const_cast<void*>(data));
     m_size = size;
     for (;;) {
-        Process();
+        ProcessAll();
         if (m_status == STATUS_DONE) break;
         if (m_status == STATUS_RUNNING) continue;
         if (IsError()) ReportError();
@@ -204,14 +194,14 @@ void EmFile::Reset() {
 
 void EmFile::SetName(const char* name) {
     if (name) {
-        std::string lower;
+        std::string path;
         {
             std::string text(name);
-            lower = text;
-            ToLowerCase(&*text.begin(), &*text.end(), &*lower.begin());
+            path = text;
+            ToBackslashes(&*text.begin(), &*text.end(), &*path.begin());
         }
         memset(m_name, 0, sizeof(m_name));
-        strncpy(m_name, lower.c_str(), sizeof(m_name) - 1);
+        strncpy(m_name, path.c_str(), sizeof(m_name) - 1);
     } else {
         m_name[0] = '\0';
     }
@@ -323,7 +313,7 @@ void EmFileRequest::Reset() {
     m_flags = EmFile::ACCESS_MASK;
     m_buffer = nullptr;
     m_size = 0;
-    m_unk128 = 0;
+    m_used = 0;
     delete m_callback;
     m_callback = nullptr;
     m_previous = nullptr;
@@ -333,14 +323,14 @@ void EmFileRequest::Reset() {
 
 void EmFileRequest::SetName(const char* name) {
     if (name) {
-        std::string lower;
+        std::string path;
         {
             std::string text(name);
-            lower = text;
-            ToLowerCase(&*text.begin(), &*text.end(), &*lower.begin());
+            path = text;
+            ToBackslashes(&*text.begin(), &*text.end(), &*path.begin());
         }
         memset(m_name, 0, sizeof(m_name));
-        strncpy(m_name, lower.c_str(), sizeof(m_name) - 1);
+        strncpy(m_name, path.c_str(), sizeof(m_name) - 1);
     } else {
         m_name[0] = '\0';
     }

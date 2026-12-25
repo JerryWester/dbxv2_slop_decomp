@@ -11,31 +11,42 @@ class IEmFilePathList;
 struct EmFileSystemCaps;
 struct EmArchiveInfo;
 
-struct EmNameInfo {
-    EmNameInfo() : m_unk20(0), m_unk28(0) {}
-
-    std::string m_name;              // 0x00
-    unsigned long long m_unk20;
-    unsigned long long m_unk28;
-};
-
-struct EmEntryInfo {
-    EmEntryInfo() : m_unk60(0), m_unk68(0) {}
-
-    EmNameInfo m_name;               // 0x00
-    EmNameInfo m_path;               // 0x30
-    unsigned long long m_unk60;
-    unsigned long long m_unk68;
-};
-
+// One file of the pool. GUESS: the member names here and below.
 struct EmFileInfo {
-    EmFileInfo() : m_unk20(0), m_unk28(0), m_unk30(0), m_unk38(0) {}
+    EmFileInfo() : m_is_write(0), m_flags(0), m_status(0), m_error(0), m_size(0), m_processed_size(0) {}
 
-    std::string m_name;              // 0x00
-    unsigned long long m_unk20;
-    unsigned long long m_unk28;
-    unsigned long long m_unk30;
-    unsigned long long m_unk38;
+    std::string m_name;        // 0x00
+    int m_is_write;            // 0x20
+    unsigned int m_flags;      // 0x24
+    int m_status;              // 0x28
+    int m_error;               // 0x2c
+    __int64 m_size;            // 0x30
+    __int64 m_processed_size;  // 0x38
+};
+
+// One request for a file, and the file it got.
+struct EmEntryInfo {
+    EmEntryInfo() : m_flags(0), m_is_used(0), m_is_queued(0), m_has_file(0) {}
+
+    std::string m_name;    // 0x00
+    unsigned int m_flags;  // 0x20
+    int m_is_used;         // 0x24
+    int m_is_queued;       // 0x28
+    int m_has_file;        // 0x2c
+    EmFileInfo m_file;     // 0x30
+};
+
+// Only cleared by the one implementation.
+struct EmFileSystemUnknown16 {
+    int m_unk00;
+    int m_unk04;
+};
+
+struct EmFoundFile {
+    enum { IS_DIRECTORY = 1 };
+
+    unsigned int flags;  // 0x000
+    char name[0x100];    // 0x004
 };
 
 typedef void (*EmFileCallback)(IEmFile* file);
@@ -89,34 +100,35 @@ public:
     // default, slots 1-27 are pure and the protected destructor comes last.
     // GUESS: every name.
     virtual void vf00() {}
-    virtual void vf01() = 0;
-    virtual void vf02() = 0;
-    virtual void vf03() = 0;
-    virtual void vf04() = 0;
+    // Lets the thread look at the new orders.
+    virtual void Wake() = 0;
+    virtual void SetPaused(int paused) = 0;
+    virtual int IsPaused() const = 0;
+    virtual int IsRunning() const = 0;
     virtual IEmFile* LoadFile(const char* name, unsigned int flags, void* buffer, __int64 size,
-                              EmFileCallbackBase* callback) = 0;  // slot 5
-    virtual void vf06() = 0;
-    virtual void vf07() = 0;
-    virtual void vf08() = 0;
-    virtual void vf09() = 0;
-    virtual void vf10() = 0;
-    virtual void vf11() = 0;
-    virtual void vf12() = 0;
-    virtual void vf13() = 0;
-    virtual void vf14() = 0;
-    virtual void vf15() = 0;
-    virtual void vf16() = 0;
-    virtual void vf17() = 0;
-    virtual void vf18() = 0;
-    virtual void vf19() = 0;
-    virtual void vf20() = 0;
-    virtual int GetLastError() const = 0;  // slot 21
-    virtual void vf22() = 0;
-    virtual void vf23() = 0;
-    virtual void vf24() = 0;
-    virtual void vf25() = 0;
-    virtual void vf26() = 0;
-    virtual void vf27() = 0;
+                              EmFileCallbackBase* callback) = 0;  // [5]
+    virtual IEmFile* SaveFile(const char* name, const void* data, __int64 size, unsigned int flags) = 0;
+    virtual int CloseFile(IEmFile* file) = 0;
+    virtual void Lock() = 0;
+    virtual void Unlock() = 0;
+    virtual int GetOpenFileCount() const = 0;  // [10]
+    virtual int GetMaxFileCount() const = 0;
+    virtual int GetRequestCount() const = 0;
+    virtual int GetMaxRequestCount() const = 0;
+    virtual int GetOrderCount() const = 0;
+    virtual int GetMaxOrderCount() const = 0;  // [15]
+    virtual void vf16(EmFileSystemUnknown16& value) = 0;
+    virtual int vf17() const = 0;                    // the same as IsRunning
+    virtual int vf18() const = 0;
+    virtual void FindFiles(const char* directory, std::vector<EmFoundFile>& files) = 0;
+    virtual int HasError() const = 0;  // [20]
+    virtual int GetLastError() const = 0;
+    virtual void ClearError() = 0;
+    virtual void AddArchive(const char* path, const char* directory) = 0;
+    virtual void RemoveArchive(const char* path) = 0;
+    virtual void UpdateProgress() = 0;  // [25]
+    virtual __int64 GetProcessedSize() const = 0;
+    virtual __int64 GetTotalSize() const = 0;
 
 protected:
     virtual ~IEmFileSystem();

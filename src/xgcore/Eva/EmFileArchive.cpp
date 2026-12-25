@@ -5,8 +5,8 @@
 namespace XG {
 namespace Eva {
 
-// Writes the text in lower case to out. sub_1800280d0
-char* ToLowerCase(char* first, char* last, char* out);
+// Copies the text to out with every slash as a backslash.
+char* ToBackslashes(char* first, char* last, char* out);
 
 static void closeHandle(IEmFileHandle* handle) {
     handle->Close();
@@ -20,7 +20,7 @@ void EmFileArchiveList::Add(const char* path, const char* directory) {
     {
         std::string text(path);
         name = text;
-        ToLowerCase(&*text.begin(), &*text.begin() + text.size(), &*name.begin());
+        ToBackslashes(&*text.begin(), &*text.begin() + text.size(), &*name.begin());
     }
     m_cs.Enter();
     for (EmFileArchive* it = m_first; it; it = it->m_next) {
@@ -56,7 +56,7 @@ void EmFileArchiveList::Remove(const char* path) {
     {
         std::string text(path);
         name = text;
-        ToLowerCase(&*text.begin(), &*text.begin() + text.size(), &*name.begin());
+        ToBackslashes(&*text.begin(), &*text.begin() + text.size(), &*name.begin());
     }
     m_cs.Enter();
     for (EmFileArchive* it = m_first; it; it = it->m_next) {
@@ -205,14 +205,14 @@ int EmFileArchive::Open(const char* path, const char* directory) {
         while (*name == '\\') {
             if (++name > source.name + sizeof(source.name) - 1) return 0;
         }
-        std::string lower;
+        std::string path_name;
         {
             std::string text(name);
-            lower = text;
-            ToLowerCase(&*text.begin(), &*text.begin() + text.size(), &*lower.begin());
+            path_name = text;
+            ToBackslashes(&*text.begin(), &*text.begin() + text.size(), &*path_name.begin());
         }
         EmFileArchiveEntry entry;
-        strncpy(entry.name, lower.c_str(), sizeof(entry.name));
+        strncpy(entry.name, path_name.c_str(), sizeof(entry.name));
         entry.name[sizeof(entry.name) - 1] = '\0';
         entry.size = source.size;
         entry.offset = source.offset;

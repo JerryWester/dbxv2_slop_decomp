@@ -3,7 +3,7 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include "Eva/EmHandlePool.h"
+#include "Eva/EmCriticalSection.h"
 #include "Eva/IEmFile.h"
 
 // Archives of the file system: one file with many others in it. GUESS: every
@@ -20,7 +20,7 @@ struct EmArchiveInfo {
 };
 static_assert(sizeof(EmArchiveInfo) == 0x48, "EmArchiveInfo size");
 
-// File in an archive, by its name in lower case.
+// File in an archive, by its name with backslashes.
 struct EmFileArchiveEntry {
     EmFileArchiveEntry() { memset(this, 0, sizeof(*this)); }
 
