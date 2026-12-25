@@ -7468,7 +7468,7 @@ recovery_notes = "9/9 exact (769 of 769 bytes). Layout and all methods recovered
 behavior = "Plays an event demo scene and, when asked, locks the scene's area-change gate until the demo ends; Update ends the demo (unlocking the gate) once the scene finishes, unless a scene setup is still pending or the battle is ending."
 elapsed_hours = 0.2
 iterations = 2
-discoveries = ["9/9 exact. Needed AreaChange::UnlockGate(int) (#1115): the target passes the gate with a dword load. Update only inlines the gate unlock through a separate inline helper (Finish); calling Unlock directly left it out of line under /Ob1."]
+discoveries = ["9/9 exact. Needed AreaChange::UnlockGate(int) (#1115): the target passes the gate with a dword load. Update only inlines the gate unlock through a separate inline helper (Finish); calling Unlock directly left it out of line under /Ob1.", "#2380: SetTalk has seven parameters (each caller stores a seventh, 0). The fourth number of Setup is a point on the map, TRESPASS_n or, from 1000 on, MSTSPASS_(n - 1000): AttachMaster::Join picks the nearest MSTSPASS object and gives its number + 1000, and BattleEventCamera_Point reads the same rule."]
 
 [[unit]]
 module = "DBXV2"

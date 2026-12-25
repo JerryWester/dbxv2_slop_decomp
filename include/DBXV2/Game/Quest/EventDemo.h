@@ -17,8 +17,12 @@ public:
 
     void Start(int lock, int force);                 // 0x1407e88c0
     void SetActorMotion(int actor, int motion);      // 0x1407e8970
-    void Setup(int a, int b, int gate, int d, float e, const char* name);  // 0x1407e8980
-    void SetTalk(int a, int b, int c, int d, int e, int f);               // 0x1407e89a0
+    // point: where on the map the scene plays, the number of a map object:
+    // TRESPASS_n, from 1000 on MSTSPASS_(n - 1000), -1 none. The same rule as
+    // in BattleEventCamera_Point.
+    void Setup(int demo, int id, int gate, int point, float speed, const char* name);  // 0x1407e8980
+    // All callers give a seventh number, 0; the scene does not read it.
+    void SetTalk(int cast, int kind, int talk, int voice, int time, int wait, int unused);  // 0x1407e89a0
     void SetTalkId(int id);                          // 0x1407e89b0
     void Stop();                                     // 0x1407e89c0
     void Update();                                   // 0x1407e8a20

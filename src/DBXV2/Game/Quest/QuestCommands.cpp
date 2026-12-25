@@ -1860,7 +1860,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActTalkGroup: {
+    case kActSkipTalkGroup: {
         const QuestArg* args = GetArgs(script, context);
         if (g_1415681b8->m_talk940 == nullptr) {
             break;
@@ -1881,11 +1881,11 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
             speakers[i].m_costume04 = cast->m_spec40.GetCostume();
             speakers[i].m_value08 = -1;
         }
-        int first = args[0].i;
-        if (first >= 3) {
-            talk->Start(speakers, 0, 3);
+        int kind = args[0].i;
+        if (kind >= 3) {
+            talk->AddUsed(speakers, 0, CommandGroupTalk::kFlag_AnyFace | CommandGroupTalk::kFlag_AllKinds);
         } else {
-            talk->Start(speakers, first, 1);
+            talk->AddUsed(speakers, kind, CommandGroupTalk::kFlag_AnyFace);
         }
         break;
     }

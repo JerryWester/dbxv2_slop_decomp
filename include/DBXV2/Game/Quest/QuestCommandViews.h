@@ -300,7 +300,9 @@ struct CommandSpeaker {
 };
 // Quest::QuestDialogueTalk.
 struct CommandGroupTalk {
-    void Start(const CommandSpeaker* speakers, int first, int count);  // 0x1407bb750
+    enum { kFlag_AnyFace = 1, kFlag_AllKinds = 2 };
+    // Marks the exchange of these three as done, so that it does not come.
+    void AddUsed(const CommandSpeaker* group, int kind, int flags);  // 0x1407bb750
 };
 struct CommandTalk {
     CommandGroupTalk* GetGroupTalk();  // 0x1402b4d10, folded

@@ -47,14 +47,9 @@ struct CommandDemoSystem {
     Demo::Actor* GetActor();                           // 0x1402b06a0
     void RestartTimer();                               // 0x1402a91c0
 };
-// Quest::EventDemo: all callers give SetTalk seven numbers.
-struct CommandDemo {
-    void SetTalk(int player, int a, int talk, int scene, int b, int c, int d);  // 0x1407e89a0
-};
 
 inline CommandMob* GetMob(EventCast* cast) { return reinterpret_cast<CommandMob*>(cast->vf37()); }
 inline int GetStage(EventCast* cast) { return cast->GetCharaCode(); }  // see QuestCommands.cpp
-inline CommandDemo* GetDemo(CommandQuest* quest) { return reinterpret_cast<CommandDemo*>(quest->m_eventDemo910); }
 inline CommandTitle* GetTitle(Battle::HudCockpit* hud) {
     return reinterpret_cast<CommandTitle*>(reinterpret_cast<char*>(hud) + 0x1b4a8);
 }
@@ -509,8 +504,8 @@ int FadePicture(QuestScript* script, EventContext* context, int is_in) {
     return 1;
 }
 
-// Actions 54 (first_speaks 1) and 83 (0), (cast, new cast, kind of camera,
-// conversation, scene): the new cast takes the place of the other one, with a
+// Actions 54 (first_speaks 1) and 83 (0), (cast, new cast, point on the
+// map, conversation, scene): the new cast takes the place of the other one, with a
 // cutscene if the player is on their stage. "eventExec_ModelChangeDemo".
 int ChangeModelWithDemo(QuestScript* script, EventContext* context, int first_speaks) {
     enum { kStart = 0, kLoad = 4, kDemo = 7 };
@@ -541,7 +536,7 @@ int ChangeModelWithDemo(QuestScript* script, EventContext* context, int first_sp
     if (!IsPlayerOnStage(script, GetStage(first))) {
         return 0;
     }
-    int camera = args[2].i;
+    int point = args[2].i;
     int talk = args[3].i;
     int scene = args[4].i;
     switch (work->GetState()) {
@@ -573,11 +568,11 @@ int ChangeModelWithDemo(QuestScript* script, EventContext* context, int first_sp
             }
             index = speaker->GetPlayerIndex();
             if (quest->m_eventDemo910 != nullptr) {
-                GetDemo(quest)->SetTalk(index, 0, talk, scene, 1000, 1, 0);
+                quest->m_eventDemo910->SetTalk(index, 0, talk, scene, 1000, 1, 0);
             }
             int stage = GetStage(first);
             if (quest->m_eventDemo910 != nullptr) {
-                quest->m_eventDemo910->Setup(0, scene, stage, camera, 0.0f, nullptr);
+                quest->m_eventDemo910->Setup(0, scene, stage, point, 0.0f, nullptr);
             }
             if (quest->m_eventDemo910 != nullptr) {
                 quest->m_eventDemo910->Start(1, 0);
@@ -600,7 +595,7 @@ int ChangeModelWithDemo(QuestScript* script, EventContext* context, int first_sp
     return 0;
 }
 
-// Action 28 (cast, scene, conversation, kind of camera): a cutscene with one
+// Action 28 (cast, scene, conversation, point on the map): a cutscene with one
 // cast who speaks, if the player is on its stage. "eventExec_PlayEToolEvent".
 int PlayCastDemo(QuestScript* script, EventContext* context) {
     enum { kStart = 0, kDemo = 7 };
@@ -631,7 +626,7 @@ int PlayCastDemo(QuestScript* script, EventContext* context) {
             }
             int scene = args[1].i;
             int talk = args[2].i;
-            int camera = args[3].i;
+            int point = args[3].i;
             int index = cast->GetPlayerIndex();
             if (quest->m_eventDemo910 != nullptr) {
                 quest->m_eventDemo910->SetActorMotion(0, index);
@@ -641,11 +636,11 @@ int PlayCastDemo(QuestScript* script, EventContext* context) {
             }
             index = cast->GetPlayerIndex();
             if (quest->m_eventDemo910 != nullptr) {
-                GetDemo(quest)->SetTalk(index, 0, talk, scene, 1000, 1, 0);
+                quest->m_eventDemo910->SetTalk(index, 0, talk, scene, 1000, 1, 0);
             }
             int stage = GetStage(cast);
             if (quest->m_eventDemo910 != nullptr) {
-                quest->m_eventDemo910->Setup(0, scene, stage, camera, 0.0f, nullptr);
+                quest->m_eventDemo910->Setup(0, scene, stage, point, 0.0f, nullptr);
             }
             if (quest->m_eventDemo910 != nullptr) {
                 quest->m_eventDemo910->Start(1, 0);
@@ -717,7 +712,7 @@ int ShowTheme(QuestScript* script, EventContext* context) {
 // Actions 27, 44 and 45 for one, two and three casts: they come into the
 // battle ("Trespassing"), with a title of the HUD and a cutscene if the
 // player is on their stage. The gates of the stage are locked until its end.
-// Arguments: the casts, then the kind of the camera, a conversation (-1 none,
+// Arguments: the casts, then the point on the map, a conversation (-1 none,
 // -2 a remark), for one cast the scene, then the stage (-1 or 72: the one of
 // the first cast) and 1 for no title.
 int AppearWithDemo(QuestScript* script, EventContext* context, int count) {
@@ -735,7 +730,7 @@ int AppearWithDemo(QuestScript* script, EventContext* context, int count) {
     };
     const int stages[3] = {args[4].i, args[4].i, args[5].i};
     const int talks[3] = {args[2].i, args[3].i, args[4].i};
-    const int cameras[3] = {args[1].i, args[2].i, args[3].i};
+    const int points[3] = {args[1].i, args[2].i, args[3].i};
     const int no_titles[3] = {args[5].i, args[5].i, args[6].i};
     CommandBattle* battle = g_1415681c0;
     CommandQuest* quest = g_1415681b8;
@@ -822,7 +817,7 @@ int AppearWithDemo(QuestScript* script, EventContext* context, int count) {
             if (talk >= 0) {
                 int index = leader->GetPlayerIndex();
                 if (quest->m_eventDemo910 != nullptr) {
-                    GetDemo(quest)->SetTalk(index, 0, talk, scene, 1000, 1, 0);
+                    quest->m_eventDemo910->SetTalk(index, 0, talk, scene, 1000, 1, 0);
                 }
             } else if (talk == -2) {
                 if (leader->m_flagWord2fc & 0x1000000) {
@@ -833,7 +828,7 @@ int AppearWithDemo(QuestScript* script, EventContext* context, int count) {
             }
             int place = GetStage(leader);
             if (quest->m_eventDemo910 != nullptr) {
-                quest->m_eventDemo910->Setup(0, scene, place, cameras[row], 0.0f, nullptr);
+                quest->m_eventDemo910->Setup(0, scene, place, points[row], 0.0f, nullptr);
             }
             if (quest->m_eventDemo910 != nullptr) {
                 quest->m_eventDemo910->Start(0, 0);

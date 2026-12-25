@@ -166,11 +166,12 @@ enum QuestAction {
     kActSetGate = 25,       // (stage, target stage, open, demo): opens (above 0) or closes a warp gate; with demo not 0
                             // a cutscene shows it. The result of the gate says when the action has ended
     kActTalk = 26,          // (conversation, priority, stage or -1): a line of dialogue, only if on this stage
-    kActTrespass = 27,      // (cast; camera; conversation, -1 none, -2 a remark; scene; stage, -1 or 72 for the one of
+    kActTrespass = 27,      // (cast; point; conversation, -1 none, -2 a remark; scene; stage, -1 or 72 for the one of
                             // the cast; 1 no title): a cast comes into the battle. Title of the HUD and cutscene,
-                            // the gates of the stage are locked until its end
-    kActPlayCastDemo = 28,  // (cast, scene, conversation, camera): cutscene with a cast who speaks, only for players on
-                            // its stage. GUESS: camera, also for 27, 44, 45, 54 and 83
+                            // the gates of the stage are locked until its end. point: where on the map, the object
+                            // TRESPASS_n, from 1000 on MSTSPASS_(n - 1000), -1 none; also in 28, 44, 45, 54, 83
+    kActPlayCastDemo = 28,  // (cast, scene, conversation, point as in 27): cutscene with a cast who speaks, only for
+                            // players on its stage
     kActShowResult = 29,    // (1 or other; 1 at once, else with a question): ends the mission with the result.
                             // GUESS: the first one is success
     kActShowTheme = 30,     // no arguments: holds the cutscene and shows the theme of the quest until it is closed
@@ -186,8 +187,8 @@ enum QuestAction {
     kActSetGoal = 41,       // (cast; 0-6 kind; 1 for good): what the AI of the cast is after
     kActSetTarget = 42,     // (cast; target cast; 1 only this one): whom the AI of the cast fights
     kActSetActive = 43,     // (cast; 1 on, else off; 1 also resets its motion): lets the cast act. GUESS
-    kActTrespassTwo = 44,   // (2 casts, camera, conversation, stage, 1 no title): like 27, scene 14
-    kActTrespassThree = 45, // (3 casts, camera, conversation, stage, 1 no title): like 27, scene 15
+    kActTrespassTwo = 44,   // (2 casts, point, conversation, stage, 1 no title): like 27, scene 14
+    kActTrespassThree = 45, // (3 casts, point, conversation, stage, 1 no title): like 27, scene 15
     kActHelper46 = 46,      // (cast; flags; line; cutscene; 1 leaves the battle as in 12, else goes to a stage;
                             // stage, -1 its own): leaves with a cutscene
     kActSetNpcTalk = 47,    // (cast, number or below 0 for none): what the NPC says when spoken to. GUESS
@@ -199,7 +200,7 @@ enum QuestAction {
     kActSwapCast = 52,      // (char[24] name, cast): another character file for the cast; the local player
                             // loses the target
     kActSetMark = 53,       // (cast; 1 on, else off): mark of an object or NPC. GUESS
-    kActChangeModel = 54,   // (cast, new cast, camera, conversation, scene): the new cast takes the place of the other,
+    kActChangeModel = 54,   // (cast, new cast, point, conversation, scene): the new cast takes the place of the other,
                             // with a cutscene; the first one speaks
     kActAppear = 55,        // (cast): appears, with those that belong to it; waits until they are there
     kActClearBit12 = 56,    // (cast): clears bit 12 of the flags of the cast
@@ -221,8 +222,8 @@ enum QuestAction {
     kActSetText67 = 67,     // (char[] text): goes to the state of the battle
     kActSetCollision = 68,  // (cast; 1 off, else on): whether others bump into the fighter ("Atari")
     kActChangeState69 = 69,
-    kActTalkGroup = 70,     // (0-2 who begins or 3 for all; three casts): an exchange between the
-                            // casts, if all are there
+    kActSkipTalkGroup = 70, // (kind 0-2 or 3 for all kinds; three casts): marks the exchange between the casts as
+                            // done, so that it does not come; only if all are there
     kActHelper71 = 71,      // (page): opens the tutorial window, stops the battle until it is closed
     kActGiveObject = 72,    // (cast, id): hands an object to a fighter; waits for flag 4 (see 66). GUESS
     kActHelper73 = 73,      // (cast): function 0x1407efdb0 with 0

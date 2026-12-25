@@ -90,16 +90,16 @@ void EventDemo::SetActorMotion(int actor, int motion) {
     }
 }
 
-void EventDemo::Setup(int a, int b, int gate, int d, float e, const char* name) {
+void EventDemo::Setup(int demo, int id, int gate, int point, float speed, const char* name) {
     if (!m_active08) {
         m_gate10 = gate;
-        m_scene18.Setup(a, b, gate, d, e, name);
+        m_scene18.Setup(demo, id, gate, point, speed, name);
     }
 }
 
-void EventDemo::SetTalk(int a, int b, int c, int d, int e, int f) {
+void EventDemo::SetTalk(int cast, int kind, int talk, int voice, int time, int wait, int) {
     if (!m_active08) {
-        m_scene18.SetTalk(a, b, c, d, e, f);
+        m_scene18.SetTalk(cast, kind, talk, voice, time, wait);
     }
 }
 
