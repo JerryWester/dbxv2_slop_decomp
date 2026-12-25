@@ -56,11 +56,17 @@ EmTextureContainer* EmTextureContainer::Instantiate(const char*, int, const char
     return nullptr;
 }
 
+// As in Eva/EmTexture. GUESS: name.
+struct EngineUnlockGuard {
+    ~EngineUnlockGuard() { GE::Engine::GetInstance()->Unlock(); }
+};
+
 void EmTextureContainer::Release() {
     for (unsigned int i = 0; i < m_textures.m_count; ++i) {
         EmTexture* texture = m_textures.m_data[i];
         if (!texture) continue;
-        GE::EngineLock lock;
+        EngineUnlockGuard guard;
+        GE::Engine::GetInstance()->Lock();
         if (--texture->m_ref_count > 0) continue;
         if (texture->m_texture) {
             EmDraw::GetInstance()->m_contexts[0]->m_ge_device_context.m_res_buffer.m_textures.Push(texture);
