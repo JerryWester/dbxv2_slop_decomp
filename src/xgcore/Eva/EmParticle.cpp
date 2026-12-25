@@ -111,7 +111,10 @@ struct EmParticleConversion {
     void (*convert)(EMP_HEADER* data);
     unsigned short version;
 };
+}  // namespace
 
+// Not in the unnamed namespace: its number in the symbol names depends on the
+// path of the checkout.
 void convertNode(EMP_NODE* node) {
     if (node->flags & EMP_NODE::FLAG_TEXTURE) {
         if (node->unk20_13) {
@@ -141,7 +144,6 @@ void convertNodes(EMP_HEADER* data) {
         forEachChild(node, convertNode);
     }
 }
-}  // namespace
 
 // Brings data of an older version up to date in place.
 void EmParticle::convert(EMP_HEADER* data) {
