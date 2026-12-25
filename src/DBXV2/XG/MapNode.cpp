@@ -17,6 +17,27 @@ using Eva::EmVector;
 
 void sub_140309230(EmMatrix* out, const EmMatrix* matrix);  // inverse of a rigid transform
 
+// The game calls these two from RemoveNodeAction (0x1403247e0) and expands them in Break and
+// UpdateOne, so the bodies are here and not in the header.
+inline void MapNode::RemoveUnbroken(int siblings) {
+    if (!m_attachments && !m_breakable) {
+        if (m_event && (m_flags & 0x80000) && IsPresent()) {
+            sub_140326590(m_object->m_world, m_event, 8, m_object, this, nullptr, -1);
+        }
+        m_flags |= 0x40000;
+        if (m_child) m_child->RemoveUnbroken(1);
+    }
+    if (m_next && siblings) m_next->RemoveUnbroken(1);
+}
+
+inline void MapNode::SetFlag10000Unbroken(int siblings) {
+    if (!m_attachments && !m_breakable) {
+        m_flags |= 0x10000;
+        if (m_child) m_child->SetFlag10000Unbroken(1);
+    }
+    if (m_next && siblings) m_next->SetFlag10000Unbroken(1);
+}
+
 namespace {
 
 inline float SquaredLength(const EmVector& v) { float x = v.x, y = v.y, z = v.z; return x * x + y * y + z * z; }

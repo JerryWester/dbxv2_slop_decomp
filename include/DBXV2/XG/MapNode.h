@@ -365,13 +365,7 @@ public:
     void RemoveUnbroken(int siblings);  // 0x14032e680
     void SetUnknownE730(int value, int deferred);        // 0x14032e730
     void SetFlag10000(int siblings);                     // 0x14032e7d0
-    void SetFlag10000Unbroken(int siblings) {            // 0x14032e820
-        if (!m_attachments && !m_breakable) {
-            m_flags |= 0x10000;
-            if (m_child) m_child->SetFlag10000Unbroken(1);
-        }
-        if (m_next && siblings) m_next->SetFlag10000Unbroken(1);
-    }
+    void SetFlag10000Unbroken(int siblings);             // 0x14032e820
     void SetVelocities(const Eva::EmVector* linear, const Eva::EmVector* angular, int deferred);  // 0x14032ec80
     void SetUnknownEe70(const Eva::EmVector* value, int deferred);  // 0x14032ee70
     void SetMotionType(int type, int deferred);          // 0x14032ef40

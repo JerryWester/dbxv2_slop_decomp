@@ -526,16 +526,4 @@ static_assert(offsetof(MapObject, m_models) == 0x258, "MapObject::m_models");
 // The phantom callback of an object the game gave none. 0x140326520, in MapEvent.
 void DefaultPhantomCallback(MapObject* object, int arg2, void* arg3, int arg4);
 
-// Declared in MapNode.h; needs the object.
-inline void MapNode::RemoveUnbroken(int siblings) {
-    if (!m_attachments && !m_breakable) {
-        if (m_event && (m_flags & 0x80000) && IsPresent()) {
-            sub_140326590(m_object->m_world, m_event, 8, m_object, this, nullptr, -1);
-        }
-        m_flags |= 0x40000;
-        if (m_child) m_child->RemoveUnbroken(1);
-    }
-    if (m_next && siblings) m_next->RemoveUnbroken(1);
-}
-
 }  // namespace XG
