@@ -1,7 +1,10 @@
 #pragma once
+#include <string>
+#include <unordered_map>
 #include <vector>
 #include "Eva/EmMath.h"
 #include "Game/Lobby/CSingleton.h"
+#include "Game/Lobby/CUniValue.h"
 #include "ao/SysMsg.h"
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
@@ -58,9 +61,9 @@ public:
 
     // The same questions as Lobby::CMap answers, behind Lobby::CMapAdaptor. GUESS: names and types.
     void sub_14001f580(void* arg);             // 0x14001f580 (folded) does nothing
-    Eva::EmVector sub_140458a60();             // 0x140458a60
-    Eva::EmVector sub_140458a80();             // 0x140458a80
-    int sub_140458a90(const char* name);       // 0x140458a90
+    std::unordered_map<std::string, Lobby::CUniValue>::iterator sub_140458a60();  // 0x140458a60
+    std::unordered_map<std::string, Lobby::CUniValue>::iterator sub_140458a80();  // 0x140458a80
+    Lobby::CUniValue* sub_140458a90(const std::string& name);  // 0x140458a90
     int GetMapId() const;                      // 0x140458be0
     MapWorld* GetMap() const;                  // 0x140458bf0
     int GetMapNumber() const;                  // 0x140458c20
