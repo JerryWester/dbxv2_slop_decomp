@@ -11626,7 +11626,7 @@ recovery_notes = "Layout: character +0x08, base matrix +0x20, node matrices +0x6
 behavior = "Seats the rider of a lobby vehicle: position from three offsets of the pet plus the movement of its pelvis node under the pet's angles, rotation from those angles and the character's yaw. Copies the node matrices of the pet's model every update for the effects that hang on it."
 elapsed_hours = 1.0
 iterations = 40
-discoveries = ["The array of node matrices is allocated without a constructor call, so the game's EmMatrix has a trivial default constructor; ours declares an empty one, which adds a stack slot to array allocations.", "vf02 and vf12 multiply with the left matrix passed by value.", "Slot 12 gives a rotation here."]
+discoveries = ["The array of node matrices is allocated without a constructor call, so the game's EmMatrix has a trivial default constructor; ours declares an empty one, which adds a stack slot to array allocations.", "vf02 and vf12 multiply with the left matrix passed by value.", "Slot 12 gives a rotation here.", "#2855 (2 compiles): vf10 0x1404ae7a0 takes the y row before the x row; += row by row and exchanged operands change nothing."]
 scope_functions = ["0x1404ae7a0", "0x1404ae8c0", "0x1404ae930", "0x1404ae9b0", "0x1404ae9f0", "0x1404aee70", "0x1404af020", "0x1404af6d0", "0x1404af780", "0x1404af7b0"]
 
 [[unit]]
