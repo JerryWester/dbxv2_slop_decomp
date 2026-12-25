@@ -535,9 +535,13 @@ struct TtlSkillList {
         return s_none;
     }
 
-    void* m_unk00;
+    TtlSkillList() : m_unk00(0), m_unk04(-1) {}
+
+    int m_unk00;
+    int m_unk04;                    // -1 for none
     std::vector<TtlSkillId> m_ids;  // +0x08
 };
+static_assert(sizeof(TtlSkillList) == 0x20, "element size");
 
 struct TtlSkillRecord {
     // Who has to be on the field for the skill to count.
@@ -563,7 +567,9 @@ struct TtlSkillRecord {
     int m_kind;                  // +0x14
     int m_unk18[7];
     Condition m_conditions[2];   // +0x34
-    int m_unk44[17];
+    int m_unk44[13];
+    int m_effect;                // +0x78 what HasSkill asks for
+    int m_unk7c[3];
 };
 static_assert(sizeof(TtlSkillRecord) == 0x88, "element size");
 
@@ -658,25 +664,31 @@ struct TtlFigureRecord {
     int m_character;  // +0x08
 };
 
+// A skill that works on a figure at the moment.
+struct TtlActiveSkill {
+    int m_unk00;  // GUESS: the figure that it comes from
+    TtlSkillId m_skill;
+};
+
 struct TtlFigure {
     int GetMob();                  // folded: 0x1400ba720
     int GetCharacter();            // folded: 0x1400431e0
     int GetStartForm();                 // folded: 0x1401131a0, -1 for none
     TtlFigureRecord* GetRecord();  // folded: 0x1401074d0
-    int Func90A3D0();              // 0x14090a3d0
+    int Func90A3D0();              // 0x14090a3d0, whether it is the fighter of its team
     float Func909D00();        // 0x140909d00, percent
     int GetVfx();              // 0x140909ac0, the index of its effect less 1
     int GetPlace();            // folded: 0x140043140
-    int Func90A1F0();          // 0x14090a1f0
-    int Func90A360();          // 0x14090a360
-    int Func90A410();          // 0x14090a410
+    int Func90A1F0();          // 0x14090a1f0, whether it has value left
+    int Func90A360();          // 0x14090a360, whether there is such a figure
+    int Func90A410();          // 0x14090a410, whether it is one of the other five
     int HasSkill(int skill);  // 0x14090a220
     void SetPlace(int place);      // folded: 0x14007d760
     int GetValue();                // folded: 0x140046ee0
     int GetMaxValue();             // folded: 0x140047740
     int GetLevel();                // folded: 0x1402b53c0
     int Func9099F0(int skill);     // 0x1409099f0
-    int Func90A380();              // 0x14090a380
+    int Func90A380();              // 0x14090a380, whether it stands on the board
     int GetPosition();             // 0x140909ae0, where it stands on the board of its team, or -1
     int GetTeam();                 // 0x140909cf0
     void RemoveSkill(int skill);   // 0x14090a510
@@ -684,10 +696,69 @@ struct TtlFigure {
     TtlSkillRange* GetSkillRange(int index);  // 0x140909b90
     const TtlSkillRecord* GetSkillRecord(int index, int unk1);  // 0x140909bc0
 
+    int Func909350(int amount);               // 0x140909350, returns what was taken
+    void Func909370(int index, unsigned int skill);  // 0x140909370, takes one off the uses of a skill
+    int GetUnk22();                           // 0x140909a90
+    int GetUnk20();                           // 0x140909aa0
+    int IsFirstTeam();                        // 0x140909ab0
+    int GetUnkD8();                           // 0x140909c00
+    int GetUnkD9();                           // 0x140909c10
+    TtlSkillList* GetSkillListForUse(int index);     // 0x140909c20
+    int GetUnk4D();                           // 0x140909cb0
+    int GetUnk4E();                           // 0x140909cc0
+    int GetUnk4C();                           // 0x140909cd0
+    int GetUnk4F();                           // 0x140909ce0
+    int AddValue(int amount);                 // 0x140909d40, returns what was added
+    void SetRecord(const TtlFigureRecord& record);   // 0x140909d90
+    void Func90A1B0();                        // 0x14090a1b0
+    int Func90A200();                         // 0x14090a200
+    int HasSkillOf(int skill, int unk00);     // 0x14090a2c0
+    int HasSkillList(int index);              // 0x14090a3b0
+    int CanUseSkill(int index);               // 0x14090a460
+    void SetSkillUsed(int index, unsigned int skill);  // 0x14090a600
+    void SetPosition(int position);           // 0x14090a650
+
 private:
-    void* m_unk000[59];
+    // GUESS: what GetVfx and Func90A360 compare.
+    enum State { STATE_NONE = 0, STATE_STANDING = 1, STATE_DOWN = 2 };
+
+    int m_mob;                               // +0x000 0 to 5 and 6 to 11 for the two teams
+    int m_state;                             // +0x004
+    int m_place;                             // +0x008
+    int m_unk00c[5];
+    unsigned short m_unk020;
+    unsigned short m_unk022;
+    int m_unk024;
+    int m_value;                             // +0x028
+    int m_unk02c[4];
+    int m_max_value;                         // +0x03c
+    int m_unk040[3];
+    unsigned char m_unk04c;
+    unsigned char m_unk04d;
+    unsigned char m_unk04e;
+    unsigned char m_unk04f;
+    int m_unk050;                            // GUESS: the value that is left after planned damage
+    int m_unk054;
+    TtlSkillList m_skill_lists[4];           // +0x058
+    unsigned char m_unk0d8;
+    unsigned char m_unk0d9;
+    unsigned char m_unk0da[10];
+    int m_unk0e4;
+    std::deque<TtlActiveSkill> m_active_skills;  // +0x0e8
+    int m_unk110;                            // GUESS: starts a TtlFigureRecord, -1 for none
+    int m_unk114[49];
 };
 static_assert(sizeof(TtlFigure) == 0x1d8, "element size");
+
+// Figures are counted through: 0 and 6 are the fighters of the teams, 1 to 5
+// and 7 to 11 their other figures.
+int IsPosition(int position);          // 0x14090a1d0
+int IsMobOfSecondTeam(int mob);        // 0x14090a1e0
+int IsLeaderMob(int mob);              // 0x14090a3f0
+int IsMemberMob(int mob);              // 0x14090a430
+int GetOtherTeam(int team);            // 0x14090a450
+int IsSameTeam(int mob1, int mob2);    // 0x14090a4a0
+int IsFigure(int mob);                 // 0x14090a4f0
 
 // The places of both teams. A position is 0 to 2 in the front row and 3 to 5 in
 // the back row, -1 for none; the column is the position modulo 3.

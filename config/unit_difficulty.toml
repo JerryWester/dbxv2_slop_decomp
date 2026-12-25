@@ -8154,6 +8154,22 @@ discoveries = ["inline_level 2: IsAllStopped and IsStopped are called from the m
 
 [[unit]]
 module = "DBXV2"
+name = "Game/TtlFigure"
+band = 3
+reason = "Claim #2584, number 1 of the class survey of 2026-12-25. The 40 small members of a figure in the figure battle and the free functions about positions and teams, 5 to 158 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x140909350 to 0x14090a663 without the larger members (0x140909580, 0x140909630, 0x140909950, 0x1409099f0, 0x140909d90, 0x14090a510 and others), which get a claim of their own. The offsets that these 40 functions use are known."
+scope_functions = ["0x140909350", "0x140909370", "0x140909a90", "0x140909aa0", "0x140909ab0", "0x140909ac0", "0x140909ae0", "0x140909b00", "0x140909b90", "0x140909bc0", "0x140909c00", "0x140909c10", "0x140909c20", "0x140909cb0", "0x140909cc0", "0x140909cd0", "0x140909ce0", "0x140909cf0", "0x140909d00", "0x140909d40", "0x14090a1b0", "0x14090a1d0", "0x14090a1e0", "0x14090a1f0", "0x14090a200", "0x14090a220", "0x14090a2c0", "0x14090a360", "0x14090a380", "0x14090a3b0", "0x14090a3d0", "0x14090a3f0", "0x14090a410", "0x14090a430", "0x14090a450", "0x14090a460", "0x14090a4a0", "0x14090a4f0", "0x14090a600", "0x14090a650"]
+class_recovery = "partial"
+recovery_notes = "0x1d8 bytes: four skill lists at 0x58, a deque of the active skills at 0xe8, the figure's record from 0x110. Constructor, copy, set-up and the fields between are open. The names are guesses."
+behavior = "Says which team and which place a figure has, adds to its value, finds its skills and the active effects on it, and marks a skill as used."
+iterations = 9
+deferred_reason = "AddValue 0x140909d40: 27 of 28 instructions, the two registers in one lea are exchanged; six forms of the sum tried."
+discoveries = ["Claim #2584: Func909350 is only exact when it returns the amount.", "Claim #2584: two lists that no index reaches are static objects with constant data (0x1414c4b18, 0x1414c4b38); only their destructor is registered at run time.", "Claim #2584: if (x < 0) return 0; return 1 gives xor/cmp/setge, return x >= 0 gives not/shr."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/TtlMessageData"
 band = 3
 reason = "Claim #1895: six functions, one vtable (0x14112a848); the largest has 0x403 bytes and works with std::wstring and a vector of strings."
