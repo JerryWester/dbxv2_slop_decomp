@@ -6,31 +6,13 @@
 #include "Job/Helper.h"
 #include "Game/Battle/CharacterFileTable.h"
 #include "Game/Common/Message/File.h"
+#include "Game/Lobby/CharaResourceEntry.h"
 #include "Game/Lobby/CMapFile.h"
 #include "Game/Lobby/ResourceTables.h"
 #include "Game/MatchingLobby/CMap.h"
 
 namespace XG {
 namespace Game {
-namespace Lobby {
-
-// GUESS: name. Resources of one character, by character id. Shared with
-// Lobby::CResource (folded bodies).
-struct CharaResourceEntry {
-    CharaResourceEntry();  // 0x140416ba0
-    void Release();        // 0x140416cc0
-
-    int m_unknown00;
-    int m_state04;
-    unsigned __int64 m_unknown08;
-    unsigned __int64 m_unknown10;
-    unsigned __int64 m_unknown18;
-    unsigned __int64 m_unknown20;
-};
-static_assert(sizeof(CharaResourceEntry) == 0x28, "observed copy extent");
-
-}  // namespace Lobby
-
 namespace MatchingLobby {
 
 // RTTI: MatchingLobby::CResource : Lobby::CSingleton<CResource>, Job::Helper

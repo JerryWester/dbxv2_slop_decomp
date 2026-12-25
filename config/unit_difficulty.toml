@@ -10366,6 +10366,21 @@ discoveries = ["#2275: one plain helper SubmitJob with /Ob2: cl expands it at th
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CResource"
+band = 3
+reason = "The files of the lobby, survey range 0x1404138a0-0x140416ba0. Claim #2517."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI at 0x140413bf0: Lobby::CSingleton<CResource> and Job::Helper, the counterpart of MatchingLobby::CResource with 16 stages. Layout: map entries of the lobby and 16 stages +0x20, 16 event maps +0x130, two extra maps +0x230, five owned file tables +0x250 to +0x270, file indices +0x278 to +0x2cc, characters +0x2e0, monitor +0x320, message file +0x348, parsed tables +0x350. Not written and not read: 0x140414490 (calls the closed 0x140418c70), 0x1404164d0 (avatar data) and its callers 0x140415fe0 (Finalize) and 0x1404164c0. 0x140416ba0 is the constructor of CharaResourceEntry; it is not in this file, because GetCharaEntry and MatchingLobby call it."
+scope_functions = ["0x1404138a0", "0x140413bb0", "0x140413bf0", "0x140413cc0", "0x140413cd0", "0x140413ce0", "0x140413d20", "0x140413e80", "0x140413ec0", "0x140413f10", "0x140413f60", "0x140413f80", "0x140413ff0", "0x140414010", "0x140414030", "0x140414070", "0x140414090", "0x1404140b0", "0x1404140d0", "0x1404140f0", "0x140414130", "0x140414170", "0x140414210", "0x140414270", "0x140414350", "0x140414370", "0x140414390", "0x1404143f0", "0x140414680", "0x140414690", "0x140415040", "0x140415ae0", "0x140415bb0", "0x1404161e0"]
+class_recovery = "partial"
+recovery_notes = "32/34 listed functions are exact. Member and method names are guesses, most of them those of MatchingLobby::CResource."
+behavior = "Requests the actions and animations of the lobby characters (0x47 .bac and 0x4b .ean files, the last ones only when SetExtraFiles(1) was called), loads the maps of an area and the .spm files, reports when each group is ready, hands out loaded files and character entries, and releases maps by group. Shared maps are taken out of the stage files before they are deleted."
+discoveries = ["Claim #2517: the constructor differs only in m_charas2e0.clear(): the game calls 0x1401482d0, cl expands it, because Finalize, the second user in this file, is not written.", "symbols.txt had 0x140414010 and 0x1404140d0 inside their neighbours; both are functions of their own."]
+deferred_reason = "The constructor needs a second user of the map's clear() in this file (Finalize 0x140415fe0, which reaches the avatar data two levels deep). GetStageName 0x140413f80 differs as in Game/MatchingLobby/CResource: the game stores the capacity of the returned string before the comparison."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CSceneResourceManager"
 band = 2
 reason = "#2284: exploration; new class of the lobby next to CRenderPass (#2275), approved by the coordinator from the range scan."
