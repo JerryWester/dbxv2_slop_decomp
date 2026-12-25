@@ -7,7 +7,7 @@
 namespace XG {
 namespace Eva {
 
-static __forceinline void SetOrthoLH(EmMatrix& m, float width, float height, float znear, float zfar) {
+static inline void SetOrthoLH(EmMatrix& m, float width, float height, float znear, float zfar) {
     m = EmMathConst::mIdentity;
     float inv_w = 1.0f / width;
     float inv_h = 1.0f / height;
@@ -18,7 +18,7 @@ static __forceinline void SetOrthoLH(EmMatrix& m, float width, float height, flo
     m.m[3][2] = (-1.0f / range) * znear;
 }
 
-static __forceinline void SetPerspectiveFovLH(EmMatrix& m, float fovy, float aspect, float znear, float zfar) {
+static inline void SetPerspectiveFovLH(EmMatrix& m, float fovy, float aspect, float znear, float zfar) {
     m = EmMathConst::mIdentity;
     float ys = 1.0f / tanf(fovy * 0.5f);
     float range = zfar - znear;
@@ -30,34 +30,34 @@ static __forceinline void SetPerspectiveFovLH(EmMatrix& m, float fovy, float asp
     m.m[3][3] = 0.0f;
 }
 
-static __forceinline void Normalize3(EmVector& v) {
+static inline void Normalize3(EmVector& v) {
     float len = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
     if (len != 0.0f) {
         v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / len));
     }
 }
 
-static __forceinline float Dot3(const EmVector& a, const EmVector& b) {
+static inline float Dot3(const EmVector& a, const EmVector& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 // x * m.r[0] + y * m.r[1] + z * m.r[2]
-static __forceinline __m128 RotateRows(float x, float y, float z, const EmMatrix& m) {
+static inline __m128 RotateRows(float x, float y, float z, const EmMatrix& m) {
     __m128 row0 = _mm_mul_ps(_mm_set1_ps(x), m.r[0]);
     __m128 row1 = _mm_mul_ps(_mm_set1_ps(y), m.r[1]);
     __m128 row2 = _mm_mul_ps(_mm_set1_ps(z), m.r[2]);
     return _mm_add_ps(_mm_add_ps(row1, row0), row2);
 }
 
-static __forceinline void Cross3(EmVector& out, const EmVector& a, const EmVector& b) {
+static inline void Cross3(EmVector& out, const EmVector& a, const EmVector& b) {
     out.Set(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
 }
 
-static __forceinline int IsZeroFloat(float f) {
+static inline int IsZeroFloat(float f) {
     return (reinterpret_cast<unsigned int&>(f) & 0x7f800000) == 0;
 }
 
-static __forceinline int IsSpecialFloat(float f) {
+static inline int IsSpecialFloat(float f) {
     return (reinterpret_cast<unsigned int&>(f) & 0x7f800000) == 0x7f800000;
 }
 
