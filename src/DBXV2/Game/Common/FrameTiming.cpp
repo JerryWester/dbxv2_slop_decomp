@@ -13,8 +13,8 @@ float g_render_frame_rate = 60.0f;
 float g_nominal_frame_rate = 60.0f;
 float g_frame_delta_scale = 1.0f;
 bool g_clamp_frame_delta;
-bool g_average_frame_delta;
-bool g_average_measured_frame_rate;
+bool g_average_frame_delta = true;
+bool g_average_measured_frame_rate = true;
 
 float g_nominal_frame_delta;
 float g_frame_delta;
