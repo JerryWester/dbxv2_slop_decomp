@@ -5,6 +5,8 @@
 // functions; its index is the command id minus 4.
 #include "GE/Device.h"
 #include <d3d11.h>
+#include <intrin.h>
+#include <bitset>
 
 namespace XG {
 namespace GE {
@@ -26,6 +28,15 @@ struct GenericBufferViews {
 };
 
 enum { STAGE_COUNT = 6, SAMPLER_COUNT = 16, VERTEX_BUFFER_COUNT = 16, COLOR_SURFACE_COUNT = 8 };
+enum { RESOURCE_COUNT = 128, ACCESS_COUNT = 8, CONSTANT_BUFFER_COUNT = 14 };
+
+// Loose constants exist for the vertex and the pixel shader only.
+enum { CONSTANTS_VERTEX, CONSTANTS_PIXEL, CONSTANTS_COUNT };
+enum { CONSTANT_COUNT = 256, CONSTANT_BLOCK_COUNT = 8, BOOL_CONSTANT_COUNT = 16 };
+
+struct ShaderConstant {
+    float value[4];
+};
 
 // State that the commands set. The engine compares it with a second one,
 // which holds what the context has.
@@ -52,7 +63,9 @@ struct StateDX11 {
     unsigned int stencil_zfail;                                   // 0x0084
     unsigned int stencil_pass;                                    // 0x0088
     ID3D11SamplerState* samplers[STAGE_COUNT][SAMPLER_COUNT];     // 0x0090
-    unsigned char unk390[0x1dd0 - 0x390];                         // 0x0390
+    ID3D11ShaderResourceView* resources[STAGE_COUNT][RESOURCE_COUNT];  // 0x0390
+    ID3D11UnorderedAccessView* access[STAGE_COUNT * ACCESS_COUNT];     // 0x1b90
+    unsigned int access_counts[STAGE_COUNT * ACCESS_COUNT];       // 0x1d10  initial counts, -1 keeps
     ID3D11Buffer* vertex_buffers[VERTEX_BUFFER_COUNT];            // 0x1dd0
     unsigned int vertex_offsets[VERTEX_BUFFER_COUNT];             // 0x1e50
     unsigned int vertex_strides[VERTEX_BUFFER_COUNT];             // 0x1e90
@@ -64,7 +77,12 @@ struct StateDX11 {
     void* compute_shader;                                         // 0x1ef8
     SurfaceViews* color_surfaces[COLOR_SURFACE_COUNT];            // 0x1f00
     SurfaceViews* depth_stencil_surface;                          // 0x1f40
+    unsigned char unk1f48[0x1f90 - 0x1f48];                       // 0x1f48
+    ShaderConstant constants[CONSTANTS_COUNT][CONSTANT_COUNT];            // 0x1f90
+    unsigned int bools[CONSTANTS_COUNT][BOOL_CONSTANT_COUNT];     // 0x3f90
+    ID3D11Buffer* constant_buffers[STAGE_COUNT][CONSTANT_BUFFER_COUNT];  // 0x4010
 };
+static_assert(offsetof(StateDX11, constant_buffers) == 0x4010, "StateDX11");
 static_assert(offsetof(StateDX11, vertex_buffers) == 0x1dd0, "StateDX11");
 static_assert(offsetof(StateDX11, depth_stencil_surface) == 0x1f40, "StateDX11");
 
@@ -76,18 +94,19 @@ struct StateChangesDX11 {
     void ClearDispatch();
 
     union {
-        unsigned char states;              // 0x00  1 rasterizer, 2 depth, 4 stencil, 8 blend
+        unsigned char states;              // 0x00  CHANGED_ flags
         unsigned short all_states;         // 0x00
     };
     unsigned char unk02[2];                // 0x02
-    unsigned int unk04;                    // 0x04
-    unsigned int unk08;                    // 0x08
+    std::bitset<CONSTANT_BLOCK_COUNT> constants[CONSTANTS_COUNT];  // 0x04  blocks with a changed constant
     unsigned char vertex_buffers;          // 0x0c
     unsigned char samplers[STAGE_COUNT];   // 0x0d
-    unsigned char unk13[STAGE_COUNT];      // 0x13
-    unsigned char unk19[STAGE_COUNT];      // 0x19
-    unsigned char unk1f[0x44 - 0x1f];      // 0x1f
-    unsigned char unk44[STAGE_COUNT];      // 0x44
+    unsigned char resources[STAGE_COUNT];  // 0x13
+    unsigned char access[STAGE_COUNT];     // 0x19
+    unsigned char unk1f;                   // 0x1f
+    unsigned short constant_ends[CONSTANTS_COUNT][CONSTANT_BLOCK_COUNT];  // 0x20  registers to look at in the block
+    unsigned short bools[CONSTANTS_COUNT];         // 0x40
+    unsigned char constant_buffers[STAGE_COUNT];   // 0x44
 };
 
 enum {
@@ -95,6 +114,8 @@ enum {
     CHANGED_DEPTH = 2,
     CHANGED_STENCIL = 4,
     CHANGED_BLEND = 8,
+    CHANGED_BOOLS_VERTEX = 0x10,
+    CHANGED_BOOLS_PIXEL = 0x20,
 };
 
 // Buffers of the direct draws, released later.
@@ -102,6 +123,31 @@ class ReleaseListDX11 {
 public:
     void Add(ID3D11Buffer* buffer);  // sub_1800f5240
 };
+
+// How the 256 constant registers of a shader are divided into blocks.
+struct ConstantBlocksDX11 {
+    unsigned short first[CONSTANTS_COUNT][CONSTANT_BLOCK_COUNT];  // 0x00
+    unsigned short size[CONSTANTS_COUNT][CONSTANT_BLOCK_COUNT];   // 0x20
+    unsigned char block[CONSTANTS_COUNT][CONSTANT_COUNT];         // 0x40  of each register
+};
+
+extern const unsigned int kTextureFormatTable[];  // dat_18033ff90, DXGI formats
+
+// Gives back the reference that a recorded command holds.
+inline unsigned int releaseResource(Resource* resource) {
+    unsigned int count = _InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&resource->m_ref), -1);
+    if (count == 1) ResourceManager::GetInstancePtr()->Release(resource);
+    return count;
+}
+
+template <class T>
+inline T* argPointer(unsigned long long value) {
+    CommandArg arg;
+    arg.u64 = value;
+    return static_cast<T*>(arg.ptr);
+}
+
+inline ShaderStage argStage(const unsigned long long& value) { return reinterpret_cast<const CommandArg&>(value).stage; }
 
 class EngineDX11 : public Engine {
 public:
@@ -148,6 +194,37 @@ public:
     void SetInputLayout(Command cmd);
     void SetVertexShader(Command cmd);
 
+    // GE/ShaderCommandsDX11
+    void SetPixelShader(Command cmd);
+    void SetComputeShader(Command cmd);
+    void SetVSConstantFloat(Command cmd);
+    void SetVSConstantFloat1(Command cmd);
+    void SetVSConstantFloatPointer(Command cmd);
+    void SetVSConstantBool(Command cmd);
+    void SetPSConstantFloat(Command cmd);
+    void SetPSConstantFloat1(Command cmd);
+    void SetPSConstantFloatPointer(Command cmd);
+    void SetPSConstantBool(Command cmd);
+    void SetConstantBuffer(Command cmd);
+    void SetConstantBufferRawData(Command cmd);
+    void SetTexture(Command cmd);
+    void SetRWTexture(Command cmd);
+    void SetGenericBuffer(Command cmd);
+    void SetRWGenericBuffer(Command cmd);
+    void SetRawColorSurface(Command cmd);
+    void SetRawDepthStencilSurface(Command cmd);
+    void SetRawSampler(Command cmd);
+    void SetRawVertexBuffer(Command cmd);
+    void SetRawIndexBuffer(Command cmd);
+    void SetRawInputLayout(Command cmd);
+    void SetRawVertexShader(Command cmd);
+    void SetRawPixelShader(Command cmd);
+    void SetRawConstantBuffer(Command cmd);
+    void SetRawTexture(Command cmd);
+    void SetRawRWTexture(Command cmd);
+    void SetRawGenericBuffer(Command cmd);
+    void SetRawRWGenericBuffer(Command cmd);
+
     // The state cache, not written yet.
     void PrepareDispatch();                         // sub_1800f52f0
     void PrepareDraw();                             // sub_1800f53c0
@@ -168,7 +245,9 @@ private:
 
     unsigned char unk640[0xa08 - 0x640];  // 0x0640
     EngineContext m_context;              // 0x0a08
-    unsigned char unka18[0xf20 - 0xa18];  // 0x0a18
+    unsigned char unka18[0xc40 - 0xa18];  // 0x0a18
+    ConstantBlocksDX11 m_blocks;          // 0x0c40
+    unsigned char unke80[0xf20 - 0xe80];  // 0x0e80
     StateChangesDX11 m_changes;           // 0x0f20
     unsigned char unkf6a[0x94f0 - 0xf6c]; // 0x0f6c
     StateDX11* m_state;                   // 0x94f0  set by the commands

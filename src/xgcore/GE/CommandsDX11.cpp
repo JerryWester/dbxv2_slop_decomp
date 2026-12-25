@@ -1,32 +1,15 @@
 #include "GE/EngineDX11.h"
-#include <intrin.h>
 #include <string.h>
 
 namespace XG {
 namespace GE {
 
-extern const unsigned int kTextureFormatTable[];  // dat_18033ff90, DXGI formats
-
 namespace {
-
-// Gives back the reference that the recorded command holds.
-inline unsigned int releaseResource(Resource* resource) {
-    unsigned int count = _InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&resource->m_ref), -1);
-    if (count == 1) ResourceManager::GetInstancePtr()->Release(resource);
-    return count;
-}
 
 inline float argFloat(unsigned long long value) {
     CommandArg arg;
     arg.u64 = value;
     return arg.f;
-}
-
-template <class T>
-inline T* argPointer(unsigned long long value) {
-    CommandArg arg;
-    arg.u64 = value;
-    return static_cast<T*>(arg.ptr);
 }
 
 inline unsigned int vertexCount(D3D11_PRIMITIVE_TOPOLOGY type, unsigned int primitives) {
@@ -68,13 +51,13 @@ inline void EngineDX11::ApplyDraw(int direct) {
 
 inline void StateChangesDX11::ClearDraw() {
     all_states = 0;
-    unk04 = 0;
-    unk08 = 0;
+    constants[CONSTANTS_VERTEX].reset();
+    constants[CONSTANTS_PIXEL].reset();
     vertex_buffers = 0;
     memset(samplers, 0, 5);
-    memset(unk13, 0, 5);
-    memset(unk19, 0, 5);
-    memset(unk44, 0, 5);
+    memset(resources, 0, 5);
+    memset(access, 0, 5);
+    memset(constant_buffers, 0, 5);
 }
 
 inline void EngineDX11::ApplyChangedSamplers(unsigned int begin, unsigned int end, unsigned int stages) {
@@ -94,9 +77,9 @@ inline void EngineDX11::ApplyDispatch() {
 
 inline void StateChangesDX11::ClearDispatch() {
     memset(&samplers[5], 0, 1);
-    memset(&unk13[5], 0, 1);
-    memset(&unk19[5], 0, 1);
-    memset(&unk44[5], 0, 1);
+    memset(&resources[5], 0, 1);
+    memset(&access[5], 0, 1);
+    memset(&constant_buffers[5], 0, 1);
 }
 
 // Surfaces ---------------------------------------------------------------------

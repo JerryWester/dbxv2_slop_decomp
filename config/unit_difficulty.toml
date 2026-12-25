@@ -10709,11 +10709,11 @@ band = 3
 reason = "Claim #2633: 24/40 exact at the first landing. The functions that carry out the recorded commands of a device, ids 0x04 to 0x2b. Exploration from the xgcore survey (area 1)."
 scope_reviewed = true
 layout_known = true
-scope_notes = "The first 40 entries of the table at 0x18033fd30, which is indexed by the command id of GE/Device minus 4. The rest of the table (0x1800f8650-0x1800f9450) and the state cache which the draws call (0x1800f4e20-0x1800f6f0f) are not here."
+scope_notes = "The first 40 entries of the table at 0x18033fd30, which is indexed by the command id of GE/Device minus 4. The rest of the table is GE/ShaderCommandsDX11; the state cache which the draws call (0x1800f4e20-0x1800f6f0f) is not written."
 scope_functions = ["0x1800f6f10", "0x1800f6f80", "0x1800f6fe0", "0x1800f6ff0", "0x1800f70b0", "0x1800f7220", "0x1800f7290", "0x1800f7300", "0x1800f7390", "0x1800f7420", "0x1800f74e0", "0x1800f75d0", "0x1800f75f0", "0x1800f7610", "0x1800f7630", "0x1800f7650", "0x1800f7670", "0x1800f76a0", "0x1800f76c0", "0x1800f7700", "0x1800f7720", "0x1800f7760", "0x1800f7780", "0x1800f77a0", "0x1800f77d0", "0x1800f77f0", "0x1800f7890", "0x1800f78b0", "0x1800f79d0", "0x1800f7af0", "0x1800f7c10", "0x1800f7d50", "0x1800f7e70", "0x1800f8060", "0x1800f8300", "0x1800f83b0", "0x1800f8490", "0x1800f8540", "0x1800f85b0", "0x1800f8600"]
-deferred_reason = "#2633: 16 of 40 differ. The 14 that give back a resource (84-95%, sizes equal except for the two indirect draws) have one unused home slot in retail, so that rbx or rsi is saved 8 bytes higher; the rest of the code is the same. Clear (same calls) keeps copies of the two flags in r12d and r15d. DrawIndexedDirect (97%, same size) multiplies stride and count the other way round and has one xor at another place."
+deferred_reason = "#2633: 16 of 40 differ. The 14 that give back a resource (84-95%, sizes equal except for the two indirect draws) have one unused home slot in retail, so that rbx or rsi is saved 8 bytes higher; the rest of the code is the same. Clear (same calls) keeps copies of the two flags in r12d and r15d. DrawIndexedDirect (98.65%, same size) only multiplies stride and count the other way round."
 class_recovery = "partial"
-recovery_notes = "All names are guesses; the roles of the commands come from the encoders in GE/Device, the methods of the context from d3d11.h. In the state 0x0390-0x1dcf is not known, in the changes 0x04-0x0b, 0x13-0x49. The functions of the state cache are only declared, their names are from the order of the calls."
+recovery_notes = "All names are guesses; the roles of the commands come from the encoders in GE/Device, the methods of the context from d3d11.h. In the state 0x1f48-0x1f8f is not known. The functions of the state cache are only declared, their names are from the order of the calls."
 behavior = "Sets surfaces, render states, samplers, buffers and shaders in the wanted state and marks what changed; clears; draws and dispatches after the state cache has applied the differences. The direct draws create immutable buffers for one call."
 iterations = 7
 discoveries = ["The parameter of the vertex count must be D3D11_PRIMITIVE_TOPOLOGY: with an unsigned int the switch works in eax instead of ecx (Draw, DrawIndexed, DrawIndexedInstanced).", "The calls before a draw and the clearing of the changes are two inline functions; as one, cl keeps a call.", "The flags of the states are one byte for setting and two for clearing (union). Two adjacent dwords set to 0 become one qword store.", "The home slot of the released resource was tried with six forms (union read, union by value, memcpy, a reference that is set to null, a class with a destructor, a returned count); none reserves it.", "Draw takes the offset in the high half of the vertex buffer argument and the stride in the low half: the names stride and offset of DeviceBase::SetVertexBuffer are exchanged."]
@@ -10825,6 +10825,22 @@ elapsed_hours = 0.03
 iterations = 1
 deferred_reason = "4/5 exact (96/219 bytes; #370, #1370). Remaining vector deleting destructor (0x1800959d0) and XG::GE::Initialize (0x1800e7770, skipped) depend on #267."
 discoveries = ["Claim #370 matched 3/4 functions (33/156 bytes) on attempt 1 with v140: ~Engine (11), Engine (14), and GetInstance (8). Elapsed is claim-to-verification wall time, not active labor.", "Claim #1370 (C-0092 item 3d): added XG::GE::Finalize (0x1800e77f0, 63 B) — 100.00% exact on attempt 1 (4/5 exact, 96/219 bytes, reloc_targets 6/6 verified 0 flagged); skipped XG::GE::Initialize (0x1800e7770, 119 B) because it allocates 0x9910 bytes via sub_1800d17f0 (#267)."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/ShaderCommandsDX11"
+band = 3
+reason = "Claim #2642: 22/29 exact at the first landing. The second half of the recorded commands of a device, ids 0x2c to 0x4d. Exploration from the xgcore survey (area 1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All other entries of the table at 0x18033fd30 that have a body: ids 0x2c to 0x3b and the raw objects 0x41 to 0x4d. The first 40 are in GE/CommandsDX11. The ids 0x3c to 0x40 and 0x4e share an empty function."
+scope_functions = ["0x1800f8650", "0x1800f86a0", "0x1800f86f0", "0x1800f87f0", "0x1800f8880", "0x1800f8980", "0x1800f8a00", "0x1800f8b00", "0x1800f8b90", "0x1800f8c90", "0x1800f8d10", "0x1800f8db0", "0x1800f8ea0", "0x1800f8f40", "0x1800f8ff0", "0x1800f90b0", "0x1800f9180", "0x1800f91a0", "0x1800f91c0", "0x1800f9200", "0x1800f9260", "0x1800f9290", "0x1800f92b0", "0x1800f92d0", "0x1800f92f0", "0x1800f9330", "0x1800f9370", "0x1800f93c0", "0x1800f9400"]
+deferred_reason = "#2642: seven functions differ (80-90%), all of them give back a resource: SetPixelShader, SetComputeShader, SetConstantBuffer, SetTexture, SetRWTexture, SetGenericBuffer, SetRWGenericBuffer. Retail keeps the first home slot free without using it, so the saved registers are 8 bytes higher; everything else is the same, except that SetRWGenericBuffer therefore pushes rsi and rdi (0xce to 0xde bytes). The same as in GE/CommandsDX11; what reserves the slot is not known."
+class_recovery = "partial"
+recovery_notes = "All names are guesses; the roles come from the encoders in GE/Device. The tables at 0xc40 of the engine divide the 256 constant registers of the vertex and the pixel shader into eight blocks; who fills them is not read."
+behavior = "Sets shaders, loose constants, constant buffers, textures and generic buffers in the wanted state and widens the range to look at in the next draw. Raw constant data becomes an immutable buffer for one call."
+iterations = 5
+discoveries = ["The changed blocks are std::bitset<8>, one for each shader; resetting both gives the single qword store of the draws and brought DrawIndexedDirect from 97.30% to 98.65%.", "A single constant is copied with _mm_loadu_ps and _mm_storeu_ps: only then is the address of the register calculated completely before the store. memcpy and a struct copy fold it.", "The unordered views and their initial counts are flat arrays with one 64-bit index for both.", "A shared inline function for the constant ranges is not expanded, so the bodies are written out."]
 
 [[unit]]
 module = "xgcore"
