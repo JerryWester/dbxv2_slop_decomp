@@ -26,7 +26,9 @@ public:
     virtual void vf09(void* out, unsigned int node) {}                                                            // [9]  +0x48
     virtual void vf10(Eva::EmVector& out) {}                                          // [10] +0x50
     virtual void vf11(Eva::EmVector& out) {}                                          // [11] +0x58
-    virtual void vf12(Eva::EmVector& out) { out = Eva::EmMathConst::vOne; }           // [12] +0x60
+    virtual void vf12(Eva::EmVector& out) {                                      // [12] +0x60  rotation
+        _mm_storeu_ps(&out.x, _mm_loadu_ps(&Eva::EmMathConst::qIdentity.x));
+    }
     virtual EffectSfix32 GetMotionStep() { return EffectSfix32(0); }                  // [13] +0x68
     virtual int vf14() { return 0; }                                                  // [14] +0x70
     virtual void vf15(Eva::EmVector& out) {}                                          // [15] +0x78
