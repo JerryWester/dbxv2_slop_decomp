@@ -563,19 +563,38 @@ struct TtlSkillRecord {
     int m_kind;                  // +0x14
     int m_unk18[7];
     Condition m_conditions[2];   // +0x34
+    int m_unk44[17];
 };
+static_assert(sizeof(TtlSkillRecord) == 0x88, "element size");
+
+// A group of skills and the places that it covers.
+struct TtlSkillRange {
+    enum { PLACE_ALL = 0x3f };  // one bit for each position
+
+    int IsUsed();              // 0x140907520
+    int Contains(int offset);  // 0x140907530
+
+    int m_unk00;                            // GUESS: the figure, FindRange compares it
+    int m_unk04;
+    int m_unk08;
+    int m_places;                           // +0x0c
+    std::vector<TtlSkillRecord> m_records;  // +0x10
+};
+static_assert(sizeof(TtlSkillRange) == 0x28, "element size");
 
 struct TtlSkillTable {
     static TtlSkillTable* Get();                      // 0x140907240
-    void* Func907370(int id);                         // 0x140907370
+    static TtlSkillTable* GetForLoad();               // 0x1409072d0, the same object
+    void Clear();                                     // 0x1409071d0
+    const TtlSkillRange* FindRange(int unk00, int unk04);   // 0x140907340
+    const TtlSkillRange* Func907370(int id);          // 0x140907370, the group of an id
     const TtlSkillRecord* Find(const TtlSkillId& id);  // 0x1409073b0
+    const TtlSkillRecord* GetRecord(int id, unsigned int index);  // 0x140907430
+
+    std::vector<TtlSkillRange> m_ranges;
 };
 
-// The places that a skill of a figure covers.
-struct TtlSkillRange {
-    int IsUsed();              // 0x140907520
-    int Contains(int offset);  // 0x140907530
-};
+int Func9074B0(int unk0, int unk1);  // 0x1409074b0
 
 struct TtlFigure;
 struct TtlBoard;

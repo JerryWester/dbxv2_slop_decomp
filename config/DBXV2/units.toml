@@ -2749,6 +2749,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/TtlSkillTable"
+complete = true
+inline_level = 2
+functions = [
+  "0x1409071d0", "0x140907240", "0x1409072d0", "0x140907340",
+  "0x140907370", "0x1409073b0", "0x140907430", "0x1409074b0",
+  "0x140907520", "0x140907530",
+]
+
+[[unit]]
 name = "Game/TtlSystemLogicRandom"
 complete = true
 functions = [

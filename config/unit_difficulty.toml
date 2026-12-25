@@ -8170,6 +8170,21 @@ deferred_reason = "5/6 exact. GetLines (0x403 against 0x423): retail expands wme
 
 [[unit]]
 module = "DBXV2"
+name = "Game/TtlSkillTable"
+band = 2
+reason = "Claim #2580, number 1 of the class survey of 2026-12-25. Ten functions of 12 to 130 bytes that look up the skills of the figures."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1409071d0 to 0x14090753b. symbols.txt had 0x140907430 inside 0x1409073b0; it is a function of its own and was added to the claim."
+scope_functions = ["0x1409071d0", "0x140907240", "0x1409072d0", "0x140907340", "0x140907370", "0x1409073b0", "0x140907430", "0x1409074b0", "0x140907520", "0x140907530"]
+class_recovery = "partial"
+recovery_notes = "The table is one vector of 0x28-byte ranges, each with a vector of 0x88-byte records (strides and offsets of the lookups). Most fields of both, the loader 0x140907600 and what Func9074B0 maps are open. The names are guesses."
+behavior = "Returns the range or the record of a skill id, or an empty entry when there is none, and tells which board positions a range covers."
+iterations = 6
+discoveries = ["Claim #2580: vector::clear() calls the inner vector's _Tidy (0x140907580) out of line in the game; extern template of that _Tidy gives the exact code, of ~vector it lacks the nop.", "Claim #2580: Get and GetForLoad share one static object; Get has the zero stores of the constructor, GetForLoad only the guard and atexit."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/TtlSystemLogicRandom"
 band = 1
 reason = "Claim #835: recovered full XG::Game::TtlSystemLogicRandom TU (0x140952f70..0x1409530d2, 8 functions, zero gaps). All 8/8 match 100.00% exact (15/15 relocations audited 1-to-1) on attempt 1."
