@@ -32,6 +32,9 @@ public:
     int IsPageEnded();    // 0x1404e3110
     void PageShow();      // 0x1404e3270
     void PageStart();     // 0x1404e32b0
+    void Start();         // folded: 0x1404da710
+    void PageEnd();       // folded: 0x1404da890
+    using OggyBaseSe::PlayIndexedMenuSound;  // the bulletin board plays the sound of a new page
 
     const wchar_t* FindText(const wchar_t* key);  // 0x1404e2f40, the key itself if there is no text
     void SetTitle(const wchar_t* text);           // 0x1404e35b0

@@ -9385,6 +9385,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/BulletinBoard"
+complete = true
+functions = [
+  "0x1404e2110", "0x1404e2230", "0x1404e2300", "0x1404e23a0",
+  "0x1404e23f0", "0x1404e2480", "0x1404e24a0", "0x1404e24b0",
+  "0x1404e24c0", "0x1404e24e0", "0x1404e25e0", "0x1404e2680",
+  "0x1404e2720", "0x1404e27a0", "0x1404e2930", "0x1404e2ad0",
+  "0x1404e2b30", "0x1404e2b40", "0x1404e2c00", "0x1404e2c40",
+]
+
+[[unit]]
 name = "Game/Menu/BulletinBoardUI"
 complete = true
 inline_level = 2

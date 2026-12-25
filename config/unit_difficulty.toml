@@ -12803,6 +12803,21 @@ discoveries = ["Claim #2494: SetSides is exact as a switch inside the loop with 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/BulletinBoard"
+band = 2
+reason = "Claim #2529, from the member survey of 2026-12-25. 20 functions of 11 to 413 bytes: a state machine over a movie class that is on main."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All members between 0x1404e2110 and 0x1404e2c91, with the destructor, the fill and the range destructor of the page vector. 0x1404e1e30 (growth of that vector, library code) is not listed. The owner 0x14055bc60, which gives the texts, was not read."
+scope_functions = ["0x1404e2110", "0x1404e2230", "0x1404e2300", "0x1404e23a0", "0x1404e23f0", "0x1404e2480", "0x1404e24a0", "0x1404e24b0", "0x1404e24c0", "0x1404e24e0", "0x1404e25e0", "0x1404e2680", "0x1404e2720", "0x1404e27a0", "0x1404e2930", "0x1404e2ad0", "0x1404e2b30", "0x1404e2b40", "0x1404e2c00", "0x1404e2c40"]
+class_recovery = "partial"
+recovery_notes = "RTTI names the class and its parents Single<BulletinBoard> and Job::Helper; all member names are guesses. Open: what the number at the start of a page selects in the movie."
+behavior = "Loads the movie, shows the title and the first page or the text for no pages, changes pages with left and right (pad or keyboard) and closes. Texts come from the owner."
+iterations = 4
+discoveries = ["Claim #2529: a page has three separate strings, not an array; the destructor of an array would call the vector destructor iterator.", "~basic_string must be declared as an extern template: with its body in sight cl puts a nop after each call in the range destructor."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/BulletinBoardUI"
 band = 2
 reason = "#1825, #2237: 17 functions, the largest with 291 bytes. 17/17 exact."
