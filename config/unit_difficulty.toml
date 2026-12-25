@@ -21030,8 +21030,8 @@ scope_functions = ["0x1408ab750", "0x1408ab9e0", "0x1408abac0", "0x1408abce0", "
 class_recovery = "partial"
 recovery_notes = "Complete layout (0x2f0). RTTI gives the class and its parent, the strings give the names of the movie functions; all other names are guesses. Open: +0x22c, whose low byte goes to 0x140920580, and who sets the flag at +0x23c."
 behavior = "Shows the values of a figure with its three skills, or one skill, or one item, by the mode given to the constructor. It loads the picture of the figure or of the items and gives its name to the movie."
-discoveries = ["Claim #2591: the flag names of the movie are read by walking both arrays with pointers and an int count; an index gives a comparison with the end of the array.", "Claim #2591: for the sum of the four bonus bytes an array of four and a loop give the same code as four members, here and in TtlMenuDetailCompWindow."]
-deferred_reason = "UpdateTexts (99.32%, same size) differs only in the order of the bonus bytes, as the same sum in TtlMenuDetailCompWindow: retail adds 1, 2, 3, 0 here. ProcStart (98.78%, same size, 6 compiles): in the second loop over the movie functions the base and the index of one store have changed places; the same loop in the first branch agrees."
+discoveries = ["Claim #2591: the flag names of the movie are read by walking both arrays with pointers and an int count; an index gives a comparison with the end of the array.", "Claim #2591: for the sum of the four bonus bytes an array of four and a loop give the same code as four members, here and in TtlMenuDetailCompWindow.", "#2784 (survey 6, group B): ProcStart is exact with an index in the second loop, as in TTLRecordStats::vf09; the first loop keeps its two pointers."]
+deferred_reason = "UpdateTexts (99.32%, same size) differs only in the order of the bonus bytes, as the same sum in TtlMenuDetailCompWindow: retail adds 1, 2, 3, 0 here."
 
 [[unit]]
 module = "DBXV2"

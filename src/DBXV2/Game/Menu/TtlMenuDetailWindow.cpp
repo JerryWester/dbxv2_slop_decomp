@@ -268,10 +268,8 @@ int TtlMenuDetailWindow::ProcStart(float) {
         m_state = kStateSkill;
     } else {
         OggyBase::vf08(0, -1, PICTURES_ITEM);
-        const char** name = s_member_names;
-        std::uintptr_t* member = m_members1f0;
-        for (int i = 0; i < MEMBER_NUM; ++i) {
-            *member++ = m_ui40->interface->lookup(m_ui40, *name++);
+        for (unsigned int i = 0; i < MEMBER_NUM; ++i) {
+            m_members1f0[i] = m_ui40->interface->lookup(m_ui40, s_member_names[i]);
         }
         m_pictures->Register(PICTURES_ITEM, nullptr);
         m_state = kStateItem;
