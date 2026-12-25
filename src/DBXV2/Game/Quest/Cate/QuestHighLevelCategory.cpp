@@ -107,7 +107,8 @@ struct HighLevelMember {
 };
 int GetMemberState(HighLevelMember* member);  // sub_1400c9340
 
-struct HighLevelBoss {
+// The shot of a fighter that the battle keeps (Shot::IActor).
+struct HighLevelShot {
     virtual void vf00() = 0;
     virtual void vf01() = 0;
     virtual void vf02() = 0;
@@ -122,7 +123,7 @@ struct HighLevelBoss {
     virtual void vf11() = 0;
     virtual void vf12() = 0;
     virtual void vf13() = 0;
-    virtual int IsDown() = 0;  // [14]
+    virtual int IsActive() = 0;  // [14]
     virtual void vf15() = 0;
     virtual void vf16() = 0;
     virtual void vf17() = 0;
@@ -136,7 +137,7 @@ struct HighLevelBoss {
     virtual void vf25() = 0;
     virtual void vf26() = 0;
     virtual void vf27() = 0;
-    virtual float GetHealth() = 0;  // [28]
+    virtual float GetHp() = 0;  // [28]
 };
 
 struct HighLevelBattle {
@@ -147,12 +148,12 @@ struct HighLevelBattle {
     unsigned char m_unknown3ac8[0x6f20 - 0x3ac8];
     int m_team6f20;
     unsigned char m_unknown6f24[0xd140 - 0x6f24];
-    HighLevelBoss* m_bosses0d140[8];
+    HighLevelShot* m_shots0d140[8];
 };
 extern HighLevelBattle* g_1415681c0;
 
 struct HighLevelChara {
-    int IsBossForm();  // sub_1400cfab0
+    int IsOrdOrCkdSkill();  // sub_1400cfab0
 
     unsigned char m_unknown0000[0x44];
     int m_target44;
@@ -216,33 +217,33 @@ void QuestHighLevelCategory::UpdateTarget() {
         }
         int team = battle->m_team6f20;
         if (team != cast->GetTeam()) {
-            m_state08.m_isDown = 0;
-            m_state08.m_isTransformed = 0;
-            m_state08.m_wasDown = 0;
-            m_state08.m_hasHealth = 0;
+            m_state08.m_isShotOut = 0;
+            m_state08.m_isHitByShot = 0;
+            m_state08.m_isShotOver = 0;
+            m_state08.m_isShotUnbroken = 0;
             continue;
         }
         HighLevelChara* chara = cast->GetChara();
         if (chara == nullptr) {
             continue;
         }
-        m_state08.m_isTransformed = 0;
-        m_state08.m_hasHealth = 0;
+        m_state08.m_isHitByShot = 0;
+        m_state08.m_isShotUnbroken = 0;
         if (chara->m_kind15c0 == 0x12) {
-            if (chara->IsBossForm()) {
+            if (chara->IsOrdOrCkdSkill()) {
                 unsigned int slot = cast->GetSlot();
                 if (slot < 8) {
-                    HighLevelBoss* boss = battle->m_bosses0d140[static_cast<int>(slot)];
-                    if (boss != nullptr) {
-                        if (boss->IsDown()) {
-                            m_state08.m_isDown = 1;
+                    HighLevelShot* shot = battle->m_shots0d140[static_cast<int>(slot)];
+                    if (shot != nullptr) {
+                        if (shot->IsActive()) {
+                            m_state08.m_isShotOut = 1;
                             m_target30 = id;
                         } else {
-                            if (IsBossDown()) {
-                                m_state08.m_wasDown = 1;
+                            if (IsShotOut()) {
+                                m_state08.m_isShotOver = 1;
                             }
-                            if (boss->GetHealth() >= 0.0f) {
-                                m_state08.m_hasHealth = 1;
+                            if (shot->GetHp() >= 0.0f) {
+                                m_state08.m_isShotUnbroken = 1;
                             }
                             m_target30 = id;
                         }
@@ -250,11 +251,11 @@ void QuestHighLevelCategory::UpdateTarget() {
                 }
             }
         } else {
-            m_state08.m_isDown = 0;
-            m_state08.m_wasDown = 0;
+            m_state08.m_isShotOut = 0;
+            m_state08.m_isShotOver = 0;
         }
         if (chara->m_kind15c0 == 0x1f && chara->m_skill1288 == 0x126) {
-            m_state08.m_isTransformed = 1;
+            m_state08.m_isHitByShot = 1;
             m_target30 = id;
         }
         if (m_target30 > 0) {
@@ -290,7 +291,7 @@ int QuestHighLevelCategory::IsBoss(int id) {
     return 0;
 }
 
-int QuestHighLevelCategory::IsFightingBoss() {
+int QuestHighLevelCategory::IsBossShooting() {
     HighLevelQuestSystem* quest = g_1415681b8;
     HighLevelBattle* battle = g_1415681c0;
     if (quest->m_map960 == nullptr) {
@@ -308,10 +309,10 @@ int QuestHighLevelCategory::IsFightingBoss() {
     if (boss->GetTeam() != team) {
         return 0;
     }
-    if (!IsBossDown()) {
+    if (!IsShotOut()) {
         return 0;
     }
-    if (m_state08.m_isTransformed) {
+    if (m_state08.m_isHitByShot) {
         return 0;
     }
     return 1;
@@ -363,12 +364,12 @@ void QuestHighLevelCategory::vf05() {
 
 void QuestHighLevelCategory::vf06(float delta) {
     UpdateTarget();
-    if (QmlIdToEventCast(m_target30) != nullptr && !(m_unknown0c & 1) && IsBossDown()) {
+    if (QmlIdToEventCast(m_target30) != nullptr && !(m_unknown0c & 1) && IsShotOut()) {
         FocusBoss();
     }
     HighLevelQuestSystem* quest = g_1415681b8;
     if (quest != nullptr && quest->m_flags950 != nullptr) {
-        quest->m_flags950->Set(2, IsBossDown());
+        quest->m_flags950->Set(2, IsShotOut());
     }
     if (IsCategoryLogged(1)) {
         System::UserLog::Send(12, 34, 0, 1);

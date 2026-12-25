@@ -36462,7 +36462,7 @@
 0x1407c4f70 0x187 ?UpdateTarget@QuestHighLevelCategory@Cate@Quest@Game@XG@@UEAAXXZ kind=func  # QuestHighLevelCategory; #1083
 0x1407c5100 0x13 ?GetFirstBoss@QuestHighLevelCategory@Cate@Quest@Game@XG@@UEAAHXZ kind=leaf  # QuestHighLevelCategory; #1083
 0x1407c5120 0xb0 ?IsBoss@QuestHighLevelCategory@Cate@Quest@Game@XG@@UEAAHH@Z kind=func  # QuestHighLevelCategory; #1083
-0x1407c51d0 0x93 ?IsFightingBoss@QuestHighLevelCategory@Cate@Quest@Game@XG@@UEAAHXZ kind=func  # QuestHighLevelCategory; #1083
+0x1407c51d0 0x93 ?IsBossShooting@QuestHighLevelCategory@Cate@Quest@Game@XG@@UEAAHXZ kind=func  # QuestHighLevelCategory; #1083
 0x1407c5270 0xa6 ?FocusBoss@QuestHighLevelCategory@Cate@Quest@Game@XG@@UEAAXXZ kind=func  # QuestHighLevelCategory; #1083
 0x1407c5320 0xbf ?vf03@QuestHighLevelCategory@Cate@Quest@Game@XG@@UEAAXPEAXPEAUQuestCast@345@@Z kind=func  # QuestHighLevelCategory; #1083
 0x1407c53e0 0x5 ?vf05@QuestHighLevelCategory@Cate@Quest@Game@XG@@UEAAXXZ kind=leaf  # QuestHighLevelCategory; #1083
@@ -38186,8 +38186,8 @@
 0x140817a60 0x6f ?IsBossDown@Quest@Game@XG@@YAHXZ kind=leaf
 0x140817ad0 0x8f sub_140817ad0 kind=leaf
 0x140817b60 0x73 ?IsBossTransformed@Quest@Game@XG@@YAHXZ kind=leaf
-0x140817be0 0x77 ?IsBossUpAgain@Quest@Game@XG@@YAHXZ kind=leaf
-0x140817c60 0x97 sub_140817c60 kind=leaf
+0x140817be0 0x77 ?IsBossShotUnbroken@Quest@Game@XG@@YAHXZ kind=leaf
+0x140817c60 0x97 ?IsBossShotUnbrokenChanged@Quest@Game@XG@@YAHH@Z kind=leaf
 0x140817d00 0x8f sub_140817d00 kind=leaf
 0x140817d90 0x1a ?IsInfomationReady@Quest@Game@XG@@YAHXZ kind=leaf
 0x140817db0 0x6b sub_140817db0 kind=leaf

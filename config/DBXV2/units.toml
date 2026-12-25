@@ -2455,7 +2455,7 @@ functions = ["0x1407c2c10", "0x1407c2c90", "0x1407c2d90", "0x1407c2de0", "0x1407
 [[unit]]
 name = "Game/Quest/QuestTalkConditions"
 complete = true
-functions = ["0x140814740", "0x140817be0"]
+functions = ["0x140814740", "0x140817be0", "0x140817c60"]
 
 [[unit]]
 name = "Game/Quest/QuestTalkManager"
