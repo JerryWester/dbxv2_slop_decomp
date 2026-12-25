@@ -9771,6 +9771,7 @@ functions = [
 
 [[unit]]
 name = "Game/Menu/DArtIllustSearch"
+inline_level = 2
 complete = false
 functions = ["0x1404c6090", "0x1404c60c0", "0x1404c60d0", "0x1404c6120", "0x1404c6290", "0x1404c63b0", "0x1404c6450", "0x1404c6490", "0x1404c64f0", "0x1404c6540", "0x1404c6550", "0x1404c6650", "0x1404c6660", "0x1404c6670", "0x1404c66b0", "0x1404c6750", "0x1404c6800", "0x1404c6810", "0x1404c6a40", "0x1404c6af0", "0x1404c6ba0", "0x1404c6bb0"]
 
