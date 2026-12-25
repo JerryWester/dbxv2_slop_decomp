@@ -26,12 +26,12 @@ public:
     virtual void vf09() {}
     virtual void vf10() {}
     virtual void vf11() {}
-    virtual void vf12() {}
+    virtual void vf12(Style::StyleCast* cast) {}
     virtual void vf13() {}
     virtual void vf14() {}
     virtual int vf15() { return 0; }
     virtual void vf16() {}
-    virtual void vf17() {}
+    virtual void vf17(int command, int index) {}
     virtual int GetType() { return -1; }
 
 protected:

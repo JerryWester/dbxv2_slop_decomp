@@ -61,10 +61,10 @@ int IsBossTransformed();
 int sub_140817be0();
 int sub_140817c60(int changed);
 int sub_140817d00(int changed);
-int IsStyleBossUp();
+int HasStyleGuards();
 int sub_1408197e0(int changed);
 int sub_140814740();  // a stage
-int IsLeaderActive(int stage);
+int IsGuardActive(int stage);
 int sub_140818fc0(int stage, int changed);
 
 // Conditions that do not depend on a member: they are tested once, on the player.
@@ -394,14 +394,14 @@ int QuestAutoTalk::TestCount(const Condition& condition, int act, int more) {
                 break;
             case kQuestStage:
                 holds = 0;
-                if (!IsStyleBossUp()) {
+                if (!HasStyleGuards()) {
                     const int stage = cast->GetCharaCode();
                     holds = sub_140814740() == stage;
                 }
                 break;
             case kQuestOtherStage:
                 holds = 0;
-                if (!IsStyleBossUp()) {
+                if (!HasStyleGuards()) {
                     const int stage = cast->GetCharaCode();
                     holds = sub_140814740() != stage;
                 }
@@ -410,7 +410,7 @@ int QuestAutoTalk::TestCount(const Condition& condition, int act, int more) {
                 holds = cast->m_flags2fc.b17;
                 break;
             case kStageState:
-                holds = IsLeaderActive(cast->GetCharaCode());
+                holds = IsGuardActive(cast->GetCharaCode());
                 break;
             case kOnStage:
                 holds = cast->GetCharaCode() == condition.stage;

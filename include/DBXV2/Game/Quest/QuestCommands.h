@@ -121,12 +121,11 @@ enum CastQuestion {
     kCastBossDown = 4,         // boss quest: the boss is down; the cast does not matter
     kCastReceives = 5,         // boss quest: its fighter is in the state 0x18 (MOB_STATE_RECEIVE)
     kCastBossTransformed = 6,  // boss quest: the boss has transformed; the cast does not matter
-    kCastLeaderActive = 7,     // styles 4 and 5: the leader on its stage is still in the battle. GUESS: with one,
-                               // slot 67 of the cast decides for both forms
-    kCastWayOpen = 8,          // styles 4 and 5, boss down: no leader on its stage and the gate from there to the
-                               // stage of the style is open; opposite: there is a leader
-    kCastBossGone = 9,         // styles 4 and 5, boss down: it has no health left or has transformed; the cast does
-                               // not matter. GUESS
+    kCastGuardActive = 7,      // styles 4 and 5: the guard of its stage is still in the battle (see StyleRisanBattle).
+                               // GUESS: with one, slot 67 of the cast decides for both forms
+    kCastWayOpen = 8,          // styles 4 and 5, begun: the guard of its stage is beaten and the gate from there to the
+                               // stage of the boss is open; opposite: the guard is there
+    kCastGuardsGone = 9,       // styles 4 and 5, begun: no stage has a guard left; the cast does not matter. GUESS
     kCastCombiStarter = 10,    // it has started a combination skill; 10 to 12 have no opposite
     kCastCombiPartner = 11,    // it is the partner in one
     kCastCombiEnded = 12       // it was in one and is no longer

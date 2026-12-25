@@ -2,6 +2,7 @@
 // What the commands of the quest scripts see of the battle and quest systems.
 // The names are guesses; only the members that the commands touch are here.
 #include "Game/Battle/HudCockpit.h"
+#include "Game/Battle/StageGateTable.h"
 #include "Game/Common/Chara.h"
 #include "Game/Common/ScrFade.h"
 #include "Game/Demo/MainSystem.h"
@@ -260,7 +261,9 @@ struct CommandBattle {
     int m_stage6f20;     // the present stage
     int m_previous6f24;  // the one before
     int m_isChanging6f28;
-    unsigned char m_unknown6f2c[0xd5e0 - 0x6f2c];
+    unsigned char m_unknown6f2c[0x6f38 - 0x6f2c];
+    Battle::StageGateTable m_gates6f38;
+    unsigned char m_unknowncba0[0xd5e0 - 0xcba0];
     CommandCrystals m_crystalsd5e0;
 };
 extern CommandBattle* g_1415681c0;
@@ -389,8 +392,8 @@ struct CommandPlayer {
 struct CommandStyle {
     int IsRunning();  // 0x14081e530
     void Start(int a, int b, int c, int d, EventCommandWork* work);  // 0x14081e550
-    int GetStage();   // 0x14017aae0, folded: the stage of the main group. GUESS
-    EventCast* FindLeader(int stage);  // 0x14081da10
+    int GetStage();   // 0x14017aae0, folded: the stage of the boss
+    EventCast* FindGuard(int stage);  // 0x14081da10
 };
 struct CommandNpc {
     void SetCastValue(int value);  // 0x1407c2910
@@ -437,14 +440,22 @@ struct CommandLists {
     std::vector<CommandPair> m_first08;
     std::vector<CommandPair> m_second20;
 };
-// What the category (QuestCateInterface) and the style (QuestStyleInterface) of
-// a quest have in common: bits that say how the boss is.
+// The category of a quest (QuestCateInterface): bits that say how the boss is.
 struct CommandCate {
     void* m_vtable00;
     unsigned int m_isDown08 : 1;        // the boss is down
     unsigned int m_isTransformed08 : 1;
     unsigned int m_wasDown08 : 1;
     unsigned int m_hasHealth08 : 1;
+};
+// The same place in the style (QuestStyleInterface). Seen in StyleRisanBattle,
+// styles 4 and 5. GUESS: what the bits mean.
+struct CommandStyleFlags {
+    void* m_vtable00;
+    unsigned int m_isActive08 : 1;   // the fight on several stages has begun
+    unsigned int m_isRunning08 : 1;  // an action of the script waits until this is off
+    unsigned int m_unknown08 : 1;
+    unsigned int m_hasGuards08 : 1;  // without it the boss is as weak as with all fighters on its stage
 };
 // Style::StyleShenronBattle with its private members.
 struct CommandShenron {
@@ -530,7 +541,9 @@ struct CommandQuest {
     int m_values1d8[128];
     unsigned char m_unknown3d8[0x3e8 - 0x3d8];
     int m_value3e8;
-    unsigned char m_unknown3ec[0x908 - 0x3ec];
+    unsigned char m_unknown3ec[0x468 - 0x3ec];
+    const short* m_stages468;  // 16 of them, -1 for none; the first is where the quest starts. GUESS
+    unsigned char m_unknown470[0x908 - 0x470];
     AreaChange* m_areaChange908;
     EventDemo* m_eventDemo910;
     CommandObjects* m_objects918;
