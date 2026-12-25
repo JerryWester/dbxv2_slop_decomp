@@ -22,6 +22,10 @@ public:
     void Detail1SetQuest(const std::wstring& first, const std::wstring& second);  // 0x1406392b0
     void Detail1SetStory(const std::wstring& first, const std::wstring& second);  // 0x1406393f0
     void Detail2SetMainTitle(const std::wstring& text);  // 0x140639630
+    // GUESS: name. The number of story lines on the page: five, folded with other constants.
+    unsigned int Detail2GetSubLineCount() const;  // 0x1400898f0
+    void Detail2SetSubContent(unsigned int line, int is_shown, const std::wstring& text,
+                              int flag);   // 0x140639650, not part of this unit
     void Detail2SetSubScroll(unsigned int first, unsigned int second);  // 0x140639750
     void Detail2SetSubTitle(const std::wstring& text);   // 0x140639760
     void DetailEnd(int flag);              // 0x140639780
@@ -41,6 +45,8 @@ public:
     void TabSetButtonStateR(int state);    // 0x140639ae0
     void TabSetState(unsigned int index, int state);  // 0x140639af0
     void TabSetText(const std::wstring& first, const std::wstring& second);  // 0x140639b00
+
+    void PlaySound4();                     // 0x1405ab710, folded with QuestUI::PlaySound4
 
 private:
     enum { kMethodCount = 25 };

@@ -18456,6 +18456,22 @@ discoveries = ["Claim #844: sub_1407973d0 is the default constructor of OggyData
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OsqDetail"
+band = 2
+reason = "Issue #2445: new unit from the exploration queue. RTTI names Procedure::Single<OsqDetail> as the only parent; the movie OsqDetailUI (#2433) and OsqViewParam are exact, so the layout could be read off the constructor."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: OsqDetail : Single<OsqDetail>; member of OnlineScenario. Listed: lifetime, Load, Unload, Open, Draw, the tab and line helpers and the three states that touch neither the save data nor the quest tables. Unread: the states 0x1406373e0, 0x140637510, 0x140637710, 0x140637970, 0x140637f20 and 0x1406380a0, 0x140638540, 0x1406386e0 (save data, quest global or sessions), and the neighbour class OsqReward. 0x1406368e0 is the growth instance of the line vector. Folded callees: 0x140043140 is SingleBase::GetPrevCount, 0x1400898f0 a constant five (lines of the story page), 0x1405ab710 PlaySound4."
+scope_functions = ["0x140636ba0", "0x140636cb0", "0x140636d80", "0x140636dd0", "0x140636ec0", "0x1406370a0", "0x140637180", "0x140637230", "0x140637290", "0x140637380", "0x140637640", "0x140637ff0", "0x1406384a0", "0x140638920"]
+class_recovery = "partial"
+recovery_notes = "14/14 listed functions exact, relocations compared one by one. The classes of the three owned menus at +0x16a8, +0x16b8 and +0x16c8, the members at +0x4c, +0x50, +0x1684, +0x16b0 and +0x16c0 and all names are not established."
+behavior = "Shows one offline story quest before it is started. Load requests the movie; Open copies the texts and the position and starts the state sequence; the previous and next buttons switch between two tabs with a sound; the story page shows five lines from the scroll position and a scroll bar when there are more. StateDetailEnd closes the page, StateEnd the frame and the button guide, StateFinish hides everything. The quest number comes from the sorted story quests, or is the index itself when there is no entry."
+elapsed_hours = 0.05
+iterations = 2
+discoveries = ["Claim #2445: the movie member is updated and drawn through its base class (a virtual call on a member object), so the source uses an OggyBase reference.", "Claim #2445: the destructor is expanded in the deleting destructor and also exists alone; inline at the definition gives both."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OsqDetailUI"
 band = 2
 reason = "Issue #2433: new unit from the exploration queue. RTTI names an OggyBaseSe subclass with the same structure as QuestUI (#2428) and OsqArchiveUI1 (#851)."
