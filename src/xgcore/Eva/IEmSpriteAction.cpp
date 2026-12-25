@@ -197,29 +197,40 @@ IEmSpriteAction::IEmSpriteAction() {}
 IEmSpriteAction::IEmSpriteAction(const IEmSpriteAction&) {}
 IEmSpriteAction::~IEmSpriteAction() {}
 
-IEmSpriteAction* IEmSpriteAction::Instantiate(const char* name, int line, const char* file,
-                                              const EMS_HEADER* header, int action_index,
-                                              EmTextureContainer* textures) {
+// GUESS: name.
+static inline EmSpriteAction* CreateAction(const EMS_HEADER* header, int action_index) {
     EmSpriteAction* action = GetActionPool()->Alloc();
     if (!action) return nullptr;
     if (action->Initialize(action_index, header) < 0) {
         action->Uninstantiate();
         return nullptr;
     }
-    action->SetTextureContainer(textures);
     return action;
 }
 
-IEmSpriteAction* IEmSpriteAction::Instantiate(const char* name, int line, const char* file,
-                                              const EMS_HEADER* header, const char* action_name,
-                                              EmTextureContainer* textures) {
+static inline EmSpriteAction* CreateAction(const EMS_HEADER* header, const char* action_name) {
     EmSpriteAction* action = GetActionPool()->Alloc();
     if (!action) return nullptr;
     if (action->InitializeByName(action_name, header) < 0) {
         action->Uninstantiate();
         return nullptr;
     }
-    action->SetTextureContainer(textures);
+    return action;
+}
+
+IEmSpriteAction* IEmSpriteAction::Instantiate(const char* name, int line, const char* file,
+                                              const EMS_HEADER* header, int action_index,
+                                              EmTextureContainer* textures) {
+    EmSpriteAction* action = CreateAction(header, action_index);
+    if (action) action->SetTextureContainer(textures);
+    return action;
+}
+
+IEmSpriteAction* IEmSpriteAction::Instantiate(const char* name, int line, const char* file,
+                                              const EMS_HEADER* header, const char* action_name,
+                                              EmTextureContainer* textures) {
+    EmSpriteAction* action = CreateAction(header, action_name);
+    if (action) action->SetTextureContainer(textures);
     return action;
 }
 
