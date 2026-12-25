@@ -5383,7 +5383,7 @@
 0x1800bccf0 0x8 ?GetInstancePtr@?$Singleton@VAppEvent@Afx@XG@@@XG@@SAPEAVAppEvent@Afx@2@XZ kind=leaf  # exact (export)
 0x1800bcd00 0x16 ??1?$Singleton@VAppEvent@Afx@XG@@@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x1800bcd20 0x19 ??0?$Singleton@VAppEvent@Afx@XG@@@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x1800bcd40 0x86 ??_G?$Singleton@VAppEvent@Afx@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800bcd40 0x86 ??_E?$Singleton@VAppEvent@Afx@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800bcdf0 0x65 ?LoadEvaMovieModule@XG@@YAXXZ kind=func  # exact
 0x1800bce60 0x19 ?OnInitialize@EvaMovieEvent@Afx@XG@@UEAA?AW4ErrorCode@3@XZ kind=func
 0x1800bce80 0x17 ?OnSync@EvaMovieEvent@Afx@XG@@UEAAXXZ kind=func
