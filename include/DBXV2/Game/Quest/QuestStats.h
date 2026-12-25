@@ -18,8 +18,8 @@ struct QuestStatsElem40 {
         m_count04 = 0;
         m_stamina08 = 0.0f;
         m_regenerates0c = 0;
-        m_hypnoStarts10 = 0;
         m_hypnotized14 = 0;
+        m_hypnoStarts10 = 0;
         m_hypnoEnds18 = 0;
         m_hypnoFreed1c = 0;
         m_giantDamage20 = 0.0f;
@@ -222,6 +222,10 @@ public:
     void AddClashDamage2c(int owner, int player, float damage);   // 0x1407f97b0
     void ClearFlags50();                                       // 0x1407f9880
     void ClearFlags51();                                       // 0x1407f9950
+
+    void AddFigure(int player);                                // 0x1407f9a20
+    void SetMembers(int count);                                // 0x1407f9ad0
+    void AddPhase();                                           // 0x1407f9c00
 
     QuestStatsElem40* GetPlayerStats(int player);              // 0x1407f9d20
     QuestStatsElemB4* GetLastPhase();                          // 0x1407f9da0
