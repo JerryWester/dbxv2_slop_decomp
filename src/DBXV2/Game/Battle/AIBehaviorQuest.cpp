@@ -141,15 +141,19 @@ inline Eva::EmVector Flat(Eva::EmVector v) {
     return r;
 }
 
-inline Eva::EmVector Add(Eva::EmVector a, const Eva::EmVector& b) {
-    a.v = _mm_add_ps(a.v, b.v);
-    return a;
+// A row of the matrix, scaled. The copy of the row keeps the order of the sums in Turn.
+inline Eva::EmVector Scale(const Eva::EmVector& row, float scale) {
+    Eva::EmVector r = row;
+    r.v = _mm_mul_ps(r.v, _mm_set1_ps(scale));
+    return r;
+}
+inline Eva::EmVector Add(const Eva::EmVector& a, const Eva::EmVector& b) {
+    Eva::EmVector r;
+    r.v = _mm_add_ps(a.v, b.v);
+    return r;
 }
 inline Eva::EmVector Turn(Eva::EmVector v, const Eva::EmMatrix& m) {
-    Eva::EmVector r;
-    r.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.x), m.r[0]), _mm_mul_ps(_mm_set1_ps(v.y), m.r[1])),
-                     _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]));
-    return r;
+    return Add(Add(Scale(m.Row(0), v.x), Scale(m.Row(1), v.y)), Scale(m.Row(2), v.z));
 }
 
 inline int GetStage(const Core::MainSystem* system) { return system->m_stage6f20; }

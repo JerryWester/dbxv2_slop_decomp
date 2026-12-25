@@ -55,12 +55,21 @@ inline int IsGateOpenByName(int stage, const char* name) {
     return 0;
 }
 
-// GUESS: inlined helpers. A direction turned by a matrix, and a sum.
-inline Eva::EmVector Turn(Eva::EmVector v, const Eva::EmMatrix& m) {
-    Eva::EmVector r;
-    r.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.x), m.r[0]), _mm_mul_ps(_mm_set1_ps(v.y), m.r[1])),
-                     _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]));
+// GUESS: inlined helpers. A row of the matrix, scaled; the copy of the row keeps the order
+// of the sums.
+inline Eva::EmVector Scale(const Eva::EmVector& row, float scale) {
+    Eva::EmVector r = row;
+    r.v = _mm_mul_ps(r.v, _mm_set1_ps(scale));
     return r;
+}
+inline Eva::EmVector Sum(const Eva::EmVector& a, const Eva::EmVector& b) {
+    Eva::EmVector r;
+    r.v = _mm_add_ps(a.v, b.v);
+    return r;
+}
+// A direction turned by a matrix.
+inline Eva::EmVector Turn(Eva::EmVector v, const Eva::EmMatrix& m) {
+    return Sum(Sum(Scale(m.Row(0), v.x), Scale(m.Row(1), v.y)), Scale(m.Row(2), v.z));
 }
 inline Eva::EmVector Add(const Eva::EmVector& a, const Eva::EmVector& b) {
     Eva::EmVector r = a;

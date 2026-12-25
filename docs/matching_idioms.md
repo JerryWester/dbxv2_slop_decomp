@@ -822,3 +822,28 @@ Five functions became exact (#2062) when the source was written plainly:
   member object first and compare the id through it:
   `Motion& motion = chara->m_motion; if (motion.m_id == id && motion.IsDone())`
   (`ChangeFade::vf11`, `ChangeGate::vf05` and `vf11`, exact).
+
+## A vector turned by a matrix: which product comes first (DBXV2 `AIBehaviorQuest`, #2370)
+
+- cl orders the sums of `_mm_add_ps` by the weight of their terms, whatever the source says:
+  the y component needs one more shuffle than x, so the y product is computed first and is
+  the target of the first `addps`. Swapping the terms, `+=` steps, a reference result or
+  named products change nothing.
+- **If the game has the x product first**, copy the row before scaling it. The copy is a
+  statement of its own and keeps its place:
+
+  ```cpp
+  inline EmVector Scale(const EmVector& row, float scale) {
+      EmVector r = row;
+      r.v = _mm_mul_ps(r.v, _mm_set1_ps(scale));
+      return r;
+  }
+  inline EmVector Turn(EmVector v, const EmMatrix& m) {  // v by value
+      return Add(Add(Scale(m.Row(0), v.x), Scale(m.Row(1), v.y)), Scale(m.Row(2), v.z));
+  }
+  ```
+
+  The rotation of `EmMathConst::vZ` in `GoToGate` matches with it. Not solved: the origin
+  that is loaded last and is the target of the final `addps`.
+- It does not fit functions where each component is shuffled on its own copy of the
+  register (`shufps xmm0, xmm0, 55h`; `ILobbyChara::GetForward`, `Mob::GetDir`).
