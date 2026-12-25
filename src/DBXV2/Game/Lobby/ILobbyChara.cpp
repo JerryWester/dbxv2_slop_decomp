@@ -391,6 +391,13 @@ void ILobbyChara::vf47(int noInput) {
     }
 }
 
+static inline Eva::EmVector AddBoth(const Eva::EmVector& a, const Eva::EmVector& b) {
+    Eva::EmVector r = a;
+    const Eva::EmVector other = b;
+    r.v = _mm_add_ps(r.v, other.v);
+    return r;
+}
+
 void ILobbyChara::sub_140486170() {
     if (m_unk5a8 == nullptr) {
         return;
@@ -416,8 +423,7 @@ void ILobbyChara::sub_140486170() {
     if (sub_140488bc0() != 0) {
         offset.y -= 0.25f;
     }
-    Eva::EmVector position = m_position7f0;
-    m_unk5a8->vf59(position + (offset - m_unk900));
+    m_unk5a8->vf59(AddBoth(m_position7f0, offset - m_unk900));
 }
 
 int ILobbyChara::sub_140486690() {
@@ -947,16 +953,33 @@ const Eva::EmVector* ILobbyChara::vf52() {
     return CameraManager::GetInstance()->sub_140251ed0();
 }
 
+// The same as RotateAxis, read by component: GetForward and GetUp need this form.
+static inline Eva::EmVector TransformAxis(const Eva::EmMatrix& m, const Eva::EmVector& axis) {
+    Eva::EmVector r = axis;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(r.x), m.r[0]),
+                                           _mm_mul_ps(_mm_set1_ps(r.y), m.r[1])),
+                                _mm_mul_ps(_mm_set1_ps(r.z), m.r[2])),
+                     m.r[3]);
+    float x = r.x;
+    float y = r.y;
+    float z = r.z;
+    float length = sqrtf(y * y + x * x + z * z);
+    if (length != 0.0f) {
+        r.v = _mm_mul_ps(_mm_set1_ps(1.0f / length), r.v);
+    }
+    return r;
+}
+
 Eva::EmVector ILobbyChara::GetForward() const {
     Eva::EmMatrix m;
     Battle::SetRotationFromAngles(&m, m_angle918, m_yaw910, m_roll920);
-    return RotateAxis(m, FORWARD_AXIS.v);
+    return TransformAxis(m, FORWARD_AXIS);
 }
 
 Eva::EmVector ILobbyChara::GetUp() const {
     Eva::EmMatrix m;
     Battle::SetRotationFromAngles(&m, m_angle918, m_yaw910, m_roll920);
-    return RotateAxis(m, UP_AXIS.v);
+    return TransformAxis(m, UP_AXIS);
 }
 
 int ILobbyChara::sub_140488220() const { return m_unkb18; }
