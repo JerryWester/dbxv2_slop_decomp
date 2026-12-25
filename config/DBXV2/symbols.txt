@@ -18628,7 +18628,7 @@
 0x1403c18d0 0x36 frag_1403c18d0 kind=frag
 0x1403c1906 0x42 frag_1403c1906 kind=frag
 0x1403c1948 0x18 frag_1403c1948 kind=frag
-0x1403c1960 0x108 std::_Func_impl_no_alloc<class_std::_Binder<struct_std::_Unforced,_void_(__cdecl_XG::Game::Lobby::KeyInput::*)(void),_class_XG::Game::Lobby::KeyInput_*>,_void>::KeyInput_*>,_void>_ctor_or_dtor_1 kind=func  # guess
+0x1403c1960 0x108 ??$?4V?$_Binder@U_Unforced@std@@P8KeyInput@Lobby@Game@XG@@EAAXXZPEAV3456@@std@@X@?$function@$$A6AXXZ@std@@QEAAAEAV01@$$QEAV?$_Binder@U_Unforced@std@@P8KeyInput@Lobby@Game@XG@@EAAXXZPEAV3456@@1@@Z kind=func  # #2884
 0x1403c1a70 0x4b sub_1403c1a70 kind=func
 0x1403c1ac0 0x8a ??1KeyInput@Lobby@Game@XG@@QEAA@XZ kind=func
 0x1403c1b50 0x5b1 sub_1403c1b50 kind=func

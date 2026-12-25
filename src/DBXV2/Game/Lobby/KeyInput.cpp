@@ -1,16 +1,26 @@
 #include "Game/Lobby/Command.h"
 #include <string.h>
+#include <functional>
 #include "Drv/Drv.h"
 #include "Drv/Pad/PadModule.h"
 #include "Game/Common/KeyboardSystem.h"
 #include "Game/Common/Pad/CSystem.h"
+
+// The game has this assignment as a function of its own (0x1403c1960) and calls it in
+// KeyInput::Init (0x1403c2530).
+extern template std::function<void()>& std::function<void()>::operator=(
+    decltype(std::bind(static_cast<void (XG::Game::Lobby::KeyInput::*)()>(nullptr),
+                       static_cast<XG::Game::Lobby::KeyInput*>(nullptr)))&&);
 
 namespace XG {
 namespace Game {
 namespace Lobby {
 
 extern unsigned int dat_141588284;                  // one bit for each action map in use
-extern const LobbyPadMasks dat_141084200;  // the standard masks
+// The standard masks, 0x141084200. Defined here: Init reads them between its stores.
+static const LobbyPadMasks dat_141084200 = {
+    {0x4000000, 0x10000, 0x1000000, 0x40000, 0x800000, 0x2000000}
+};
 
 namespace {
 
@@ -147,10 +157,10 @@ void KeyInput::Init() {
     for (int i = 0; i < BUTTON_COUNT; ++i) {
         m_buttons[i] = nullptr;
     }
+    m_masks = dat_141084200;
     for (int i = 0; i < 6; ++i) {
         m_unka0[i] = nullptr;
     }
-    m_masks = dat_141084200;
     m_move_stick = Eva::EmMathConst::vZero;
     m_camera_stick = Eva::EmMathConst::vZero;
     m_paused = 0;
