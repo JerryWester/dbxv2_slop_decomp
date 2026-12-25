@@ -4744,105 +4744,19 @@ discoveries = ["Current #235 measurements cover one TU compile/compare attempt. 
 module = "render_pass_x64"
 name = "MassPtcl/MassiveParticlesInterface"
 band = 4
-blockers = []
 reason = "#1391/C498-C501 narrow shared-constructor prerequisite investigation, restored with no source/header change.74/76 exact7663/10905B retained. Direct four-float member construction remains366/362B97.14%; defaulted value-initialization yields368/362B35.21%. Each lost the same ctor exact in a complete build; both rejected. Earlier #1306 dispatch match and two STL blockers preserved; no new exact credit."
+scope_reviewed = false
+layout_known = false
+scope_notes = "#1391 locks all76 existing starts but implements no new method. Narrow scope: constructor translation member zero initialization plus the exact refined Math declarations saved from #1390. Existing ctor original exact source uses xorps/one16B store; four-float form gives two8B stores and4B increase, same target identities shifted4B. Direct form equals earlier helper-form probe; value-initialization also loses exact. Both full compiler passes succeeded, both preservation gates failed. Only shared-header effects in already mapped functions compared; no provider body/native image bytes read. Old Finalize/Initialize method scope/layout were not re-reviewed, so no new ready/full-scope promotion."
+scope_functions = ["0x18005d970", "0x18005dbf0", "0x18005dc10", "0x18005de80", "0x18005df10", "0x18005df20", "0x18005df30", "0x18005e020", "0x18005e270", "0x18005e2e0", "0x18005e300", "0x18005e310", "0x18005e370", "0x18005e3d0", "0x18005e410", "0x18005e440", "0x18005e460", "0x18005e470", "0x18005e490", "0x18005e4a0", "0x18005e4c0", "0x18005e4e0", "0x18005e500", "0x18005e510", "0x18005e570", "0x18005e5a0", "0x18005e5c0", "0x18005e5e0", "0x18005e5f0", "0x18005e650", "0x18005e6b0", "0x18005e6f0", "0x18005e720", "0x18005f190", "0x18005f250", "0x18005f270", "0x18005f280", "0x18005f2e0", "0x18005f330", "0x18005f380", "0x18005f3d0", "0x18005f400", "0x18005f420", "0x18005f550", "0x18005f5b0", "0x18005f690", "0x18005f6a0", "0x18005f6b0", "0x18005f6d0", "0x18005f6e0", "0x18005f710", "0x18005f730", "0x18005f740", "0x18005f750", "0x18005f760", "0x18005f780", "0x18005f790", "0x18005f830", "0x18005f8b0", "0x18005f8d0", "0x18005f980", "0x18005f9b0", "0x18005f9d0", "0x18005fa00", "0x18005fa10", "0x18005fa30", "0x18005fa40", "0x180060050", "0x180060100", "0x180060800", "0x180060890", "0x1800608b0", "0x1800608f0", "0x180060b20", "0x180060c80", "0x180060e70", "0x180019570", "0x18001b260", "0x18001e670", "0x18001f4c0"]
 class_recovery = "partial"
 recovery_notes = "#1306: 74/76 listed functions exact (+1,778 bytes: dispatchPtclUpdate). Remaining 2 functions (Finalize 0x18005e020, Initialize 0x18005e720) have matching behavior/calls and differ on STL member inlining (vector::clear inlined in retail Finalize; basic_string(const char*) out-of-line in retail Initialize). #1391 retained state remains74/76 exact7663/10905B; all246 own source maps and orderedEH restored. Shared Vector4/Color constructors are an unlanded hypothesis, not recovered class/API. Direct member construction has no effect versus the prior project helper; value-init also fails the exact-preservation gate. Complete final rollback restores all8570 exacts. No live particle rendering or native/runtime EH equivalence certified. #1716: 76/76 listed functions exact; Finalize and Initialize were the last two. GUESS: which of the two shader lists has the unsigned index."
 behavior = "Manages GPU massive-particle buffers, compute-shader update dispatch, emitter presets, clients, and render-pass callbacks."
 elapsed_hours = 0.0929
 iterations = 3
-discoveries = [
-    "Claim #1306 (73/76 -> 74/76 exact, +1,778 bytes, 0.1h, 3 compiles): dispatchPtclUpdate (0x180060100, 0x6f2 bytes) matched 100.00% exact by changing const unsigned int args[4] to a 4-field non-array struct SetupParam (removing /GS array placement so UpdateParam sits adjacent to __security_cookie at [rbp-0x50] and SetupParam at [rbp-0x68], 94.39% -> 99.53%) and caching EmDraw* draw = EmDraw::GetInstance() before draw->GetContext(0) (fixing xor edx, edx / mov rcx, rax order, 99.53% -> 100.00%).",
-    "Claim #1306 STL inlining audit: (1) Finalize (0x18005e020, 584B): retail inlines std::vector<std::pair<int, std::string>>::clear() for m_emission_types and m_render_types while our v141 /Ob1 emits out-of-line call clear(). (2) Initialize (0x18005e720, 2658B): retail calls std::basic_string<char>::basic_string(const char*) out-of-line (sub_18005d830) for all 17 emplace_back calls while our v141 /Ob1 inlines it into basic_string::assign(ptr, len), adding ~315 bytes (0xa62 vs 0xb9d).",
-    "Historical #1306 calibration retained: elapsed_hours0.1,iterations3,+1778B dispatchPtclUpdate match; its SetupParam/EmDraw source changes and STL inlining investigations are prior work, not repeated. Current top-level measures #1391 only from 2026-12-20T18:18:19Z to checked final rollback 2026-12-20T18:23:53.460156+00:00, including waits, not active labor. Three compile/compare stages: direct member form, C501 value-initialization form, rollback. No cumulative unit compiler total invented.",
-    "Claim #1391 selection: C498/C499 explicit prerequisite after #1390 two completed probes. Blocked queue_rank273,band4,effort47.68,confidence medium describes the old3242B pending STL work, not this already-matched constructor correction. Selected ahead of unrelated ready DBXV2 ShenronErode rank1,band2,effort2.12,high because of the supported shared-type hypothesis. All76 starts live-raced; initial GitHub POST/listing lag recovered on same issue after44s, no duplicate claim. Fresh main60b02e77,727sourceunits42227maps/global8570 baseline,155 compiler dependencies independently confirmed and saved.",
-    "Direct form completed NJ0+no-work before snapshot, but global8570->8569 solely ctor362->366B97.14%. Its full source map equals #1390 refined makeVector4 probe: removing the project helper has no effect. Original exact source clears80..8f with xorps/one16B store; four-float ctor scalarizes to two8B zero stores. All ctor relocation identities/types preserved with offsets shifted4B. No provider body or new native image reads; only saved exact source versus generated source reviewed.",
-    "C501 authorized exactly one whole-object value-init m_render_translation(), defaulted Vector4 default unchanged. C501 prediction that value-initialization restores the exact block-clear code is refuted by the required v141 complete build; C502 closes this hypothesis, no repetition. Complete NJ0+no-work still global8570->8569 solely ctor368/362B35.21%; no other forms or makeVector4 uses touched. Both probes alter the same other three partials: CDC80810->773,target784,7.87->75.14% (owning Multi source unchanged, packed Color form retained); DrawCone929->895,target881,3.14->2.75%; ParticleManager ctor365->389,target358,17.65->19.32%. These are unretained measurements, not landed scores or matching credit. No helper maps added/removed. Device181/Shader119 maps preserved under both.",
-    "Both probes saved only under ignored build; original Math.h and own CPP restored and touched before fresh full compile. Checked rollback NJ0 and checked dry no-work precede snapshot: all8570 exacts and all727 source units42227 instruction/full-relocation maps identical to baseline; all155 affected object code/relocations/orderedEH restored, including all246 own maps. Source aliases/callee identities unchanged. Prior #1306 relocation review211 named verified/0 flagged is carried with27 unresolved physical aliases, not represented as newly proven provider/string identities. No game/native files published, no new source behavior or complete class recovery, and no live runtime/native-EH equivalence test claimed.",
-    "#1716: (1) The emission and render lists have different element types: v141 /Ob1 inlined vector::clear here only when a list type had one clear call in the TU, and retail inlines both. (2) The string constructor and destructor are the shared out-of-line ones, declared as extern templates as in ParticlePreset.cpp. (3) The source lacked a loop: Initialize calls Initialize on every preset after filling m_presets. The size gap had been put down to STL inlining. (4) The vector arguments are EmVector temporaries in aligned slots. Wall time was not recorded.",
-]
+discoveries = ["Claim #1306 (73/76 -> 74/76 exact, +1,778 bytes, 0.1h, 3 compiles): dispatchPtclUpdate (0x180060100, 0x6f2 bytes) matched 100.00% exact by changing const unsigned int args[4] to a 4-field non-array struct SetupParam (removing /GS array placement so UpdateParam sits adjacent to __security_cookie at [rbp-0x50] and SetupParam at [rbp-0x68], 94.39% -> 99.53%) and caching EmDraw* draw = EmDraw::GetInstance() before draw->GetContext(0) (fixing xor edx, edx / mov rcx, rax order, 99.53% -> 100.00%).", "Claim #1306 STL inlining audit: (1) Finalize (0x18005e020, 584B): retail inlines std::vector<std::pair<int, std::string>>::clear() for m_emission_types and m_render_types while our v141 /Ob1 emits out-of-line call clear(). (2) Initialize (0x18005e720, 2658B): retail calls std::basic_string<char>::basic_string(const char*) out-of-line (sub_18005d830) for all 17 emplace_back calls while our v141 /Ob1 inlines it into basic_string::assign(ptr, len), adding ~315 bytes (0xa62 vs 0xb9d).", "Historical #1306 calibration retained: elapsed_hours0.1,iterations3,+1778B dispatchPtclUpdate match; its SetupParam/EmDraw source changes and STL inlining investigations are prior work, not repeated. Current top-level measures #1391 only from 2026-12-20T18:18:19Z to checked final rollback 2026-12-20T18:23:53.460156+00:00, including waits, not active labor. Three compile/compare stages: direct member form, C501 value-initialization form, rollback. No cumulative unit compiler total invented.", "Claim #1391 selection: C498/C499 explicit prerequisite after #1390 two completed probes. Blocked queue_rank273,band4,effort47.68,confidence medium describes the old3242B pending STL work, not this already-matched constructor correction. Selected ahead of unrelated ready DBXV2 ShenronErode rank1,band2,effort2.12,high because of the supported shared-type hypothesis. All76 starts live-raced; initial GitHub POST/listing lag recovered on same issue after44s, no duplicate claim. Fresh main60b02e77,727sourceunits42227maps/global8570 baseline,155 compiler dependencies independently confirmed and saved.", "Direct form completed NJ0+no-work before snapshot, but global8570->8569 solely ctor362->366B97.14%. Its full source map equals #1390 refined makeVector4 probe: removing the project helper has no effect. Original exact source clears80..8f with xorps/one16B store; four-float ctor scalarizes to two8B zero stores. All ctor relocation identities/types preserved with offsets shifted4B. No provider body or new native image reads; only saved exact source versus generated source reviewed.", "C501 authorized exactly one whole-object value-init m_render_translation(), defaulted Vector4 default unchanged. C501 prediction that value-initialization restores the exact block-clear code is refuted by the required v141 complete build; C502 closes this hypothesis, no repetition. Complete NJ0+no-work still global8570->8569 solely ctor368/362B35.21%; no other forms or makeVector4 uses touched. Both probes alter the same other three partials: CDC80810->773,target784,7.87->75.14% (owning Multi source unchanged, packed Color form retained); DrawCone929->895,target881,3.14->2.75%; ParticleManager ctor365->389,target358,17.65->19.32%. These are unretained measurements, not landed scores or matching credit. No helper maps added/removed. Device181/Shader119 maps preserved under both.", "Both probes saved only under ignored build; original Math.h and own CPP restored and touched before fresh full compile. Checked rollback NJ0 and checked dry no-work precede snapshot: all8570 exacts and all727 source units42227 instruction/full-relocation maps identical to baseline; all155 affected object code/relocations/orderedEH restored, including all246 own maps. Source aliases/callee identities unchanged. Prior #1306 relocation review211 named verified/0 flagged is carried with27 unresolved physical aliases, not represented as newly proven provider/string identities. No game/native files published, no new source behavior or complete class recovery, and no live runtime/native-EH equivalence test claimed.", "#1716: (1) The emission and render lists have different element types: v141 /Ob1 inlined vector::clear here only when a list type had one clear call in the TU, and retail inlines both. (2) The string constructor and destructor are the shared out-of-line ones, declared as extern templates as in ParticlePreset.cpp. (3) The source lacked a loop: Initialize calls Initialize on every preset after filling m_presets. The size gap had been put down to STL inlining. (4) The vector arguments are EmVector temporaries in aligned slots. Wall time was not recorded.", "Claim #2451 (listing only, no new source): 0x180019570, 0x18001b260, 0x18001e670, 0x18001f4c0 already had an exact body in the object of this unit and were listed nowhere. 80/80 exact now."]
+blockers = []
 deferred_reason = "#1306 partial at 74/76: remaining Finalize and Initialize differ on MSVC v141 STL inlining boundaries (vector::clear and basic_string(const char*)). #1391/C501 both constructor forms restored, Math.h unchanged. Vector4 constructors remain a documented hypothesis. No further type/initializer forms; a future investigation needs new evidence on whole-object zero-store representation. Separate particle-manager zero-vector idea is recorded only, not tested or claimed. Multi must be reclaimed before unrelated text drawing continues. #1716: nothing is left in this unit. The two STL differences named above are solved."
-
-scope_notes = "#1391 locks all76 existing starts but implements no new method. Narrow scope: constructor translation member zero initialization plus the exact refined Math declarations saved from #1390. Existing ctor original exact source uses xorps/one16B store; four-float form gives two8B stores and4B increase, same target identities shifted4B. Direct form equals earlier helper-form probe; value-initialization also loses exact. Both full compiler passes succeeded, both preservation gates failed. Only shared-header effects in already mapped functions compared; no provider body/native image bytes read. Old Finalize/Initialize method scope/layout were not re-reviewed, so no new ready/full-scope promotion."
-
-scope_functions = [
-    "0x18005d970",
-    "0x18005dbf0",
-    "0x18005dc10",
-    "0x18005de80",
-    "0x18005df10",
-    "0x18005df20",
-    "0x18005df30",
-    "0x18005e020",
-    "0x18005e270",
-    "0x18005e2e0",
-    "0x18005e300",
-    "0x18005e310",
-    "0x18005e370",
-    "0x18005e3d0",
-    "0x18005e410",
-    "0x18005e440",
-    "0x18005e460",
-    "0x18005e470",
-    "0x18005e490",
-    "0x18005e4a0",
-    "0x18005e4c0",
-    "0x18005e4e0",
-    "0x18005e500",
-    "0x18005e510",
-    "0x18005e570",
-    "0x18005e5a0",
-    "0x18005e5c0",
-    "0x18005e5e0",
-    "0x18005e5f0",
-    "0x18005e650",
-    "0x18005e6b0",
-    "0x18005e6f0",
-    "0x18005e720",
-    "0x18005f190",
-    "0x18005f250",
-    "0x18005f270",
-    "0x18005f280",
-    "0x18005f2e0",
-    "0x18005f330",
-    "0x18005f380",
-    "0x18005f3d0",
-    "0x18005f400",
-    "0x18005f420",
-    "0x18005f550",
-    "0x18005f5b0",
-    "0x18005f690",
-    "0x18005f6a0",
-    "0x18005f6b0",
-    "0x18005f6d0",
-    "0x18005f6e0",
-    "0x18005f710",
-    "0x18005f730",
-    "0x18005f740",
-    "0x18005f750",
-    "0x18005f760",
-    "0x18005f780",
-    "0x18005f790",
-    "0x18005f830",
-    "0x18005f8b0",
-    "0x18005f8d0",
-    "0x18005f980",
-    "0x18005f9b0",
-    "0x18005f9d0",
-    "0x18005fa00",
-    "0x18005fa10",
-    "0x18005fa30",
-    "0x18005fa40",
-    "0x180060050",
-    "0x180060100",
-    "0x180060800",
-    "0x180060890",
-    "0x1800608b0",
-    "0x1800608f0",
-    "0x180060b20",
-    "0x180060c80",
-    "0x180060e70",
-]
 
 [[unit]]
 module = "render_pass_x64"
