@@ -22,6 +22,15 @@ public:
     explicit MenuFesFriendshipGaugeUI(const FesFriendshipGaugeParam& param);  // 0x14050fae0
     ~MenuFesFriendshipGaugeUI() override;              // inlined in ??_G 0x14050fc80
     void vf09(float elapsed) override;                 // 0x14050fdf0
+    void vf11(Eva::EmDrawContext* ctx) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf11(ctx);
+        }
+    }
+    void vf13(const OggyEventPrefix*) override {
+        SetMenuFlagMask(2, 1);
+        SetMenuFlagMask(1, 1);
+    }
     void vf16(const OggyEventPrefix* event) override;  // 0x14050fd20
 
     void SetResult(int level, int value);  // 0x14050fdb0
