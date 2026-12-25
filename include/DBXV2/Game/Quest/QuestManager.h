@@ -6,10 +6,16 @@
 #include <list>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace XG {
 namespace Game {
 namespace Quest {
+namespace Cast { class EventCast; }
+class CastConductor;
+class QuestObjectPlacer;
+struct QuestNetwork;
+struct QuestStep;
 
 // A pointer list; the inline constructor allocates the head node through
 // the shared pointer-list _Buynode0 (sub_140047200).
@@ -45,11 +51,18 @@ struct QuestMgrSub41A50 {
 struct QuestSlotObj {
     QuestSlotObj() : m_unknown7c(0), m_unknown80(0), m_unknown84(0) { Reset(); }
     void Reset() noexcept;  // sub_1402040f0
-    unsigned char m_pad00[0x7c];
+    QuestSlotObj& operator=(const QuestSlotObj& other);  // sub_1405e1fd0
+    unsigned char m_pad00[0x20];
+    short m_unknown20;          // +0x20, 800 for the entries at +0x540
+    unsigned char m_pad22[0xe];
+    short m_unknown30;          // +0x30, the same
+    unsigned char m_pad32[0x4a];
     int m_unknown7c;            // +0x7c
     int m_unknown80;            // +0x80
     int m_unknown84;            // +0x84
-    unsigned char m_pad88[0x28];
+    unsigned char m_pad88[0x8];
+    int m_id90;                 // +0x90
+    unsigned char m_pad94[0x1c];
     QuestMgrSub41A50 m_sub_b0;  // +0xb0
 };
 static_assert(sizeof(QuestSlotObj) == 0xe0, "observed slot allocation");
@@ -92,6 +105,15 @@ struct QuestZero8 {
     void* m_value;
 };
 
+// GUESS: a type of its own, because the constructor builds it through its address.
+struct QuestSoundState {
+    QuestSoundState() : m_monitor00(0), m_sound28(nullptr), m_unknown30(0) {}
+
+    XG::Monitor m_monitor00;
+    void* m_sound28;
+    short m_unknown30;
+};
+
 class QuestManager : public QuestListenerBase08, public Singleton<QuestManager> {
 public:
     QuestManager();
@@ -101,8 +123,33 @@ public:
     // Opens or closes the warp gate between two stages, with a demo if it is
     // on the current stage. 0 if there is no such stage. GUESS: names.
     int SetGate(int stage, int target, int open, int demo, int message);  // 0x140810c10
+    void SetFlag2000();                                // 0x140810eb0
+    int UpdateStep();                                  // 0x140810f50
+    void StartListed();                                // 0x140812370
+    void SetMobFlag4(int team, int is_off);            // 0x1408123b0
+    void SetFlag(unsigned __int64 flag, int on);       // 0x140812590
+    void SetObjectScale(int team, int slot);           // 0x1408125c0
+    void ShowStageParts(int value);                    // 0x140812670
+    void SetFadeAlpha(float alpha);                    // 0x140812690
+    void SetFadeSubScene(unsigned int sub_scene);      // 0x1408126b0
+    void SetPreviews(const QuestSlotObj* entry);       // 0x1408126d0
+    void SetMember(int index, const QuestSlotObj* entry);  // 0x1408128d0
+    void SetMemberUser(int index, __int64 user);       // 0x140812940
+    void RefreshServices(int kind);                    // 0x140812960
+    void SetList(int kind, std::vector<int> quests);   // 0x140812a00
+    int NextListed();                                  // 0x140812a50
+    void SetAreaLeader(int area, int slot);            // 0x140812b00
+    void OnAreaChange(Cast::EventCast* cast, int master, int old);  // 0x140812b20
+
+    Cast::EventCast* FindCast(int id);                 // 0x14006a7a0
+    void StartQuest(int kind, int quest, int value);   // 0x140811880, not read
 
 private:
+    // Members that the constructor clears as one array.
+    QuestObjectPlacer* GetPlacer() { return static_cast<QuestObjectPlacer*>(m_zero8f8[5].m_value); }  // +0x920
+    QuestNetwork* GetNetwork() { return static_cast<QuestNetwork*>(m_zero8f8[7].m_value); }           // +0x930
+    QuestStep* GetStep() { return static_cast<QuestStep*>(m_zero8f8[14].m_value); }                   // +0x968
+
     QuestMgrSub70770 m_sub20;          // +0x20..+0x37 (19 entries)
     QuestMgrSub70770 m_sub38;          // +0x38..+0x4f (2 entries)
     QuestMgrSub70770 m_sub50;          // +0x50..+0x67 (4 entries)
@@ -116,10 +163,11 @@ private:
     void* m_unkb0;                     // +0xb0
     void* m_unkb8;                     // +0xb8
     short m_unkc0;                     // +0xc0
-    void* m_unkc8;                     // +0xc8
+    unsigned __int64 m_flagsc8;        // +0xc8
     void* m_unkd0;                     // +0xd0
     unsigned char m_padd8[0x300];      // +0xd8..+0x3d7
-    void* m_unk3d8;                    // +0x3d8
+    int m_unk3d8;                      // +0x3d8
+    int m_waiting3dc;                  // +0x3dc
     int m_unk3e0;                      // +0x3e0
     int m_unk3e4;                      // +0x3e4
     int m_unk3e8;                      // +0x3e8
@@ -130,8 +178,9 @@ private:
     int m_ids44c[3];                   // +0x44c..+0x457
     int m_ids458[4];                   // +0x458..+0x467 (three used)
     void* m_unk468;                    // +0x468
-    __int64 m_unk470;                  // +0x470
-    QuestMgrSub577F0 m_sub478;         // +0x478..+0x48f
+    int m_listKind470;                 // +0x470
+    int m_listIndex474;                // +0x474
+    std::vector<int> m_list478;        // +0x478..+0x48f, quests to be played one after the other. GUESS
     int m_unk490;                      // +0x490
     QuestSlotEntry m_slots498[7];      // +0x498..+0x53f
     QuestSlotEntry m_slots540[2];      // +0x540..+0x56f
@@ -150,9 +199,7 @@ private:
     QuestMgrSub70770 m_subb40;         // +0xb40..+0xb57
     QuestMgrSub70770 m_subb58;         // +0xb58..+0xb6f
     void* m_unkb70;                    // +0xb70
-    XG::Monitor m_monitor;             // +0xb78..+0xb9f
-    void* m_sound_ba0;                 // +0xba0
-    short m_unkba8;                    // +0xba8
+    QuestSoundState m_soundb78;        // +0xb78..+0xbaf
 };
 
 }  // namespace Quest
