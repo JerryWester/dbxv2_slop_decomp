@@ -85,15 +85,22 @@ struct HavokMotionProperties {
     __m128 m_unknown10[3];
 };
 
-// The first joint of each body, 0x7fffffff for none.
+// The number of a joint (MapConstraintId), empty unless it is set.
+struct HavokJointId {
+    HavokJointId() : value(0x7fffffff) {}  // none
+
+    unsigned int value;
+};
+
+// The first joint of each body.
 struct HavokBodyJoints {
-    unsigned int GetFirst(MapBodyId body) const {
-        if ((body.value & 0xffffff) >= m_num) return 0x7fffffff;
+    HavokJointId GetFirst(MapBodyId body) const {
+        if ((body.value & 0xffffff) >= m_num) return HavokJointId();
         return m_first[body.value & 0xffffff];
     }
 
     unsigned char m_unknown00[0x50];
-    unsigned int* m_first;  // +0x50
+    HavokJointId* m_first;  // +0x50
     unsigned int m_num;     // +0x58
 };
 class HavokOwnedObject {
@@ -425,9 +432,9 @@ void HavokWorld::DestroyBody(MapBodyId body) {
     reinterpret_cast<const HavokLibraryBodies*>(m_unknown010)->GetInfo(body, &info);
     reinterpret_cast<HavokLibraryWorld*>(this)->DestroyBodies(&body, 1, 0);
     for (;;) {
-        const unsigned int id = m_body_joints->GetFirst(body);
-        if (id == 0x7fffffff) break;
-        const HavokJointCommand command(0x15, id);
+        const HavokJointId id = m_body_joints->GetFirst(body);
+        if (id.value == 0x7fffffff) break;
+        const HavokJointCommand command(0x15, id.value);
         HavokListenerInput input;
         input.world = this;
         if (m_listener) {
@@ -439,12 +446,13 @@ void HavokWorld::DestroyBody(MapBodyId body) {
 }
 
 void HavokWorld::RemoveJoints(MapBodyId body) {
-    if (!IsBodyOf(m_bodies, m_body_num, body)) return;
+    const HavokWorld* world = this;
+    if (!IsBodyOf(world->m_bodies, world->m_body_num, body)) return;
     MonitorLock lock(m_monitor);
     for (;;) {
-        const unsigned int id = m_body_joints->GetFirst(body);
-        if (id == 0x7fffffff) break;
-        const HavokJointCommand command(0x15, id);
+        const HavokJointId id = m_body_joints->GetFirst(body);
+        if (id.value == 0x7fffffff) break;
+        const HavokJointCommand command(0x15, id.value);
         HavokListenerInput input;
         input.world = this;
         if (m_listener) {
@@ -503,15 +511,16 @@ HavokMaterialId HavokWorld::FindTriggerMaterial(int kind) const {
 }
 
 void HavokWorld::RemoveBody(MapBodyId body) {
-    if (!IsBodyOf(m_bodies, m_body_num, body)) return;
+    const HavokWorld* world = this;
+    if (!IsBodyOf(world->m_bodies, world->m_body_num, body)) return;
     MonitorLock lock(m_monitor);
     if (IsBodyOf(m_bodies, m_body_num, body) && m_bodies[body.value & 0xffffff].m_unknown78 + 1 != 0) {
         reinterpret_cast<HavokLibraryWorld*>(this)->RemoveBodies(&body, 1, 0);
     }
     for (;;) {
-        const unsigned int id = m_body_joints->GetFirst(body);
-        if (id == 0x7fffffff) break;
-        const HavokJointCommand command(0x14, id);
+        const HavokJointId id = m_body_joints->GetFirst(body);
+        if (id.value == 0x7fffffff) break;
+        const HavokJointCommand command(0x14, id.value);
         HavokListenerInput input;
         input.world = this;
         if (m_listener) {
