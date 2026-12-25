@@ -1,5 +1,5 @@
 #include "Drv/GestureManager.h"
-#include "XG/HeapManager.h"
+#include "XG/Heap.h"
 #include <algorithm>
 
 extern template std::list<XG::Drv::Gesture*>::~list() noexcept;  // 0x1800113a0

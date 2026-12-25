@@ -425,6 +425,33 @@ looking at the code (#2053, #2072):
   flagged deleting destructor of `EmTraceSamplers`. Record such a declaration
   as a guess.
 
+## Freed strings and nodes: `std::_Deallocate` (v140, xgcore, #193, #870, #2735, #2736)
+
+The game has one `std::_Deallocate(pointer, count, size)` at 0x180011560 and calls it 372
+times. Our instance has the same instructions, apart from the heap receiver that link-time
+code generation drops (#267). Its call of the heap lies in a noexcept region (`operator
+delete`), so nothing leaves it.
+
+- **The game knows that the call does not throw.** A nop after the call follows only in
+  functions that are noexcept themselves (37 calls, function info flags 5) and where the
+  exception state changes right after it (9 calls). The 174 other calls in functions with
+  cleanup have none, and functions whose only cleanup is that string have no frame at all.
+  Plain cl takes the call as one that may throw: it changes the state, so it adds the nop,
+  and it keeps the frame. That the instance stands earlier in the object does not help.
+- **Link-time code generation is the reason.** Eight units compiled as one probe with `/GL`
+  and linked with `/LTCG` follow the rule of the game at all 86 calls, and seven partial
+  functions of ours that free a string came out equal without a change of their source (#2735;
+  instructions compared, not the names of the targets).
+  So nops and frames of this kind are no sign of wrong source. Do not try further spellings, and do not declare anything noexcept for it.
+- **`XG/Heap.h` keeps the call.** With its inline `operator delete`, most frees of a string
+  stay calls; without it cl expands them. For nodes of a constant size it depends on the
+  place: one `list::erase(it)` in a function without cleanup keeps the call
+  (`GestureManager::Release` became exact). `clear()`, `erase` in a loop
+  (`Scheduler::CleanupSection`) and `erase` under a lock (`RemoveEngine`, `RemoveEffect`)
+  are expanded down to the heap call. `inline_level = 1`
+  gives the same code as 2 here. Check the exact functions of the unit after adding the
+  include: in `Eva/IEmFileSystem` it costs two getters.
+
 ## Repeated guards before a run of calls (DBXV2 quest categories)
 
 The quest categories that scale casts by level (`QuestStoryCategory`,
