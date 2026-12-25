@@ -5981,7 +5981,7 @@ functions = [
 [[unit]]
 name = "Game/Quest/Cast/EventCastPlayer"
 complete = true
-functions = ["0x1407da9b0", "0x1407da9e0", "0x1407daec0", "0x1407db200"]
+functions = ["0x1407da9b0", "0x1407da9e0", "0x1407daaa0", "0x1407daab0", "0x1407dae30", "0x1407daec0", "0x1407db200"]
 
 [[unit]]
 name = "Game/Quest/Cate/QuestBaseAreaCategory"

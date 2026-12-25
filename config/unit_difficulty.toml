@@ -11463,13 +11463,13 @@ behavior = "A character on the map and the fighter it stands for share a team nu
 module = "DBXV2"
 name = "Game/Quest/Cast/EventCastPlayer"
 band = 1
-reason = "Four small functions of the player's cast member. 4 of 4 exact. Claim #2481."
+reason = "Seven small functions of the player's cast member. 7 of 7 exact. Claims #2481 and #2487."
 scope_reviewed = true
 layout_known = true
-scope_notes = "RTTI EventCastPlayer (vtable 0x14110e600, 154 slots), derived from EventCastCom with one member at +0x5d0. Unread, because they reach the session, the save data or the quest global: slots 2 (0x1407daac0), 10 (0x1407daed0), 14 (0x1407db260), 15 (0x1407db300), 91 (0x1407dae50), 116 (0x1407daff0), 151 (0x1407daa30) and the helper 0x1407db3d0. Slots 73 (0x1407dae30), 86 (0x1407daaa0) and 115 (0x1407daab0) are missing in symbols.txt and are unread too. The functions from 0x1407db500 on belong to another object, which stands in for the enemies in online quests."
-scope_functions = ["0x1407da9b0", "0x1407da9e0", "0x1407daec0", "0x1407db200"]
+scope_notes = "RTTI EventCastPlayer (vtable 0x14110e600, 154 slots), derived from EventCastCom with one member at +0x5d0. Unread, because they reach the session, the save data or the quest global: slots 2 (0x1407daac0), 10 (0x1407daed0), 14 (0x1407db260), 15 (0x1407db300), 91 (0x1407dae50), 116 (0x1407daff0), 151 (0x1407daa30) and the helper 0x1407db3d0. The functions from 0x1407db500 on belong to another object, which stands in for the enemies in online quests."
+scope_functions = ["0x1407da9b0", "0x1407da9e0", "0x1407daaa0", "0x1407daab0", "0x1407dae30", "0x1407daec0", "0x1407db200"]
 class_recovery = "partial"
-recovery_notes = "Constructor, destructor and slots 35 and 93. The meaning of most slots is known only from the base class."
+recovery_notes = "Constructor, destructor and slots 35, 73, 86, 93 and 115. The meaning of most slots is known only from the base class."
 behavior = "The fighter of a player: knows whether it is the player of this machine, and changes its side only when it is on the player's side or marked by a flag."
 
 [[unit]]

@@ -21,11 +21,11 @@ public:
     // Changes the side only for a member on the player's side or with the
     // flag 0x80000; for others the place of the battle decides.
     void SetTeamSide(int side) override;                             // [35] 0x1407db200
-    int vf73(int player) override;                                   // 0x1407dae30, not read
-    __int64 vf86() override;                                         // 0x1407daaa0, not read
+    int vf73(int player) override;                                   // 0x1407dae30
+    __int64 vf86() override;                                         // 0x1407daaa0
     int IsPlayerSide() override;                                     // [91] 0x1407dae50, not read
     int IsLocal() override;                                          // [93] 0x1407daec0
-    void vf115(const CastData* data, EventMobSpec* spec) override;   // 0x1407daab0, not read
+    void vf115(const CastData* data, EventMobSpec* spec) override;   // 0x1407daab0
     void vf116(CastSetup* setup) override;                           // 0x1407daff0, not read
     void vf151(EventMobBattleParam* param) override;                 // 0x1407daa30, not read
 

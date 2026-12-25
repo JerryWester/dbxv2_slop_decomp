@@ -36867,7 +36867,10 @@
 0x1407daa30 0x1d XG::Game::Quest::Cast::EventCastPlayer::vf151 kind=func  # guess
 0x1407daa4d 0x42 frag_1407daa4d kind=frag
 0x1407daa8f 0xb frag_1407daa8f kind=frag
+0x1407daaa0 0x5 ?vf86@EventCastPlayer@Cast@Quest@Game@XG@@UEAA_JXZ kind=func
+0x1407daab0 0x10 ?vf115@EventCastPlayer@Cast@Quest@Game@XG@@UEAAXPEBUCastData@2345@PEAVEventMobSpec@345@@Z kind=leaf
 0x1407daac0 0x363 XG::Game::Quest::Cast::EventCastPlayer::vf02 kind=func  # guess
+0x1407dae30 0x14 ?vf73@EventCastPlayer@Cast@Quest@Game@XG@@UEAAHH@Z kind=func
 0x1407dae50 0x66 XG::Game::Quest::Cast::EventCastPlayer::vf91 kind=func  # guess
 0x1407daec0 0x7 ?IsLocal@EventCastPlayer@Cast@Quest@Game@XG@@UEAAHXZ kind=leaf
 0x1407daed0 0x71 XG::Game::Quest::Cast::EventCastPlayer::vf10 kind=func  # guess
