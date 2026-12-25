@@ -12,6 +12,7 @@ struct ID3D11Resource;
 namespace XG {
 namespace Afx {
 struct DisplayDesc;  // Afx/IFramework.h
+struct WindowMode;
 }
 namespace GE {
 
@@ -204,8 +205,9 @@ public:
     virtual const Afx::DisplayDesc* GetDisplayDesc() = 0;           // [12] GUESS name
     virtual void SetDisplayDesc(const Afx::DisplayDesc& desc) = 0;  // [13] GUESS name
     virtual const void* vf14() = 0;  // Returns at least 16 bytes used by RenderSettings.
-    virtual void vf15() = 0;
-    virtual void vf16() = 0; virtual void vf17() = 0; virtual void vf18() = 0;
+    virtual int vf15() = 0;  // GUESS: a number, the options of DBXV2 add 1 to it
+    virtual void vf16() = 0; virtual void vf17() = 0;
+    virtual Afx::WindowMode vf18() = 0;  // GUESS: the mode of the desktop
     virtual void vf19() = 0;
     virtual EngineContext* GetContext() = 0;  // [20] GUESS name
     virtual RawSurface* GetBackBuffer(unsigned int index) = 0;  // [21] GUESS name

@@ -6952,6 +6952,19 @@ discoveries = ["#1983: the callers (DArt menus, TalkWin, PopupRule, ItemList, Du
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OptionDisplayConfig"
+band = 3
+reason = "#2512: 13 functions of 11 to 0x342 bytes, rows of settings, the profile and calls of the movie."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14069c070", "0x14069c160", "0x14069c610", "0x14069c690", "0x14069c6d0", "0x14069cde0", "0x14069d050", "0x14069d3a0", "0x14069d4c0", "0x14069d7a0", "0x14069efb0", "0x14069f330", "0x14069f500"]
+scope_notes = "#2512: the object at MenuOptionHud+0x460 is only a pointer to the page (OptionDisplayConfig, 0x308 bytes, no RTTI). Only the functions that do not reach CAccount or RemotePlay. Not in the unit and not read: 0x14069c280 (CAccount) with 0x14069c550, 0x14069c700, 0x14069c9b0, 0x14069ca00 and 0x14069f6c0; 0x14069e870 and 0x14069eb90 (RemotePlay) with 0x14069c840, 0x14069d930, 0x14069f270, 0x14069f510 and 0x14069f760; 0x14069cb30 (CLobbyNetworkEventListener); 0x14069ed90 (callees not identified). Library code: 0x14069c1c0, 0x14069c240, 0x14069c620, 0x14069c960, 0x14069f800."
+class_recovery = "partial"
+recovery_notes = "#2512: 10/13 exact. SetDefaults (0.93 aligned): only the security cookie, and the game loads the height of the desktop mode with eight bytes; five forms, the mode as parameter or result, its words of one type or of two. The type that the engine returns is not known. ShowRows (0.80 aligned): the game keeps this in rdi and the row in rsi and chooses the button before the page; six forms. ResetRows (0x1df of 0x26a bytes): the game unrolls the loop 17 times and tests the row number each time, as ours, but computes the address of each row from the number, ours moves a pointer; six forms, int or unsigned with a literal or a sizeof bound, a reference to the row, a function for the condition, std::array. AddSpinTexts has a second form that is expanded in ShowRows. All names are guesses; the keys of the profile and the texts (OPT_CMN_07, OPT_CMN_09) show the meaning of rows 0, 1, 3 and 4. Row 14 takes RenderSettingDesc::unk20, whose key is Graphics/Quality/CharactersLimit."
+behavior = "The page of the display settings: its rows with their texts, default values from the mode of the desktop, the update rate from the profile, and writing the resolution, refresh rate, full screen, update rate and VSync to the profile before the framework applies them."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OptionKeyConfig"
 band = 3
 reason = "#2496, #2505: 34 functions of 8 to 0x523 bytes, vectors, dialogs and function pointers for the steps."
