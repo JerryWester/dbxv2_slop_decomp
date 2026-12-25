@@ -339,6 +339,13 @@ void QuestStats::AddEnemyDefeat() {
     }
 }
 
+void QuestStats::AddDefeat(int player) {
+    if (xv2p_ProtectIsGbbMode() && CanCount(player) && IsMember(player)) {
+        MonitorLock lock(m_monitor);
+        m_vec38[player].m_defeats00++;
+    }
+}
+
 void QuestStats::AddAllyDefeat() {
     if (xv2p_ProtectIsGbbMode() && CanCount(-1)) {
         MonitorLock lock(m_monitor);
