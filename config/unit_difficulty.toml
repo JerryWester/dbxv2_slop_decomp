@@ -7839,6 +7839,21 @@ discoveries = ["3/6 exact. Release, its inlined copy in the deleting destructor 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestTalkConditions"
+band = 1
+reason = "Claim #2417: the two functions that the kinds 10 to 12 of the automatic talks of a mission ask. 2/2 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Free functions on the quest system (0x1415681b8) that QuestAutoTalk calls; they use only the category (+0x968) and the style (+0xa00) of the quest."
+scope_functions = ["0x140814740", "0x140817be0"]
+class_recovery = "partial"
+recovery_notes = "2/2 exact. The names are guesses. The quest types are the views of QuestCommandViews.h."
+behavior = "GetRisanStage gives the stage of the boss in the battles on several stages (styles 4 and 5) and -1 in all others; IsBossUpAgain says whether the boss of a raid is up again after it was down once."
+iterations = 1
+discoveries = ["The bits that IsBossUpAgain tests are written by QuestHighLevelCategory::UpdateTarget: bit 2 when the boss is not down but was, bit 3 when its health is not negative."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestVoice"
 band = 3
 reason = "Claim #1094: QuestVoice (vtable 0x141113e38, deleting destructor only) and its nine unnamed methods, the next Quest-system unit per Jerry's priority. 10/11 exact with MSVC v141, 11/11 with #2386."
