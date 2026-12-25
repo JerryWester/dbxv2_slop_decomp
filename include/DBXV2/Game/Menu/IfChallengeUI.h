@@ -27,6 +27,16 @@ public:
     explicit IfChallengeUI(const Data& data);          // 0x140536b60
     ~IfChallengeUI() override;                         // inlined in ??_G 0x140536cd0
     void vf09(float elapsed) override;                 // 0x140536f30
+    void vf11(Eva::EmDrawContext* ctx) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf11(ctx);
+        }
+    }
+    void vf13(const OggyEventPrefix*) override {
+        SetMenuFlagMask(2, 1);
+        SetMenuFlagMask(1, 1);
+    }
+    void vf14(const OggyEventPrefix*) override {}
     void vf17(const OggyEventPrefix* event) override;  // 0x140536d50
 
     void Close();  // 0x140536ef0
