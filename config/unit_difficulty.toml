@@ -19738,6 +19738,22 @@ discoveries = ["OggyTextureHeap holds the data pointer at +0x08 and the size at 
 
 [[unit]]
 module = "DBXV2"
+name = "XG/COggyGDraw"
+band = 2
+reason = "Issue #2559: 18 small functions, the largest with 518 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Every slot of the vtable 0x141104d28 that is not folded into another class, both deleting destructors and the three functions for the instance 0x14158dde0. The drawing code of the movie library behind it (0x140038b40, 0x140038b50, 0x1400392d0, 0x140039370, 0x1400394a0, 0x140039760, 0x140039940, 0x140039960, 0x140039980) is middleware: called by address, unread."
+scope_functions = ["0x140791ed0", "0x140791f50", "0x140791f90", "0x140792020", "0x140792050", "0x140792120", "0x140792140", "0x140792150", "0x140792160", "0x140792170", "0x1407921b0", "0x140792210", "0x140792420", "0x140792530", "0x140792630", "0x140792650", "0x140792660", "0x140792680"]
+class_recovery = "partial"
+recovery_notes = "18/18 exact. RTTI gives the names of the class and of its parent XG::OggyGDraw; the method names and the meaning of the statistics are guesses."
+behavior = "The adapter between the movie manager and the drawing code of the movie library: starts it with the Direct3D 11 device and its four memory limits, remembers the color view, the depth view and the origin that the movies draw to (by default those of the window), tells whether they have changed, and collects the memory statistics."
+elapsed_hours = 0.4
+iterations = 5
+discoveries = ["The unit needs inline_level 2: the function that creates the instance contains the one that deletes it, and the getter contains both.", "0x140792545 and 0x1407925db were pieces of 0x140792530; five functions of 5 to 17 bytes were missing in the symbol map."]
+
+[[unit]]
+module = "DBXV2"
 name = "XG/COggyLibrary"
 band = 2
 reason = "Claim #1585: class expansion from RTTI and vtable 0x141104ea0. 8/8 exact with MSVC v141."

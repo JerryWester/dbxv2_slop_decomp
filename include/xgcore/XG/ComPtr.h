@@ -8,6 +8,9 @@ template <class T>
 class ComPtr {
 public:
     ComPtr() : m_ptr(nullptr) {}
+    explicit ComPtr(T* ptr) : m_ptr(ptr) {
+        if (m_ptr) m_ptr->AddRef();
+    }
     ~ComPtr() throw() { InternalRelease(); }
 
     T* Get() const { return m_ptr; }
