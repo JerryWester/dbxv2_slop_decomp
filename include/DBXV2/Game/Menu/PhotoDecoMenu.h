@@ -10,14 +10,9 @@ namespace Eva { class IEmSpriteContainer; }
 namespace Game {
 namespace Sprite { class Sprite; }
 namespace Menu {
+class FrameList;
 class PhotoButton;
 class StampList;
-
-// GUESS: name. The list of frames; only what this menu calls.
-class PhotoFrameList : public OggyBaseSe {
-public:
-    int IsLawDialogOpen();                 // 0x1407a1180, folded with the one of StampList
-};
 
 // GUESS: all names. Where a stamp or text lies on the photo.
 struct PhotoDecoPlace {
@@ -67,7 +62,7 @@ public:
     void vf09(float elapsed) override;            // 0x1407a7a00, not part of this unit
     void vf11(Eva::EmDrawContext* ctx) override;  // 0x1407a72a0
 
-    int IsLawDialogOpen();                        // 0x1407a7730
+    int IsDialogOpen();                           // 0x1407a7730
     void Show(int visible);                       // 0x1407a7780
     void UpdateButtons(float elapsed);            // 0x1407a8290
 
@@ -114,7 +109,7 @@ private:
     int m_unknown334;
     int m_mode338;                                // a Mode
     StampList* m_stamp_list340;                   // owned
-    PhotoFrameList* m_frame_list348;              // owned
+    FrameList* m_frame_list348;                   // owned
     PhotoButton* m_button350;                     // owned
     int m_unknown358;
     int m_part35c;                                // selected part

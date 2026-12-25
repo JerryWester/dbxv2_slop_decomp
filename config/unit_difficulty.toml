@@ -14370,7 +14370,7 @@ scope_notes = "RTTI: PhotoDecoMenu : OggyBaseSe, vtable 0x141107760. Listed: the
 scope_functions = ["0x1407a70d0", "0x1407a70f0", "0x1407a72a0", "0x1407a7730", "0x1407a7780", "0x1407a8110", "0x1407a81e0", "0x1407a8290", "0x1407a8630", "0x1407a8740", "0x1407a8850", "0x1407a88b0", "0x1407aa5b0"]
 deferred_reason = "10/13. The deleting destructor 0x1407a70f0 expands the destructor, which cl does here only together with the constructor (not read). Show 0x1407a7780 calls RemoveFrame and CreateFrame, ours expands them at inline_level 2, while level 1 loses the expanded StorePlace and ShowMenu. ~PhotoDecoText 0x1407a70d0 calls the shared string destructor, which StateStart expands; an extern template for it makes the first exact and loses the second."
 class_recovery = "partial"
-recovery_notes = "Exact functions: relocations compared one by one. Not established: the members between the known ones, the end of the class, the record of m_entries540, the type of the menu at +0x530, the meaning of +0x6fc and the names of the members. IsLawDialogOpen of the two lists is one folded function."
+recovery_notes = "Exact functions: relocations compared one by one. Not established: the members between the known ones, the end of the class, the record of m_entries540, the type of the menu at +0x530, the meaning of +0x6fc and the names of the members. IsDialogOpen of the two lists is one folded function."
 behavior = "Decorates a photo with one frame, ten stamps and two texts. Draws the parts by hand, stamps at a third of their scale, blinking while their order is chosen and at half steps up to 30 frames per second, then the texts and the open list. The edited place is copied to and from a part or a text; closing the menu keeps it and requests the chosen frame."
 elapsed_hours = 0.4
 iterations = 7
@@ -18061,6 +18061,22 @@ recovery_notes = "The records of the recent players are opaque (0xc8 bytes). The
 behavior = "List of recently met players: the constructor opens the list and fills it from the session, vf09 opens the record screen of the selected player, returns to the list afterwards and passes on the result of the record screen."
 iterations = 2
 discoveries = ["The fill loop compares end() with the iterator, not the iterator with end()."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/FrameList"
+band = 2
+reason = "Issue #2510: class expansion through RTTI; the sister class of StampList with two columns and three rows, the largest function has 0x106 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: FrameList : OggyBaseSe, owned by PhotoDecoMenu. Members at the offsets of StampList. Unread: vf11 0x1407a10e0 and UpdateFrames 0x1407a1790, whose counterparts in StampList ask for the unlock state; the store, currency and save functions 0x1407a11e0, 0x1407a1a80, 0x1407a1ba0, 0x1407a1e60, 0x1407a23f0, 0x1407a2930, 0x1407a2fe0, 0x1407a3150; the constructor 0x1407a0d40, vf09 0x1407a1490 and the deleting destructor 0x1407a0ff0, which needs the constructor."
+scope_functions = ["0x1407a1180", "0x1407a1510", "0x1407a1550", "0x1407a15a0", "0x1407a1670", "0x1407a1740", "0x1407a19d0", "0x1407a22e0", "0x1407a31d0"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions exact, relocations compared one by one. Names and unused members are taken over from StampList. The end of the class is not proved. 0x1407a1180 and 0x1407a1740 are also called for StampList."
+behavior = "Grid of the photo frames: cursor and scrolling that wrap around, selection by index, the number of the chosen frame, pad bindings per user, and the wait for the answer to a store message."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["Claim #2510: the source of StampList carries over unchanged with other values for columns and rows."]
 
 [[unit]]
 module = "DBXV2"

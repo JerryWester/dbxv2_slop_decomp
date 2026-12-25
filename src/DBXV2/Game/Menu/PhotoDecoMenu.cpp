@@ -8,6 +8,7 @@
 #include "Eva/IEmSpriteContainer.h"
 #include "Eva/IEmSpriteNode.h"
 #include "Game/Common/FrameTiming.h"
+#include "Game/Menu/FrameList.h"
 #include "Game/Menu/PhotoButton.h"
 #include "Game/Menu/StampList.h"
 #include "Game/Sprite/Sprite.h"
@@ -170,13 +171,14 @@ void PhotoDecoMenu::vf11(Eva::EmDrawContext* ctx) {
     }
 }
 
-int PhotoDecoMenu::IsLawDialogOpen() {
+int PhotoDecoMenu::IsDialogOpen() {
     int is_open = 0;
     if (m_frame_list348 != nullptr) {
-        is_open = m_frame_list348->IsLawDialogOpen();
+        is_open = m_frame_list348->IsDialogOpen();
     }
     if (m_stamp_list340 != nullptr) {
-        is_open |= reinterpret_cast<PhotoFrameList*>(m_stamp_list340)->IsLawDialogOpen();
+        // StampList has the same members and its function is folded with the one of FrameList.
+        is_open |= reinterpret_cast<FrameList*>(m_stamp_list340)->IsDialogOpen();
     }
     return is_open;
 }

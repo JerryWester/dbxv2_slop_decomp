@@ -9770,6 +9770,15 @@ inline_level = 2
 functions = ["0x14052e440", "0x14052e5e0", "0x14052e670", "0x14052e700", "0x14052e750"]
 
 [[unit]]
+name = "Game/Menu/FrameList"
+complete = true
+functions = [
+  "0x1407a1180", "0x1407a1510", "0x1407a1550", "0x1407a15a0",
+  "0x1407a1670", "0x1407a1740", "0x1407a19d0", "0x1407a22e0",
+  "0x1407a31d0",
+]
+
+[[unit]]
 name = "Game/Menu/GaugeSatiety"
 complete = true
 functions = ["0x14052f420", "0x14052f500", "0x14052f550", "0x14052f580", "0x14052f5a0", "0x14052f5f0"]
