@@ -1,5 +1,6 @@
 #include <string.h>
 #include "Eva/EmObject.h"
+#include "Eva/EmObjectImpl.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -13,16 +14,6 @@ inline T minValue(T a, T b) { return a < b ? a : b; }
 inline unsigned __int64 align16(unsigned __int64 size) { return (size + 0xf) & ~0xfull; }
 
 }  // namespace
-
-// Header, base and inverse base matrices, then the local matrices (with the
-// root at index -1), palette, model indices and material values.
-unsigned long long EmObjectCompiled::CalcHeapSize(unsigned int nodes, unsigned int groups, unsigned int materials) {
-    unsigned __int64 size = sizeof(EmObjectCompiled) + sizeof(EmMatrix) * 2;
-    size += sizeof(EmMatrix) * ((unsigned __int64)(nodes + 1) + nodes);
-    size += align16(sizeof(int) * groups);
-    size += sizeof(EmMaterialValue) * materials;
-    return (size + 0x7f) & ~0x7full;
-}
 
 void* EmObjectCompiled::operator new(unsigned __int64, const char* file, int line, const char* name,
                                      unsigned int nodes, unsigned int groups, unsigned int materials) {
@@ -76,10 +67,6 @@ EmObjectCompiled* EmObjectCompiled::Instantiate(const char* file, int line, cons
                                                 unsigned int groups, unsigned int materials, void* heap) {
     if (heap) return new (heap) EmObjectCompiled(nodes, groups, materials, 0);
     return new (file, line, name, nodes, groups, materials) EmObjectCompiled(nodes, groups, materials, 1);
-}
-
-void EmObjectCompiled::Uninstantiate() {
-    if (use_heap) delete this;
 }
 
 void EmObjectCompiled::Copy(const EmObjectCompiled* src, unsigned int flags) {

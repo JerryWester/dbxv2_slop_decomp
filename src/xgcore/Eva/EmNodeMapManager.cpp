@@ -1,5 +1,6 @@
 #include "Eva/EmNodeMapManager.h"
 #include "Eva/EmMotion.h"
+#include "Eva/EmObjectImpl.h"
 #include "XG/Heap.h"
 
 #include <cstdint>
@@ -50,11 +51,6 @@ void EmNodeMapManager::operator delete(void* p, const char*, int, const char*, c
 }
 
 void EmNodeMapManager::operator delete(void* p) { xgHeapFree(p); }
-
-unsigned long long EmNodeMapManager::CalcHeapSize(const EMO_NODE_HEAD* head) {
-    const auto slot_size = (sizeof(EmNodeNameMap) + sizeof(int) * head->node_count + 15) & ~15ULL;
-    return (slot_size + sizeof(EmNodeMapManager) / SlotCount) * SlotCount;
-}
 
 EmNodeMapManager* EmNodeMapManager::Instantiate(const char* file, int line, const char* name,
                                                const EMO_NODE_HEAD* head, void* heap) {

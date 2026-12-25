@@ -9,6 +9,7 @@
 #include "Eva/EmDrawContext.h"
 #include "Eva/EmCamera.h"
 #include "Eva/EmMaterial.h"
+#include "Eva/EmObjectImpl.h"
 #include "Eva/EmPlacement.h"
 
 namespace XG {
@@ -348,17 +349,18 @@ static inline char* alignHeap(char* p) {
 }
 
 unsigned long long EmObject::CalcHeapSize(const EmObjectShared* shared, unsigned int buffer_count) {
-    unsigned int count = buffer_count + 3;
-    unsigned long long size = alignSize(sizeof(EmObject) + count * sizeof(EmObjectCompiled*));
-    size = alignSize(size + count * alignSize(EmObjectCompiled::CalcHeapSize(shared->node_count, shared->model_group_count,
-                                                                             shared->material_count)));
-    size = alignSize(size + shared->model_group_count * sizeof(EmModelGroup*));
-    size = alignSize(size + (shared->node_count + 1) * sizeof(EmTRS));
-    size = alignSize(size + (shared->node_count + 1) * sizeof(EmObjectValue));
-    size = alignSize(size + EmNodeMapManager::CalcHeapSize(shared->node_head));
-    for (int i = 0; i < shared->model_group_count; i++)
-        size = alignSize(size + EmModelGroup::CalcHeapSize(shared->model_groups[i]));
-    return size;
+    const int node_count = shared->node_count;
+    const int group_count = shared->model_group_count;
+    const EmModelGroupShared* const* groups = shared->model_groups;
+    const unsigned int count = buffer_count + 3;
+    EmHeapSize size(sizeof(EmObject) + count * sizeof(EmObjectCompiled*));
+    size.Add(count * alignSize(EmObjectCompiled::CalcHeapSize(node_count, group_count, shared->material_count)));
+    size.Add(group_count * sizeof(EmModelGroup*));
+    size.Add((node_count + 1) * sizeof(EmTRS));
+    size.Add((node_count + 1) * sizeof(EmObjectValue));
+    size.Add(EmNodeMapManager::CalcHeapSize(shared->node_head));
+    for (int i = 0; i < group_count; ++i) size.Add(EmModelGroup::CalcHeapSize(groups[i]));
+    return size.Get();
 }
 
 // The instance and everything it owns live in one block, laid out as CalcHeapSize counts it.
