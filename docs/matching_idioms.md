@@ -492,7 +492,9 @@ Implement the other reviewed callers before experimenting with inline keywords.
 Found while finishing the state units (#1429 to #1444), all with cl 19.16:
 
 - A zero vector stored with `movdqa` was filled component by component and
-  then copied (`EmVector zero; zero.x = 0.0f; ... out = zero;`). Assigning
+  then copied (`EmVector zero; zero.x = 0.0f; ... out = zero;`). For fields without
+  16-byte alignment (`movups`, and `movdqa` where the address happens to be aligned)
+  the local is a plain `Vector4` (`Game/SystemTables`, #2944, exact). Assigning
   `EmVector(0, 0, 0, 0)` stores with `movaps`. This was the only difference in
   every user of the 0x80-byte battle vfx parameter block.
 - Two vectors loaded first and stored to stack temporaries afterwards, with
@@ -985,6 +987,6 @@ Five functions became exact (#2062) when the source was written plainly:
   `PostFx/PostFxState_Yebis`, #2941, exact in both modules; its expansion in
   `Game/Common/SceneShaderParam::Apply` went from 94.86 to 98.06%).
 - **A saved register that the function never uses (v140, xgcore)** belongs to a function the linker expanded
-  there. Look for an existing member with the same statements and check whether its body fits
-  (`Eva/EmDrawContext::CopyContext` expands the `CopyContext` of its two members, #2945, a probe:
-  3.95 to 97.37%, not in the source).
+  there. Look for an existing member with the same statements and move its body into the header as an
+  inline member (`Eva/EmDrawContext::CopyContext` expands the `CopyContext` of its two members, #2949,
+  exact; both stay exact on their own).
