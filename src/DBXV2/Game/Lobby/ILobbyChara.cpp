@@ -19,6 +19,7 @@
 #include "Game/Lobby/CharaStateUtil.h"
 #include "Game/Lobby/Command.h"
 #include "Game/Lobby/ILobbyChara.h"
+#include "Game/Lobby/LobbyCharaUnk5f8.h"
 #include "Game/Lobby/LobbyCharaUnk618.h"
 #include "Game/Lobby/LobbyMoveStep.h"
 

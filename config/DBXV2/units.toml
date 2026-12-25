@@ -6908,6 +6908,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/LobbyCharaUnk5f8"
+complete = true
+functions = [
+  "0x1404959c0", "0x140495bb0", "0x140495c10", "0x140495d00",
+  "0x140495e80", "0x140495f20", "0x140496220", "0x140496340",
+  "0x140496450", "0x1404964b0",
+]
+
+[[unit]]
 name = "Game/Lobby/LobbyCharaUnk618"
 functions = [
   "0x1404999f0", "0x140499a20", "0x140499a50", "0x140499a80",

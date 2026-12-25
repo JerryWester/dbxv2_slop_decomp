@@ -195,6 +195,7 @@ struct LobbyWater {
 };
 static_assert(sizeof(LobbyWater) == 0x14, "LobbyWater size");
 
+struct LobbyCharaUnk5f8;  // Game/Lobby/LobbyCharaUnk5f8.h
 struct LobbyCharaUnk618;  // Game/Lobby/LobbyCharaUnk618.h
 
 // GUESS: name. The resource data a character is made from, ILobbyChara +0x518.
@@ -363,14 +364,6 @@ enum LobbyCharaFlags {
     LOBBY_CHARA_WALK_ONLY = 0x20000,
     LOBBY_CHARA_NO_RIDE = 0x402000,
     LOBBY_CHARA_PET_CHANGE = 0x10000000    // GUESS: set while the pet of a ride appears or leaves
-};
-
-// GUESS: name. ILobbyChara +0x5f8.
-struct LobbyCharaUnk5f8 {
-    ~LobbyCharaUnk5f8();   // 0x140495bb0
-    void sub_140495c10();  // 0x140495c10
-    void sub_140495d00();  // 0x140495d00
-    void sub_140102800();  // 0x140102800 (folded)
 };
 
 // GUESS: name. What ILobbyChara 0x140487f90 returns.
