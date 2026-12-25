@@ -1585,6 +1585,7 @@ functions = [
 
 [[unit]]
 name = "Eva/EmTraceVertex"
+inline_level = 1
 functions = [
     "0x180089e20", "0x18008a150", "0x18008a610", "0x18008ab10",
     "0x18008b060", "0x18008b5e0", "0x18008bbb0", "0x18008c0b0",
