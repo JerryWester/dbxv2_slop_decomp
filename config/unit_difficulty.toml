@@ -10879,6 +10879,27 @@ discoveries = ["Claim #370 matched 3/4 functions (33/156 bytes) on attempt 1 wit
 
 [[unit]]
 module = "xgcore"
+name = "GE/EngineDX11"
+band = 4
+reason = "The Direct3D 11 half of the engine: a dozen COM interfaces, 1 KB command encoder and a member-by-member copy of 17 KB of state (#2670)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1800fb520-0x1800ff130 of the vtable 0x180357218. The destructor, the surfaces of the windows and Initialize are left out: they allocate, free or expand library containers."
+scope_functions = ["0x1800fb520", "0x1800fb760", "0x1800fb8d0", "0x1800fb940", "0x1800fba90", "0x1800fbb70", "0x1800fbcc0", "0x1800fbd10", "0x1800fbf60", "0x1800fc130", "0x1800fc140", "0x1800fc860", "0x1800fc950", "0x1800fc9e0", "0x1800fca70", "0x1800fccd0", "0x1800fcd40", "0x1800fcdd0", "0x1800fcdf0", "0x1800fce10", "0x1800fd010", "0x1800fd120", "0x1800fd2a0", "0x1800fd960", "0x1800fdc00", "0x1800fdc70", "0x1800fdd40", "0x1800fdff0", "0x1800fe060", "0x1800fe0f0", "0x1800fe5a0", "0x1800fe640", "0x1800fea50", "0x1800fee70", "0x1800ff050"]
+behavior = "Creates and resizes the swap chains, describes the shader model, texture size and displays of the adapter, carries out and presents a frame, measures its GPU time, notices a lost device, and draws the last pass with the gamma of the display settings."
+class_recovery = "partial"
+recovery_notes = "Layout of EngineDX11 to 0x9908 and slots 1-46 are named; the destructor, Initialize and vf35/vf36 are not written."
+iterations = 9
+discoveries = [
+    "29/35. Reset is exact with memset over the refresh rate; vf34 only with a reference to BufferDesc, otherwise cl moves the format in front of the branch.",
+    "DynamicBuffersDX11 constructor (one displacement: which of the two bool buffers the loop pointer is based on) and Create (saved registers and that same base): references to the set, pointers and index loops tried, six forms each.",
+    "ConstantSetDX11 destructor: the game calls std::_Deallocate directly, cl stops one level earlier at allocator::deallocate.",
+    "vf40 and StateDX11::operator=: the copy reads the static default state directly and gets no second argument, which is link-time code generation. Only the behavior is written.",
+    "DrawLastPass: same size; the texture rectangle is stored after the check for zero windows in the game, before it here, and six instructions of the last call are in another order.",
+]
+
+[[unit]]
+module = "xgcore"
 name = "GE/EngineImpl"
 band = 4
 reason = "Claim #2649: 28/34 exact at the first landing. The part of the engine that does not depend on the platform. Exploration from the xgcore survey (area 6)."

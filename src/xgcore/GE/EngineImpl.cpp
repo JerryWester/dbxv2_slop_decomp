@@ -216,7 +216,7 @@ int EngineImpl::SetDisplayDesc(const Afx::DisplayDesc& wanted) {
     desc.vsync_threshold = desc.vsync_threshold < 0 ? 0 : std::min(desc.vsync_threshold, 100);
     if (desc.gamma < 0.80000001f) desc.gamma = 0.8f;
     else if (desc.gamma > 1.2f) desc.gamma = 1.2f;
-    unsigned int window_mode = (m_flags & 4) ? m_desc.window_mode : desc.window_mode;
+    unsigned int window_mode = (m_flags & 4) ? m_desc.output_count : desc.window_mode;
     desc.window_mode = window_mode == 0 ? 1 : std::min(window_mode, 4u);
     vf39(desc);
 

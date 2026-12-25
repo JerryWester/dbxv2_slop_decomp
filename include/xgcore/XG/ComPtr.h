@@ -22,6 +22,11 @@ public:
         return &m_ptr;
     }
     void Reset() throw() { InternalRelease(); }
+    T* Detach() throw() {
+        T* ptr = m_ptr;
+        m_ptr = nullptr;
+        return ptr;
+    }
     ComPtr& operator=(decltype(nullptr)) throw() {
         InternalRelease();
         return *this;

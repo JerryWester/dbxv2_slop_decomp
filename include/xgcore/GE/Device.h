@@ -166,19 +166,30 @@ struct EngineContext {
 
 // GUESS: names. What the engine was created with (Engine vtable slot 10).
 struct EngineDesc {
-    unsigned char unk00[0x14];
-    unsigned int window_mode;  // 0x14 see DisplayDesc
-    unsigned char unk18[8];
+    int unk00;
+    unsigned int vertex_shader_major;  // 0x04 shader model of the device
+    unsigned int vertex_shader_minor;  // 0x08
+    unsigned int pixel_shader_major;   // 0x0c
+    unsigned int pixel_shader_minor;   // 0x10
+    unsigned int output_count;         // 0x14 displays of the adapter
+    unsigned int max_texture_width;    // 0x18
+    unsigned int max_texture_height;   // 0x1c
     int depth_texture;  // 0x20 1: the main depth buffer can be read as a texture
+    int unk24;
+    unsigned char unk28[0x4c - 0x28];
+    int unk4c;
 };
 
 // Slot 6 of the engine; collects the command units of a frame. GUESS: the name.
+struct CommandRange;  // see GE/EngineImpl
+
 class ICommandQueue {
 public:
     virtual void vf00() = 0;
     virtual void vf01() = 0;                                  // when the mode is reset
     virtual void vf02(CmdUnit* unit, unsigned int unk) = 0;   // at the start of a frame
     virtual void vf03() = 0;                                  // at the end of a frame
+    virtual const CommandRange* vf04() = 0;                   // the merged commands of the frame
 };
 
 // Carries out one kind of command. GUESS: the names; see GE/EngineImpl.
@@ -201,12 +212,13 @@ public:
     Engine();
     virtual ~Engine();
     // Slots 1..23 are pure virtual and not named yet.
-    virtual void vf01() = 0; virtual void vf02() = 0;
+    virtual ErrorCode vf01() = 0;            // GUESS: takes the display and makes the surfaces
+    virtual void vf02() = 0;                 // GUESS: gives them back
     virtual ErrorCode Reset() = 0;           // [3] GUESS name
-    virtual void vf04() = 0;
-    virtual void vf05(float elapsed) = 0;    // [5] end of a frame
+    virtual void vf04() = 0;                 // carries out the commands of a frame
+    virtual int vf05(float elapsed) = 0;     // [5] presents the frame; 1 when that fails
     virtual ICommandQueue* vf06() = 0;
-    virtual void vf07() = 0;
+    virtual int vf07() = 0;                  // GUESS: 1 when a window cannot be presented
     virtual int NeedsReset() = 0;            // [8] GUESS name
     virtual int vf09() = 0;                  // GUESS: 1 ready, 2 the display must be reset
     virtual const EngineDesc* GetDesc() = 0;  // [10] GUESS name

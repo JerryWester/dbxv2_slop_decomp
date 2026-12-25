@@ -183,6 +183,8 @@ union CommandArg {
 class CmdUnit {
 public:
     struct Stats {
+        Stats() : cmd_qwords(0), buf_qwords(0), tag_count(0) {}
+
         unsigned __int64 cmd_qwords;
         unsigned __int64 buf_qwords;
         unsigned __int64 tag_count;

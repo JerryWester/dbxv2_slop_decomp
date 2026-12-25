@@ -3,11 +3,18 @@
 // commands of a device (GE/Device) set, and the functions which carry them out.
 // GUESS: every name here. The addresses at 0x18033fd30 are a table of these
 // functions; its index is the command id minus 4.
+#ifndef XG_GE_CMDUNIT_EXPORT_NAMES
+#define XG_GE_CMDUNIT_EXPORT_NAMES
+#endif
+#include "GE/CaptureUtil.h"
 #include "GE/EngineImpl.h"
+#include "GE/StaticCmdUnit.h"
 #include <d3d11.h>
 #include <intrin.h>
 #include <string.h>
 #include <bitset>
+#include <utility>
+#include <vector>
 
 namespace XG {
 namespace GE {
@@ -46,17 +53,27 @@ enum { RESOURCE_COUNT = 128, ACCESS_COUNT = 8, CONSTANT_BUFFER_COUNT = 14 };
 enum { CONSTANTS_VERTEX, CONSTANTS_PIXEL, CONSTANTS_COUNT };
 enum { CONSTANT_COUNT = 256, CONSTANT_BLOCK_COUNT = 8, BOOL_CONSTANT_COUNT = 16 };
 
-struct ShaderConstant {
+struct __declspec(align(16)) ShaderConstant {
+    ShaderConstant() {}
+    ShaderConstant& operator=(const ShaderConstant& other) {
+        _mm_store_ps(value, _mm_load_ps(other.value));
+        return *this;
+    }
+
     float value[4];
 };
 
 struct DepthStateDX11 {
+    DepthStateDX11() : test(1), write(1), func(4) {}
+
     unsigned int test;   // 0x00
     unsigned int write;  // 0x04
     unsigned int func;   // 0x08
 };
 
 struct StencilStateDX11 {
+    StencilStateDX11() : test(0), func(8), func_mask(0xffffffff), mask(0xffffffff), fail(1), zfail(1), pass(1) {}
+
     unsigned int test;       // 0x00
     unsigned int func;       // 0x04
     unsigned int ref;        // 0x08
@@ -69,6 +86,8 @@ struct StencilStateDX11 {
 
 // One value of DeviceBase::SetBlendState.
 union BlendValueDX11 {
+    BlendValueDX11() : value(0x01220122) {}
+
     unsigned int value;
     struct {
         unsigned int src : 5;
@@ -81,18 +100,29 @@ union BlendValueDX11 {
 };
 
 struct BlendStateDX11 {
+    BlendStateDX11() : alpha_to_coverage(0) {}
+
     BlendValueDX11 blend[COLOR_SURFACE_COUNT];      // 0x00
     unsigned int color_write[COLOR_SURFACE_COUNT];  // 0x20
     unsigned int alpha_to_coverage;                 // 0x40
 };
 
 struct AlphaStateDX11 {
+    AlphaStateDX11() : test(0), func(8), ref(0xff) {}
+
     unsigned int test;  // 0x00
     unsigned int func;  // 0x04
     unsigned int ref;   // 0x08
 };
 
 struct OutputStateDX11 {
+    OutputStateDX11() {
+        for (int i = 0; i < COLOR_SURFACE_COUNT; ++i) {
+            blending.blend[i].value = 0x01220122;
+            blending.color_write[i] = 0xf;
+        }
+    }
+
     BlendStateDX11 blending;  // 0x00
     AlphaStateDX11 alpha;     // 0x44
 };
@@ -109,6 +139,10 @@ enum { MODE_DRAW, MODE_DISPATCH };
 // State that the commands set. The engine compares it with a second one,
 // which holds what the context has.
 struct StateDX11 {
+    StateDX11() : fill_mode(3), cull_face(2), depth_bias(0), slope_bias(0) {}  // sub_1800fbf60
+
+    void Reset();  // sub_1800fb3a0
+
     unsigned int fill_mode;                                       // 0x0000
     unsigned int cull_face;                                       // 0x0004
     unsigned int depth_bias;                                      // 0x0008
@@ -152,6 +186,7 @@ static_assert(offsetof(StateDX11, depth_stencil_surface) == 0x1f40, "StateDX11")
 struct StateChangesDX11 {
     void ClearDraw();
     void ClearDispatch();
+    void SetAll();
 
     union {
         struct {                           // 0x00
@@ -181,14 +216,26 @@ struct StateChangesDX11 {
 // Platform buffers of the loose constants, one set for each of two frames,
 // and the buffers of the direct draws, which are released later.
 struct ConstantSetDX11 {
+    ~ConstantSetDX11();
+
     ID3D11Buffer* constants[CONSTANTS_COUNT][CONSTANT_BLOCK_COUNT];  // 0x00
     ID3D11Buffer* bools[CONSTANTS_COUNT];                            // 0x80
     ID3D11Buffer* bound[CONSTANTS_COUNT][CONSTANT_BLOCK_COUNT + 1];  // 0x90
-    unsigned char unk120[0x18];                                      // 0x120  GUESS: the list of Add
+    std::vector<ID3D11Buffer*> released;                             // 0x120  see Add
+};
+
+// A size in registers for each block. GUESS: what the second value is.
+struct ConstantBlockDescDX11 {
+    unsigned short size;
+    unsigned short unk02;
 };
 
 class DynamicBuffersDX11 {
 public:
+    DynamicBuffersDX11();
+    void Create(ID3D11Device* device, const ConstantBlockDescDX11 (*blocks)[CONSTANT_BLOCK_COUNT]);
+    void Release();
+    void ReleaseOld();  // what the current set was given
     void Add(ID3D11Buffer* buffer);  // sub_1800f5240
 
     ConstantSetDX11 sets[2];  // 0x000
@@ -201,17 +248,68 @@ struct InputLayoutKeyDX11 {
     ShaderObjectDX11* shader;
 };
 
+// The parts of a std::unordered_map that link-time code generation left as calls.
+struct StateMapListDX11 {
+    void clear();  // sub_1801004a0
+};
+
+struct StateMapDX11 {
+    void Init(unsigned __int64 buckets);  // sub_1800fa3d0
+    void clear() noexcept {  // as in the library
+        list.clear();
+        Init(8);
+    }
+
+    void* unk00;
+    StateMapListDX11 list;  // 0x08
+};
+
 // Hash maps from a description to the state object, made on the first use.
 template <class Desc, class Object>
 class ObjectCacheDX11 {
 public:
+    ObjectCacheDX11() : unk08(nullptr), active(nullptr), idle(nullptr), cleared(0) {}
+
     Object* Get(ID3D11Device* device, const Desc& desc);
 
 private:
-    unsigned char unk00[0x48];
+    friend struct ObjectCachesDX11;
+
+    void Clear() {
+        if (enabled) {
+            active->clear();
+            cleared = 1;
+        }
+    }
+    void Swap() {
+        if (enabled) {
+            cleared = 0;
+            StateMapDX11* map = active;
+            active = idle;
+            idle = map;
+        }
+    }
+
+    struct Pool {
+        Pool() : unk00(nullptr), unk08(nullptr) {}
+        void* unk00;
+        void* unk08;
+    };
+
+    void* unk00;
+    void* unk08;           // 0x08
+    Pool pools[2];         // 0x10
+    StateMapDX11* active;  // 0x30  used in this frame
+    StateMapDX11* idle;    // 0x38  of the frame before
+    int cleared;           // 0x40
+    int enabled;           // 0x44  GUESS
 };
 
 struct ObjectCachesDX11 {
+    ObjectCachesDX11();
+    void Clear();
+    void Swap();
+
     ObjectCacheDX11<D3D11_RASTERIZER_DESC, ID3D11RasterizerState> rasterizer;             // 0x00  Get: sub_1800f9d30
     ObjectCacheDX11<D3D11_DEPTH_STENCIL_DESC, ID3D11DepthStencilState> depth_stencil;     // 0x48  sub_1800f9ac0
     ObjectCacheDX11<D3D11_BLEND_DESC, ID3D11BlendState> blend;                            // 0x90  sub_1800f9750
@@ -223,6 +321,40 @@ struct ConstantBlocksDX11 {
     unsigned short first[CONSTANTS_COUNT][CONSTANT_BLOCK_COUNT];  // 0x00
     unsigned short size[CONSTANTS_COUNT][CONSTANT_BLOCK_COUNT];   // 0x20
     unsigned char block[CONSTANTS_COUNT][CONSTANT_COUNT];         // 0x40  of each register
+};
+
+// Views of a window that the engine owns itself.
+struct WindowSurfaceDX11 : RawSurface {
+    WindowSurfaceDX11();   // folded with other functions
+    ~WindowSurfaceDX11();
+};
+
+struct ContextDX11 : EngineContext {
+    ContextDX11() {
+        device = nullptr;
+        context = nullptr;
+    }
+};
+
+// Measures the GPU time of a frame.
+class GpuTimerDX11 {
+public:
+    enum { MAX_FRAMES = 16 };
+
+    GpuTimerDX11();
+    ErrorCode Create(ID3D11Device* device, unsigned int frames);
+    float Next(ID3D11DeviceContext* context);  // goes on to the next frame; the seconds of the oldest one
+    unsigned int previous() const {
+        unsigned int index = 0;
+        if (m_count) index = (m_index - 1 + m_count) % m_count;
+        return index;
+    }
+
+    ID3D11Query* m_begin[MAX_FRAMES];     // 0x000
+    ID3D11Query* m_end[MAX_FRAMES];       // 0x080
+    ID3D11Query* m_disjoint[MAX_FRAMES];  // 0x100
+    unsigned int m_count;                 // 0x180
+    unsigned int m_index;                 // 0x184
 };
 
 extern const unsigned int kTextureFormatTable[];  // dat_18033ff90, DXGI formats
@@ -246,6 +378,34 @@ inline ShaderStage argStage(const unsigned long long& value) { return reinterpre
 class EngineDX11 : public EngineImpl {
 public:
     typedef const unsigned long long* Command;  // see CmdUnit
+
+    EngineDX11();
+    virtual ~EngineDX11();
+    virtual ErrorCode vf01() override;
+    virtual void vf02() override;
+    virtual ErrorCode Reset() override;
+    virtual void vf04() override;
+    virtual int vf05(float elapsed) override;
+    virtual int vf07() override;
+    virtual int NeedsReset() override;
+    virtual RawSurface* GetBackBuffer(unsigned int index) override;
+    virtual RawSurface* vf22(unsigned int index) override;
+    virtual void vf23() override;
+    virtual ErrorCode Initialize(const EngineDesc& desc) override;
+    virtual void Finalize() override;
+    virtual ErrorCode vf34() override;
+    virtual ErrorCode vf35() override;
+    virtual void vf36() override;
+    virtual void vf37(DisplayContext& context) override;
+    virtual ErrorCode vf38(const EngineCreateDesc& desc) override;
+    virtual void vf39(Afx::DisplayDesc& desc) override;
+    virtual void vf40() override;
+    virtual void vf41() override;
+    virtual void vf42() override;
+    virtual void SetWindow(unsigned int index, HWND window);                            // [43]
+    virtual void SetContext(ID3D11Device* device, ID3D11DeviceContext* context);        // [44]
+    virtual ErrorCode CreateSwapChains();                                               // [45]
+    virtual void ReleaseSwapChains();                                                   // [46]
 
     void SetColorSurface(Command cmd);
     void SetDepthStencilSurface(Command cmd);
@@ -341,20 +501,33 @@ public:
                     const unsigned int* initial_counts);
 
 private:
+    enum { WINDOW_COUNT = 4 };
+
+    void DrawLastPass(const Afx::DisplayDesc& desc);
     void ApplyDraw(int direct);
     void ApplyDispatch();
     void ApplyChangedSamplers(unsigned int begin, unsigned int end, unsigned int stages);
 
-    EngineContext m_context;              // 0x0a08
-    unsigned char unka18[0xc40 - 0xa18];  // 0x0a18
+    ContextDX11 m_context;                // 0x0a08
+    DXGI_SWAP_CHAIN_DESC m_swap_descs[WINDOW_COUNT];   // 0x0a18
+    D3D_FEATURE_LEVEL m_feature_level;                 // 0x0b38
+    HWND m_windows[WINDOW_COUNT];                      // 0x0b40
+    WindowSurfaceDX11 m_window_targets[WINDOW_COUNT];  // 0x0b60
+    WindowSurfaceDX11 m_window_depths[WINDOW_COUNT];   // 0x0bc0
+    IDXGISwapChain* m_swap_chains[WINDOW_COUNT];       // 0x0c20
     ConstantBlocksDX11 m_blocks;          // 0x0c40
-    unsigned char unke80[0xf20 - 0xe80];  // 0x0e80
+    Texture2D* m_window_textures[WINDOW_COUNT];  // 0x0e80  what the frame is drawn to
+    Surface* m_window_surfaces[WINDOW_COUNT];    // 0x0ea0
+    DeviceWin32Dx11 m_device;             // 0x0ec0  records the last pass
+    StaticCmdUnit m_last_commands;        // 0x0ed8
+    ID3D11SamplerState* m_last_sampler;   // 0x0f18
     StateChangesDX11 m_changes;           // 0x0f20
-    unsigned char unkf6a[0x94f0 - 0xf6c]; // 0x0f6c
+    __declspec(align(16)) StateDX11 m_states[2];  // 0x0f70
     StateDX11* m_state;                   // 0x94f0  set by the commands
     StateDX11* m_bound;                   // 0x94f8  what the context has
     DynamicBuffersDX11 m_dynamic;         // 0x9500
     ObjectCachesDX11* m_caches;           // 0x9778
+    GpuTimerDX11 m_timer;                 // 0x9780
 };
 
 inline void EngineDX11::ApplyDraw(int direct) {
@@ -390,6 +563,27 @@ inline void EngineDX11::ApplyDispatch() {
     ApplyResources(STAGES_COMPUTE);
     ApplyAccess(STAGES_COMPUTE);
     ApplyComputeShader();
+}
+
+// All but the bools, and no resources, access or constant buffers.
+inline void StateChangesDX11::SetAll() {
+    rasterizer = 1;
+    depth = 1;
+    stencil = 1;
+    blend = 1;
+    vertex_bools = 0;
+    pixel_bools = 0;
+    vertex_sets = 1;
+    pixel_sets = 1;
+    constants[CONSTANTS_VERTEX].set();
+    constants[CONSTANTS_PIXEL].set();
+    vertex_buffers = 0;
+    memset(samplers, SAMPLER_COUNT, sizeof(samplers));
+    memset(resources, 0, sizeof(resources));
+    memset(access, 0, sizeof(access));
+    memset(constant_ends, 0, sizeof(constant_ends));
+    memset(bools, 0, sizeof(bools));
+    memset(constant_buffers, 0, sizeof(constant_buffers));
 }
 
 inline void StateChangesDX11::ClearDispatch() {

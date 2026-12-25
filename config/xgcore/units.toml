@@ -1168,6 +1168,21 @@ functions = [
 ]
 
 [[unit]]
+name = "GE/EngineDX11"
+complete = false
+functions = [
+  "0x1800fb520", "0x1800fb760", "0x1800fb8d0", "0x1800fb940",
+  "0x1800fba90", "0x1800fbb70", "0x1800fbcc0", "0x1800fbd10",
+  "0x1800fbf60", "0x1800fc130", "0x1800fc140", "0x1800fc860",
+  "0x1800fc950", "0x1800fc9e0", "0x1800fca70", "0x1800fccd0",
+  "0x1800fcd40", "0x1800fcdd0", "0x1800fcdf0", "0x1800fce10",
+  "0x1800fd010", "0x1800fd120", "0x1800fd2a0", "0x1800fd960",
+  "0x1800fdc00", "0x1800fdc70", "0x1800fdd40", "0x1800fdff0",
+  "0x1800fe060", "0x1800fe0f0", "0x1800fe5a0", "0x1800fe640",
+  "0x1800fea50", "0x1800fee70", "0x1800ff050",
+]
+
+[[unit]]
 name = "GE/EngineImpl"
 complete = false
 functions = [
