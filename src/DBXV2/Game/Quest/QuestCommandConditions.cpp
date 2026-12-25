@@ -85,40 +85,41 @@ int IsBossTransformed() {
     return 0;
 }
 
-int IsStyleBossDown() {
+int IsStyleActive() {
     CommandQuest* quest = g_1415681b8;
     if (IsBossKind(quest->GetKind())) {
-        CommandCate* style = reinterpret_cast<CommandCate*>(quest->m_stylea00);
+        CommandStyleFlags* style = reinterpret_cast<CommandStyleFlags*>(quest->m_stylea00);
         if (style != nullptr) {
-            return style->m_isDown08;
+            return style->m_isActive08;
         }
     }
     return 0;
 }
 
-int IsStyleBossUp() {
+int HasStyleGuards() {
     CommandQuest* quest = g_1415681b8;
     if (IsBossKind(quest->GetKind())) {
-        CommandCate* style = reinterpret_cast<CommandCate*>(quest->m_stylea00);
+        CommandStyleFlags* style = reinterpret_cast<CommandStyleFlags*>(quest->m_stylea00);
         if (style != nullptr) {
-            return !style->m_isTransformed08 ? style->m_hasHealth08 : 0;
+            return !style->m_isRunning08 ? style->m_hasGuards08 : 0;
         }
     }
     return 0;
 }
 
-// Whether the leader of the group on this stage is still in the battle.
-int IsLeaderActive(int stage) {
+// Styles 4 and 5: whether the guard of this stage is still in the battle.
+int IsGuardActive(int stage) {
     if (g_1415681b8 != nullptr && g_1415681b8->m_stylea10 != nullptr) {
-        EventCast* leader = g_1415681b8->m_stylea10->FindLeader(stage);
-        if (leader != nullptr && (leader->m_flagWord2f8 & 0x2000)) {
-            return !leader->IsActionDone();
+        EventCast* guard = g_1415681b8->m_stylea10->FindGuard(stage);
+        if (guard != nullptr && (guard->m_flagWord2f8 & 0x2000)) {
+            return !guard->IsActionDone();
         }
     }
     return 0;
 }
 
-// The stage that the style of the battle is about, -1 without one.
+// The stage that the style of the battle is about, -1 without one: where the
+// hypnotist (style 3) or the boss of the scattered battle (4 and 5) is.
 int CommandQuest::GetStyleStage() {
     if (m_stylea00 != nullptr) {
         switch (m_stylea00->GetType()) {
@@ -355,22 +356,22 @@ int TestCastStatus(QuestScript* script, EventContext* context) {
         }
         return is_transformed;
     }
-    case kCastLeaderActive: {
+    case kCastGuardActive: {
         QuestStyleInterface* style = quest->m_stylea00;
         if (style == nullptr || (style->GetType() != 4 && style->GetType() != 5)) {
             return 0;
         }
-        if (IsLeaderActive(GetStage(cast))) {
+        if (IsGuardActive(GetStage(cast))) {
             return !cast->vf67();
         }
-        return is_not ? 1 : IsLeaderActive(GetStage(cast));
+        return is_not ? 1 : IsGuardActive(GetStage(cast));
     }
     case kCastWayOpen: {
         QuestStyleInterface* style = quest->m_stylea00;
-        if (style == nullptr || !IsStyleBossDown() || (style->GetType() != 4 && style->GetType() != 5)) {
+        if (style == nullptr || !IsStyleActive() || (style->GetType() != 4 && style->GetType() != 5)) {
             return 0;
         }
-        if (!IsLeaderActive(GetStage(cast))) {
+        if (!IsGuardActive(GetStage(cast))) {
             if (is_not) {
                 return 0;
             }
@@ -382,12 +383,12 @@ int TestCastStatus(QuestScript* script, EventContext* context) {
         }
         return 0;
     }
-    case kCastBossGone: {
+    case kCastGuardsGone: {
         QuestStyleInterface* style = quest->m_stylea00;
-        if (style == nullptr || !IsStyleBossDown() || (style->GetType() != 4 && style->GetType() != 5)) {
+        if (style == nullptr || !IsStyleActive() || (style->GetType() != 4 && style->GetType() != 5)) {
             return 0;
         }
-        int is_up = IsStyleBossUp();
+        int is_up = HasStyleGuards();
         if (!is_not) {
             return !is_up;
         }

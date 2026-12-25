@@ -39,9 +39,9 @@ public:
         kFlag16,
         kNotFlag19,
         kQuest10,       // asked of the quest
-        kQuestStage,    // 11 and 12: of the quest, for members on its stage or on others
+        kQuestStage,    // 11 and 12: styles 4 and 5, no guards left; members on a stage or on others
         kQuestOtherStage,
-        kStageState,    // the leader of the group on the stage of the member is in the battle
+        kStageState,    // styles 4 and 5: the guard of the stage of the member is in the battle
         kFlag17,
         kConditionNum,
     };

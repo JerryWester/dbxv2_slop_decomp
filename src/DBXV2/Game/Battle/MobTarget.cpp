@@ -142,10 +142,16 @@ extern MobTargetRateHolder* dat_141568320;
 extern MobTargetEffects* dat_14157f980;
 extern const float dat_141487ca4;  // widest angle between the stick and a target
 
+namespace XG {
+namespace Game {
+namespace Quest {
+int IsBossQuest();  // 0x140816f80
+}  // namespace Quest
+}  // namespace Game
+}  // namespace XG
 int xv2p_ProtectIsGbbMode();
 MobTargetQuestChara* sub_1408147f0(XG::Game::Battle::Mob* mob);
 int sub_140279860(XG::Game::Battle::Mob* mob);  // is DM2, the giant
-int sub_140816f80();
 int sub_140818df0(int feature);
 int sub_140818900(XG::Game::Battle::Mob* mob, int arg);
 int sub_1401207c0(XG::Game::Battle::Mob* mob);
@@ -948,7 +954,7 @@ int MobTarget::Select(int places, int kinds, int quiet) {
             continue;
         }
         int isDowned = 0;
-        if (sub_140816f80() && entry->m_kind00 == MobTargetEntry::kAlly) {
+        if (XG::Game::Quest::IsBossQuest() && entry->m_kind00 == MobTargetEntry::kAlly) {
             if (entry->m_mob10 != nullptr && entry->m_mob10->m_sub11d0.m_state3f0 == kStateDown) {
                 isDowned = 1;
             }

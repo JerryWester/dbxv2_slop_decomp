@@ -7765,8 +7765,8 @@ layout_known = true
 scope_notes = "#2374: all read from start to end; gscan has no hits in them."
 scope_functions = ["0x1407f4770", "0x1407f4af0", "0x1407f4c50", "0x1407f5090", "0x1407f5340", "0x14080dfb0", "0x140816f80", "0x140817a60", "0x140817b60", "0x140818d80", "0x140818f60", "0x140819760"]
 class_recovery = "partial"
-recovery_notes = "#2374: all names are guesses. Open: which of the two lists of the own side is which, and what leads a group in styles 4 and 5."
-behavior = "Conditions 10, 13, 28, 50, 55 and 72 of the quest scripts: how often casts were defeated (by character, side or list), whether a cast is on the screen, and 13 questions about a cast (stage, hypnosis, boss, group leader, combination skill)."
+recovery_notes = "#2374: all names are guesses. Open: which of the two lists of the own side is which. Styles 4 and 5 are in StyleRisanBattle (#2388)."
+behavior = "Conditions 10, 13, 28, 50, 55 and 72 of the quest scripts: how often casts were defeated (by character, side or list), whether a cast is on the screen, and 13 questions about a cast (stage, hypnosis, boss, guard of its stage, combination skill)."
 discoveries = ["#2374: TestCastOnScreen 0x1407f5090 is open: equal up to the vector arithmetic at the end. The game keeps the offset to the fighter in memory beside its unit vector and reads the parts from there; six forms (in place, by value, by reference, reused variable) keep it in a register.", "#2374: 0x1407fa5d0 counts up the first number of the statistics: how often a cast was defeated."]
 
 [[unit]]
@@ -7948,6 +7948,20 @@ behavior = "Hypnosis quest style: registers the team-6 cast as the hypnotist and
 elapsed_hours = 0.6
 iterations = 22
 discoveries = ["Equivalent: vf19 (0x14081c4c0) swaps rsi/rdi for the two system globals; declaration order, explicit globals and inlining variants did not change it.", "The final local-player lookup in UpdateHypno is a second inline (index >= 14 ? nullptr : ...) with the opposite branch layout from GetPlayer; SetControl is called from an if/else (tail-merged), not with a computed argument; the provocation list is int[13] = {-1}."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/Style/StyleRisanBattle"
+band = 4
+reason = "#2388: StyleRisanBattle (RTTI vtable 0x141114240, base QuestStyleInterface), the quest style with the types 4 and 5."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2388: all read from start to end; their call lists are clean two levels deep. Left out and unread, declared by address where needed: 0x14081daa0, 0x14081e550, 0x14081f570, 0x140820430, 0x140820a40 and 0x140820f50, which reach closed functions; 0x14081fe70 (a step with a cutscene) reaches one further down."
+scope_functions = ["0x14081c7b0", "0x14081cec0", "0x14081cf20", "0x14081d050", "0x14081d190", "0x14081d470", "0x14081d840", "0x14081d930", "0x14081d950", "0x14081da10", "0x14081da60", "0x14081dd10", "0x14081e530", "0x14081e540", "0x14081ed80", "0x14081edb0", "0x14081ef30", "0x14081efb0", "0x14081f100", "0x14081f240", "0x14081f3b0", "0x14081f930", "0x14081f9e0", "0x14081fab0", "0x14081faf0", "0x14081fb80", "0x14081fbc0", "0x14081fc70", "0x14081fcd0", "0x14081fda0", "0x1408201b0", "0x140820720", "0x1408207f0", "0x140820fa0", "0x140821080"]
+class_recovery = "partial"
+recovery_notes = "#2388: layout known (0x18d8 bytes). All names but the class are guesses; the bits of +8 are set only in functions that were not read, their meaning comes from what reads them."
+behavior = "A battle on several stages: gates between the stages (star or chain), a guard on each stage besides the centre, a worm hole on the centre stage for each guard, beaten fighters are brought to the stage of the boss, and the boss is the stronger the fewer fighters are there."
+discoveries = ["#2388: 31 of 35 exact. DisableGates 0x14081faf0 and the same loop in vf17 0x14081d190: the game tests the range of the stage a second time in the inlined SwitchGate, which cl drops here in all forms tried. UpdateHoles 0x14081efb0: the game keeps both bits in registers and puts the branch that hides the hole first. vf02 0x14081dd10: the game addresses the group by base and index, here a pointer is formed.", "#2388: a range test written out in a forced inline helper loads its argument after the tests before it; through a second inline function it is loaded first.", "#2388: static pointers to literals are loaded after the string object is initialized, extern ones before."]
 
 [[unit]]
 module = "DBXV2"
