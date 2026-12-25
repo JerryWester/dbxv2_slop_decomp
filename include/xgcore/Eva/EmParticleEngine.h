@@ -317,7 +317,7 @@ struct EMP_NODE {
                     unsigned char depth_offset;  // 0xa2 in percent, 100: none
                 };
             };
-            unsigned char unka4[4];
+            float depth_shift;     // 0xa4 away from the viewer
             unsigned int vertex_format;  // 0xa8 like the flag of a vertex declaration
             unsigned char unkac[4];
             short material;        // 0xb0
@@ -1060,24 +1060,68 @@ public:
     int Initialize(EmParticleCreateContext* context, EmParticleNode* source) override;
     void Update(const EmParticleUpdateContext* context) override;
     void Reset(const EmParticleUpdateContext* context) override;
+    void SetVertices(EmParticleVertexP* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPC* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPCT* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPNC* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPNCT* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPNCTT* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
 
     EmParticleSpin m_spin;        // 0x1c0
     float m_sine;                 // 0x1cc
     float m_cosine;               // 0x1d0
-    int m_unk1d4;                 // 0x1d4 bit 24 of the flags of the data
+    int m_unk1d4;                 // 0x1d4 bit 24 of the flags of the data: upright
     unsigned long long m_unk1d8;  // 0x1d8
 };
 
 class EmParticleNode201 : public EmParticleNode2 {
 public:
     EmParticleNode201() { memset(m_unk1c0, 0, sizeof(m_unk1c0)); }
+    void SetVertices(EmParticleVertexP* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPC* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPCT* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPNC* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPNCT* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPNCTT* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
 
     unsigned char m_unk1c0[0x20];  // 0x1c0
 };
 
+// Only type 0x202 writes its vertices itself; 0x204 draws a mesh.
+template <int Type>
+class EmParticleNodeAxisVertices : public EmParticleNode2 {};
+template <>
+class EmParticleNodeAxisVertices<0x202> : public EmParticleNode2 {
+public:
+    void SetVertices(EmParticleVertexP* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPC* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPCT* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPNC* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPNCT* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+    void SetVertices(EmParticleVertexPNCTT* out, const EmParticleDrawContext* context,
+                     const EmParticleInstance* instance) override;
+};
+
 // Turns around an axis of the data or a random one.
 template <int Type>
-class EmParticleNodeAxis : public EmParticleNode2 {
+class EmParticleNodeAxis : public EmParticleNodeAxisVertices<Type> {
 public:
     EmParticleNodeAxis() {
         m_spin.angle = 0.0f;

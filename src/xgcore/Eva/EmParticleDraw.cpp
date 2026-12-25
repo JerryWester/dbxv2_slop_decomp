@@ -3,6 +3,7 @@
 #include "Eva/EmParticleDraw.h"
 #include <math.h>
 #include "Eva/EmMatrixMath.h"
+#include "Eva/EmParticleNodeMath.h"
 #include "Eva/EmSampler.h"
 #include "Eva/EmSprite.h"
 #include "Eva/EmTextureContainer.h"
@@ -250,6 +251,466 @@ void EmParticleNodeAxis<0x204>::ApplyMatrix(EmParticleDrawContext* context, EmPa
         setShaderConstant(draw_context, 0x29 + static_cast<unsigned int>(i) / 2, &value.x);
         setShaderConstant(draw_context, 0x4a + i, &rect.x);
     }
+}
+
+// Two triangles from the corners upper left, upper right, lower left and lower right.
+template <class Vertex>
+inline void setPositions(Vertex* out, const EmVector* corners) {
+    out[0].position.x = corners[0].x;
+    out[0].position.y = corners[0].y;
+    out[0].position.z = corners[0].z;
+    out[1].position.x = corners[1].x;
+    out[1].position.y = corners[1].y;
+    out[1].position.z = corners[1].z;
+    out[2].position.x = corners[2].x;
+    out[2].position.y = corners[2].y;
+    out[2].position.z = corners[2].z;
+    out[3].position = out[2].position;
+    out[4].position = out[1].position;
+    out[5].position.x = corners[3].x;
+    out[5].position.y = corners[3].y;
+    out[5].position.z = corners[3].z;
+}
+
+template <class Vertex>
+inline void setNormals(Vertex* out, const EmVector* normals) {
+    out[0].normal.x = normals[0].x;
+    out[0].normal.y = normals[0].y;
+    out[0].normal.z = normals[0].z;
+    out[1].normal.x = normals[1].x;
+    out[1].normal.y = normals[1].y;
+    out[1].normal.z = normals[1].z;
+    out[2].normal.x = normals[2].x;
+    out[2].normal.y = normals[2].y;
+    out[2].normal.z = normals[2].z;
+    out[3].normal = out[2].normal;
+    out[4].normal = out[1].normal;
+    out[5].normal.x = normals[3].x;
+    out[5].normal.y = normals[3].y;
+    out[5].normal.z = normals[3].z;
+}
+
+template <class Vertex>
+inline void setCoords(Vertex* out, const EmParticleTexture* texture) {
+    out[0].coord = texture->m_corners[0];
+    out[1].coord = texture->m_corners[1];
+    out[2].coord = texture->m_corners[2];
+    out[3].coord = texture->m_corners[2];
+    out[4].coord = texture->m_corners[1];
+    out[5].coord = texture->m_corners[3];
+}
+
+inline void store(EmVector* out, const EmVector& v) { _mm_store_ps(&out->x, _mm_load_ps(&v.x)); }
+
+// Keeps the first operand in the register of the result.
+inline EmVector times(EmVector a, const EmVector& b) {
+    a.v = _mm_mul_ps(a.v, b.v);
+    return a;
+}
+
+// upper and lower are half as wide as the two edges, y is half the height.
+inline void setCorners(EmVector* corners, const EmVector& position, const EmVector& upper, const EmVector& lower,
+                       const EmVector& y) {
+    corners[0] = vadd(vsub(position, upper), y);
+    corners[1] = vadd(vadd(position, upper), y);
+    corners[2] = vsub(vsub(position, lower), y);
+    EmVector last = position;
+    move(&last, lower);
+    corners[3] = vsub(last, y);
+}
+
+// Halfway to one common direction, which makes the light softer.
+inline void bendNormals(EmVector* normals, const EmVector& direction) {
+    store(&normals[0], times(splat(0.5f), vadd(normals[0], direction)));
+    store(&normals[1], times(splat(0.5f), vadd(normals[1], direction)));
+    store(&normals[2], times(splat(0.5f), vadd(normals[2], direction)));
+    store(&normals[3], times(splat(0.5f), vadd(normals[3], direction)));
+}
+
+inline EmVector transformPoint(const EmVector& v, const EmMatrix& m) {
+    return EmVector(v.x * m.m[0][0] + v.y * m.m[1][0] + v.z * m.m[2][0] + v.w * m.m[3][0],
+                    v.x * m.m[0][1] + v.y * m.m[1][1] + v.z * m.m[2][1] + v.w * m.m[3][1],
+                    v.x * m.m[0][2] + v.y * m.m[1][2] + v.z * m.m[2][2] + v.w * m.m[3][2],
+                    v.x * m.m[0][3] + v.y * m.m[1][3] + v.z * m.m[2][3] + v.w * m.m[3][3]);
+}
+
+// With the depth shift of the data.
+static void getPosition(const EmParticleNode2* node, EmVector* out, const EmParticleDrawContext* context,
+                        const EmParticleInstance* instance) {
+    const EMP_NODE* data = node->m_data;
+    const EmVector position = scale(node->m_position, instance->m_unk80->m_scale);
+    out->v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(position.x), instance->m_matrix.r[0]),
+                                   _mm_mul_ps(_mm_set1_ps(position.y), instance->m_matrix.r[1])),
+                        _mm_mul_ps(_mm_set1_ps(position.z), instance->m_matrix.r[2]));
+    const EmVector place = vadd(instance->m_position, *out);
+    store(out, place);
+    EmVector offset = vsub(instance->m_matrix.Row(3), context->view.Row(3));
+    const float length = sqrtf(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z);
+    if (length != 0.0f) offset.v = _mm_mul_ps(offset.v, _mm_set1_ps(1.0f / length));
+    store(out, vadd(place, times(offset, splat(data->depth_shift))));
+}
+
+// The directions to the right and up, turned by the angle and with the scale of the particle: here in the plane
+// of the view, below upright and turned to the viewer.
+static void getViewAxes(const EmParticleNode200* node, EmVector* x, EmVector* y, const EmVector*,
+                        const EmParticleDrawContext* context, const EmParticleInstance* instance) {
+    const EmVector factor = splat(instance->m_unk80->m_scale);
+    store(x, times(factor, vadd(scale(context->view.Row(0), node->m_cosine),
+                               scale(context->view.Row(1), node->m_sine))));
+    store(y, times(factor, vadd(scale(context->view.Row(0), -node->m_sine),
+                               scale(context->view.Row(1), node->m_cosine))));
+}
+
+static void getUprightAxes(const EmParticleNode200* node, EmVector* x, EmVector* y, const EmVector* position,
+                           const EmParticleDrawContext*, const EmParticleInstance* instance) {
+    EmVector direction = vsub(instance->m_matrix.Row(3), *position);
+    normalize(direction);
+    EmVector right = cross(EmMathConst::vY, direction);
+    normalize(right);
+    const EmVector up = cross(direction, right);
+    const EmVector factor = splat(instance->m_unk80->m_scale);
+    store(x, times(factor, vadd(scale(right, node->m_cosine), scale(up, node->m_sine))));
+    store(y, times(factor, vadd(scale(right, -node->m_sine), scale(up, node->m_cosine))));
+}
+
+inline void getAxes(const EmParticleNode200* node, EmVector* x, EmVector* y, const EmVector* position,
+                    const EmParticleDrawContext* context, const EmParticleInstance* instance) {
+    typedef void (*Function)(const EmParticleNode200*, EmVector*, EmVector*, const EmVector*,
+                             const EmParticleDrawContext*, const EmParticleInstance*);
+    const Function functions[] = {getViewAxes, getUprightAxes};
+    functions[node->m_unk1d4](node, x, y, position, context, instance);
+}
+
+static void getCorners(const EmParticleNode200* node, EmVector* corners, EmVector* normals, const EmVector* position,
+                       const EmParticleDrawContext* context, const EmParticleInstance* instance) {
+    EmVector y, x;
+    getAxes(node, &x, &y, position, context, instance);
+    const EmVector upper = scale(x, node->m_offsets.size.x + node->m_size.x);
+    const EmVector lower = scale(x, node->m_offsets.size.z + node->m_size.z);
+    const EmVector side = scale(y, node->m_offsets.size.y + node->m_size.y);
+    setCorners(corners, *position, upper, lower, side);
+    normals[0] = vadd(-upper, side);
+    normals[1] = vadd(upper, side);
+    normals[2] = vsub(-lower, side);
+    normals[3] = vsub(lower, side);
+    bendNormals(normals, -context->view.Row(2));
+}
+
+// From the position along the velocity, as wide as the viewer sees it.
+static void getCorners(const EmParticleNode201* node, EmVector* corners, const EmVector* position,
+                       const EmParticleDrawContext* context, const EmParticleInstance* instance) {
+    EmVector direction = vadd(rotate(node->m_velocity, instance->m_matrix), instance->m_velocity);
+    normalize(direction);
+    const EmVector factor = splat(instance->m_unk80->m_scale);
+    const EmVector half = scale(direction, node->m_offsets.size.y + node->m_size.y);
+    const EmVector top = vadd(*position, times(factor, times(splat(2.0f), half)));
+    EmVector side = cross(direction, context->view.Row(2));
+    normalize(side);
+    const EmVector lower = times(factor, scale(side, node->m_offsets.size.z + node->m_size.z));
+    const EmVector upper = times(factor, scale(side, node->m_offsets.size.x + node->m_size.x));
+    corners[0] = vsub(top, upper);
+    corners[1] = vadd(top, upper);
+    corners[2] = vsub(*position, lower);
+    corners[3] = vadd(*position, lower);
+}
+
+static void getCorners(const EmParticleNode201* node, EmVector* corners, EmVector* normals, const EmVector* position,
+                       const EmParticleDrawContext* context, const EmParticleInstance* instance) {
+    EmVector direction = vadd(rotate(node->m_velocity, instance->m_matrix), instance->m_velocity);
+    normalize(direction);
+    const EmVector factor = splat(instance->m_unk80->m_scale);
+    const EmVector half = scale(direction, node->m_offsets.size.y + node->m_size.y);
+    const EmVector top = vadd(*position, times(factor, times(splat(2.0f), half)));
+    const EmVector bottom = *position;
+    EmVector side = cross(direction, context->view.Row(2));
+    normalize(side);
+    const EmVector lower = times(factor, scale(side, node->m_offsets.size.z + node->m_size.z));
+    const EmVector upper = times(factor, scale(side, node->m_offsets.size.x + node->m_size.x));
+    corners[0] = vsub(top, upper);
+    corners[1] = vadd(top, upper);
+    corners[2] = vsub(bottom, lower);
+    corners[3] = vadd(bottom, lower);
+    const EmVector center = vmul(vadd(top, bottom), splat(0.5f));
+    normals[0] = vsub(corners[0], center);
+    normals[1] = vsub(corners[1], center);
+    normals[2] = vsub(corners[2], center);
+    normals[3] = vsub(corners[3], center);
+    bendNormals(normals, -context->view.Row(2));
+}
+
+static void getCorners(const EmParticleNodeAxisVertices<0x202>* node, EmVector* corners, const EmVector* position,
+                       const EmParticleDrawContext*, const EmParticleInstance* instance) {
+    const float factor = instance->m_unk80->m_scale;
+    float upper = node->m_offsets.size.x + node->m_size.x;
+    float side = node->m_offsets.size.y + node->m_size.y;
+    float lower = node->m_offsets.size.z + node->m_size.z;
+    upper *= factor;
+    side *= factor;
+    lower *= factor;
+    EmVector places[4];
+    places[0].Set(-upper, side, 0.0f, 1.0f);
+    places[1].Set(upper, side, 0.0f, 1.0f);
+    places[2].Set(-lower, -side, 0.0f, 1.0f);
+    places[3].Set(lower, -side, 0.0f, 1.0f);
+    EmMatrix matrix = node->m_matrix;
+    const EmMatrix& turned = matrix *= instance->m_matrix;
+    const __m128 row0 = turned.r[0], row1 = turned.r[1], row2 = turned.r[2];
+    for (int i = 0; i < 4; ++i) {
+        __m128 place = _mm_mul_ps(_mm_set1_ps(places[i].y), row1);
+        place = _mm_add_ps(place, _mm_mul_ps(_mm_set1_ps(places[i].x), row0));
+        place = _mm_add_ps(place, _mm_mul_ps(_mm_set1_ps(places[i].z), row2));
+        places[i].v = place;
+        corners[i].v = _mm_add_ps(place, position->v);
+    }
+}
+
+static void getCorners(const EmParticleNodeAxisVertices<0x202>* node, EmVector* corners, EmVector* normals,
+                       const EmVector* position, const EmParticleDrawContext*,
+                       const EmParticleInstance* instance) {
+    const float factor = instance->m_unk80->m_scale;
+    float upper = node->m_offsets.size.x + node->m_size.x;
+    float side = node->m_offsets.size.y + node->m_size.y;
+    float lower = node->m_offsets.size.z + node->m_size.z;
+    upper *= factor;
+    side *= factor;
+    lower *= factor;
+    EmVector places[4];
+    places[0].Set(-upper, side, 0.0f, 1.0f);
+    places[1].Set(upper, side, 0.0f, 1.0f);
+    places[2].Set(-lower, -side, 0.0f, 1.0f);
+    places[3].Set(lower, -side, 0.0f, 1.0f);
+    EmMatrix matrix = node->m_matrix;
+    const EmMatrix& turned = matrix *= instance->m_matrix;
+    const __m128 row0 = turned.r[0], row1 = turned.r[1], row2 = turned.r[2];
+    for (int i = 0; i < 4; ++i) {
+        __m128 place = _mm_mul_ps(_mm_set1_ps(places[i].y), row1);
+        place = _mm_add_ps(place, _mm_mul_ps(_mm_set1_ps(places[i].x), row0));
+        place = _mm_add_ps(place, _mm_mul_ps(_mm_set1_ps(places[i].z), row2));
+        places[i].v = place;
+        corners[i].v = _mm_add_ps(position->v, place);
+    }
+    const EmVector facing = transformPoint(EmVector(0.0f, 0.0f, -1.0f, 1.0f), node->m_matrix);
+    normals[0] = places[0];
+    normals[1] = places[1];
+    normals[2] = places[2];
+    normals[3] = places[3];
+    bendNormals(normals, facing);
+}
+
+void EmParticleNode200::SetVertices(EmParticleVertexP* out, const EmParticleDrawContext* context,
+                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector y, x;
+    getAxes(this, &x, &y, &position, context, instance);
+    EmVector corners[4];
+    const EmVector center = position;
+    const EmVector upper = scale(x, m_offsets.size.x + m_size.x);
+    const EmVector lower = scale(x, m_offsets.size.z + m_size.z);
+    const EmVector side = scale(y, m_offsets.size.y + m_size.y);
+    setCorners(corners, center, upper, lower, side);
+    setPositions(out, corners);
+}
+
+void EmParticleNode200::SetVertices(EmParticleVertexPC* out, const EmParticleDrawContext* context,
+                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector y, x;
+    getAxes(this, &x, &y, &position, context, instance);
+    EmVector corners[4];
+    const EmVector center = position;
+    const EmVector upper = scale(x, m_offsets.size.x + m_size.x);
+    const EmVector lower = scale(x, m_offsets.size.z + m_size.z);
+    const EmVector side = scale(y, m_offsets.size.y + m_size.y);
+    setCorners(corners, center, upper, lower, side);
+    setPositions(out, corners);
+    SetColors(out, instance->m_unk80->m_unk88);
+}
+
+void EmParticleNode200::SetVertices(EmParticleVertexPCT* out, const EmParticleDrawContext* context,
+                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector y, x;
+    getAxes(this, &x, &y, &position, context, instance);
+    EmVector corners[4];
+    const EmVector center = position;
+    const EmVector upper = scale(x, m_offsets.size.x + m_size.x);
+    const EmVector lower = scale(x, m_offsets.size.z + m_size.z);
+    const EmVector side = scale(y, m_offsets.size.y + m_size.y);
+    setCorners(corners, center, upper, lower, side);
+    setPositions(out, corners);
+    SetColors(out, instance->m_unk80->m_unk88);
+    setCoords(out, *m_textures.First());
+}
+
+void EmParticleNode200::SetVertices(EmParticleVertexPNC* out, const EmParticleDrawContext* context,
+                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4], normals[4];
+    getCorners(this, corners, normals, &position, context, instance);
+    setPositions(out, corners);
+    setNormals(out, normals);
+    SetColors(out, instance->m_unk80->m_unk88);
+}
+
+void EmParticleNode200::SetVertices(EmParticleVertexPNCT* out, const EmParticleDrawContext* context,
+                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4], normals[4];
+    getCorners(this, corners, normals, &position, context, instance);
+    setPositions(out, corners);
+    setNormals(out, normals);
+    SetColors(out, instance->m_unk80->m_unk88);
+    setCoords(out, *m_textures.First());
+}
+
+void EmParticleNode200::SetVertices(EmParticleVertexPNCTT* out, const EmParticleDrawContext* context,
+                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4], normals[4];
+    getCorners(this, corners, normals, &position, context, instance);
+    setPositions(out, corners);
+    setNormals(out, normals);
+    SetTangents(out, corners);
+    SetColors(out, instance->m_unk80->m_unk88);
+    setCoords(out, *m_textures.First());
+}
+
+void EmParticleNode201::SetVertices(EmParticleVertexP* out, const EmParticleDrawContext* context,
+                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4];
+    getCorners(this, corners, &position, context, instance);
+    setPositions(out, corners);
+}
+
+void EmParticleNode201::SetVertices(EmParticleVertexPC* out, const EmParticleDrawContext* context,
+                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4];
+    getCorners(this, corners, &position, context, instance);
+    setPositions(out, corners);
+    SetColors(out, instance->m_unk80->m_unk88);
+}
+
+void EmParticleNode201::SetVertices(EmParticleVertexPCT* out, const EmParticleDrawContext* context,
+                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4];
+    getCorners(this, corners, &position, context, instance);
+    setPositions(out, corners);
+    SetColors(out, instance->m_unk80->m_unk88);
+    setCoords(out, *m_textures.First());
+}
+
+void EmParticleNode201::SetVertices(EmParticleVertexPNC* out, const EmParticleDrawContext* context,
+                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4], normals[4];
+    getCorners(this, corners, normals, &position, context, instance);
+    setPositions(out, corners);
+    setNormals(out, normals);
+    SetColors(out, instance->m_unk80->m_unk88);
+}
+
+void EmParticleNode201::SetVertices(EmParticleVertexPNCT* out, const EmParticleDrawContext* context,
+                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4], normals[4];
+    getCorners(this, corners, normals, &position, context, instance);
+    setPositions(out, corners);
+    setNormals(out, normals);
+    SetColors(out, instance->m_unk80->m_unk88);
+    setCoords(out, *m_textures.First());
+}
+
+void EmParticleNode201::SetVertices(EmParticleVertexPNCTT* out, const EmParticleDrawContext* context,
+                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4], normals[4];
+    getCorners(this, corners, normals, &position, context, instance);
+    setPositions(out, corners);
+    setNormals(out, normals);
+    SetTangents(out, corners);
+    SetColors(out, instance->m_unk80->m_unk88);
+    setCoords(out, *m_textures.First());
+}
+
+void EmParticleNodeAxisVertices<0x202>::SetVertices(EmParticleVertexP* out, const EmParticleDrawContext* context,
+                                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4];
+    getCorners(this, corners, &position, context, instance);
+    setPositions(out, corners);
+}
+
+void EmParticleNodeAxisVertices<0x202>::SetVertices(EmParticleVertexPC* out, const EmParticleDrawContext* context,
+                                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4];
+    getCorners(this, corners, &position, context, instance);
+    setPositions(out, corners);
+    SetColors(out, instance->m_unk80->m_unk88);
+}
+
+void EmParticleNodeAxisVertices<0x202>::SetVertices(EmParticleVertexPCT* out, const EmParticleDrawContext* context,
+                                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4];
+    getCorners(this, corners, &position, context, instance);
+    setPositions(out, corners);
+    SetColors(out, instance->m_unk80->m_unk88);
+    setCoords(out, *m_textures.First());
+}
+
+void EmParticleNodeAxisVertices<0x202>::SetVertices(EmParticleVertexPNC* out, const EmParticleDrawContext* context,
+                                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4], normals[4];
+    getCorners(this, corners, normals, &position, context, instance);
+    setPositions(out, corners);
+    setNormals(out, normals);
+    SetColors(out, instance->m_unk80->m_unk88);
+}
+
+void EmParticleNodeAxisVertices<0x202>::SetVertices(EmParticleVertexPNCT* out, const EmParticleDrawContext* context,
+                                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4], normals[4];
+    getCorners(this, corners, normals, &position, context, instance);
+    setPositions(out, corners);
+    setNormals(out, normals);
+    SetColors(out, instance->m_unk80->m_unk88);
+    setCoords(out, *m_textures.First());
+}
+
+void EmParticleNodeAxisVertices<0x202>::SetVertices(EmParticleVertexPNCTT* out, const EmParticleDrawContext* context,
+                                                     const EmParticleInstance* instance) {
+    EmVector position;
+    getPosition(this, &position, context, instance);
+    EmVector corners[4], normals[4];
+    getCorners(this, corners, normals, &position, context, instance);
+    setPositions(out, corners);
+    setNormals(out, normals);
+    SetTangents(out, corners);
+    SetColors(out, instance->m_unk80->m_unk88);
+    setCoords(out, *m_textures.First());
 }
 
 template void EmParticleNode2::SetColors<EmParticleVertexPC>(EmParticleVertexPC*, float) const;
