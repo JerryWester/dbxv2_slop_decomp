@@ -9862,7 +9862,7 @@ functions = ["0x1404dea50", "0x1404deb40", "0x1404dec20", "0x1404ded20", "0x1404
 
 [[unit]]
 name = "Game/Menu/CSEditItem"
-complete = false
+complete = true
 functions = ["0x140502aa0", "0x140502cc0", "0x140502e60", "0x140502ea0", "0x140502fd0", "0x1405031a0"]
 
 [[unit]]
