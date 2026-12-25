@@ -6753,12 +6753,12 @@
 0x1800f3070 0x38 ?ApplyMaskColor@ShaderUtil@GE@XG@@SAXAEAVDeviceWin32Dx11@23@AEBUVector4@3@@Z kind=func  # exact
 0x1800f30b0 0x448 ??0BasicShader@GE@XG@@QEAA@XZ kind=func  # exact
 0x1800f3500 0xff ??1BasicShader@GE@XG@@UEAA@XZ kind=func  # exact
-0x1800f3600 0x10a sub_1800f3600 kind=func
-0x1800f3710 0x11d sub_1800f3710 kind=func
+0x1800f3600 0x10a ?CreatePlatformVertexBuffer@GE@XG@@YA?AW4ErrorCode@2@AEBUVertexBufferCreationDesc@12@PEAPEAUID3D11Buffer@@@Z kind=func
+0x1800f3710 0x11d ?CreatePlatformIndexBuffer@GE@XG@@YA?AW4ErrorCode@2@AEBUIndexBufferCreationDesc@12@PEAPEAUID3D11Buffer@@@Z kind=func
 0x1800f3830 0x18d sub_1800f3830 kind=func
 0x1800f39c0 0x452 sub_1800f39c0 kind=func
 0x1800f3e20 0x28 sub_1800f3e20 kind=func
-0x1800f3e50 0x226 sub_1800f3e50 kind=func
+0x1800f3e50 0x226 ?CreatePlatformGenericBufferViews@GE@XG@@YA?AW4ErrorCode@2@PEAUID3D11Device@@W4GenericBufferType@12@AEBUGenericBufferCreationDesc@12@PEAUID3D11Buffer@@PEAPEAUID3D11ShaderResourceView@@PEAPEAUID3D11UnorderedAccessView@@@Z kind=func
 0x1800f4080 0x86 ??0VertexBuffer@GE@XG@@QEAA@XZ kind=func  # exact
 0x1800f4110 0x63 ??1IndexBuffer@GE@XG@@UEAA@XZ kind=func  # exact
 0x1800f4180 0x51 ?Create@VertexBuffer@GE@XG@@QEAA?AW4ErrorCode@3@AEBUVertexBufferCreationDesc@23@@Z kind=func  # exact

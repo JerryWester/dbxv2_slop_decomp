@@ -124,6 +124,23 @@ iterations = 1
 
 [[unit]]
 module = "xgcore"
+name = "GE/PlatformBuffer"
+band = 3
+reason = "#2681: survey area GE resources of xgcore; the D3D11 helpers of the buffers that do not call the allocator (3 functions)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The functions that VertexBuffer::Create, IndexBuffer::Create and the creation of a generic buffer call. Their neighbours 0x1800f3830 (constant buffer) and 0x1800f39c0 (generic buffer) allocate and are not listed (#267)."
+scope_functions = ["0x1800f3600", "0x1800f3710", "0x1800f3e50"]
+class_recovery = "partial"
+recovery_notes = "2/3 exact: the vertex buffer and the views of a generic buffer. Free functions; all names but CreatePlatformIndexBuffer are GUESSES."
+behavior = "Usage flags 1 and 0x2000000 make a buffer immutable, 0x10000 makes it dynamic unless 0x1000000 (writable by a shader) is set. A generic buffer needs flag 0x100 for a view with a format, 0x200 for one of raw bytes and 0x400 for an array of structures; 0x1000 adds append and 0x2000 a counter."
+iterations = 4
+discoveries = ["The views are held by XG::ComPtr and handed out with CopyTo, which that class lacked.", "An if chain that assigns the usage keeps the separate bit tests; two conditions joined with && are merged into one comparison."]
+blockers = ["CreatePlatformIndexBuffer: the game keeps the device and a zero in r11 and r9 across the call of GetFormatBitsPerPixel (0x180103f00). Only link-time code generation knows that this function leaves them alone; cl uses saved registers."]
+deferred_reason = "All three bodies are complete. The index buffer differs only in the registers around one call."
+
+[[unit]]
+module = "xgcore"
 name = "GE/Resource"
 band = 4
 blockers = ["Allocation paths need the #267 heap receiver contract (retail leaves rcx unset before heap Alloc/Free; plain cl /c loads &g_heap).", "The Resource(Type) declaration change spans derived TUs and needs claims on them first (#535).", "Dropped first arguments and cross-call register use need evidence of the original link-time code generation (an LTCG-capable build of the unit, or a matched sibling showing the same pattern under plain cl /c)."]

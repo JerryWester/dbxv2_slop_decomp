@@ -32,6 +32,11 @@ public:
         return *this;
     }
     operator bool() const { return m_ptr != nullptr; }
+    long CopyTo(T** out) const throw() {
+        if (m_ptr) m_ptr->AddRef();
+        *out = m_ptr;
+        return 0;
+    }
 
     template <class U>
     long As(ComPtr<U>* p) const throw() {
