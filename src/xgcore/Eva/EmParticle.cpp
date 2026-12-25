@@ -40,7 +40,8 @@ int EmParticle::Initialize(const EMP_HEADER* data, EmParticlePools* pools, unsig
     unsigned int samplers_index = first_samplers;
     EmParticleSiblingIterator siblings(data);
     EmParticleNodeIterator& nodes = siblings;
-    for (const EMP_NODE* node = nodes.Next(); node; node = nodes.Next()) {
+    // The game makes only the first call directly (0x18003d3f0).
+    for (const EMP_NODE* node = siblings.Next(); node; node = nodes.Next()) {
         context.node = node;
         EmParticleEmitter* emitter = m_pools->CreateEmitter(&context, &samplers_index);
         if (!emitter) return 0;
