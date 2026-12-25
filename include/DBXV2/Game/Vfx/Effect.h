@@ -137,15 +137,6 @@ public:
     virtual void vf17(int value) = 0;                                        // [17] +0x88
     virtual void vf18(unsigned int mask, int enable) = 0;                    // [18] +0x90
     virtual int vf19(unsigned int mask) = 0;                                 // [19] +0x98
-    virtual void vf20(void* a, void* b) = 0;                                 // [20] +0xa0
-    virtual void vf21(const Eva::EmMatrix& matrix, int flag) = 0;            // [21] +0xa8
-    virtual const Eva::EmMatrix* vf22() = 0;                                 // [22] +0xb0
-    virtual void* vf23() = 0;                                                // [23] +0xb8
-    virtual void Release() = 0;                                              // [24] +0xc0
-    virtual void vf25() = 0;                                                 // [25] +0xc8
-    virtual void vf26() = 0;                                                 // [26] +0xd0
-    virtual void vf27(float alpha) = 0;                                      // [27] +0xd8
-    virtual void SetMotion(unsigned int id, const EffectSfix32& frame) = 0;  // [28] +0xe0
 };
 
 // Base class for VFX instances (0x190 bytes, 16-byte aligned via EmVector/EmMatrix).
@@ -186,15 +177,16 @@ public:
         }
     }
     int vf19(unsigned int mask) override { return (m_flags174 & mask) != 0; }
-    void vf20(void* a, void* b) override;                       // 0x140961ff0
-    void vf21(const Eva::EmMatrix& matrix, int flag) override;  // 0x140961fd0
-    const Eva::EmMatrix* vf22() override;                       // ICF-shared
-    void* vf23() override;                                      // ICF-shared
-    void Release() override;                                    // ICF-shared
-    void vf25() override;                                       // 0x140961f60
-    void vf26() override;                                       // 0x1409621b0
-    void vf27(float alpha) override;                            // ICF-shared
-    void SetMotion(unsigned int id, const EffectSfix32& frame) override;  // ICF-shared
+    // Slots 20 to 28 are new in this class; IEffect ends with slot 19.
+    virtual void vf20(void* a, void* b);                       // 0x140961ff0
+    virtual void vf21(const Eva::EmMatrix& matrix, int flag);  // 0x140961fd0
+    virtual const Eva::EmMatrix* vf22();                       // ICF-shared
+    virtual void* vf23();                                      // ICF-shared
+    virtual void Release();                                    // ICF-shared
+    virtual void vf25();                                       // 0x140961f60
+    virtual void vf26();                                       // 0x1409621b0
+    virtual void vf27(float alpha);                            // ICF-shared
+    virtual void SetMotion(unsigned int id, const EffectSfix32& frame);  // ICF-shared
 
     void InitFromDesc(const LightDesc* desc);  // sub_140961b70
     EffectSfix32 GetLoopEnd() const;           // sub_140961e60
