@@ -20355,6 +20355,21 @@ discoveries = ["Claim #670: the slot 8 caption matches only as an if/else of two
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlMenuDetailCompWindow"
+band = 4
+reason = "#2548: 13 functions, 4 KB, the largest with 1638 bytes that fills 40 slots of a movie."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2548: RTTI Menu::TtlMenuDetailCompWindow : OggyBaseSe, vtable 0x1411217e0, all functions from 0x1408aa480 to 0x1408ab745. The figure tables and the functions 0x140918ab0, 0x1409210f0, 0x1409212a0 and 0x140920630 are only declared and not read."
+scope_functions = ["0x1408aa480", "0x1408aa6a0", "0x1408aa7a0", "0x1408aa7b0", "0x1408aa7c0", "0x1408aa930", "0x1408aa980", "0x1408aac10", "0x1408aac40", "0x1408aad00", "0x1408aadb0", "0x1408aaef0", "0x1408ab560"]
+class_recovery = "partial"
+recovery_notes = "#2548: complete layout (0x2d0). All functions are written, 12 of 13 exact by comparison; in one of them, the deleting destructor, the call for the text member goes to _Tidy_deallocate (0x1401b9fe0) in place of the destructor of wstring (0x140049330), whose code is the same. All names are guesses except the class and the strings; the meaning of the third value of a figure, of the arguments of TtlMenuTexts and of several table members is open."
+behavior = "Compares two figures of the figure battle side by side: level, name, number, four values with their bonus, skill and picture. It loads the pictures of both figures, gives their names to the movie, and loads only the second one again when that is changed. A hidden second figure gets a fixed text for its name. Without a second figure the picture of the first is used twice."
+discoveries = ["#2548: the four bonus bytes have an assignment of their own; that makes cl copy the whole record member by member (Open).", "#2548: SetWideString is called once for a text and once for null; one call with a conditional expression gives other registers (ShowPictures).", "#2548: 0x1408ab560 is called in ProcLoad and stands in place in ProcStart. cl calls an inline function in both and __forceinline would expand it in both, so ProcStart has the text itself.", "#2548: 0x1409210f0 is a constructor (id, level) and not a function that returns the values: as a function cl copies the result."]
+deferred_reason = "#2548: UpdateTexts has the exact size; it differs only in the order in which the four bonus bytes are added. Retail loads 2, 3, 0, 1 for the first figure and 3, 0, 1, 2 for the second, ours 3, 2, 1, 0 for both. One sum, a running total and explicit sums in other orders give the same code, because cl sorts the operands. Another attempt needs the type the four values have in the game, for example from 0x1409212a0. The deleting destructor 0x1408aa6a0: an extern template for the destructor of wstring gives the right callee, but then ShowPictures and ProcStart call it too, where retail has it in place (12 to 10 exact); leaving out <string> changes nothing, since FesReceptionState.h includes it."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlMenuFigureSelect"
 band = 4
 reason = "Issue #495: DBXV2 prospective exploration rank 1165 (band 4, effort 21.48, low confidence). Both listed destructor functions match 100% exact (2/2, 1169/1169 bytes, 38/38 relocations verified) in 3 compiles."

@@ -10867,6 +10867,16 @@ complete = true
 functions = ["0x1408b1d40", "0x1408b1e60", "0x1408b1eb0", "0x1408b1f20", "0x1408b2010", "0x1408b2060", "0x1408b2070"]
 
 [[unit]]
+name = "Game/Menu/TtlMenuDetailCompWindow"
+complete = false
+functions = [
+  "0x1408aa480", "0x1408aa6a0", "0x1408aa7a0", "0x1408aa7b0",
+  "0x1408aa7c0", "0x1408aa930", "0x1408aa980", "0x1408aac10",
+  "0x1408aac40", "0x1408aad00", "0x1408aadb0", "0x1408aaef0",
+  "0x1408ab560",
+]
+
+[[unit]]
 name = "Game/Menu/TtlMenuFigureSelect"
 complete = true
 functions = ["0x1408b41c0", "0x1408b4620", "0x1408b4660", "0x1408b46d0", "0x1408b5420"]
