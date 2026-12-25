@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Common/Chara.h"
 #include "Game/Lobby/ILobbyChara.h"
 #include "XG/Heap.h"
 
@@ -23,6 +24,16 @@ public:
     CLobbyStatueChara();                                // 0x1404b0ef0
     virtual ~CLobbyStatueChara() { CLobbyStatueChara::vf19(); }  // deleting 0x1404b0f60
     virtual void vf20() override;                         // 0x1404b1250 called when the model is there
+
+    virtual void vf35(Eva::EmDrawContext* context) override {
+        Common::IChara* model = m_unk5a8;
+        if (model != nullptr && vf34(1) != 0) {
+            model->vf09(context);
+        }
+    }
+    virtual void vf36(Eva::EmDrawContext*) override {}
+    virtual void vf38(Eva::EmDrawContext*) override {}
+    virtual const Eva::EmVector* vf52() override { return reinterpret_cast<const Eva::EmVector*>(&m_unkbec); }
 
     static void operator delete(void* p) { XG::HeapFree(p); }
 
