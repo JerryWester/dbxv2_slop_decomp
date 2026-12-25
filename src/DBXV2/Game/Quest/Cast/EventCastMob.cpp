@@ -1458,6 +1458,10 @@ __forceinline void PushQueuedEntry(std::vector<Entry>& queue, const Payload* sou
     queue.push_back(entry);
 }
 
+}  // namespace
+
+// Not in the unnamed namespace: its number in the symbol names depends on the
+// path of the checkout.
 void SendSpawn(Battle::NeQuestCast* net, const CastSpawnPacket* packet, EventCast* cast, int flag, int id,
                int target) {
     CastSpawnPacket payload = *packet;
@@ -1652,7 +1656,6 @@ void SendRisanParentChange(Battle::NeQuestCast* net, const CastBytePacket* packe
     entry.m_count = 0;
     net->GetRisanQueue().push_back(entry);
 }
-}  // namespace
 
 void EventCastMob::vf33() {
     Battle::Mob* mob = vf37();
