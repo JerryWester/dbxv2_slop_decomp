@@ -12,6 +12,7 @@
 #include "Eva/EmTask.h"
 #include "GE/Device.h"
 #include "Game/Common/MatrixProduct.h"
+#include "Game/Common/MatrixUtil.h"
 #include "Game/Common/Scene.h"
 #include "Game/Common/LightingInterface.h"
 #include "Game/Common/System/RenderSettings.h"
@@ -487,9 +488,6 @@ void GameRenderPass::createSampler() {
 // names; they are data in g_sub_scene_procedures only.
 typedef void (*SubSceneCallback)(EmDrawContext* context, void* user);
 
-// Builds the model matrix the sky is drawn with. GUESS: role (sub_180025b60).
-extern "C" void sub_180025b60(Eva::EmMatrix& out, const Eva::EmVector& up);
-
 void subSceneProc20(EmDrawContext* context, SubSceneCallback proc, void* user) {
     EmGeDeviceContext* device = context->GetGeDeviceContext();
     device->PushPriority();
@@ -597,7 +595,7 @@ void drawSky(EmDrawContext* context, SubSceneCallback proc, void* user) {
     Eva::EmMatrix model;
     if (!state.unk1c) {
         Eva::EmVector up(0.0f, 1.0f, 0.0f, 0.0f);
-        sub_180025b60(model, up);
+        ReflectMatrix(model, up);
         model = MatrixProduct(model, view);
         shader->SetViewMatrix(model);
     }

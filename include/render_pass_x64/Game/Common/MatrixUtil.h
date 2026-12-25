@@ -16,6 +16,10 @@ void matrixLookAtLH(Eva::EmMatrix& out, const Eva::EmVector& eye, const Eva::EmV
 // out = the inverse of m (sub_18001f520, next to GameRenderPass's code).
 Eva::EmMatrix& InverseMatrix(Eva::EmMatrix& out, const Eva::EmMatrix& m);
 
+// out = the mirror matrix of a plane: x, y, z are its normal, w its distance
+// (0x180025b60, defined in MatrixUtil.cpp).
+void ReflectMatrix(Eva::EmMatrix& out, const Eva::EmVector& plane);
+
 // Defined in PortraitManager.cpp. GUESS: names.
 // out = a + (b - a) * t, then rows 0 to 2 made orthonormal again.
 void LerpMatrix(Eva::EmMatrix& out, const Eva::EmMatrix& a, const Eva::EmMatrix& b, float t);

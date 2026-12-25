@@ -2848,6 +2848,20 @@ deferred_reason = "#576 partial: MakeTask initialization constants/scheduling, A
 
 [[unit]]
 module = "render_pass_x64"
+name = "Game/Common/MatrixUtil"
+band = 3
+reason = "#2460: two shared matrix helpers without source; the exploration queue of the module lists only generated destructors."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2460 reviewed both functions: leaf code on EmMatrix and EmVector. That they form one file is a guess."
+scope_functions = ["0x18001f520", "0x180025b60"]
+class_recovery = "unknown"
+behavior = "The inverse of a 4x4 matrix (adjugate over determinant, with the determinant expanded) and the mirror matrix of a plane, which the sky and the reflection task put before the view matrix."
+deferred_reason = "#2460 partial at 0/2. Inverse (78.54%, 3 bytes longer): two registers are exchanged at the first products ([0][0] and [2][1]) and the last products come in another order; a local pointer to the source, a separate determinant and its natural term order do not help. ReflectMatrix (36.23%, 1 byte longer): retail doubles and negates x before y and z and multiplies copies of x, y, z, w by those three; ours copies the three factors."
+discoveries = ["#2460: Inverse is the inverse of xgcore (InverseOf in Eva/EmMatrixMath.h, with its typo in [0][0]). DBXV2 has a function of the same size at 0x140096320 (unread), so a solution here probably solves that one too.", "#2460: ReflectMatrix needs the plane in locals (the stores could change it otherwise). The -2x, -2y, -2z factors computed from the argument before the copies gave the best form of eight."]
+
+[[unit]]
+module = "render_pass_x64"
 name = "Game/Common/PortraitManager"
 band = 3
 reason = "Issue #511: exploration extension rank 5 (band 3, effort 8.17, medium confidence), stacked during main push cooldown. Added the 1 unassigned exported member IsInitialized() const (0x18001ff10, 4 bytes), which was already defined inline in PortraitManager.h and matches 100% exact (0 relocs) with v141."

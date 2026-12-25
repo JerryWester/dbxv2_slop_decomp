@@ -16,6 +16,7 @@
 #include "Game/Common/GameRenderPass.h"
 #include "Game/Common/GrassActionManager.h"
 #include "Game/Common/MatrixProduct.h"
+#include "Game/Common/MatrixUtil.h"
 #include "Game/Common/PortraitManager.h"
 #include "Game/Common/Scene.h"
 #include "Game/Common/SceneMaskStencilMCbFunctor.h"
@@ -1723,9 +1724,6 @@ void taskProcVfxBgNoEdgePre(EmTask& task) {
     EndRender(context, work);
 }
 
-// Makes the matrix that turns the view of the reflection (sub_180025b60).
-extern "C" void sub_180025b60(Eva::EmMatrix& out, const Eva::EmVector& up);
-
 void taskProcReflect(EmTask& task) {
     RenderTaskWork* work = getWork(task);
     EmDrawContext* context = EmDraw::GetInstance()->GetContext(0);
@@ -1755,7 +1753,7 @@ void taskProcReflect(EmTask& task) {
     Eva::EmMatrix model;
     if (!state.unk1c) {
         Eva::EmVector up(0.0f, 1.0f, 0.0f, 0.0f);
-        sub_180025b60(model, up);
+        Game::Common::ReflectMatrix(model, up);
         model = MatrixProduct(model, view);
         shader->SetViewMatrix(model);
     }

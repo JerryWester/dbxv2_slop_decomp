@@ -472,7 +472,7 @@
 0x18001f4f0 0x8 ?Instance@?$Singleton@VScene@Common@Game@XG@@@XG@@CAAEAPEAVScene@Common@Game@2@XZ kind=leaf  # exact (export)
 0x18001f500 0x8 ?Instance@?$Singleton@VSceneDynToonLightManager@Common@Game@XG@@@XG@@CAAEAPEAVSceneDynToonLightManager@Common@Game@2@XZ kind=leaf  # exact (export)
 0x18001f510 0x8 ?Instance@?$Singleton@VSceneSSPLManager@Common@Game@XG@@@XG@@CAAEAPEAVSceneSSPLManager@Common@Game@2@XZ kind=leaf  # exact (export)
-0x18001f520 0x96f sub_18001f520 kind=func
+0x18001f520 0x96f ?Inverse@EmMatrix@Eva@XG@@QEAAXAEBU123@@Z kind=func  # GUESS: name
 0x18001fe90 0x6 ?IsApplicable@DynToonLightSourceBasic@DynToon@XG@@UEBAHXZ kind=leaf  # exact
 0x18001fea0 0xa ?IsApplicable@DynToonLightSourceEmLight@DynToon@XG@@UEBAHXZ kind=leaf  # exact
 0x18001feb0 0x3c ?IsExsistCluster@DynToonRUController@DynToon@XG@@QEAAHH@Z kind=func  # exact
@@ -712,7 +712,7 @@
 0x180025a20 0xd8 ?Release@?$CanvasHelper@W4RenderColorBufferId@Common@Game@XG@@W4RenderDepthBufferId@234@@RenderPass@XG@@UEAAX_N@Z kind=func  # exact
 0x180025b00 0x42 ?SetNGGDesc@GameRenderPass@Common@Game@XG@@QEAAXAEBUNGGDesc@1234@@Z kind=leaf  # exact (export)
 0x180025b50 0xd ?SetName@CanvasInfo@RenderPass@XG@@QEAAXPEBD@Z kind=leaf  # exact (export)
-0x180025b60 0x12a sub_180025b60 kind=func
+0x180025b60 0x12a ?ReflectMatrix@Common@Game@XG@@YAXAEAUEmMatrix@Eva@3@AEBUEmVector@53@@Z kind=func  # GUESS: name
 0x180025c90 0x1ae ?Start@GameRenderPass@Common@Game@XG@@QEAAXI@Z kind=func  # exact
 0x180025e40 0x4b ?Stop@GameRenderPass@Common@Game@XG@@QEAAXXZ kind=func  # exact
 0x180025e90 0x3f ?Swap@?$CanvasHelper@W4RenderColorBufferId@Common@Game@XG@@W4RenderDepthBufferId@234@@RenderPass@XG@@QEAA?AW4EmResult@Eva@3@IAEBUEmCanvasDesc@53@@Z kind=func  # exact
