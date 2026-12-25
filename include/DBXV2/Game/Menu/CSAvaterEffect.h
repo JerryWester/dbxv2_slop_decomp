@@ -27,6 +27,8 @@ public:
         std::vector<Handler>().swap(m_handlers);
     }
     void vf09(float elapsed) override;                          // 0x1404dedd0
+    void vf11(Eva::EmDrawContext* ctx) override { OggyBase::vf11(ctx); }
+    void vf12() override { SetMenuFlagMask(1, 1); }
     void vf17(const OggyEventPrefix* event) override;           // 0x1404dec20
 
     int Play(int value);                                        // 0x1404ded20
