@@ -13764,6 +13764,21 @@ scope_functions = ["0x1404a7110", "0x1404a71f0", "0x1404a7260", "0x1404a72b0", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyGenericMenu"
+band = 1
+reason = "Issue #2540: owner of the menu that the lobby script opened. All 10 listed functions exact."
+scope_reviewed = false
+layout_known = true
+scope_notes = "0x1403f0ff0, 0x1403f1040, 0x1403f10a0, 0x1403f1190, 0x1403f12c0 and 0x1403f1360 open other menus or dialogs; they are not listed and not read (save data, items). The deleting destructor of the base, 0x1403f0eb0, is folded and not listed."
+class_recovery = "partial"
+recovery_notes = "Names are guesses. The use of the first string (+0x18) is unknown; the second is only handed out."
+behavior = "Opens the chapter caption or the list of the online scenarios for the lobby script, updates and draws it, and keeps how it ended until it is closed."
+iterations = 1
+discoveries = ["Menu::OnlineScenario has Single<OnlineScenario> and Menu::OggyBase (+0x50) as parents (RTTI); the menu is kept by its second base, which gives the null test."]
+scope_functions = ["0x1403f0e70", "0x1403f0ef0", "0x1403f0f70", "0x1403f1240", "0x1403f13e0", "0x1403f1400", "0x1403f1410", "0x1403f1420", "0x1403f1430", "0x1403f1460"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CLobbyHologramManager"
 band = 3
 reason = "Issue #1809: the manager of the lobby holograms. All but the deleting destructor and ResetLooks exact."
