@@ -8140,6 +8140,24 @@ discoveries = ["Claim #2569: position % 3 == 1 after a separate return for -1 gi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/SystemTables"
+band = 3
+reason = "27 small functions; the four that remain differ in scheduling and register use (claim #2581)"
+deferred_reason = "SetOffsets, SetDefaultSkillCamera, FindCustomCharaVariant and FindCharaSound do not match after six forms each"
+blockers = []
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14085c1f0", "0x14085c240", "0x14085c250", "0x14085c510", "0x14085c550", "0x14085c5c0", "0x14085c5e0", "0x14085c620", "0x14085c6a0", "0x14085c850", "0x14085c8b0", "0x14085c8f0", "0x14085c970", "0x14085ca20", "0x14085e6c0", "0x14085e710", "0x14085ee20", "0x14085ee70", "0x14085eec0", "0x14085ef50", "0x14085efe0", "0x14085f030", "0x14085f080", "0x14085f1e0", "0x14085f210", "0x14085f280", "0x14085f290"]
+scope_notes = "0x14085c1f0-0x14085f290 without the sort instances, the art book tables and the closed ones. Tables identified by the file list of Game/SystemResourceManager, by the marks in the code (ACM, AUR, CAM, CCL, DML, OBL) and by their users."
+class_recovery = "partial"
+recovery_notes = "Strides and the fields that are read are observed; all names are guesses. The rest of the records is unknown."
+behavior = "Prepares and searches the tables of camera effects, auras, skill cameras, body shapes, custom characters, character sounds, demo movies, battle events, friendship layouts and option music."
+elapsed_hours = 0.14
+iterations = 7
+discoveries = ["#2581: FindCharaSound calls the row getter that is folded into 0x140380d40 (SoundEventFile::GetEvents); it keeps two dead copies of the first hit, which no form reproduced.", "#2581: SetOffsets: running child numbers with 16-bit loop counters give the loops of the game (no unrolling); the order of the address sums differs.", "#2581: a loop over rows with 'const T* row = &rows[i]' and an int counter gives the 64-bit counter and a test of the 32-bit count; '++row' does not.", "#2581: SetDefaultSkillCamera fills a static record once (id 0xfffe); the zeros are stored in 16-byte pieces from two registers, ours in 8-byte pieces."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/TtlEnergyCharge"
 band = 2
 reason = "Ten functions of one small class, the largest 251 bytes. Claim #2324."

@@ -2731,6 +2731,19 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/SystemTables"
+complete = false
+functions = [
+  "0x14085c1f0", "0x14085c240", "0x14085c250", "0x14085c510",
+  "0x14085c550", "0x14085c5c0", "0x14085c5e0", "0x14085c620",
+  "0x14085c6a0", "0x14085c850", "0x14085c8b0", "0x14085c8f0",
+  "0x14085c970", "0x14085ca20", "0x14085e6c0", "0x14085e710",
+  "0x14085ee20", "0x14085ee70", "0x14085eec0", "0x14085ef50",
+  "0x14085efe0", "0x14085f030", "0x14085f080", "0x14085f1e0",
+  "0x14085f210", "0x14085f280", "0x14085f290",
+]
+
+[[unit]]
 name = "Game/TtlEnergyCharge"
 complete = true
 inline_level = 2
