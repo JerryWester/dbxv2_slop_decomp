@@ -9,7 +9,7 @@ namespace XG {
 namespace Game {
 namespace Lobby {
 
-extern int dat_141588284;                  // one bit for each action map in use
+extern unsigned int dat_141588284;                  // one bit for each action map in use
 extern const LobbyPadMasks dat_141084200;  // the standard masks
 
 namespace {
