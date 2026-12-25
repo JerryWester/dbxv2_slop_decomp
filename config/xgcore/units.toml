@@ -1377,6 +1377,7 @@ functions = [
 
 [[unit]]
 name = "Log/Manager"
+inline_level = 1
 functions = [
     "0x1800d40e0", "0x1800d4170", "0x1800d41f0", "0x1800d4240",
     "0x1800d4250", "0x1800d4330", "0x1800d4390",
