@@ -1,4 +1,5 @@
 #include "Eva/EmShaderUtil.h"
+#include "Afx/ProfileKey.h"
 #include "Afx/Profile.h"
 
 namespace XG {
