@@ -7396,7 +7396,7 @@
 0x1401969d0 0x17e sub_1401969d0 kind=func
 0x140196b50 0x159 XG::Game::Battle::GBBItemHud::vf00 kind=func  # guess
 0x140196cb0 0x46 ??_GGBBItemVfxOwner@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140196d00 0x5 shared_vfunc_140196D00 kind=leaf  # guess; ICF tail call to Menu::OggyBase::vf11 (CmnMenuFade slot 11, #700)
+0x140196d00 0x5 ?vf11@CmnMenuFade@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=leaf  # guess; ICF tail call to Menu::OggyBase::vf11 (CmnMenuFade slot 11, #700)
 0x140196d10 0x10a XG::Game::Battle::GBBItemHud::vf04 kind=func  # guess
 0x140196e40 0xbc XG::Game::Battle::GBBItemHud::vf03 kind=func  # guess
 0x140196f00 0x2f XG::Game::Battle::GBBItemHud::vf09 kind=func  # guess

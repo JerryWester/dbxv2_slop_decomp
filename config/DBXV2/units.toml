@@ -10440,7 +10440,7 @@ functions = [
 [[unit]]
 name = "Game/Menu/CmnMenuFade"
 complete = true
-functions = ["0x140662f10", "0x140662fb0", "0x140663000", "0x140663020", "0x140663050", "0x140663090"]
+functions = ["0x140196d00", "0x140662f10", "0x140662fb0", "0x140663000", "0x140663020", "0x140663050", "0x140663090"]
 
 [[unit]]
 name = "Game/Menu/CmnSetting"

@@ -10,7 +10,7 @@ public:
     CmnMenuFade();                                   // 0x140662f10
     ~CmnMenuFade() override {}                       // inlined in ??_G 0x140662fb0
     void vf09(float elapsed) override;               // 0x140663090
-    // Slot 11 is a shared ICF tail call to Menu::OggyBase::vf11 (0x140196d00).
+    // 0x140196d00, folded with the same function of many menus.
     void vf11(Eva::EmDrawContext* ctx) override { OggyBase::vf11(ctx); }
     void vf17(const OggyEventPrefix* event) override;  // 0x140663000
 
