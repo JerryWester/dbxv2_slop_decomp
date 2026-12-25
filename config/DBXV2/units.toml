@@ -10946,6 +10946,7 @@ name = "Game/Menu/PopupRuleUI"
 complete = true
 inline_level = 2
 functions = [
+  "0x140462950", "0x140462c80",
   "0x14058ddd0", "0x14058de50", "0x14058def0", "0x14058dfb0",
   "0x14058e070", "0x14058e120", "0x14058e1d0", "0x14058e2b0",
   "0x14058e350",
