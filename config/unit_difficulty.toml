@@ -20665,8 +20665,8 @@ class_recovery = "partial"
 recovery_notes = "RTTI names the class and its parent; the names of the movie functions come from the table at 0x1414c4098, all others are guesses. The order of the states comes from the call list of the constructor and fits every transition. Open: +0x228, +0x258 and what TtlFigureCustomLimit (0x1408adf20, 0x1408adf80) returns."
 behavior = "Loads the movie GENKAI.iggy, waits for the selected figure, loads its picture, plays the change with the pictures before and after, or the variant for mixed figures, and runs the tutorial at the end."
 iterations = 8
+discoveries = ["Claim #2531: a call with either the text or a null pointer is written as two calls in an if/else that cl merges; the conditional operator keeps the zero of the next string in a register.", "#2622: both levels compared, 13/14 at either: level 1 keeps StateLoad, which calls SetFigureBeforeImage (0x1408af7e0), level 2 the deleting destructor (0x1408af2a0). The destructor as an inline function in the source file at level 1 was compiled: the deleting destructor is not emitted, because the constructor (0x1408aeee0) stays unread. A plain inline helper cannot help, the call of the destructor in the deleting one is made by cl. It needs the constructor in this file."]
 deferred_reason = "The deleting destructor (0xef against 0x3c bytes) calls the destructor instead of expanding it: the constructor is not in this file, so an inline destructor would not be emitted at all. At inline_level 2 it is exact, but then StateLoad loses its call to SetFigureBeforeImage. Next: write the constructor if it is ever released, then make the destructor inline."
-discoveries = ["Claim #2531: a call with either the text or a null pointer is written as two calls in an if/else that cl merges; the conditional operator keeps the zero of the next string in a register."]
 
 [[unit]]
 module = "DBXV2"
