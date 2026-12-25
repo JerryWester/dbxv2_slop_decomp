@@ -743,9 +743,8 @@ void EmSpriteAction::GetCollisionValue(EMS_ACTION_COLLISION* out) const {
         } else {
             out->type = a.type;
             out->unk04 = a.unk04;
-            __m128 s = _mm_set1_ps(t);
-            out->rect.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(b.rect.v, a.rect.v), s), a.rect.v);
-            out->circle.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(b.circle.v, a.circle.v), s), a.circle.v);
+            out->rect.v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(t), _mm_sub_ps(b.rect.v, a.rect.v)), a.rect.v);
+            out->circle.v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(t), _mm_sub_ps(b.circle.v, a.circle.v)), a.circle.v);
         }
         break;
     }
