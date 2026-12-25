@@ -92,14 +92,6 @@ struct QuestMgrSub6BCFE0 {
     void* m_ptr;
 };
 
-struct QuestMgrSub577F0 {
-    QuestMgrSub577F0() : m_begin(nullptr), m_end(nullptr), m_capacity(nullptr) {}
-    ~QuestMgrSub577F0();  // sub_1400577f0 (0x18B)
-    void* m_begin;
-    void* m_end;
-    void* m_capacity;
-};
-
 struct QuestZero8 {
     QuestZero8() : m_value(nullptr) {}
     void* m_value;
@@ -140,6 +132,8 @@ public:
     int NextListed();                                  // 0x140812a50
     void SetAreaLeader(int area, int slot);            // 0x140812b00
     void OnAreaChange(Cast::EventCast* cast, int master, int old);  // 0x140812b20
+    void CallCastSlot4();                              // 0x1408138a0
+    void UnmarkStage(int stage);                       // 0x1408138c0
 
     Cast::EventCast* FindCast(int id);                 // 0x14006a7a0
     void StartQuest(int kind, int quest, int value);   // 0x140811880, not read
@@ -148,6 +142,7 @@ private:
     // Members that the constructor clears as one array.
     QuestObjectPlacer* GetPlacer() { return static_cast<QuestObjectPlacer*>(m_zero8f8[5].m_value); }  // +0x920
     QuestNetwork* GetNetwork() { return static_cast<QuestNetwork*>(m_zero8f8[7].m_value); }           // +0x930
+    CastConductor* GetCasts() { return static_cast<CastConductor*>(m_zero8f8[13].m_value); }          // +0x960
     QuestStep* GetStep() { return static_cast<QuestStep*>(m_zero8f8[14].m_value); }                   // +0x968
 
     QuestMgrSub70770 m_sub20;          // +0x20..+0x37 (19 entries)
@@ -172,7 +167,7 @@ private:
     int m_unk3e4;                      // +0x3e4
     int m_unk3e8;                      // +0x3e8
     unsigned char m_pad3ec[0x3c];      // +0x3ec..+0x427
-    QuestMgrSub577F0 m_sub428;         // +0x428..+0x43f
+    std::vector<int> m_marked428;      // +0x428..+0x43f, marked stages
     void* m_unk440;                    // +0x440
     int m_unk448;                      // +0x448
     int m_ids44c[3];                   // +0x44c..+0x457

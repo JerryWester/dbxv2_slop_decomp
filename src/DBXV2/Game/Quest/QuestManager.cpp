@@ -1,6 +1,7 @@
 #include "Game/Quest/QuestManager.h"
 #include "Game/Common/ScrFade.h"
 #include "Game/Quest/Cast/EventCast.h"
+#include "Game/Quest/CastConductor.h"
 #include "Game/Quest/QuestObjectPlacer.h"
 
 namespace XG {
@@ -303,6 +304,22 @@ void QuestManager::OnAreaChange(Cast::EventCast* cast, int master, int old) {
     QuestNetwork* network = GetNetwork();
     if (network != nullptr) {
         network->OnAreaChange(cast, master, old);
+    }
+}
+
+void QuestManager::CallCastSlot4() {
+    CastConductor* casts = GetCasts();
+    if (casts != nullptr) {
+        casts->CallSlot4();
+    }
+}
+
+void QuestManager::UnmarkStage(int stage) {
+    for (auto it = m_marked428.begin(); it != m_marked428.end(); ++it) {
+        if (*it == stage) {
+            m_marked428.erase(it);
+            return;
+        }
     }
 }
 
