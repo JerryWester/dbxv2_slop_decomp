@@ -141,6 +141,21 @@ deferred_reason = "All three bodies are complete. The index buffer differs only 
 
 [[unit]]
 module = "xgcore"
+name = "GE/PlatformTexture"
+band = 3
+reason = "#2682: survey area GE resources of xgcore; the D3D11 helpers of Texture2D that do not call the allocator (2 functions)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The functions behind the three Create functions of Texture2D. Their neighbours 0x180102fb0 and 0x180103230 allocate and are not listed (#267)."
+scope_functions = ["0x180103360", "0x180103500"]
+class_recovery = "partial"
+recovery_notes = "2/2 exact with checked relocations. Free functions; the name CreatePlatformTextureViews is a GUESS, UpdateTextureDesc is the name that GE/Resource already used."
+behavior = "A texture with six slices gets a cube map view for reading and an array view for writing, any other one a plain 2D view. A view for writing is made only if the texture was created for unordered access. UpdateTextureDesc reads size, mip levels and slices back from the D3D11 texture and looks its format up among the 24 of the table 0x18033ff90; an unknown format becomes 0."
+iterations = 2
+discoveries = ["Setting the view dimension together with the mip levels in both branches gives the branch of the game; a conditional expression gives a cmov."]
+
+[[unit]]
+module = "xgcore"
 name = "GE/Resource"
 band = 4
 blockers = ["Allocation paths need the #267 heap receiver contract (retail leaves rcx unset before heap Alloc/Free; plain cl /c loads &g_heap).", "The Resource(Type) declaration change spans derived TUs and needs claims on them first (#535).", "Dropped first arguments and cross-call register use need evidence of the original link-time code generation (an LTCG-capable build of the unit, or a matched sibling showing the same pattern under plain cl /c)."]

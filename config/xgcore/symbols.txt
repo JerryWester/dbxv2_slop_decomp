@@ -7117,8 +7117,8 @@
 0x180102f10 0x94 ??_GSurface@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180102fb0 0x27a sub_180102fb0 kind=func
 0x180103230 0x129 sub_180103230 kind=func
-0x180103360 0x19c sub_180103360 kind=func
-0x180103500 0x8f sub_180103500 kind=func
+0x180103360 0x19c ?CreatePlatformTextureViews@GE@XG@@YA?AW4ErrorCode@2@PEAUID3D11Device@@AEBUPlatformTextureDesc@12@AEBUD3D11_TEXTURE2D_DESC@@PEAUID3D11Texture2D@@PEAPEAUID3D11ShaderResourceView@@PEAPEAUID3D11UnorderedAccessView@@@Z kind=func
+0x180103500 0x8f ?UpdateTextureDesc@GE@XG@@YAXPEAUTexture2DDesc@12@PEAUPlatformResource@12@@Z kind=func
 0x180103590 0xb0 ??0Texture2D@GE@XG@@QEAA@XZ kind=func  # exact
 0x180103640 0x63 ??1Texture2D@GE@XG@@UEAA@XZ kind=func  # exact
 0x1801036b0 0x10 ?Create@Texture2D@GE@XG@@QEAA?AW4ErrorCode@3@AEBUTextureCreationDesc@23@@Z kind=func  # exact
