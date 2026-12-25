@@ -232,7 +232,7 @@ void LobbyMenu::vf17(const OggyEventPrefix* event) {
     case 1:
         if (index >= 0) {
             const wchar_t* key = g_lobby_guide_keys[index];
-            std::wstring text(key != nullptr ? sub_14066d170(this, key, kind, 0) : L"");
+            std::wstring text(key != nullptr ? sub_14066d170(this, key, kind, 0) : L"!NoMessageId!");
             sub_14065f710(m_guide220, text);
         }
         break;
