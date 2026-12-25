@@ -13,6 +13,7 @@ public:
     LobbyHudChapter();                    // 0x14057aba0
     ~LobbyHudChapter() override {}        // inlined in ??_G 0x14057ac80
     void vf09(float elapsed) override;    // 0x14057ad60
+    void vf11(Eva::EmDrawContext* ctx) override { OggyBase::vf11(ctx); }
     void vf14(const OggyEventPrefix* event) override { OggyBase::vf14(event); }
     void vf15(const OggyEventPrefix* event) override { OggyBase::vf15(event); }
     void vf17(const OggyEventPrefix* event) override {}
