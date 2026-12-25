@@ -2441,6 +2441,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QuestObjectPlacer"
+complete = false
+functions = [
+  "0x1408018d0", "0x140801920", "0x140801960", "0x140801cb0", "0x140801de0", "0x140801ed0",
+  "0x140802040", "0x1408020e0", "0x140802120", "0x1408021c0", "0x1408021d0", "0x140802220",
+  "0x1408023d0", "0x140802430", "0x140802700", "0x140802af0", "0x140802d20", "0x140803700",
+  "0x1408037a0",
+]
+
+[[unit]]
 name = "Game/Quest/QuestPickUpObject"
 functions = ["0x1407c2f60", "0x1407c2fd0", "0x1407c3030", "0x1407c30e0", "0x1407c31f0", "0x1407c3250"]
 

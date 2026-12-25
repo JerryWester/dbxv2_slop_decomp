@@ -6,6 +6,7 @@
 
 #include "Game/Quest/QuestDBObject.h"
 #include "Game/Quest/QuestNpcObject.h"
+#include "Game/Quest/QuestObjectPlacer.h"
 #include "XG/Heap.h"
 
 int nt_training_qol_140092050(const void* local);  // 0x140092050, not read: the slot of the local player

@@ -7724,6 +7724,20 @@ behavior = "Owns the objects on the map in a mission: adds them, deletes them al
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestObjectPlacer"
+band = 3
+reason = "Reader of the layout file of a quest (.qsl): places characters, things to pick up and dragon balls. 15 of 19 exact. Claim #2425."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The object at +0x920 of the quest system. No RTTI, names are guesses. PlaceBall 0x140801af0 and RemoveBall 0x140803040 are in Game/Quest/QuestObjectManager. The vector helpers 0x140801610 and 0x140801850 and the STL helper 0x140803810 are left out."
+scope_functions = ["0x1408018d0", "0x140801920", "0x140801960", "0x140801cb0", "0x140801de0", "0x140801ed0", "0x140802040", "0x1408020e0", "0x140802120", "0x1408021c0", "0x1408021d0", "0x140802220", "0x1408023d0", "0x140802430", "0x140802700", "0x140802af0", "0x140802d20", "0x140803700", "0x1408037a0"]
+class_recovery = "partial"
+recovery_notes = "Layout known: file table, file pointer, stages, random generator. The bytes +0x04 to +0x09 of a stage and +0x34 to +0x3f of a record of the file are not used here."
+behavior = "The file lists the records of each stage: a point on the map, a kind, an id and a value. Stage 0x48 stands for the stage chosen at +0x448 of the quest. The place of a dragon ball is drawn by the weights of its records. A thing to pick up appears with a chance in percent; if it does not, or after it was taken, a bit keeps it away for the rest of the quest. A character that is linked to another cast member takes over that member's character first."
+deferred_reason = "GetStage 0x1408020e0, FindStage 0x140802120, Setup 0x140802220: only the step from the offset of a stage to its address differs. The game keeps the offset in a register of its own and forms the address with lea; cl adds onto the offset. Six forms of the lookup tried. Request 0x140802d20: only the inlined ostringstream::str differs, as in RequestQuestCast of Game/Quest/QuestFiles."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestPickUpObject"
 band = 3
 reason = "Claim #1148: Six functions up to 0x264 bytes: QuestObject subclass with a std::string member, a GS-protected frustum test against EmCamera and several borrowed battle/quest services (#1148). 5/6 exact with MSVC v141."

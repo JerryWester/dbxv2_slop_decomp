@@ -50,13 +50,6 @@ private:
 };
 static_assert(sizeof(QuestObjectManager) == 0x88, "observed layout end");
 
-// The object at +0x920 of the quest that places the objects. GUESS: name; only
-// the two functions for dragon balls are written.
-struct QuestObjectPlacer {
-    int PlaceBall(int ball, const Eva::EmVector* position);  // 0x140801af0
-    int RemoveBall(int ball);                                // 0x140803040
-};
-
 }  // namespace Quest
 }  // namespace Game
 }  // namespace XG
