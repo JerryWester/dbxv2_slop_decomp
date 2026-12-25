@@ -6994,6 +6994,23 @@ discoveries = ["#1987: std::wstring::assign(text, wcslen(text)) called by the fu
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/Quest"
+band = 3
+reason = "Issue #2528: new unit; the members of Menu::Quest that reach none of the closed areas."
+deferred_reason = "0x140597c40: retail expands ~Quest in the deleting destructor. cl does that when ~Quest is inline, but then no function of this unit needs the vtable and the deleting destructor is not emitted; the constructor 0x140597710 that needs it calls 0x14059b0f0 and is not read. With an empty constructor as a probe, not kept, all 0x15a bytes were identical. Can be finished when the constructor may be read."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140596a60", "0x140597a30", "0x140597af0", "0x140597bf0", "0x140597c40", "0x14059b1d0", "0x14059bc30", "0x14059bff0", "0x14059c000", "0x14059c300", "0x14059c450", "0x14059c6d0", "0x14059d630"]
+scope_notes = "RTTI: Quest : Procedure::Single<Quest>, Job::Helper (at +0x48). Listed are the destructor with the two destructors of members that it calls, one state, the drawing job and leaves. Everything else in 0x140596a60-0x14059ddb0 is unread, because it reaches the save global, the unlock check 0x1402b9d50, the user id, or 0x14003def0, 0x14059b0f0, 0x14059c0c0 and 0x140809000, directly or one level down; 0x140596b50-0x1405976c0 are library instances."
+class_recovery = "partial"
+recovery_notes = "12/13 listed functions exact. The layout comes from the destructor and the functions listed; the constructor 0x140597710 is not read, so the size of the class and the opaque parts are open. All member names, the element type of the lists and the meaning of the two tables by kind are guesses."
+behavior = "State of the menu in which the pad moves the cursor of the quest list (it repeats after a waiting time and wraps around at both ends), decides or cancels with a sound and goes on to the state 0x14059dc80. Draws the menu, two more movies and up to three owned pop-ups above them. Gives the number and the title of the title bar for the kind of quest and looks up name numbers of figures."
+elapsed_hours = 0.18
+iterations = 7
+discoveries = ["Claim #2528: 'x >= 0 ? x : -1' keeps -1 out of a register for the rest of the function; 'x < 0 ? -1 : x' made cl share the register with the 25 stores of -1 in the table.", "Claim #2528: 'int flag = 0; if (cond) flag = 1;' gives cmova from the register that holds the constant 1, the conditional operator gives seta.", "Claim #2528: cases that write the default result and return keep their own compares although cl merges their bodies with the default.", "Claim #2528: vector<vector<T>> is destroyed through ~vector with _Tidy expanded (nop after the last call), vector<T> through _Tidy."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/QuestUI"
 band = 2
 reason = "Issue #2428: new unit from the exploration queue. RTTI names an OggyBaseSe subclass with the same structure as OsqArchiveUI1 (#851), whose source carried over."

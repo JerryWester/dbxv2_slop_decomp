@@ -10189,6 +10189,14 @@ complete = false
 functions = ["0x140596550", "0x140596690", "0x140596730", "0x1405967a0", "0x1405967b0", "0x1405967c0", "0x140596850"]
 
 [[unit]]
+name = "Game/Menu/Quest"
+functions = [
+  "0x140596a60", "0x140597a30", "0x140597af0", "0x140597bf0", "0x140597c40",
+  "0x14059b1d0", "0x14059bc30", "0x14059bff0", "0x14059c000", "0x14059c300",
+  "0x14059c450", "0x14059c6d0", "0x14059d630",
+]
+
+[[unit]]
 name = "Game/Menu/QuestUI"
 complete = false
 functions = [
