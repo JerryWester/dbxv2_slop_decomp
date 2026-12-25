@@ -9944,7 +9944,8 @@ functions = [
 
 [[unit]]
 name = "Game/Menu/DArtSearchSystem"
-complete = false
+inline_level = 2
+complete = true
 functions = ["0x1404db060", "0x1404db080", "0x1404db090"]
 
 [[unit]]

@@ -18006,16 +18006,14 @@ band = 1
 reason = "#1144: abstract base lifetime only (ctor 0x12, dtor 0xb, deleting dtor 0x31)."
 scope_reviewed = false
 layout_known = false
-scope_functions = ["0x1404db060", "0x1404db080", "0x1404db090"]
 scope_notes = "#1144: vtable dat_1410a9da8 holds ??_G then purecall in slots 1..20 (corrected in #1861; the derived DArtIllustSearch/DArtMovieSearch tables have 21 slots). The constructor stores its second argument into m_data (+8); both derived constructors forward their own argument unchanged, so they take the search-state pointer too (symbols corrected). Full extent unknown (DArtIllustViewer embeds DArtIllustSearch at +0x1418 with the next member at +0x1430)."
+scope_functions = ["0x1404db060", "0x1404db080", "0x1404db090"]
 class_recovery = "partial"
-recovery_notes = "2/3 exact: ctor and dtor. ??_G inlines the dtor in retail while the out-of-line ??1 (tail-called by both derived destructors) also exists; the same pattern holds for DArtIllustSearch (#1135) and DArtMovieSearch (#1142) and was not reproduced here without losing an exact ??1."
+recovery_notes = "3/3 exact since #2573 (inline_level = 2)."
 behavior = "Abstract art book search interface: holds the search-state pointer given at construction; all 20 search slots are pure virtual."
 elapsed_hours = 0.1
 iterations = 1
-blockers = ["Needs evidence of how retail both inlines and emits the family destructor under /Ob1 (deleting destructors) before another attempt; see deferred_reason."]
-deferred_reason = "Deleting destructors of the whole DArtSearchSystem family inline an out-of-line destructor; needs evidence for how retail both inlines and emits the destructor under /Ob1."
-discoveries = ["Claim #1144: the base constructor takes the data pointer, so ??0DArtIllustSearch/??0DArtMovieSearch take it as well; their symbols were renamed accordingly."]
+discoveries = ["Claim #1144: the base constructor takes the data pointer, so ??0DArtIllustSearch/??0DArtMovieSearch take it as well; their symbols were renamed accordingly.", "#2573: built with inline_level = 2. Evidence: the game has the destructor 0x1404db080 on its own and expanded in the deleting destructor 0x1404db090; at /Ob1 cl calls it there, at /Ob2 it gives both forms. 3/3 exact, no match lost, the table 0x1410a9da8 is the one of the class, all other scores unchanged."]
 
 [[unit]]
 module = "DBXV2"
