@@ -8189,18 +8189,18 @@ discoveries = ["inline_level 2: IsAllStopped and IsStopped are called from the m
 [[unit]]
 module = "DBXV2"
 name = "Game/TtlFigure"
-band = 3
-reason = "Claim #2584, number 1 of the class survey of 2026-12-25. The 40 small members of a figure in the figure battle and the free functions about positions and teams, 5 to 158 bytes."
+band = 4
+reason = "Claims #2584 and #2590, number 1 of the class survey of 2026-12-25. 64 functions of a figure in the figure battle and about positions and teams, 5 to 1043 bytes; containers, exceptions and a switch."
 scope_reviewed = true
 layout_known = true
-scope_notes = "0x140909350 to 0x14090a663 without the larger members (0x140909580, 0x140909630, 0x140909950, 0x1409099f0, 0x140909d90, 0x14090a510 and others), which get a claim of their own. The offsets that these 40 functions use are known."
-scope_functions = ["0x140909350", "0x140909370", "0x140909a90", "0x140909aa0", "0x140909ab0", "0x140909ac0", "0x140909ae0", "0x140909b00", "0x140909b90", "0x140909bc0", "0x140909c00", "0x140909c10", "0x140909c20", "0x140909cb0", "0x140909cc0", "0x140909cd0", "0x140909ce0", "0x140909cf0", "0x140909d00", "0x140909d40", "0x14090a1b0", "0x14090a1d0", "0x14090a1e0", "0x14090a1f0", "0x14090a200", "0x14090a220", "0x14090a2c0", "0x14090a360", "0x14090a380", "0x14090a3b0", "0x14090a3d0", "0x14090a3f0", "0x14090a410", "0x14090a430", "0x14090a450", "0x14090a460", "0x14090a4a0", "0x14090a4f0", "0x14090a600", "0x14090a650"]
+scope_notes = "0x1409081f0 to 0x14090a663. Not in the unit: 0x140908700 and 0x14090afb0 (closed, declared by address) and the deque and algorithm code of the STL between the members (0x1409077d0, 0x1409078f0, 0x140907a10, 0x140907e70, 0x140908050, 0x1409083d0, 0x14090a8c0, 0x14090aa60, 0x14090ab60, 0x14090aef0)."
+scope_functions = ["0x1409081f0", "0x140908600", "0x140908680", "0x140908d20", "0x140908e70", "0x140908ea0", "0x1409090b0", "0x1409091a0", "0x1409092f0", "0x140909300", "0x140909310", "0x140909350", "0x140909370", "0x1409093d0", "0x1409093e0", "0x1409094a0", "0x1409094b0", "0x140909570", "0x140909580", "0x140909620", "0x140909630", "0x140909950", "0x1409099f0", "0x140909a90", "0x140909aa0", "0x140909ab0", "0x140909ac0", "0x140909ae0", "0x140909b00", "0x140909b90", "0x140909bc0", "0x140909c00", "0x140909c10", "0x140909c20", "0x140909cb0", "0x140909cc0", "0x140909cd0", "0x140909ce0", "0x140909cf0", "0x140909d00", "0x140909d40", "0x140909d90", "0x14090a1b0", "0x14090a1d0", "0x14090a1e0", "0x14090a1f0", "0x14090a200", "0x14090a220", "0x14090a2c0", "0x14090a360", "0x14090a380", "0x14090a3b0", "0x14090a3d0", "0x14090a3f0", "0x14090a410", "0x14090a430", "0x14090a450", "0x14090a460", "0x14090a4a0", "0x14090a4f0", "0x14090a510", "0x14090a600", "0x14090a650", "0x14090a670"]
 class_recovery = "partial"
-recovery_notes = "0x1d8 bytes: four skill lists at 0x58, a deque of the active skills at 0xe8, the figure's record from 0x110. Constructor, copy, set-up and the fields between are open. The names are guesses."
-behavior = "Says which team and which place a figure has, adds to its value, finds its skills and the active effects on it, and marks a skill as used."
-iterations = 9
-deferred_reason = "AddValue 0x140909d40: 27 of 28 instructions, the two registers in one lea are exchanged; six forms of the sum tried."
-discoveries = ["Claim #2584: Func909350 is only exact when it returns the amount.", "Claim #2584: two lists that no index reaches are static objects with constant data (0x1414c4b18, 0x1414c4b38); only their destructor is registered at run time.", "Claim #2584: if (x < 0) return 0; return 1 gives xor/cmp/setge, return x >= 0 gives not/shr."]
+recovery_notes = "0x1d8 bytes, all accounted for: identity, two sets of numbers at 0x28 and 0x3c, four skill lists at 0x58, counts at 0xd8, a deque of the active skills at 0xe8 and a copy of the set-up record at 0x110. Two members are closed and unread. The names, and what most numbers mean, are guesses."
+behavior = "Sets a figure up from its record, copies it, adds to and takes from its value, finds its skills, sums the rates of the active skills up, counts their turns down and removes them."
+iterations = 20
+deferred_reason = "AddValue 0x140909d40: two registers in one lea are exchanged; six forms tried. Constructor 0x1409081f0 and Clear 0x140908d20: the game keeps -1 in a register, cl writes it as an immediate each time; the first word of the record as two shorts, as an int and as a parameter gives the same. SetUp 0x140909d90: the game has the first use of the two static lists out of the loop at the end of the function and other registers; six forms tried."
+discoveries = ["Claim #2584: Func909350 is only exact when it returns the amount.", "Claim #2584: two lists that no index reaches are static objects with constant data (0x1414c4b18, 0x1414c4b38); only their destructor is registered at run time.", "Claim #2584: if (x < 0) return 0; return 1 gives xor/cmp/setge, return x >= 0 gives not/shr.", "Claim #2590: remove_if and erase in two statements give the exact code of RemoveSkill and UpdateTurns, one nested statement does not.", "Claim #2590: the skill lists hold 0x14-byte entries that start with the 8-byte skill id; an active skill has only the id, its turns and a vector of int.", "Claim #2590: 0x140907aa0 and 0x140908fb0 look like functions to a scan for jump targets, but are loop heads."]
 
 [[unit]]
 module = "DBXV2"

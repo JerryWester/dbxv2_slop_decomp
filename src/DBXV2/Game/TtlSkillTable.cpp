@@ -31,7 +31,7 @@ const TtlSkillRange* TtlSkillTable::Func907370(int id) {
     return &g_no_skill_range;
 }
 
-const TtlSkillRecord* TtlSkillTable::Find(const TtlSkillId& id) {
+const TtlSkillRecord* TtlSkillTable::Find(const TtlSkillKey& id) {
     if (id.m_id >= 0 && id.m_id < m_ranges.size()) {
         const std::vector<TtlSkillRecord>& records = m_ranges[id.m_id].m_records;
         unsigned int index = id.m_unk04;

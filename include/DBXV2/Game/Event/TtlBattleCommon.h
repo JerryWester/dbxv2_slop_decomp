@@ -516,14 +516,20 @@ struct TtlDamage {
 };
 
 // The skills of a figure.
-struct TtlSkillId {
-    TtlSkillId() : m_id(-1), m_unk04(-1), m_unk08(-1), m_unk0c(-1), m_unk10(0) {}
+struct TtlSkillKey {
+    TtlSkillKey() : m_id(-1), m_unk04(-1) {}
 
-    int m_id;
-    int m_unk04;
-    int m_unk08;
-    int m_unk0c;
-    int m_unk10;
+    int m_id;     // the range in the table
+    int m_unk04;  // the record in the range
+};
+
+// A skill in the list of a figure.
+struct TtlSkillId : TtlSkillKey {
+    TtlSkillId() : m_unk08(-1), m_unk0c(-1), m_unk10(0) {}
+
+    int m_unk08;  // GUESS: how often it can still be used, -1 for always
+    int m_unk0c;  // the figure
+    int m_unk10;  // whether it was used
 };
 static_assert(sizeof(TtlSkillId) == 0x14, "element size");
 
@@ -535,7 +541,7 @@ struct TtlSkillList {
         return s_none;
     }
 
-    TtlSkillList() : m_unk00(0), m_unk04(-1) {}
+    TtlSkillList(int unk00 = 0) : m_unk00(unk00), m_unk04(-1) {}
 
     int m_unk00;
     int m_unk04;                    // -1 for none
@@ -562,12 +568,19 @@ struct TtlSkillRecord {
         KIND_CORNER = 8
     };
 
-    int m_unk00[4];
+    TtlSkillKey m_skill;
+    int m_unk08[2];
     int m_enabled;               // +0x10
     int m_kind;                  // +0x14
-    int m_unk18[7];
+    int m_unk18[5];
+    int m_uses;                  // +0x2c
+    int m_unk30;
     Condition m_conditions[2];   // +0x34
-    int m_unk44[13];
+    int m_unk44[8];
+    float m_rate64;
+    float m_rate68;
+    float m_rate6c;
+    int m_unk70[2];
     int m_effect;                // +0x78 what HasSkill asks for
     int m_unk7c[3];
 };
@@ -594,7 +607,7 @@ struct TtlSkillTable {
     void Clear();                                     // 0x1409071d0
     const TtlSkillRange* FindRange(int unk00, int unk04);   // 0x140907340
     const TtlSkillRange* Func907370(int id);          // 0x140907370, the group of an id
-    const TtlSkillRecord* Find(const TtlSkillId& id);  // 0x1409073b0
+    const TtlSkillRecord* Find(const TtlSkillKey& id);  // 0x1409073b0
     const TtlSkillRecord* GetRecord(int id, unsigned int index);  // 0x140907430
 
     std::vector<TtlSkillRange> m_ranges;
@@ -658,17 +671,69 @@ struct TtlFigureMaster {
 };
 
 struct TtlFigureRecord {
+    TtlFigureRecord()
+        : m_id(-1), m_unk02(-1), m_code(), m_character(-1), m_unk0c(-1), m_unk10(-1), m_unk14(-1), m_unk16(-1) {
+        m_code[0] = '\0';
+    }
+
     unsigned short m_id;
     unsigned short m_unk02;
     char m_code[4];   // +0x04 GUESS: code of the race, for a created character
     int m_character;  // +0x08
+    int m_unk0c;
+    int m_unk10;
+    unsigned short m_unk14;
+    unsigned short m_unk16;
 };
+static_assert(sizeof(TtlFigureRecord) == 0x18, "copied as a whole");
+
+// GUESS: the numbers of a figure. The first one is what damage takes away.
+struct TtlFigureStats {
+    TtlFigureStats() : m_value(0), m_unk04(0), m_unk08(0), m_unk0c(0), m_unk10(0), m_unk11(0), m_unk12(0), m_unk13(0) {}
+
+    int m_value;
+    int m_unk04;
+    int m_unk08;
+    int m_unk0c;
+    unsigned char m_unk10;
+    unsigned char m_unk11;
+    unsigned char m_unk12;
+    unsigned char m_unk13;
+};
+
+struct TtlFigureCounts {
+    TtlFigureCounts() : m_unk00(0), m_unk01(0), m_unk04(0), m_unk08(0), m_unk0c(0) {}
+
+    unsigned char m_unk00;
+    unsigned char m_unk01;
+    int m_unk04;
+    int m_unk08;
+    int m_unk0c;
+};
+
+// What a figure is set up from; it keeps a copy to start again.
+struct TtlFigureSetup {
+    TtlFigureSetup() : m_mob(-1), m_unkc0(0), m_place(-1) {}
+
+    int m_mob;                      // -1 for none
+    TtlFigureRecord m_record;       // +0x04
+    TtlFigureStats m_stats;         // +0x1c
+    TtlSkillList m_skill_lists[4];  // +0x30
+    TtlFigureCounts m_counts;       // +0xb0
+    int m_unkc0;
+    int m_place;                    // +0xc4
+};
+static_assert(sizeof(TtlFigureSetup) == 0xc8, "last member of TtlFigure");
 
 // A skill that works on a figure at the moment.
 struct TtlActiveSkill {
-    int m_unk00;  // GUESS: the figure that it comes from
-    TtlSkillId m_skill;
+    int m_unk00;                 // the figure that it comes from
+    TtlSkillKey m_skill;
+    int m_turns;                 // +0x0c, -1 for no end
+    int m_unk10;
+    std::vector<int> m_figures;  // +0x18 GUESS
 };
+static_assert(sizeof(TtlActiveSkill) == 0x30, "element size");
 
 struct TtlFigure {
     int GetMob();                  // folded: 0x1400ba720
@@ -696,6 +761,27 @@ struct TtlFigure {
     TtlSkillRange* GetSkillRange(int index);  // 0x140909b90
     const TtlSkillRecord* GetSkillRecord(int index, int unk1);  // 0x140909bc0
 
+    TtlFigure();                              // 0x1409081f0
+    void Func908700(int mob, const TtlSkillKey& skill);  // 0x140908700, not read
+    void Clear();                             // 0x140908d20
+    void ClearActiveSkills();                 // 0x140908e70
+    void RemoveSkillsOfOtherTeam();           // 0x140908ea0
+    void CopyTo(TtlFigure* other);            // 0x1409090b0
+    void CopySkillsTo(TtlFigure* other);      // 0x1409091a0
+    void CountUnkD8();                        // 0x1409092f0
+    void CountUnkD9();                        // 0x140909300
+    int TakeValue(int amount);                // 0x140909310, returns what was taken
+    int GetTeamNumber();                      // 0x1409093d0, 1 or 2
+    float GetRate64();                        // 0x1409093e0
+    int GetChange2C();                        // 0x1409094a0
+    float GetRate68();                        // 0x1409094b0
+    int GetChange30();                        // 0x140909570
+    std::vector<int>* GetSkillFigures(int skill);   // 0x140909580
+    int GetChange34();                        // 0x140909620
+    float GetChange(int kind);                // 0x140909630
+    float GetRate6C();                        // 0x140909950
+    void UpdateTurns();                       // 0x14090a670
+    void UpdateStats();                       // 0x14090afb0, not read
     int Func909350(int amount);               // 0x140909350, returns what was taken
     void Func909370(int index, unsigned int skill);  // 0x140909370, takes one off the uses of a skill
     int GetUnk22();                           // 0x140909a90
@@ -709,7 +795,7 @@ struct TtlFigure {
     int GetUnk4C();                           // 0x140909cd0
     int GetUnk4F();                           // 0x140909ce0
     int AddValue(int amount);                 // 0x140909d40, returns what was added
-    void SetRecord(const TtlFigureRecord& record);   // 0x140909d90
+    void SetUp(const TtlFigureSetup* setup);  // 0x140909d90
     void Func90A1B0();                        // 0x14090a1b0
     int Func90A200();                         // 0x14090a200
     int HasSkillOf(int skill, int unk00);     // 0x14090a2c0
@@ -725,28 +811,15 @@ private:
     int m_mob;                               // +0x000 0 to 5 and 6 to 11 for the two teams
     int m_state;                             // +0x004
     int m_place;                             // +0x008
-    int m_unk00c[5];
-    unsigned short m_unk020;
-    unsigned short m_unk022;
+    TtlFigureRecord m_record;                // +0x00c
     int m_unk024;
-    int m_value;                             // +0x028
-    int m_unk02c[4];
-    int m_max_value;                         // +0x03c
-    int m_unk040[3];
-    unsigned char m_unk04c;
-    unsigned char m_unk04d;
-    unsigned char m_unk04e;
-    unsigned char m_unk04f;
+    TtlFigureStats m_stats;                  // +0x028 as they are now
+    TtlFigureStats m_base_stats;             // +0x03c as set up
     int m_unk050;                            // GUESS: the value that is left after planned damage
-    int m_unk054;
     TtlSkillList m_skill_lists[4];           // +0x058
-    unsigned char m_unk0d8;
-    unsigned char m_unk0d9;
-    unsigned char m_unk0da[10];
-    int m_unk0e4;
+    TtlFigureCounts m_counts;                // +0x0d8
     std::deque<TtlActiveSkill> m_active_skills;  // +0x0e8
-    int m_unk110;                            // GUESS: starts a TtlFigureRecord, -1 for none
-    int m_unk114[49];
+    TtlFigureSetup m_setup;                  // +0x110
 };
 static_assert(sizeof(TtlFigure) == 0x1d8, "element size");
 
