@@ -11322,7 +11322,7 @@ recovery_notes = "Constructor, destructor, Find and the iteration are in the hea
 behavior = "Add takes a free slot from a ring and returns a handle of magic, generation and slot, or -1 when the pool is full. Remove checks magic and generation, frees the slot and raises its generation (four bits). Clear resets counters, generations and marks and refills the ring. Push adds a pointer to a locked ring and lets it grow to twice its size when it is full."
 elapsed_hours = 0.13
 iterations = 5
-discoveries = ["The generation read into an unsigned int instead of an unsigned char gives the address form of the game in Add."]
+discoveries = ["The generation read into an unsigned int instead of an unsigned char gives the address form of the game in Add.", "#2717: the lookup of a handle exists in two forms in the game: with the slot in a local (Find: CopyStructureCount, createAddIB, EmCanvasPortfolio::Remove) and with the slot computed again at each use (Lookup: the accessors of the pools and what calls them). One form for all loses six exact functions, two forms lose none. AddInline takes the lock through EmScopedLock and reads the generation into an unsigned int; EmRingQueue::Pop has one exit with the result in a local."]
 
 [[unit]]
 module = "xgcore"

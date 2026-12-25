@@ -49,30 +49,37 @@ public:
     unsigned int Add();                // sub_180010390
     // Add as LTCG inlined it into some callers.
     __forceinline unsigned int AddInline() {
-        m_cs.Enter();
-        if (m_count >= m_capacity) {
-            m_cs.Leave();
-            return (unsigned int)-1;
-        }
-        unsigned int slot = m_free[m_free_head];
-        unsigned char generation = m_generation[slot];
+        EmScopedLock lock(m_cs);
+        if (m_count >= m_capacity) return (unsigned int)-1;
+        const unsigned int slot = m_free[m_free_head];
+        const unsigned int generation = m_generation[slot];
         m_free_head = (m_free_head + 1) & (m_capacity - 1);
         ++m_count;
         m_used[slot] = 1;
-        unsigned int handle = (((m_magic << 4) | generation) << 20) | slot;
-        m_cs.Leave();
-        return handle;
+        return (((m_magic << 4) | generation) << 20) | slot;
     }
     void Remove(unsigned int handle);  // sub_180017410
     void Clear();                      // sub_180010640
 
     T* Find(unsigned int handle) const {
-        if ((handle >> 24) != m_magic) return nullptr;
-        unsigned int slot = handle & 0xfffff;
-        unsigned int generation = (handle >> 20) & 0xf;
-        if (m_generation[slot] != generation) return nullptr;
+        if (GetMagic(handle) != m_magic) return nullptr;
+        const unsigned int slot = GetSlot(handle);
+        if (m_generation[slot] != GetGeneration(handle)) return nullptr;
         return &m_entries[slot];
     }
+    // The same lookup in the form that the accessors of the pools expand to (GetSampler,
+    // GetGenericBuffer, GetIndexBuffer) and with them their callers. The game has both
+    // forms: Find above stands in EmGenericBufferMemoryPool::CopyStructureCount,
+    // createAddIB and EmCanvasPortfolio::Remove. GUESS: name.
+    T* Lookup(unsigned int handle) const {
+        if (GetMagic(handle) != m_magic) return nullptr;
+        if (m_generation[GetSlot(handle)] != GetGeneration(handle)) return nullptr;
+        return &m_entries[GetSlot(handle)];
+    }
+
+    static unsigned int GetMagic(unsigned int handle) { return handle >> 24; }
+    static unsigned int GetGeneration(unsigned int handle) { return (handle >> 20) & 0xf; }
+    static unsigned int GetSlot(unsigned int handle) { return handle & 0xfffff; }
 
     T* GetFirst() {
         m_iter_index = (unsigned int)-1;
@@ -152,7 +159,26 @@ public:
             m_tail = (m_tail + 1) % m_capacity;
         ++m_count;
     }
-    __declspec(noinline) T* Pop() { return PopInline(); }
+    __declspec(noinline) T* Pop() {
+        EmScopedLock lock(m_cs);
+        T* item;
+        if (m_count == 0) {
+            item = m_data;
+        } else {
+            if (m_pow2)
+                m_head = (m_head + 1) & (m_capacity - 1);
+            else
+                m_head = (m_head + 1) % m_capacity;
+            --m_count;
+            item = &m_data[m_head];
+        }
+        return item;
+    }
+    void Clear() {
+        m_count = 0;
+        m_head = m_capacity - 1;
+        m_tail = 0;
+    }
     __forceinline T* PopInline() {
         EmScopedLock lock(m_cs);
         if (m_count == 0) return m_data;
