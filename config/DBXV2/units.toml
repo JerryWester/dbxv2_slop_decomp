@@ -6908,6 +6908,13 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/LobbyAngle"
+complete = true
+functions = [
+  "0x1404474e0", "0x140447580",
+]
+
+[[unit]]
 name = "Game/Lobby/LobbyCharaUnk5f8"
 complete = true
 functions = [

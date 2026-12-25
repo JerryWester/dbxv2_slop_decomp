@@ -20446,8 +20446,8 @@
 0x140446dd0 0x19f sub_140446dd0 kind=func
 0x140446f70 0x1e6 ?ProcPrepare@LobbyTVManager@Lobby@Game@XG@@AEAAXXZ kind=func
 0x140447160 0x377 sub_140447160 kind=func
-0x1404474e0 0x91 sub_1404474e0 kind=func
-0x140447580 0x65 sub_140447580 kind=leaf
+0x1404474e0 0x91 ?sub_1404474e0@Lobby@Game@XG@@YAMMMM@Z kind=func
+0x140447580 0x65 ?sub_140447580@Lobby@Game@XG@@YAMM@Z kind=leaf
 0x1404475f0 0x18a ??0CIconPlayerWorking@Lobby@Game@XG@@QEAA@XZ kind=func  # guess
 0x140447790 0x31 ??_G?$CSingleton@VCIconPlayerWorking@Lobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404477d0 0xe8 ??_GCIconPlayerWorking@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
