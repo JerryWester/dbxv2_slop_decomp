@@ -17,7 +17,7 @@ public:
     TouchModule() : m_status(ModuleStatus()) {}
     virtual ~TouchModule() {}
     virtual ErrorCode vf01(int) { return kErrorCode_Success; }
-    virtual void vf02() {}
+    virtual void vf02() { m_status = ModuleStatus(); }
     virtual ErrorCode vf03(float) { return kErrorCode_Success; }
     virtual ModuleType GetModuleType() { return MODULE_TOUCH; }
     virtual ModuleStatus GetModuleStatus() { return m_status; }
