@@ -708,8 +708,8 @@
 0x14003e7a0 0xac ??$RegisterSingleton@VTtlSubSystem@Event@Game@XG@@@XG@@YAXXZ kind=func  # guess
 0x14003e850 0x57 ??0UserApp@XG@@QEAA@XZ kind=func  # guess
 0x14003e8b0 0x6a XG::Afx::IEvent::IEvent_ctor_or_dtor_1 kind=func  # guess
-0x14003e930 0x2c sub_14003e930 kind=func
-0x14003e960 0x19 sub_14003e960 kind=func
+0x14003e930 0x2c ??2@YAPEAX_K@Z kind=func  # guess
+0x14003e960 0x19 ??3@YAXPEAX@Z kind=func  # guess
 0x14003e9b0 0x31 ??_GIRenderingFunctor@RenderPass@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14003e9f0 0x67 ??_G?$SingletonObj@VAvatarDataManager@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14003ea60 0x67 ??_G?$SingletonObj@VBattleInterface@Battle@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium

@@ -1,3 +1,5 @@
+// The call of HeapAlloc in operator new sits in a terminate region (#1626).
+#define XG_HEAP_NEW_NOEXCEPT noexcept
 #include "XG/UserApp.h"
 #include <shellapi.h>
 #undef interface  // a member name in the menu headers
