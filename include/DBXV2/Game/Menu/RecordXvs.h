@@ -22,7 +22,10 @@ class RecordXvs : public OggyBaseSe {
 public:
     RecordXvs();  // 0x1405c6750
     ~RecordXvs() override;              // inlined in ??_G 0x1405c6910
+    void vf03() override {}
     void vf09(float elapsed) override;  // 0x1405c73d0, not written
+    void vf11(Eva::EmDrawContext* ctx) override { OggyBase::vf11(ctx); }
+    void vf13(const OggyEventPrefix*) override { SetMenuFlagMask(1, 1); }
 
     void sub_1405c6d00();  // closes it
     void sub_1405c6d20();  // opens it
