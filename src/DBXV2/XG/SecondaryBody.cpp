@@ -782,7 +782,18 @@ void SecondaryBody::OnRelease(MapPhysicsWorld* world, int, void* user) {
 
 void SecondaryBody::FreeReleaseData(MapPhysicsWorld*, int, void* user) {
     ReleaseData* data = static_cast<ReleaseData*>(user);
-    if (data->destroy) delete this;
+    if (data->destroy) {
+        // `delete this` with the destructor in place, which the game calls in other files.
+        SecondaryBody* body = this;
+        if (body) {
+            body->Release(0, 0);
+            if (body->m_shape) {
+                sub_140ab7e60(body->m_shape);
+                body->m_shape = nullptr;
+            }
+            operator delete(body);
+        }
+    }
     delete data;
 }
 
