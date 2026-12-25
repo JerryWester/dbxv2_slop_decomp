@@ -15,7 +15,7 @@ public:
     virtual ~IEmFileHandle();
     // GUESS: every name below. Read and Write take the wanted size and give back
     // the real one.
-    virtual int Close() = 0;                                       // [1] +0x08
+    virtual void Close() = 0;                                      // [1] +0x08
     virtual int Read(void* buffer, unsigned int* size) = 0;        // [2] +0x10
     virtual int Write(const void* data, unsigned int* size) = 0;   // [3] +0x18
     virtual int Seek(__int64 position) = 0;                        // [4] +0x20
@@ -23,6 +23,11 @@ public:
     virtual __int64 GetTime() const = 0;                           // [6] +0x30
     virtual int IsError() const = 0;                               // [7] +0x38
     virtual int GetError() const = 0;                              // [8] +0x40
+
+    enum Error {
+        ERROR_FAILED = -1,
+        ERROR_NOT_THERE = -103,  // the drive is not ready or the file has gone
+    };
 
     static IEmFileHandle* Open(const char* path, Mode mode, unsigned int flags, char* out_path);
 };

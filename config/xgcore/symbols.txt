@@ -940,7 +940,7 @@
 0x180021510 0xb ??1IEmFile@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x180021520 0x7b ??_EIEmFile@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800215a0 0xe ??0IEmFile@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x1800215b0 0x7b ??_GIEmFileHandle@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800215b0 0x7b ??_EIEmFileHandle@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180021630 0xb ??1IEmFileHandle@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x180021640 0x12 ?Destroy@IEmFileArchiveList@Eva@XG@@SAXPEAV123@@Z kind=leaf  # #1673: file archives
 0x180021660 0x4 ?IsLoop@EmSpriteControl@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
@@ -1009,7 +1009,7 @@
 0x180024260 0x81 sub_180024260 kind=func
 0x180024300 0x33 ??_GIEmThread@Eva@XG@@UEAAPEAXI@Z_180024300 kind=func  # medium
 0x180024340 0x5 ?GetNodeHead@EmObjectShared@Eva@XG@@QEBAPEBUEMO_NODE_HEAD@23@XZ kind=leaf  # exact (export)
-0x180024350 0x9 sub_180024350 kind=leaf
+0x180024350 0x9 ?IsError@EmFileHandleWin@Eva@XG@@UEBAHXZ kind=leaf
 0x180024360 0x4c sub_180024360 kind=func
 0x1800243b0 0x5a5 ?Open@IEmFileHandle@Eva@XG@@SAPEAV123@PEBDW4Mode@123@IPEAD@Z kind=func  # exact
 0x180024960 0x47 sub_180024960 kind=func
@@ -5239,10 +5239,10 @@
 0x1800b85b0 0x7a ?Instantiate@EmTextureContainer@Eva@XG@@SAPEAV123@PEBDH0PEAX@Z kind=func  # exact
 0x1800b8630 0x63 sub_1800b8630 kind=func
 0x1800b86a0 0x161 sub_1800b86a0 kind=func
-0x1800b8810 0x27 sub_1800b8810 kind=func
-0x1800b8840 0x125 sub_1800b8840 kind=func
-0x1800b8970 0xfc sub_1800b8970 kind=func
-0x1800b8a70 0x6b sub_1800b8a70 kind=func
+0x1800b8810 0x27 ?Close@EmFileHandleWin@Eva@XG@@UEAAXXZ kind=func
+0x1800b8840 0x125 ?Read@EmFileHandleWin@Eva@XG@@UEAAHPEAXPEAI@Z kind=func
+0x1800b8970 0xfc ?Write@EmFileHandleWin@Eva@XG@@UEAAHPEBXPEAI@Z kind=func
+0x1800b8a70 0x6b ?Seek@EmFileHandleWin@Eva@XG@@UEAAH_J@Z kind=func
 0x1800b8ae0 0x279 ?Process@EmFileSystemImpl@Eva@XG@@QEAAHPEAUEmThreadData@23@@Z kind=func
 0x1800b8d60 0x6 ?vf16@EmFileSystemImpl@Eva@XG@@UEAAXAEAUEmFileSystemUnknown16@23@@Z kind=leaf
 0x1800b8d70 0x215 ?FindFiles@EmFileSystemImpl@Eva@XG@@UEAAXPEBDAEAV?$vector@UEmFoundFile@Eva@XG@@V?$allocator@UEmFoundFile@Eva@XG@@@std@@@std@@@Z kind=func

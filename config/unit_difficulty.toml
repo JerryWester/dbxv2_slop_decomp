@@ -11474,19 +11474,19 @@ discoveries = ["Reading the four products of a section as one nested _mm_add_ps 
 module = "xgcore"
 name = "Eva/IEmFileHandle"
 band = 4
-reason = "Issue #379: xgcore prospective exploration candidate (band 4, effort 26.10, 4 functions), companion to Eva/IEmFile (#341). Fixed ??1IEmFileHandle size in config/xgcore/symbols.txt from 0x22 to 0xb (0x22 ran past int3 padding into a separate function at 0x180021640). 2/4 functions (25/1593 bytes) match 100% exact on attempt 1 with v140: ~IEmFileHandle (11) and IEmFileHandle (14). Remaining deleting-dtor (0x1800215b0) and Open factory (0x1800243b0, 1445B) depend on #267."
+reason = "Issue #379: xgcore prospective exploration candidate (band 4, effort 26.10, 4 functions), companion to Eva/IEmFile (#341). Fixed ??1IEmFileHandle size in config/xgcore/symbols.txt from 0x22 to 0xb (0x22 ran past int3 padding into a separate function at 0x180021640). 2/4 functions (25/1593 bytes) match 100% exact on attempt 1 with v140: ~IEmFileHandle (11) and IEmFileHandle (14). Remaining deleting-dtor (0x1800215b0) and Open factory (0x1800243b0, 1445B) depend on #267. #2690 adds the file of the operating system: 6/9 exact."
 blockers = ["#267", "Open (0x1800243b0, 1445B) allocates derived Win32/pack file handles via XG_NEW (#267) and requires concrete derived handle types."]
 scope_reviewed = true
 layout_known = true
-scope_notes = "All 4 XG::Eva::IEmFileHandle functions reviewed (0x1800215b0 deleting-dtor, 0x180021630 ~IEmFileHandle, 0x1800243b0 Open, 0x1800260f0 IEmFileHandle). IEmFileHandle is an 8-byte abstract interface base class (vptr only) already declared in include/xgcore/Eva/IEmFile.h. Corrected 0x180021630 size in symbols.txt from 0x22 to 0xb."
-scope_functions = ["0x1800215b0", "0x180021630", "0x1800243b0", "0x1800260f0"]
+scope_notes = "All 4 XG::Eva::IEmFileHandle functions reviewed (0x1800215b0 deleting-dtor, 0x180021630 ~IEmFileHandle, 0x1800243b0 Open, 0x1800260f0 IEmFileHandle). IEmFileHandle is an 8-byte abstract interface base class (vptr only) already declared in include/xgcore/Eva/IEmFile.h. Corrected 0x180021630 size in symbols.txt from 0x22 to 0xb. #2690: EmFileHandleWin (0x38 bytes, table 0x180352c18 with nine slots, no type information). GetSize, GetTime and GetError are folded with getters of other classes. Left out for the heap receiver (#267): the deleting destructor 0x1800b8630 and the function that opens the file and makes the object, 0x1800b86a0."
+scope_functions = ["0x1800215b0", "0x180021630", "0x180024350", "0x1800243b0", "0x1800260f0", "0x1800b8810", "0x1800b8840", "0x1800b8970", "0x1800b8a70"]
 class_recovery = "partial"
-recovery_notes = "2/4 listed functions (25/1593 bytes) match 100% exact with verified relocation targets (??_7IEmFileHandle@Eva@XG@@6B@): ~IEmFileHandle (11) and IEmFileHandle (14). Deleting destructor and Open (0x5a5 bytes) remain incomplete pending #267 and concrete file-handle subtypes."
-behavior = "Abstract file handle interface with static Open(path, mode, flags, out_path) factory."
+recovery_notes = "2/4 listed functions (25/1593 bytes) match 100% exact with verified relocation targets (??_7IEmFileHandle@Eva@XG@@6B@): ~IEmFileHandle (11) and IEmFileHandle (14). Deleting destructor and Open (0x5a5 bytes) remain incomplete pending #267 and concrete file-handle subtypes. #2690: EmFileHandleWin has a complete layout: time, error, size, position, mode and the Win32 handle. All names are guesses. The deleting destructor of the interface is the vector form and is renamed to ??_E."
+behavior = "Abstract file handle interface with static Open(path, mode, flags, out_path) factory. #2690: Read and Write use the own position of the object through OVERLAPPED and give the real size back. Error 0x15 (not ready) and 0x3ee (file no longer valid) become -103, any other -1. The original tests for a negative result, which these functions never give, so a failed call counts as a success of zero bytes. Seek past the end fails when reading and enlarges the size when writing."
 elapsed_hours = 0.03
 iterations = 1
-deferred_reason = "Land 2/4 exact (25/1593 bytes) + symbols.txt size fix and release #379. Remaining deleting-dtor and Open factory depend on #267."
-discoveries = ["Claim #379 matched 2/4 functions (25/1593 bytes) on attempt 1 with v140: ~IEmFileHandle (11) and IEmFileHandle (14), and fixed ??1IEmFileHandle size 0x22 -> 0xb in symbols.txt. Elapsed is claim-to-verification wall time, not active labor."]
+deferred_reason = "Land 2/4 exact (25/1593 bytes) + symbols.txt size fix and release #379. Remaining deleting-dtor and Open factory depend on #267. #2690: Read has the size and all instructions of retail; the registers of the position, the count and the zero are exchanged (5 variants)."
+discoveries = ["Claim #379 matched 2/4 functions (25/1593 bytes) on attempt 1 with v140: ~IEmFileHandle (11) and IEmFileHandle (14), and fixed ??1IEmFileHandle size 0x22 -> 0xb in symbols.txt. Elapsed is claim-to-verification wall time, not active labor.", "#2690: a local copy of the position in front of the OVERLAPPED gives retail's order in Write."]
 
 [[unit]]
 module = "DBXV2"
