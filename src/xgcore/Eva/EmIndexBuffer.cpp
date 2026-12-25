@@ -222,6 +222,8 @@ EmIndexBufferQueue* EmIndexBufferQueue::GetInstance() {
     return &s_instance;
 }
 
+EmIndexBufferQueue* EmIndexBufferQueue::Instantiate(const char*, int, const char*) { return GetInstance(); }
+
 void EmIndexBufferQueue::Enqueue(EmIndexBufferDesc& desc) { m_queue.Push(desc); }
 
 void EmIndexBufferQueue::Dequeue(EmIndexBufferDesc& desc) { desc = *m_queue.Pop(); }

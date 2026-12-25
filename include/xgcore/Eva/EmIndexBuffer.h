@@ -91,6 +91,7 @@ public:
     virtual ~EmIndexBufferQueue();
 
     static EmIndexBufferQueue* GetInstance();
+    static EmIndexBufferQueue* Instantiate(const char* file, int line, const char* name);
     void Execute(unsigned int count);
 
 private:
