@@ -10709,11 +10709,11 @@ band = 3
 reason = "Claim #2633: 24/40 exact at the first landing. The functions that carry out the recorded commands of a device, ids 0x04 to 0x2b. Exploration from the xgcore survey (area 1)."
 scope_reviewed = true
 layout_known = true
-scope_notes = "The first 40 entries of the table at 0x18033fd30, which is indexed by the command id of GE/Device minus 4. The rest of the table is GE/ShaderCommandsDX11; the state cache which the draws call (0x1800f4e20-0x1800f6f0f) is not written."
+scope_notes = "The first 40 entries of the table at 0x18033fd30, which is indexed by the command id of GE/Device minus 4. The rest of the table is GE/ShaderCommandsDX11; the state cache which the draws call is GE/StateCacheDX11."
 scope_functions = ["0x1800f6f10", "0x1800f6f80", "0x1800f6fe0", "0x1800f6ff0", "0x1800f70b0", "0x1800f7220", "0x1800f7290", "0x1800f7300", "0x1800f7390", "0x1800f7420", "0x1800f74e0", "0x1800f75d0", "0x1800f75f0", "0x1800f7610", "0x1800f7630", "0x1800f7650", "0x1800f7670", "0x1800f76a0", "0x1800f76c0", "0x1800f7700", "0x1800f7720", "0x1800f7760", "0x1800f7780", "0x1800f77a0", "0x1800f77d0", "0x1800f77f0", "0x1800f7890", "0x1800f78b0", "0x1800f79d0", "0x1800f7af0", "0x1800f7c10", "0x1800f7d50", "0x1800f7e70", "0x1800f8060", "0x1800f8300", "0x1800f83b0", "0x1800f8490", "0x1800f8540", "0x1800f85b0", "0x1800f8600"]
 deferred_reason = "#2633: 16 of 40 differ. The 14 that give back a resource (84-95%, sizes equal except for the two indirect draws) have one unused home slot in retail, so that rbx or rsi is saved 8 bytes higher; the rest of the code is the same. Clear (same calls) keeps copies of the two flags in r12d and r15d. DrawIndexedDirect (98.65%, same size) only multiplies stride and count the other way round."
 class_recovery = "partial"
-recovery_notes = "All names are guesses; the roles of the commands come from the encoders in GE/Device, the methods of the context from d3d11.h. In the state 0x1f48-0x1f8f is not known. The functions of the state cache are only declared, their names are from the order of the calls."
+recovery_notes = "All names are guesses; the roles of the commands come from the encoders in GE/Device, the methods of the context from d3d11.h. The state and its changes are known completely."
 behavior = "Sets surfaces, render states, samplers, buffers and shaders in the wanted state and marks what changed; clears; draws and dispatches after the state cache has applied the differences. The direct draws create immutable buffers for one call."
 iterations = 7
 discoveries = ["The parameter of the vertex count must be D3D11_PRIMITIVE_TOPOLOGY: with an unsigned int the switch works in eax instead of ecx (Draw, DrawIndexed, DrawIndexedInstanced).", "The calls before a draw and the clearing of the changes are two inline functions; as one, cl keeps a call.", "The flags of the states are one byte for setting and two for clearing (union). Two adjacent dwords set to 0 become one qword store.", "The home slot of the released resource was tried with six forms (union read, union by value, memcpy, a reference that is set to null, a class with a destructor, a returned count); none reserves it.", "Draw takes the offset in the high half of the vertex buffer argument and the stride in the low half: the names stride and offset of DeviceBase::SetVertexBuffer are exchanged."]
@@ -10789,6 +10789,22 @@ elapsed_hours = 0.02
 iterations = 0
 deferred_reason = "Triage only: both methods are blocked by #267 (XG::g_heap.Alloc/Free dropped-this ABI) and belong to the XG/FixedSizeAllocator TU boundary (0x1800d1f10..0x1800d1f8a). Revisit by extending XG/FixedSizeAllocator once #267 is resolved."
 discoveries = ["Claim #368 triaged XG/AllocationPolicyXGNew (2 functions, 77 bytes): both AltAllocate (0x1800d1f30) and AltDeallocate (0x1800d1f70) immediately follow XG/FixedSizeAllocator (0x1800d1f10) and are blocked by the same #267 LTCG g_heap rcx omission as FixedSizeAllocatorPoolBuf::tryAlloc/tryRelease."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/StateCacheDX11"
+band = 4
+reason = "Claim #2644: 11/23 exact at the first landing. The part of the D3D11 engine that compares the wanted with the bound state. Exploration from the xgcore survey (area 2)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1800f4e20-0x1800f6f0f without 0x1800f5240, which grows a vector (#267), and without the makers of the state objects behind 0x1800f9450. The first five functions belong to the caches of these objects and to GE/GenericBuffer."
+scope_functions = ["0x1800f4e20", "0x1800f4ed0", "0x1800f5000", "0x1800f5080", "0x1800f5160", "0x1800f52f0", "0x1800f53c0", "0x1800f5470", "0x1800f5580", "0x1800f55f0", "0x1800f5720", "0x1800f58b0", "0x1800f5a80", "0x1800f5b70", "0x1800f5c40", "0x1800f5d00", "0x1800f5f50", "0x1800f6210", "0x1800f6450", "0x1800f64f0", "0x1800f6c40", "0x1800f6d40", "0x1800f6e30"]
+deferred_reason = "#2644: 12 of 23 differ. BindSamplers, BindResources and BindAccess: retail has the first slot (0) and the count (1) as constants and the callers do not pass them, which is link-time constant propagation; ApplySamplers, ApplyResources and ApplyAccess call them, and cl inlines the last two callees here. ApplySurfaces (98.93%, same size): order of three instructions at the start. ApplyPixelShader (91%): eax and edx exchanged in the bit test, although ApplyVertexShader is exact with the same text. ApplyDepthStencil (59%, same size): schedule and registers of the stencil operations. ApplyBlend: retail keeps a pointer to state + 0x10, here the offset is folded into each access. ApplyVertexInput: the read of the state before the branch is hoisted here. BlendKeyDX11: the call for the other targets is inlined here."
+class_recovery = "partial"
+recovery_notes = "All names are guesses. StateDX11 is known completely up to 0x42c0. Of the object caches only the four entry functions and their size of 0x48 bytes are known, of the constant sets the last 0x18 bytes are a guess (the list which 0x1800f5240 extends)."
+behavior = "Before a draw the pending changes of a dispatch are applied and the other way round. States are turned into D3D11 descriptions, looked up in a cache and bound. Loose constants are mapped into one of two sets of buffers. A change of surfaces unbinds all resources and unordered views, which the next draw binds again; the unordered views of the pixel shader come after the last target. A direct draw keeps the number of vertex buffers for the next normal draw."
+iterations = 5
+discoveries = ["The change flags are one-bit fields: the test of the highest one is cmp 0x80, jb.", "The descriptions are packed with shifts, not with bit fields: cl keeps each bit field assignment as an own xor/and/xor.", "A result that is passed to a context method must be a local first, otherwise the vtable of the context is loaded before the call.", "The key of an input layout comes from a function that returns a struct; an initializer list alone does not give the 16-byte copy.", "The two arrays of stages in ApplySurfaces are both set before the first loop."]
 
 [[unit]]
 module = "xgcore"

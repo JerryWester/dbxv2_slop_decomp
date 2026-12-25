@@ -1,5 +1,4 @@
 #include "GE/EngineDX11.h"
-#include <string.h>
 
 namespace XG {
 namespace GE {
@@ -14,13 +13,13 @@ inline void markSlot(T& end, unsigned int slot) {
 void EngineDX11::SetPixelShader(Command cmd) {
     PixelShader* shader = argPointer<PixelShader>(cmd[1]);
     releaseResource(shader);
-    m_state->pixel_shader = shader->GetResource();
+    m_state->pixel_shader = static_cast<ShaderObjectDX11*>(shader->GetResource());
 }
 
 void EngineDX11::SetComputeShader(Command cmd) {
     ComputeShader* shader = argPointer<ComputeShader>(cmd[1]);
     releaseResource(shader);
-    m_state->compute_shader = shader->GetResource();
+    m_state->compute_shader = static_cast<ShaderObjectDX11*>(shader->GetResource());
 }
 
 // Constants ----------------------------------------------------------------------
@@ -75,7 +74,7 @@ void EngineDX11::SetVSConstantBool(Command cmd) {
     unsigned int count = static_cast<unsigned int>(cmd[1] & 0xffff);
     memcpy(&m_state->bools[CONSTANTS_VERTEX][begin], &cmd[3], count * sizeof(unsigned int));
     unsigned short changed = m_changes.bools[CONSTANTS_VERTEX];
-    m_changes.states |= CHANGED_BOOLS_VERTEX;
+    m_changes.vertex_bools = 1;
     if (changed < begin + count) m_changes.bools[CONSTANTS_VERTEX] = static_cast<unsigned short>(begin + count);
 }
 
@@ -127,7 +126,7 @@ void EngineDX11::SetPSConstantBool(Command cmd) {
     unsigned int count = static_cast<unsigned int>(cmd[1] & 0xffff);
     memcpy(&m_state->bools[CONSTANTS_PIXEL][begin], &cmd[3], count * sizeof(unsigned int));
     unsigned short changed = m_changes.bools[CONSTANTS_PIXEL];
-    m_changes.states |= CHANGED_BOOLS_PIXEL;
+    m_changes.pixel_bools = 1;
     if (changed < begin + count) m_changes.bools[CONSTANTS_PIXEL] = static_cast<unsigned short>(begin + count);
 }
 
@@ -156,7 +155,7 @@ void EngineDX11::SetConstantBufferRawData(Command cmd) {
         desc.Usage = D3D11_USAGE_IMMUTABLE;
         desc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
         if (SUCCEEDED(m_context.device->CreateBuffer(&desc, &data, &m_state->constant_buffers[stage][slot])))
-            m_temporaries.Add(m_state->constant_buffers[stage][slot]);
+            m_dynamic.Add(m_state->constant_buffers[stage][slot]);
         markSlot(m_changes.constant_buffers[stage], slot);
     }
 }
@@ -266,9 +265,9 @@ void EngineDX11::SetRawIndexBuffer(Command cmd) {
 
 void EngineDX11::SetRawInputLayout(Command cmd) { m_state->input_layout = reinterpret_cast<void*>(cmd[1]); }
 
-void EngineDX11::SetRawVertexShader(Command cmd) { m_state->vertex_shader = reinterpret_cast<void*>(cmd[1]); }
+void EngineDX11::SetRawVertexShader(Command cmd) { m_state->vertex_shader = reinterpret_cast<ShaderObjectDX11*>(cmd[1]); }
 
-void EngineDX11::SetRawPixelShader(Command cmd) { m_state->pixel_shader = reinterpret_cast<void*>(cmd[1]); }
+void EngineDX11::SetRawPixelShader(Command cmd) { m_state->pixel_shader = reinterpret_cast<ShaderObjectDX11*>(cmd[1]); }
 
 void EngineDX11::SetRawConstantBuffer(Command cmd) {
     ShaderStage stage = argStage(cmd[1]);

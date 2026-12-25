@@ -6,6 +6,7 @@
 #include "GE/Device.h"
 #include <d3d11.h>
 #include <intrin.h>
+#include <string.h>
 #include <bitset>
 
 namespace XG {
@@ -27,7 +28,18 @@ struct GenericBufferViews {
     } views[3];                              // 0x08
 };
 
-enum { STAGE_COUNT = 6, SAMPLER_COUNT = 16, VERTEX_BUFFER_COUNT = 16, COLOR_SURFACE_COUNT = 8 };
+enum {
+    STAGE_VERTEX_DX11,
+    STAGE_HULL_DX11,
+    STAGE_DOMAIN_DX11,
+    STAGE_GEOMETRY_DX11,
+    STAGE_PIXEL_DX11,
+    STAGE_COMPUTE_DX11,
+    STAGE_COUNT,
+    STAGES_DRAW = 0x1f,
+    STAGES_COMPUTE = 0x20,
+};
+enum { SAMPLER_COUNT = 16, VERTEX_BUFFER_COUNT = 16, COLOR_SURFACE_COUNT = 8 };
 enum { RESOURCE_COUNT = 128, ACCESS_COUNT = 8, CONSTANT_BUFFER_COUNT = 14 };
 
 // Loose constants exist for the vertex and the pixel shader only.
@@ -38,30 +50,72 @@ struct ShaderConstant {
     float value[4];
 };
 
+struct DepthStateDX11 {
+    unsigned int test;   // 0x00
+    unsigned int write;  // 0x04
+    unsigned int func;   // 0x08
+};
+
+struct StencilStateDX11 {
+    unsigned int test;       // 0x00
+    unsigned int func;       // 0x04
+    unsigned int ref;        // 0x08
+    unsigned int func_mask;  // 0x0c
+    unsigned int mask;       // 0x10
+    unsigned int fail;       // 0x14
+    unsigned int zfail;      // 0x18
+    unsigned int pass;       // 0x1c
+};
+
+// One value of DeviceBase::SetBlendState.
+union BlendValueDX11 {
+    unsigned int value;
+    struct {
+        unsigned int src : 5;
+        unsigned int op : 3;
+        unsigned int dst : 8;
+        unsigned int src_alpha : 5;
+        unsigned int op_alpha : 3;
+        unsigned int dst_alpha : 8;
+    };
+};
+
+struct BlendStateDX11 {
+    BlendValueDX11 blend[COLOR_SURFACE_COUNT];      // 0x00
+    unsigned int color_write[COLOR_SURFACE_COUNT];  // 0x20
+    unsigned int alpha_to_coverage;                 // 0x40
+};
+
+struct AlphaStateDX11 {
+    unsigned int test;  // 0x00
+    unsigned int func;  // 0x04
+    unsigned int ref;   // 0x08
+};
+
+struct OutputStateDX11 {
+    BlendStateDX11 blending;  // 0x00
+    AlphaStateDX11 alpha;     // 0x44
+};
+
+// What GetResource of a shader returns.
+struct ShaderObjectDX11 {
+    const void* code;          // 0x00
+    unsigned __int64 size;     // 0x08  GUESS
+    ID3D11DeviceChild* shader;  // 0x10  the shader of the stage
+};
+
+enum { MODE_DRAW, MODE_DISPATCH };
+
 // State that the commands set. The engine compares it with a second one,
 // which holds what the context has.
 struct StateDX11 {
     unsigned int fill_mode;                                       // 0x0000
     unsigned int cull_face;                                       // 0x0004
-    unsigned int depth_bias;                                      // 0x0008  bits of a float
-    unsigned int slope_bias;                                      // 0x000c  bits of a float
-    unsigned int blend[COLOR_SURFACE_COUNT];                      // 0x0010
-    unsigned int color_write[COLOR_SURFACE_COUNT];                // 0x0030
-    unsigned int alpha_to_coverage;                               // 0x0050
-    unsigned int alpha_test;                                      // 0x0054
-    unsigned int alpha_func;                                      // 0x0058
-    unsigned int alpha_ref;                                       // 0x005c
-    unsigned int depth_test;                                      // 0x0060
-    unsigned int depth_write;                                     // 0x0064
-    unsigned int depth_func;                                      // 0x0068
-    unsigned int stencil_test;                                    // 0x006c
-    unsigned int stencil_func;                                    // 0x0070
-    unsigned int stencil_ref;                                     // 0x0074
-    unsigned int stencil_func_mask;                               // 0x0078
-    unsigned int stencil_mask;                                    // 0x007c
-    unsigned int stencil_fail;                                    // 0x0080
-    unsigned int stencil_zfail;                                   // 0x0084
-    unsigned int stencil_pass;                                    // 0x0088
+    unsigned int depth_bias;                                      // 0x0008
+    unsigned int slope_bias;                                      // 0x000c
+    OutputStateDX11 output;                                       // 0x0010
+    DepthStateDX11 depth;                                         // 0x0060
+    StencilStateDX11 stencil;                                     // 0x006c
     ID3D11SamplerState* samplers[STAGE_COUNT][SAMPLER_COUNT];     // 0x0090
     ID3D11ShaderResourceView* resources[STAGE_COUNT][RESOURCE_COUNT];  // 0x0390
     ID3D11UnorderedAccessView* access[STAGE_COUNT * ACCESS_COUNT];     // 0x1b90
@@ -72,16 +126,22 @@ struct StateDX11 {
     ID3D11Buffer* index_buffer;                                   // 0x1ed0
     unsigned int index_format;                                    // 0x1ed8  DXGI_FORMAT
     void* input_layout;                                           // 0x1ee0  ID3D11InputLayout
-    void* vertex_shader;                                          // 0x1ee8  ID3D11VertexShader
-    void* pixel_shader;                                           // 0x1ef0
-    void* compute_shader;                                         // 0x1ef8
+    ShaderObjectDX11* vertex_shader;                              // 0x1ee8
+    ShaderObjectDX11* pixel_shader;                               // 0x1ef0
+    ShaderObjectDX11* compute_shader;                             // 0x1ef8
     SurfaceViews* color_surfaces[COLOR_SURFACE_COUNT];            // 0x1f00
     SurfaceViews* depth_stencil_surface;                          // 0x1f40
-    unsigned char unk1f48[0x1f90 - 0x1f48];                       // 0x1f48
+    ID3D11RenderTargetView* targets[COLOR_SURFACE_COUNT];         // 0x1f48  what is bound of the surfaces
+    ID3D11DepthStencilView* depth_view;                           // 0x1f88
     ShaderConstant constants[CONSTANTS_COUNT][CONSTANT_COUNT];            // 0x1f90
     unsigned int bools[CONSTANTS_COUNT][BOOL_CONSTANT_COUNT];     // 0x3f90
     ID3D11Buffer* constant_buffers[STAGE_COUNT][CONSTANT_BUFFER_COUNT];  // 0x4010
+    unsigned char vertex_buffer_count;                            // 0x42b0  to restore after a direct draw
+    unsigned int rebind_resources;                                // 0x42b4  the surfaces unbound them all
+    unsigned int rebind_access;                                   // 0x42b8
+    unsigned int mode;                                            // 0x42bc  MODE_ values
 };
+static_assert(offsetof(StateDX11, mode) == 0x42bc, "StateDX11");
 static_assert(offsetof(StateDX11, constant_buffers) == 0x4010, "StateDX11");
 static_assert(offsetof(StateDX11, vertex_buffers) == 0x1dd0, "StateDX11");
 static_assert(offsetof(StateDX11, depth_stencil_surface) == 0x1f40, "StateDX11");
@@ -94,7 +154,16 @@ struct StateChangesDX11 {
     void ClearDispatch();
 
     union {
-        unsigned char states;              // 0x00  CHANGED_ flags
+        struct {                           // 0x00
+            unsigned char rasterizer : 1;
+            unsigned char depth : 1;
+            unsigned char stencil : 1;
+            unsigned char blend : 1;
+            unsigned char vertex_bools : 1;
+            unsigned char pixel_bools : 1;
+            unsigned char vertex_sets : 1;  // the buffers of the loose constants
+            unsigned char pixel_sets : 1;
+        };
         unsigned short all_states;         // 0x00
     };
     unsigned char unk02[2];                // 0x02
@@ -109,19 +178,44 @@ struct StateChangesDX11 {
     unsigned char constant_buffers[STAGE_COUNT];   // 0x44
 };
 
-enum {
-    CHANGED_RASTERIZER = 1,
-    CHANGED_DEPTH = 2,
-    CHANGED_STENCIL = 4,
-    CHANGED_BLEND = 8,
-    CHANGED_BOOLS_VERTEX = 0x10,
-    CHANGED_BOOLS_PIXEL = 0x20,
+// Platform buffers of the loose constants, one set for each of two frames,
+// and the buffers of the direct draws, which are released later.
+struct ConstantSetDX11 {
+    ID3D11Buffer* constants[CONSTANTS_COUNT][CONSTANT_BLOCK_COUNT];  // 0x00
+    ID3D11Buffer* bools[CONSTANTS_COUNT];                            // 0x80
+    ID3D11Buffer* bound[CONSTANTS_COUNT][CONSTANT_BLOCK_COUNT + 1];  // 0x90
+    unsigned char unk120[0x18];                                      // 0x120  GUESS: the list of Add
 };
 
-// Buffers of the direct draws, released later.
-class ReleaseListDX11 {
+class DynamicBuffersDX11 {
 public:
     void Add(ID3D11Buffer* buffer);  // sub_1800f5240
+
+    ConstantSetDX11 sets[2];  // 0x000
+    unsigned int current;     // 0x270
+};
+static_assert(sizeof(DynamicBuffersDX11) == 0x278, "DynamicBuffersDX11");
+
+struct InputLayoutKeyDX11 {
+    void* layout;
+    ShaderObjectDX11* shader;
+};
+
+// Hash maps from a description to the state object, made on the first use.
+template <class Desc, class Object>
+class ObjectCacheDX11 {
+public:
+    Object* Get(ID3D11Device* device, const Desc& desc);
+
+private:
+    unsigned char unk00[0x48];
+};
+
+struct ObjectCachesDX11 {
+    ObjectCacheDX11<D3D11_RASTERIZER_DESC, ID3D11RasterizerState> rasterizer;             // 0x00  Get: sub_1800f9d30
+    ObjectCacheDX11<D3D11_DEPTH_STENCIL_DESC, ID3D11DepthStencilState> depth_stencil;     // 0x48  sub_1800f9ac0
+    ObjectCacheDX11<D3D11_BLEND_DESC, ID3D11BlendState> blend;                            // 0x90  sub_1800f9750
+    ObjectCacheDX11<InputLayoutKeyDX11, ID3D11InputLayout> input_layout;                  // 0xd8  sub_1800f9450
 };
 
 // How the 256 constant registers of a shader are divided into blocks.
@@ -225,18 +319,26 @@ public:
     void SetRawGenericBuffer(Command cmd);
     void SetRawRWGenericBuffer(Command cmd);
 
-    // The state cache, not written yet.
-    void PrepareDispatch();                         // sub_1800f52f0
-    void PrepareDraw();                             // sub_1800f53c0
-    void ApplyStates();                             // sub_1800f5580
-    void ApplySamplers(unsigned int stages);        // sub_1800f5a80
-    void ApplyResources(unsigned int stages);       // sub_1800f5b70
-    void ApplyConstantBuffers(unsigned int stages); // sub_1800f5c40
-    void ApplyVertexInput(int direct);              // sub_1800f5d00
-    void ApplyVertexConstants();                    // sub_1800f5f50
-    void ApplyPixelConstants();                     // sub_1800f6210
-    void ApplyComputeAccess();                      // sub_1800f6450
-    void ApplySurfaces();                           // sub_1800f64f0
+    // GE/StateCacheDX11: bind what differs from the bound state.
+    void PrepareDispatch();                    // applies the changes of the draws first
+    void PrepareDraw();                        // applies the changes of the dispatches first
+    void FlushChanges(int mode);
+    void ApplyStates();
+    void ApplyRasterizer();
+    void ApplyDepthStencil();
+    void ApplyBlend();
+    void ApplySamplers(unsigned int stages);   // stages: a bit for each
+    void ApplyResources(unsigned int stages);
+    void ApplyAccess(unsigned int stages);
+    void ApplyVertexInput(int direct);
+    void ApplyVertexShader();
+    void ApplyPixelShader();
+    void ApplyComputeShader();
+    void ApplySurfaces();
+    void BindSamplers(int stage, unsigned int first, unsigned int count, ID3D11SamplerState* const* samplers);
+    void BindResources(int stage, unsigned int first, unsigned int count, ID3D11ShaderResourceView* const* views);
+    void BindAccess(int stage, unsigned int first, unsigned int count, ID3D11UnorderedAccessView* const* views,
+                    const unsigned int* initial_counts);
 
 private:
     void ApplyDraw(int direct);
@@ -252,8 +354,51 @@ private:
     unsigned char unkf6a[0x94f0 - 0xf6c]; // 0x0f6c
     StateDX11* m_state;                   // 0x94f0  set by the commands
     StateDX11* m_bound;                   // 0x94f8  what the context has
-    ReleaseListDX11 m_temporaries;        // 0x9500
+    DynamicBuffersDX11 m_dynamic;         // 0x9500
+    ObjectCachesDX11* m_caches;           // 0x9778
 };
+
+inline void EngineDX11::ApplyDraw(int direct) {
+    ApplyStates();
+    ApplyResources(STAGES_DRAW);
+    ApplyAccess(STAGES_DRAW);
+    ApplyVertexInput(direct);
+    ApplyVertexShader();
+    ApplyPixelShader();
+}
+
+inline void StateChangesDX11::ClearDraw() {
+    all_states = 0;
+    constants[CONSTANTS_VERTEX].reset();
+    constants[CONSTANTS_PIXEL].reset();
+    vertex_buffers = 0;
+    memset(samplers, 0, 5);
+    memset(resources, 0, 5);
+    memset(access, 0, 5);
+    memset(constant_buffers, 0, 5);
+}
+
+inline void EngineDX11::ApplyChangedSamplers(unsigned int begin, unsigned int end, unsigned int stages) {
+    for (unsigned int stage = begin; stage < end; ++stage) {
+        if (m_changes.samplers[stage]) {
+            ApplySamplers(stages);
+            break;
+        }
+    }
+}
+
+inline void EngineDX11::ApplyDispatch() {
+    ApplyResources(STAGES_COMPUTE);
+    ApplyAccess(STAGES_COMPUTE);
+    ApplyComputeShader();
+}
+
+inline void StateChangesDX11::ClearDispatch() {
+    memset(&samplers[5], 0, 1);
+    memset(&resources[5], 0, 1);
+    memset(&access[5], 0, 1);
+    memset(&constant_buffers[5], 0, 1);
+}
 
 }  // namespace GE
 }  // namespace XG

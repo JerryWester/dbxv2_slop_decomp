@@ -1,5 +1,4 @@
 #include "GE/EngineDX11.h"
-#include <string.h>
 
 namespace XG {
 namespace GE {
@@ -38,49 +37,6 @@ inline ID3D11UnorderedAccessView* accessView(GenericBufferViews* views, GenericB
 }
 
 }  // namespace
-
-inline void EngineDX11::ApplyDraw(int direct) {
-    PrepareDraw();
-    ApplyStates();
-    ApplyResources(0x1f);
-    ApplyConstantBuffers(0x1f);
-    ApplyVertexInput(direct);
-    ApplyVertexConstants();
-    ApplyPixelConstants();
-}
-
-inline void StateChangesDX11::ClearDraw() {
-    all_states = 0;
-    constants[CONSTANTS_VERTEX].reset();
-    constants[CONSTANTS_PIXEL].reset();
-    vertex_buffers = 0;
-    memset(samplers, 0, 5);
-    memset(resources, 0, 5);
-    memset(access, 0, 5);
-    memset(constant_buffers, 0, 5);
-}
-
-inline void EngineDX11::ApplyChangedSamplers(unsigned int begin, unsigned int end, unsigned int stages) {
-    for (unsigned int stage = begin; stage < end; ++stage) {
-        if (m_changes.samplers[stage]) {
-            ApplySamplers(stages);
-            break;
-        }
-    }
-}
-
-inline void EngineDX11::ApplyDispatch() {
-    ApplyResources(0x20);
-    ApplyConstantBuffers(0x20);
-    ApplyComputeAccess();
-}
-
-inline void StateChangesDX11::ClearDispatch() {
-    memset(&samplers[5], 0, 1);
-    memset(&resources[5], 0, 1);
-    memset(&access[5], 0, 1);
-    memset(&constant_buffers[5], 0, 1);
-}
 
 // Surfaces ---------------------------------------------------------------------
 
@@ -200,57 +156,57 @@ void EngineDX11::SetViewport(Command cmd) {
 }
 
 void EngineDX11::SetColorWrite(Command cmd) {
-    m_state->color_write[cmd[1]] = static_cast<unsigned int>(cmd[2]);
-    m_changes.states |= CHANGED_BLEND;
+    m_state->output.blending.color_write[cmd[1]] = static_cast<unsigned int>(cmd[2]);
+    m_changes.blend = 1;
 }
 
 #define SET_STATE(NAME, FIELD, CHANGED)                      \
     void EngineDX11::NAME(Command cmd) {                     \
         m_state->FIELD = static_cast<unsigned int>(cmd[1]);  \
-        m_changes.states |= CHANGED;                         \
+        m_changes.CHANGED = 1;                          \
     }
 
-SET_STATE(SetDepthTest, depth_test, CHANGED_DEPTH)
-SET_STATE(SetDepthWrite, depth_write, CHANGED_DEPTH)
-SET_STATE(SetDepthFunc, depth_func, CHANGED_DEPTH)
-SET_STATE(SetAlphaTest, alpha_test, CHANGED_BLEND)
+SET_STATE(SetDepthTest, depth.test, depth)
+SET_STATE(SetDepthWrite, depth.write, depth)
+SET_STATE(SetDepthFunc, depth.func, depth)
+SET_STATE(SetAlphaTest, output.alpha.test, blend)
 
 void EngineDX11::SetAlphaFunc(Command cmd) {
-    m_state->alpha_func = static_cast<unsigned int>(cmd[1]);
-    m_state->alpha_ref = static_cast<unsigned int>(cmd[2]);
-    m_changes.states |= CHANGED_BLEND;
+    m_state->output.alpha.func = static_cast<unsigned int>(cmd[1]);
+    m_state->output.alpha.ref = static_cast<unsigned int>(cmd[2]);
+    m_changes.blend = 1;
 }
 
-SET_STATE(SetStencilTest, stencil_test, CHANGED_STENCIL)
+SET_STATE(SetStencilTest, stencil.test, stencil)
 
 void EngineDX11::SetStencilFunc(Command cmd) {
-    m_state->stencil_func = static_cast<unsigned int>(cmd[1]);
-    m_state->stencil_ref = static_cast<unsigned int>(cmd[2]);
-    m_state->stencil_func_mask = static_cast<unsigned int>(cmd[3]);
-    m_changes.states |= CHANGED_STENCIL;
+    m_state->stencil.func = static_cast<unsigned int>(cmd[1]);
+    m_state->stencil.ref = static_cast<unsigned int>(cmd[2]);
+    m_state->stencil.func_mask = static_cast<unsigned int>(cmd[3]);
+    m_changes.stencil = 1;
 }
 
-SET_STATE(SetStencilMask, stencil_mask, CHANGED_STENCIL)
+SET_STATE(SetStencilMask, stencil.mask, stencil)
 
 void EngineDX11::SetStencilOp(Command cmd) {
-    m_state->stencil_fail = static_cast<unsigned int>(cmd[1]);
-    m_state->stencil_zfail = static_cast<unsigned int>(cmd[2]);
-    m_state->stencil_pass = static_cast<unsigned int>(cmd[3]);
-    m_changes.states |= CHANGED_STENCIL;
+    m_state->stencil.fail = static_cast<unsigned int>(cmd[1]);
+    m_state->stencil.zfail = static_cast<unsigned int>(cmd[2]);
+    m_state->stencil.pass = static_cast<unsigned int>(cmd[3]);
+    m_changes.stencil = 1;
 }
 
-SET_STATE(SetFillMode, fill_mode, CHANGED_RASTERIZER)
-SET_STATE(SetCullFace, cull_face, CHANGED_RASTERIZER)
+SET_STATE(SetFillMode, fill_mode, rasterizer)
+SET_STATE(SetCullFace, cull_face, rasterizer)
 
 void EngineDX11::SetDepthBias(Command cmd) {
     m_state->depth_bias = static_cast<unsigned int>(cmd[1]);
     m_state->slope_bias = static_cast<unsigned int>(cmd[2]);
-    m_changes.states |= CHANGED_RASTERIZER;
+    m_changes.rasterizer = 1;
 }
 
 void EngineDX11::SetBlendState(Command cmd) {
-    m_state->blend[cmd[1]] = static_cast<unsigned int>(cmd[2]);
-    m_changes.states |= CHANGED_BLEND;
+    m_state->output.blending.blend[cmd[1]].value = static_cast<unsigned int>(cmd[2]);
+    m_changes.blend = 1;
 }
 
 void EngineDX11::SetSampler(Command cmd) {
@@ -266,11 +222,12 @@ void EngineDX11::SetSampler(Command cmd) {
     if (m_changes.samplers[stage] <= slot) m_changes.samplers[stage] = static_cast<unsigned char>(slot + 1);
 }
 
-SET_STATE(SetAlphaToCoverage, alpha_to_coverage, CHANGED_BLEND)
+SET_STATE(SetAlphaToCoverage, output.blending.alpha_to_coverage, blend)
 
 // Draws ------------------------------------------------------------------------
 
 void EngineDX11::Draw(Command cmd) {
+    PrepareDraw();
     ApplyDraw(0);
     m_changes.ClearDraw();
     D3D11_PRIMITIVE_TOPOLOGY type = static_cast<D3D11_PRIMITIVE_TOPOLOGY>(cmd[1]);
@@ -281,6 +238,7 @@ void EngineDX11::Draw(Command cmd) {
 }
 
 void EngineDX11::DrawInstancedIndirect(Command cmd) {
+    PrepareDraw();
     ApplyDraw(0);
     m_changes.ClearDraw();
     D3D11_PRIMITIVE_TOPOLOGY type = static_cast<D3D11_PRIMITIVE_TOPOLOGY>(cmd[1]);
@@ -295,6 +253,7 @@ void EngineDX11::DrawInstancedIndirect(Command cmd) {
 }
 
 void EngineDX11::DrawIndexed(Command cmd) {
+    PrepareDraw();
     ApplyDraw(0);
     m_changes.ClearDraw();
     D3D11_PRIMITIVE_TOPOLOGY type = static_cast<D3D11_PRIMITIVE_TOPOLOGY>(cmd[1]);
@@ -306,6 +265,7 @@ void EngineDX11::DrawIndexed(Command cmd) {
 }
 
 void EngineDX11::DrawIndexedInstanced(Command cmd) {
+    PrepareDraw();
     ApplyDraw(0);
     m_changes.ClearDraw();
     D3D11_PRIMITIVE_TOPOLOGY type = static_cast<D3D11_PRIMITIVE_TOPOLOGY>(cmd[1]);
@@ -318,6 +278,7 @@ void EngineDX11::DrawIndexedInstanced(Command cmd) {
 }
 
 void EngineDX11::DrawIndexedInstancedIndirect(Command cmd) {
+    PrepareDraw();
     ApplyDraw(0);
     m_changes.ClearDraw();
     D3D11_PRIMITIVE_TOPOLOGY type = static_cast<D3D11_PRIMITIVE_TOPOLOGY>(cmd[1]);
@@ -345,10 +306,11 @@ void EngineDX11::DrawDirect(Command cmd) {
     data.SysMemPitch = 0;
     data.SysMemSlicePitch = 0;
     m_context.device->CreateBuffer(&desc, &data, &m_state->vertex_buffers[0]);
-    m_temporaries.Add(m_state->vertex_buffers[0]);
+    m_dynamic.Add(m_state->vertex_buffers[0]);
     m_state->vertex_strides[0] = static_cast<unsigned int>(cmd[4]);
     m_state->vertex_offsets[0] = 0;
 
+    PrepareDraw();
     ApplyDraw(1);
     m_changes.ClearDraw();
     m_context.context->IASetPrimitiveTopology(static_cast<D3D11_PRIMITIVE_TOPOLOGY>(cmd[1]));
@@ -372,7 +334,7 @@ void EngineDX11::DrawIndexedDirect(Command cmd) {
     vertex_data.SysMemPitch = 0;
     vertex_data.SysMemSlicePitch = 0;
     m_context.device->CreateBuffer(&vertex_desc, &vertex_data, &m_state->vertex_buffers[0]);
-    m_temporaries.Add(m_state->vertex_buffers[0]);
+    m_dynamic.Add(m_state->vertex_buffers[0]);
     m_state->vertex_strides[0] = static_cast<unsigned int>(cmd[4]);
     m_state->vertex_offsets[0] = 0;
 
@@ -386,9 +348,10 @@ void EngineDX11::DrawIndexedDirect(Command cmd) {
     index_data.SysMemPitch = 0;
     index_data.SysMemSlicePitch = 0;
     m_context.device->CreateBuffer(&index_desc, &index_data, &m_state->index_buffer);
-    m_temporaries.Add(m_state->index_buffer);
+    m_dynamic.Add(m_state->index_buffer);
     m_state->index_format = DXGI_FORMAT_R16_UINT;
 
+    PrepareDraw();
     ApplyDraw(1);
     m_changes.ClearDraw();
     m_context.context->IASetPrimitiveTopology(static_cast<D3D11_PRIMITIVE_TOPOLOGY>(cmd[1]));
@@ -401,7 +364,7 @@ void EngineDX11::DrawIndexedDirect(Command cmd) {
 
 void EngineDX11::Dispatch(Command cmd) {
     PrepareDispatch();
-    ApplyChangedSamplers(5, STAGE_COUNT, 0x20);
+    ApplyChangedSamplers(5, STAGE_COUNT, STAGES_COMPUTE);
     ApplyDispatch();
     m_changes.ClearDispatch();
     m_context.context->Dispatch(static_cast<unsigned int>(cmd[1]), static_cast<unsigned int>(cmd[2]),
@@ -410,7 +373,7 @@ void EngineDX11::Dispatch(Command cmd) {
 
 void EngineDX11::DispatchIndirect(Command cmd) {
     PrepareDispatch();
-    ApplyChangedSamplers(5, STAGE_COUNT, 0x20);
+    ApplyChangedSamplers(5, STAGE_COUNT, STAGES_COMPUTE);
     ApplyDispatch();
     m_changes.ClearDispatch();
     GenericBuffer* args = argPointer<GenericBuffer>(cmd[1]);
@@ -453,7 +416,7 @@ void EngineDX11::SetInputLayout(Command cmd) {
 void EngineDX11::SetVertexShader(Command cmd) {
     VertexShader* shader = argPointer<VertexShader>(cmd[1]);
     releaseResource(shader);
-    m_state->vertex_shader = shader->GetResource();
+    m_state->vertex_shader = static_cast<ShaderObjectDX11*>(shader->GetResource());
 }
 
 }  // namespace GE
