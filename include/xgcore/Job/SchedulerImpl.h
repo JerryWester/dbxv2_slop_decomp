@@ -23,11 +23,13 @@ inline void Scheduler::Update() {
 struct PA_Executer : public Scheduler::Executer {
     explicit PA_Executer(Scheduler* s) { m_unk08 = s; }
     virtual ~PA_Executer();
+    virtual void Execute(Section& section);
 };
 
 struct PA_Invoker : public Scheduler::Invoker {
     PA_Invoker() {}
     virtual ~PA_Invoker();
+    virtual void Invoke(JobItem* item, IPushJobFunctor& push);
 };
 
 static __forceinline PA_Executer* getPAExecuter() {
@@ -58,12 +60,12 @@ inline void PA_SendSignal(int signal) {
         break;
     case 3: {
         PA_Stats& st = g_pa_buffer.stats[g_pa_buffer.current];
-        st.unk12000 = 0;
-        st.unk12008 = 0;
+        st.job_counts = 0;
+        st.section_count = 0;
         st.worker_count = Scheduler::GetInstancePtr()->GetWorkerDesc().count;
         LARGE_INTEGER t;
         QueryPerformanceCounter(&t);
-        st.unk12018 = 0;
+        st.section_time = 0;
         st.start_time = t;
         break;
     }

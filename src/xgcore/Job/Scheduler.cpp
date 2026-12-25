@@ -7,6 +7,12 @@ template class Singleton<Job::Scheduler>;
 
 namespace Job {
 
+// What a job runs. GUESS: the name.
+struct IJobFunctor {
+    virtual ~IJobFunctor() {}
+    virtual void Invoke(JobItem* item) = 0;
+};
+
 class JobItem {
 public:
     virtual ~JobItem();
@@ -16,13 +22,17 @@ public:
     virtual void vf04();
     virtual void vf05();
 
-    unsigned char m_unk08[0x18];
-    int m_state;  // 0x20  0: ready, 2: finished, 3: deleted after it ran
+    IJobFunctor* m_functor;   // 0x08
+    unsigned char m_unk10[0x08];
+    IPushJobFunctor* m_push;  // 0x18  set while the job runs
+    int m_state;              // 0x20  0: ready, 2: finished, 3: deleted after it ran
 };
 static_assert(sizeof(Scheduler::WorkQueue) == 0x48, "WorkQueue size");
 
+// Handed to a running job, which can add others with it.
 struct IPushJobFunctor {
     virtual ~IPushJobFunctor() {}
+    virtual int GetWorkerIndex() const = 0;
     virtual void Invoke(JobItem* item) = 0;
 };
 
@@ -49,7 +59,12 @@ struct TryCriticalSectionGuard {
 
 }  // namespace
 
-struct PushJobFunctor : public IPushJobFunctor {
+struct IReadyJobFunctor {
+    virtual ~IReadyJobFunctor() {}
+    virtual void Invoke(JobItem* item) = 0;
+};
+
+struct PushJobFunctor : public IReadyJobFunctor {
     explicit PushJobFunctor(Scheduler* s) : scheduler(s) {}
     virtual void Invoke(JobItem* item);
     Scheduler* scheduler;
@@ -65,6 +80,7 @@ void PushJobFunctor::Invoke(JobItem* item) { scheduler->m_global_queue.Push(item
 // Gives a job that a job creates to the queue of the worker that runs it.
 struct WorkerPushFunctor : public IPushJobFunctor {
     WorkerPushFunctor(Scheduler* s, unsigned int i) : scheduler(s), index(i) {}
+    virtual int GetWorkerIndex() const { return index; }
     virtual void Invoke(JobItem* item);
     // Wakes one worker that has run out of jobs.
     void Wake() {
@@ -100,7 +116,7 @@ void ThreadCallbackJob::Call() {
 
 namespace {
 
-static inline long long forEachReadyJob(Section& section, IPushJobFunctor& fn) {
+static inline long long forEachReadyJob(Section& section, IReadyJobFunctor& fn) {
     long long count = 0;
     for (std::list<JobItem*>::iterator it = section.m_jobs.begin(); it != section.m_jobs.end(); ++it) {
         if ((*it)->m_state == 0) {
@@ -374,6 +390,66 @@ void Scheduler::execute(Section& section) {
 }
 
 // ---- profiling stats ----
+
+inline long long getTime() {
+    LARGE_INTEGER time;
+    QueryPerformanceCounter(&time);
+    return time.QuadPart;
+}
+
+// Takes the next free place of a list.
+template <typename T>
+inline T& takePlace(T* list, unsigned int& count) {
+    const unsigned int index = _InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&count), 1);
+    return list[index];
+}
+
+// Runs a job like the normal invoker and records when, as long as there is room.
+void PA_Invoker::Invoke(JobItem* item, IPushJobFunctor& push) {
+    PA_Stats& stats = g_pa_buffer.stats[g_pa_buffer.current];
+    if (stats.job_count >= PA_Stats::MAX_JOBS) {
+        item->m_push = &push;
+        item->m_functor->Invoke(item);
+        return;
+    }
+    PA_JobRecord& record = takePlace(stats.jobs, stats.job_count);
+    if (item->m_state == 3) _InterlockedIncrement(reinterpret_cast<volatile long*>(&stats.deleted_count));
+    record.worker = push.GetWorkerIndex();
+    record.start = getTime();
+    item->m_push = &push;
+    item->m_functor->Invoke(item);
+    record.end = getTime();
+}
+
+// Runs a round of a section and records its time and the number of its jobs.
+void PA_Executer::Execute(Section& section) {
+    PA_Stats& stats = g_pa_buffer.stats[g_pa_buffer.current];
+    if (stats.section_count >= PA_Stats::MAX_SECTIONS) {
+        static_cast<Scheduler*>(m_unk08)->execute(section);
+        return;
+    }
+    PA_SectionRecord& record = takePlace(stats.sections, stats.section_count);
+    const unsigned int first_job = stats.job_count;
+    const unsigned int first_deleted = stats.deleted_count;
+    const long long start = getTime();
+    static_cast<Scheduler*>(m_unk08)->execute(section);
+    const long long end = getTime();
+    const unsigned int jobs = stats.job_count - first_job;
+    const unsigned int deleted = stats.deleted_count - first_deleted;
+    stats.section_time += end - start;
+    strncpy(record.name, section.GetName(), sizeof(record.name));
+    record.name[sizeof(record.name) - 1] = '\0';
+    record.start = start;
+    record.end = end;
+    record.job_count = jobs;
+    record.other_count = static_cast<unsigned int>(section.m_jobs.size()) - jobs + deleted;
+    // The game indexes with the number of jobs, not with the first one of the round.
+    if (jobs) {
+        record.jobs = &stats.jobs[jobs];
+    } else {
+        record.jobs = nullptr;
+    }
+}
 
 XGCORE_API PA_Stats& PA_GetCurrentStats() { return g_pa_buffer.stats[g_pa_buffer.current]; }
 

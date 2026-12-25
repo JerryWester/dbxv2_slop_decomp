@@ -5962,8 +5962,8 @@
 0x1800d5a70 0x2c frag_1800d5a70 kind=frag
 0x1800d5a9c 0x62 frag_1800d5a9c kind=frag
 0x1800d5afe 0x11a frag_1800d5afe kind=frag
-0x1800d5c20 0xc6 XG::Log::Manager::vf05 kind=func  # guess
-0x1800d5cf0 0x46 XG::Log::Manager::vf07 kind=func  # guess
+0x1800d5c20 0xc6 ?Invoke@PA_Invoker@Job@XG@@UEAAXPEAVJobItem@23@AEAUIPushJobFunctor@23@@Z kind=func
+0x1800d5cf0 0x46 ?Execute@PA_Executer@Job@XG@@UEAAXAEAVSection@23@@Z kind=func
 0x1800d5d36 0xdf frag_1800d5d36 kind=frag
 0x1800d5e15 0x2c frag_1800d5e15 kind=frag
 0x1800d5e50 0xed ?SetDirEntry@XG@@YAXAEAUDirEntry@1@AEBU_WIN32_FIND_DATAW@@@Z kind=func  # guess

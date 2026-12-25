@@ -133,6 +133,8 @@ public:
     int IsRunning() const;
 
 private:
+    friend struct PA_Executer;
+
     ErrorCode createWorker(const WorkerDesc& desc);
     void releaseWorker();
     int worker_main(void* arg);
@@ -167,14 +169,42 @@ XGCORE_API void SetThreadCallback(ThreadCallback callback);
 XGCORE_API void PA_SendSignal(int signal);
 
 #ifdef XGCORE_EXPORTS
+// One run of a job. GUESS: all names of the profiler.
+struct PA_JobRecord {
+    long long start;             // 0x00
+    long long end;               // 0x08
+    unsigned char m_unk10[0x0c];
+    int worker;                  // 0x1c
+};
+
+// One round of a section.
+struct PA_SectionRecord {
+    long long start;           // 0x00
+    long long end;             // 0x08
+    char name[0x20];           // 0x10
+    PA_JobRecord* jobs;        // 0x30
+    unsigned int job_count;    // 0x38  that ran in the round
+    unsigned int other_count;  // 0x3c  jobs left in the section - job_count + deleted jobs
+};
+
 struct PA_Stats {
-    unsigned char data[0x12000];
-    unsigned long long unk12000;
-    unsigned int unk12008;
+    enum { MAX_JOBS = 0x800, MAX_SECTIONS = 0x80 };
+
+    PA_JobRecord jobs[MAX_JOBS];
+    PA_SectionRecord sections[MAX_SECTIONS];  // 0x10000
+    union {
+        unsigned long long job_counts;        // 0x12000
+        struct {
+            unsigned int job_count;           // 0x12000
+            unsigned int deleted_count;       // 0x12004  jobs in state 3
+        };
+    };
+    unsigned int section_count;               // 0x12008
     unsigned int worker_count;
     LARGE_INTEGER start_time;
-    unsigned long long unk12018;
+    unsigned long long section_time;          // 0x12018  sum over all rounds
 };
+static_assert(sizeof(PA_Stats) == 0x12020, "PA_Stats size");
 
 struct PA_StatsBuffer {
     PA_Stats stats[2];
