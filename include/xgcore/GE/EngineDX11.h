@@ -360,10 +360,11 @@ public:
 extern const unsigned int kTextureFormatTable[];  // dat_18033ff90, DXGI formats
 
 // Gives back the reference that a recorded command holds.
-inline unsigned int releaseResource(Resource* resource) {
-    unsigned int count = _InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&resource->m_ref), -1);
-    if (count == 1) ResourceManager::GetInstancePtr()->Release(resource);
-    return count;
+// cl 19.00 keeps a home slot free for the result of _InterlockedDecrement when
+// it is a named local, as retail does.
+inline void releaseResource(Resource* resource) {
+    long count = _InterlockedDecrement(reinterpret_cast<volatile long*>(&resource->m_ref));
+    if (count == 0) ResourceManager::GetInstancePtr()->Release(resource);
 }
 
 template <class T>
