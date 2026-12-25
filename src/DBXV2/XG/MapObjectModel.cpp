@@ -696,8 +696,9 @@ void MapObjectModel::StopPhysics(int arg) {
 
 // Starts both animations again.
 void MapObjectModel::Restart(MapObject*) {
-    if (m_motions[0]) m_channels[0].Restart();
-    if (m_motions[1]) m_channels[1].Restart();
+    for (int i = 0; i < 2; ++i) {
+        if (m_motions[i]) m_channels[i].Restart();
+    }
     if (Game::Common::CharaAttachPhysics* physics = m_physics) {
         physics->m_rate_changed = 1;
         physics->m_rate110 = 0.0f;
