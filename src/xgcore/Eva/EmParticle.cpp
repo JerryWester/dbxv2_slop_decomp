@@ -29,7 +29,7 @@ int EmParticle::Initialize(const EMP_HEADER* data, EmParticlePools* pools, unsig
     m_instance = 0;
     m_source = nullptr;
 
-    EmParticleCreateContext context;
+    EmParticleEmitterContext context;
     context.batches = &m_batches;
     context.speed = m_speed;
     context.random = m_random;

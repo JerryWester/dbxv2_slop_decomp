@@ -38,6 +38,22 @@ inline void multiply(EmVector* v, float factor) {
     _mm_store_ps(&v->x, _mm_mul_ps(_mm_load_ps(&v->x), _mm_load_ps(&factors.x)));
 }
 
+inline EmVector splat(float f) { return EmVector(f, f, f, f); }
+
+// By the first three rows of a matrix.
+inline EmVector rotate(const EmVector& v, const EmMatrix& m) {
+    __m128 sum = _mm_mul_ps(_mm_set1_ps(v.y), m.r[1]);
+    sum = _mm_add_ps(sum, _mm_mul_ps(_mm_set1_ps(v.x), m.r[0]));
+    sum = _mm_add_ps(sum, _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]));
+    EmVector r;
+    r.v = sum;
+    return r;
+}
+
+inline EmVector cross(const EmVector& a, const EmVector& b) {
+    return EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
+}
+
 // From the sum of two rotations in degrees.
 __forceinline void setRotation(EmMatrix* out, const EmVector& rotation, const EmVector& offset) {
     EmVector degrees = rotation + offset;

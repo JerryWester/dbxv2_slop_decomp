@@ -124,17 +124,36 @@ struct EMG_HEADER;
 // One animated value of an EMP_ANIMATION. The times of its keys come before the
 // values, padded to a multiple of two.
 struct EMP_TRACK {
+    enum { FLAG_LOOP = 1 };
+    enum { INTERPOLATION_MASK = 0xf0, INTERPOLATION_NONE = 0, INTERPOLATION_10 = 0x10, INTERPOLATION_20 = 0x20 };
+
+    const short* GetKeys() const {
+        return keys ? reinterpret_cast<const short*>(reinterpret_cast<const char*>(this) + keys) : nullptr;
+    }
+    // For each frame the key before it. The table is behind the values.
+    const unsigned short* GetFrame(unsigned short frame) const {
+        unsigned int offset = keys + (key_count + (key_count & 1) + key_count * 2 + frame) * 2;
+        return offset ? reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(this) + offset) : nullptr;
+    }
+    int GetNextKey(int key) const { return key < key_count - 1 ? key + 1 : key; }
+    unsigned short GetKey(unsigned short frame) const {
+        if (duration <= frame) return key_count - 1;
+        return *GetFrame(frame);
+    }
     const float* GetValues() const {
         unsigned int offset = keys + (key_count + (key_count & 1)) * 2;
         return offset ? reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + offset) : nullptr;
     }
 
     unsigned char parameter;      // 0x00
-    unsigned char component : 4;  // 0x01
-    unsigned char unk01 : 4;
-    unsigned char unk02[2];
+    union {
+        unsigned char component : 4;  // 0x01
+        unsigned char interpolation;  // 0x01 with INTERPOLATION_MASK
+    };
+    unsigned char flags;          // 0x02
+    unsigned char unk03;
     float random_range;           // 0x04
-    unsigned char unk08[2];
+    unsigned short duration;      // 0x08 in frames
     unsigned short key_count;     // 0x0a
     unsigned int keys;            // 0x0c offset from the track
 };
@@ -174,6 +193,7 @@ struct EMP_NODE {
     enum { FLAG_TEXTURE = 0x200 };
     enum {
         NODE_FLAG_LOOP = 2,
+        NODE_FLAG_POSITION_ONLY = 8,       // emitters: the nodes get only vf04
         NODE_FLAG_ALONG_VELOCITY = 0x10,   // y points where the node moves
         NODE_FLAG_HIDDEN = 0x800,
         // For the nodes with a texture.
@@ -185,6 +205,9 @@ struct EMP_NODE {
         NODE_FLAG_SAME_Z = 0x20000,
         NODE_FLAG_SAME_MASK = 0x38000,
         NODE_FLAG_BOTH_WAYS = 0x100000,    // turns to the left or to the right
+        // For the nodes that start others.
+        NODE_FLAG_OUTLINE = 0x100000,      // type 0x102: only from the outline, one after the other
+        NODE_FLAG_INWARD = 0x100000,       // type 0x104: against the normal
         NODE_FLAG_RANDOM_AXIS = 0x400000,
         NODE_FLAG_24 = 0x1000000,          // type 0x200, not used here
     };
@@ -226,6 +249,11 @@ struct EMP_NODE {
         return result;
     }
 
+    const EMG_HEADER* GetEmitModel() const {
+        if (!emit_model) return nullptr;
+        return reinterpret_cast<const EMG_HEADER*>(reinterpret_cast<const char*>(this) + emit_model);
+    }
+
     const EMG_HEADER* GetModel() const {
         if (!mesh) return nullptr;
         return reinterpret_cast<const EMG_HEADER*>(reinterpret_cast<const char*>(this) + mesh);
@@ -243,7 +271,7 @@ struct EMP_NODE {
         };
     };
     unsigned short flags;      // 0x24 also the type of the node
-    unsigned char unk26[2];
+    short max_nodes;           // 0x26 of an emitter at a time, 0: no limit
     // Each pair is a least value and how much a random number may add to it.
     short life;                // 0x28
     short life_random;         // 0x2a
@@ -267,11 +295,20 @@ struct EMP_NODE {
     unsigned int next;         // 0x98
     unsigned int child;        // 0x9c
     union {
-        // Types 0x100 to 0x104: up to three values with their random parts.
+        // Types 0x100 to 0x104: up to five values with their random parts.
         struct {
-            float value;
-            float range;
-        } emit[3];                 // 0xa0
+            struct {
+                float value;
+                float range;
+            } emit[5];             // 0xa0
+            short emit_shape;      // 0xc8 types 0x102 and 0x103
+            unsigned char unkca[2];
+            float emit_step;       // 0xcc type 0x102: part of the outline for each new node
+        };
+        struct {
+            unsigned char unka0_1c[0x1c];
+            unsigned int emit_model;   // 0xbc type 0x104
+        };
         struct {
             union {
                 unsigned int unka0;    // 0xa0 order of the batches
@@ -286,14 +323,14 @@ struct EMP_NODE {
             short material;        // 0xb0
             short texture_count;   // 0xb2
             unsigned int textures; // 0xb4 table of offsets
+            float size_x;          // 0xb8
+            float unkbc;           // 0xbc random part of the size in x
+            float size_z;          // 0xc0
+            float unkc4;           // 0xc4 random part of the size in z
+            float size_y;          // 0xc8
+            float size_y_range;    // 0xcc
         };
     };
-    float size_x;              // 0xb8
-    float unkbc;               // 0xbc random part of the size in x
-    float size_z;              // 0xc0
-    float unkc4;               // 0xc4 random part of the size in z
-    float size_y;              // 0xc8
-    float size_y_range;        // 0xcc
     EMP_FLOAT4 color;          // 0xd0
     EMP_FLOAT4 color_range;    // 0xe0
     EMP_FLOAT4 color2;         // 0xf0
@@ -332,7 +369,14 @@ class EmParticleNodeIterator {
 public:
     explicit EmParticleNodeIterator(const EMP_NODE* node) : m_start(node), m_current(node) {}
     virtual ~EmParticleNodeIterator() {}
-    virtual const EMP_NODE* Next();
+    virtual const EMP_NODE* Next() {
+        if (m_current == m_start && m_start) {
+            m_current = m_start->GetFirstChild();
+            return m_current;
+        }
+        if (m_current) m_current = m_current->GetNext();
+        return m_current;
+    }
 
 protected:
     const EMP_NODE* m_start;    // 0x08
@@ -472,6 +516,8 @@ struct EmParticleWork {
 struct EmParticleFixed {
     EmParticleFixed() {}
     explicit EmParticleFixed(int bits_) : bits(bits_) {}
+    // The part before the point.
+    short ToShort() const { return static_cast<short>(bits >> 16); }
     // Like Sfix it is passed through memory, not in a register.
     EmParticleFixed(const EmParticleFixed& other) : bits(other.bits) {}
 
@@ -504,6 +550,9 @@ struct EmParticleRandom {
     unsigned int GetIndex(int count) const { return source->GetInt() % count; }
     float GetFlt() const { return source->GetFlt(); }
     void GetVector(EmVector* out, const EMP_FLOAT4* range) const;  // sub_1800422d0
+    void GetDirection(EmVector* out) const;                        // sub_180042350
+    // Not more than angle away from y.
+    void GetDirection(EmVector* out, float angle) const;           // sub_180042420
     void GetColor(EmColor* out, const EMP_FLOAT4* range) const;    // sub_18004aad0
 
     EmRandom own;            // 0x00
@@ -517,6 +566,7 @@ struct EmParticleUpdateContext {
         delta = 0.0f;
         step = 0.0f;
     }
+    explicit EmParticleUpdateContext(int speed_) : speed(speed_), delta(0.0f), step(0.0f) {}
 
     EmParticleFixed speed;    // 0x00
     float delta;              // 0x04
@@ -524,27 +574,31 @@ struct EmParticleUpdateContext {
     EmParticleRandom random;  // 0x10
 };
 
-// What the objects of one node of a particle are created with.
-struct EmParticleCreateContext {
+// What a node is created with.
+struct EmParticleCreateContext : EmParticleUpdateContext {
     EmParticleCreateContext()
-        : speed(0x10000), unk04(0), unk08(0), unk30(EmMathConst::vW), unk40(EmMathConst::vW), unk58(0), unk60(0) {}
+        : EmParticleUpdateContext(0x10000), unk30(EmMathConst::vW), unk40(EmMathConst::vW), node(nullptr), unk58(0) {}
 
-    EmParticleFixed speed;            // 0x00
-    int unk04;                        // 0x04
-    int unk08;                        // 0x08
-    EmParticleRandom random;          // 0x10
-    EmVector unk30;                   // 0x30
-    EmVector unk40;                   // 0x40
-    const EMP_NODE* node;             // 0x50
-    int unk58;                        // 0x58 time before the node starts
-    int unk5c;                        // 0x5c not set by the constructor
-    int unk60;                        // 0x60
-    int unk64;                        // 0x64 not set by the constructor
+    EmVector unk30;        // 0x30 position
+    EmVector unk40;        // 0x40 velocity
+    const EMP_NODE* node;  // 0x50
+    int unk58;             // 0x58 time before the node starts
+};
+static_assert(sizeof(EmParticleCreateContext) == 0x60, "EmParticleCreateContext size");
+
+// What the emitters of a particle are created with.
+struct EmParticleEmitterContext : EmParticleCreateContext {
+    enum { FLAG_CHILD = 1 };
+
+    EmParticleEmitterContext() : flags(0) {}
+
+    unsigned int flags;               // 0x60
     EmParticle* particle;             // 0x68
     EmParticlePools* pools;           // 0x70
     EmMaterialContainer* materials;   // 0x78
     EmList<EmParticleBatch>* batches; // 0x80
 };
+static_assert(sizeof(EmParticleEmitterContext) == 0x90, "EmParticleEmitterContext size");
 
 // Four floats without the alignment of an EmVector.
 struct EmFloat4 {
@@ -723,7 +777,7 @@ public:
     EmMatrix m_matrix;     // 0x20
     EmVector m_position;   // 0x60
     EmVector m_velocity;   // 0x70
-    void* m_unk80;         // 0x80
+    EmParticle* m_unk80;   // 0x80 the particle it belongs to
     char* m_buffer;        // 0x88
 };
 static_assert(sizeof(EmParticleInstance) == 0x90, "EmParticleInstance size");
@@ -737,8 +791,9 @@ public:
     virtual void Finalize();                                                            // [2]
     virtual void Update(const EmParticleUpdateContext* context);  // [3]
     virtual void vf04(const EmParticleUpdateContext* context);    // [4] also an update, with fewer values
-    virtual void vf05();
-    virtual void vf06();
+    // Sets where a new node starts and its velocity.
+    virtual void Place(EmParticleCreateContext* out);
+    virtual void DebugDraw(EmParticleDrawContext* context, const ParticleDebugConfig* config);
     virtual unsigned int AddInstance(EmParticleInstance* instance);  // [7] returns its index
     virtual void Reset(const EmParticleUpdateContext* context);      // [8]
 
@@ -853,9 +908,9 @@ public:
     EmVector m_local_position;    // 0x120
     EmVector m_rotation;          // 0x130 in degrees
     EmVector m_emit;              // 0x140 what they mean depends on the type
-    EmFloat4 m_unk150;            // 0x150
+    EmFloat4 m_shape;             // 0x150 sizes of the shape, from the type 0x102 on
     unsigned char m_unk160[0x10];
-    EmParticleOffsets m_offsets;  // 0x170 size: random parts of m_emit
+    EmParticleOffsets m_offsets;  // 0x170 size: random parts of m_emit, color: of m_shape
 
 private:
     __forceinline void setMatrixAlongVelocity();
@@ -869,22 +924,75 @@ public:
     unsigned char m_unk1c0[0x20];  // 0x1c0
 };
 
-// Type 0x100.
+// Type 0x100: in a cone.
 template <>
 class EmParticleNode1Of<0x100> : public EmParticleNode1 {
 public:
     EmParticleNode1Of() { memset(m_unk1c0, 0, sizeof(m_unk1c0)); }
     int Initialize(EmParticleCreateContext* context, EmParticleNode* source) override;
     void Reset(const EmParticleUpdateContext* context) override;
+    void Place(EmParticleCreateContext* out) override;
+    void DebugDraw(EmParticleDrawContext* context, const ParticleDebugConfig* config) override;
 
     unsigned char m_unk1c0[0x20];  // 0x1c0
 };
 
+// Type 0x101: from the center to every side.
+template <>
+class EmParticleNode1Of<0x101> : public EmParticleNode1 {
+public:
+    EmParticleNode1Of() { memset(m_unk1c0, 0, sizeof(m_unk1c0)); }
+    void Place(EmParticleCreateContext* out) override;
+    void DebugDraw(EmParticleDrawContext* context, const ParticleDebugConfig* config) override;
+
+    unsigned char m_unk1c0[0x20];  // 0x1c0
+};
+
+// Type 0x103: from a circle or a rectangle.
+template <>
+class EmParticleNode1Of<0x103> : public EmParticleNode1 {
+public:
+    EmParticleNode1Of() { memset(m_unk1c0, 0, sizeof(m_unk1c0)); }
+    int Initialize(EmParticleCreateContext* context, EmParticleNode* source) override;
+    void Reset(const EmParticleUpdateContext* context) override;
+    void Place(EmParticleCreateContext* out) override;
+    void DebugDraw(EmParticleDrawContext* context, const ParticleDebugConfig* config) override;
+
+    unsigned char m_unk1c0[0x20];  // 0x1c0
+};
+
+// Type 0x104: from the vertices of a model.
+template <>
+class EmParticleNode1Of<0x104> : public EmParticleNode1 {
+public:
+    EmParticleNode1Of() { memset(m_unk1c0, 0, sizeof(m_unk1c0)); }
+    int Initialize(EmParticleCreateContext* context, EmParticleNode* source) override;
+    void Reset(const EmParticleUpdateContext* context) override;
+    void Place(EmParticleCreateContext* out) override;
+    void DebugDraw(EmParticleDrawContext* context, const ParticleDebugConfig* config) override;
+
+    unsigned char m_unk1c0[0x20];  // 0x1c0
+};
+
+// Type 0x102: from the outline of a circle or a rectangle.
 class EmParticleNode102 : public EmParticleNode1 {
 public:
     EmParticleNode102() : m_unk1c0(0.1f) { memset(m_unk1c4, 0, sizeof(m_unk1c4)); }
+    int Initialize(EmParticleCreateContext* context, EmParticleNode* source) override;
+    void Reset(const EmParticleUpdateContext* context) override;
+    void Place(EmParticleCreateContext* out) override;
+    void DebugDraw(EmParticleDrawContext* context, const ParticleDebugConfig* config) override;
 
-    float m_unk1c0;                // 0x1c0
+private:
+    void placeOnCircle(EmVector* out, const EmParticleCreateContext* context);
+    void placeOnRectangle(EmVector* out, const EmParticleCreateContext* context);
+    void advance() {
+        m_unk1c0 += m_data->emit_step;
+        if (m_unk1c0 >= 1.0f) m_unk1c0 -= 1.0f;
+    }
+
+public:
+    float m_unk1c0;                // 0x1c0 where on the outline, from 0 to 1
     unsigned char m_unk1c4[0x1c];
 };
 
@@ -1031,9 +1139,10 @@ class EmParticleEmitter : public EmListNode<EmParticleEmitter> {
 public:
     EmParticleEmitter()
         : m_data(nullptr), m_pools(nullptr), m_unk28(0), m_materials(nullptr), m_unk38(0), m_flags(0) {}
-    virtual int Initialize(EmParticleCreateContext* context, unsigned int* samplers_index);  // [1]
+    virtual int Initialize(EmParticleEmitterContext* context, unsigned int* samplers_index);  // [1]
     virtual void Finalize();                                                                  // [2]
-    virtual void vf03();
+    // Returns 0 if there is no node.
+    virtual int CreateNode(EmParticleCreateContext* context, EmParticleNode* source);  // [3]
     virtual void Stop();                                          // [4]
     virtual void Update(const EmParticleUpdateContext* context);  // [5]
     virtual void vf06();
@@ -1064,7 +1173,7 @@ public:
     enum {
         FLAG_AUTO_FINISH = 1 << 0,
         FLAG_STOPPED = 1 << 3,
-        FLAG_UNK10 = 1 << 4,
+        FLAG_UNK10 = 1 << 4,  // has had a node
         FLAG_FINISHED = 0x20,
         FLAG_HIDDEN = 1 << 16,
     };
@@ -1121,11 +1230,29 @@ inline bool EmParticleBatch::IsApart() const {
 template <int Type>
 class EmParticleEmitterOf : public EmParticleEmitter {
 public:
-    int Initialize(EmParticleCreateContext* context, unsigned int* samplers_index) override;
-    void vf03() override;
+    int Initialize(EmParticleEmitterContext* context, unsigned int* samplers_index) override;
+    int CreateNode(EmParticleCreateContext* context, EmParticleNode* source) override;
     void Update(const EmParticleUpdateContext* context) override;
     void DebugDraw(EmParticleDrawContext* context, const ParticleDebugConfig* config) override;
 };
+
+// Emitter whose nodes start the nodes of the emitters below it.
+class EmParticleNodeEmitter : public EmParticleEmitter {
+public:
+    int Initialize(EmParticleEmitterContext* context, unsigned int* samplers_index) override;
+    int CreateNode(EmParticleCreateContext* context, EmParticleNode* source) override;
+    void Update(const EmParticleUpdateContext* context) override;
+    void DebugDraw(EmParticleDrawContext* context, const ParticleDebugConfig* config) override;
+    // The new nodes of this moment. Returns 0 if one of them cannot be made.
+    virtual int Emit(EmParticleNode* node, const EmParticleUpdateContext* context);  // [8]
+    // The nodes that start when a node has finished before their time.
+    virtual void EmitLast(EmParticleNode* node, const EmParticleUpdateContext* context);  // [9]
+};
+template <> class EmParticleEmitterOf<0x100> : public EmParticleNodeEmitter {};
+template <> class EmParticleEmitterOf<0x101> : public EmParticleNodeEmitter {};
+template <> class EmParticleEmitterOf<0x102> : public EmParticleNodeEmitter {};
+template <> class EmParticleEmitterOf<0x103> : public EmParticleNodeEmitter {};
+template <> class EmParticleEmitterOf<0x104> : public EmParticleNodeEmitter {};
 
 class EmParticle : public ParticleObject, public EmListNode<EmParticle> {
 public:
@@ -1257,7 +1384,7 @@ public:
     EmParticle* CreateParticle(const EMP_HEADER* data, unsigned int seed, float scale, unsigned int first_samplers,
                                EmMaterialContainer* materials);
     EmParticle* CreateInstance(EmParticle* source, float scale);
-    EmParticleEmitter* CreateEmitter(EmParticleCreateContext* context, unsigned int* samplers_index);
+    EmParticleEmitter* CreateEmitter(EmParticleEmitterContext* context, unsigned int* samplers_index);
     EmParticleNode* CreateNode(EmParticleCreateContext* context, EmParticleNode* source);
     EmParticleSamplers* CreateSamplers();
 

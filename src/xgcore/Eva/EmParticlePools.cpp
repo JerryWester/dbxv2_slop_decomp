@@ -21,7 +21,7 @@ EmParticleNode1::EmParticleNode1() {
     m_emit.x = 0.0f;
     m_emit.y = 0.0f;
     m_emit.z = 0.0f;
-    _mm_storeu_ps(&m_unk150.x, EmMathConst::vZero.v);
+    _mm_storeu_ps(&m_shape.x, EmMathConst::vZero.v);
     memset(&m_offsets, 0, sizeof(m_offsets));
 }
 
@@ -119,7 +119,7 @@ EmParticle* EmParticlePools::CreateInstance(EmParticle* source, float scale) {
     return particle;
 }
 
-EmParticleEmitter* EmParticlePools::CreateEmitter(EmParticleCreateContext* context, unsigned int* samplers_index) {
+EmParticleEmitter* EmParticlePools::CreateEmitter(EmParticleEmitterContext* context, unsigned int* samplers_index) {
     if (!context->node) return nullptr;
     m_cs.Enter();
     EmParticleEmitter* emitter;
@@ -300,7 +300,7 @@ int EmParticleNode::Emit(const EmParticleUpdateContext* context) {
     return count;
 }
 
-int EmParticleEmitter::Initialize(EmParticleCreateContext* context, unsigned int* samplers_index) {
+int EmParticleEmitter::Initialize(EmParticleEmitterContext* context, unsigned int* samplers_index) {
     if (!context->node) return 0;
     if (!context->pools) return 0;
     Finalize();
@@ -308,7 +308,7 @@ int EmParticleEmitter::Initialize(EmParticleCreateContext* context, unsigned int
     m_pools = context->pools;
     m_flags = 0;
     if (m_data->node_flags & EMP_NODE::NODE_FLAG_HIDDEN) m_flags = FLAG_HIDDEN;
-    if (!(context->unk60 & 1)) m_flags |= FLAG_AUTO_FINISH;
+    if (!(context->flags & EmParticleEmitterContext::FLAG_CHILD)) m_flags |= FLAG_AUTO_FINISH;
     const short value = m_data->unk2c + context->random.GetInt(m_data->unk2d);
     m_unk38.bits = value << 16;
     return 1;

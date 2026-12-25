@@ -30,15 +30,6 @@ inline EmVector transform(EmVector v, const EmMatrix& m) {
 
 }  // namespace
 
-const EMP_NODE* EmParticleNodeIterator::Next() {
-    if (m_current == m_start && m_start) {
-        m_current = m_start->GetFirstChild();
-        return m_current;
-    }
-    if (m_current) m_current = m_current->GetNext();
-    return m_current;
-}
-
 const EMP_NODE* EmParticleSiblingIterator::Next() {
     if (m_current == m_start && m_start) {
         m_start = nullptr;
