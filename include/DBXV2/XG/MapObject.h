@@ -32,13 +32,18 @@ namespace GE { class VertexBuffer; }
 namespace Game { namespace Common { struct CharaAttachPhysics; } }
 namespace Job { struct HandlePrefix; }
 
+// Three floats that are copied as one.
+struct MapFloat3 {
+    float x, y, z;
+};
+
 // A part of a model that can be drawn or hidden by itself. GUESS: names.
 struct MapModelPart {
     int m_flags;                             // +0x00, the low bits hold a group, 0x20000 is no group
     short m_node;                            // +0x04, index of the model node
     short m_bone;                            // +0x06, index in the skeleton
-    float m_x, m_y, m_z;                     // +0x08, middle of the part
-    float m_half_x, m_half_y, m_half_z;      // +0x14, half of its size
+    MapFloat3 m_middle;                      // +0x08
+    MapFloat3 m_half;                        // +0x14, half of its size
     float m_radius;                          // +0x20
     std::vector<std::vector<short>> m_groups;  // +0x28, model groups by level of detail
 };
@@ -46,7 +51,7 @@ static_assert(sizeof(MapModelPart) == 0x40, "MapModelPart");
 
 // Parts that change their level of detail together. GUESS: names.
 struct MapModelGroup {
-    float m_x, m_y, m_z;              // +0x00, middle of the group
+    MapFloat3 m_middle;               // +0x00
     float m_radius;                   // +0x0c
     const char* m_name;               // +0x10, that of the node, not owned
     std::vector<void*> m_unknown18;   // +0x18, the element type is a guess

@@ -314,9 +314,9 @@ int sub_14033af40(const EmVector& center, float radius, float distance) {
 
 // Whether a part of a model cannot be seen.
 int sub_14033b1b0(const MapModelPart& part, float distance) {
-    EmVector center(part.m_x, part.m_y, part.m_z, 0.0f);
-    EmVector high(part.m_x + part.m_half_x, part.m_y + part.m_half_y, part.m_z + part.m_half_z, 0.0f);
-    EmVector low(part.m_x - part.m_half_x, part.m_y - part.m_half_y, part.m_z - part.m_half_z, 0.0f);
+    EmVector center(part.m_middle.x, part.m_middle.y, part.m_middle.z, 0.0f);
+    EmVector high(part.m_middle.x + part.m_half.x, part.m_middle.y + part.m_half.y, part.m_middle.z + part.m_half.z, 0.0f);
+    EmVector low(part.m_middle.x - part.m_half.x, part.m_middle.y - part.m_half.y, part.m_middle.z - part.m_half.z, 0.0f);
     EmVector corners[8];
     corners[0] = high;
     corners[1].Set(high.x, high.y, low.z, 0.0f);

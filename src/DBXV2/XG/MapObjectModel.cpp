@@ -829,7 +829,7 @@ int MapObjectModel::TestShadow(MapShadow* shadow) {
         for (auto p = m_model_parts.begin(); p != last; ++p) {
             MapModelPart& part = *p;
             if (part.m_flags & 0xfffa0000) continue;
-            if (!shadow->isCullingShadow(Eva::EmVector(part.m_x, part.m_y, part.m_z, 1.0f), part.m_radius)) {
+            if (!shadow->isCullingShadow(Eva::EmVector(part.m_middle.x, part.m_middle.y, part.m_middle.z, 1.0f), part.m_radius)) {
                 part.m_flags &= ~0x40000;
             }
         }
@@ -1041,7 +1041,7 @@ void MapObjectModel::UpdateLod(Eva::EmCamera* camera, float scale) {
         for (auto last = m_lod_groups.end(), it_group = m_lod_groups.begin(); it_group != last; ++it_group) {
             const MapModelGroup& group = *it_group;
             float radius = group.m_radius;
-            float depth = Dot(Sub(Eva::EmVector(group.m_x, group.m_y, group.m_z, 0.0f), position), direction);
+            float depth = Dot(Sub(Eva::EmVector(group.m_middle.x, group.m_middle.y, group.m_middle.z, 0.0f), position), direction);
             if (depth + radius < 0.0f) {
                 for (auto end = group.m_parts.end(), it = group.m_parts.begin(); it != end; ++it) {
                     m_model_parts[*it].m_flags = (m_model_parts[*it].m_flags & 0xfffffff0) | 0x20000;
@@ -1102,7 +1102,7 @@ void MapObjectModel::UpdateLod(Eva::EmCamera* camera, float scale, int lod) {
             m_node_index = -1;
             for (auto last = m_lod_groups.end(), it_group = m_lod_groups.begin(); it_group != last; ++it_group) {
                 const MapModelGroup& group = *it_group;
-                float depth = Dot(Sub(Eva::EmVector(group.m_x, group.m_y, group.m_z, 0.0f), position), direction);
+                float depth = Dot(Sub(Eva::EmVector(group.m_middle.x, group.m_middle.y, group.m_middle.z, 0.0f), position), direction);
                 if (depth + group.m_radius < 0.0f) {
                     for (auto end = group.m_parts.end(), it = group.m_parts.begin(); it != end; ++it) {
                         m_model_parts[*it].m_flags = (m_model_parts[*it].m_flags & 0xfffffff0) | 0x20000;
@@ -1233,15 +1233,14 @@ struct MapModelPartList {
 
     int Add(const char* name, int node, int bone, int group) {
         for (auto it = m_names.begin(); it != m_names.end(); ++it) {
-            if (it->m_name == name) {
-                int index = it->m_part;
-                std::vector<short>& groups = (*m_parts)[index].m_groups[node];
-                for (auto known = groups.begin(); known != groups.end(); ++known) {
-                    if (*known == static_cast<short>(group)) return index;
-                }
-                groups.push_back(static_cast<short>(group));
-                return index;
+            if (it->m_name != name) continue;
+            int index = it->m_part;
+            std::vector<short>& groups = (*m_parts)[index].m_groups[node];
+            for (short known : groups) {
+                if (known == static_cast<short>(group)) return index;
             }
+            groups.push_back(static_cast<short>(group));
+            return index;
         }
         int index = static_cast<int>(m_parts->size());
         Name entry;
@@ -1278,19 +1277,20 @@ void MapObjectModel::Load(const std::vector<MapModelNode*>& nodes, MapTextureRes
         } else {
             m_skeletons.push_back(m_nodes[i]->CreateSkeleton());
         }
-        for (const MapModelNode::Part& source : m_nodes[i]->m_parts) {
+        const auto last = m_nodes[i]->m_parts.end();
+        for (auto part = m_nodes[i]->m_parts.begin(); part != last; ++part) {
+            const MapModelNode::Part& source = *part;
             const auto end = m_lod_groups.end();
             auto group = m_lod_groups.begin();
             for (; group != end; ++group) {
-                if (source.m_name == group->m_name) break;
-            }
-            if (group != end) {
+                if (source.m_name != group->m_name) continue;
                 for (unsigned int k = 0; k < source.m_geometry.size(); ++k) {
                     int geometry = source.m_geometry[k].m_group;
                     int node = source.m_geometry[k].m_node;
                     int index = list.Add(MapModelNode::StripName(m_nodes[i]->GetNodeName(node)).c_str(), i, node, geometry);
                     group->m_parts.push_back(static_cast<short>(index));
                 }
+                break;
             }
             if (i == 0 && group == end) {
                 MapModelGroup added;
@@ -1512,8 +1512,8 @@ struct MapModelBounds {
         }
     }
     void AddPart(const MapModelPart& part) {
-        __m128 center = _mm_setr_ps(part.m_x, part.m_y, part.m_z, 0.0f);
-        __m128 half = _mm_setr_ps(part.m_half_x, part.m_half_y, part.m_half_z, 0.0f);
+        __m128 center = _mm_setr_ps(part.m_middle.x, part.m_middle.y, part.m_middle.z, 0.0f);
+        __m128 half = _mm_setr_ps(part.m_half.x, part.m_half.y, part.m_half.z, 0.0f);
         Add(_mm_sub_ps(center, half), _mm_add_ps(center, half));
     }
     Eva::EmVector GetCenter() const {
@@ -1534,12 +1534,12 @@ struct MapModelBounds {
 static inline void SetBounds(MapModelPart& part, const MapModelBounds& bounds) {
     Eva::EmVector center = bounds.GetCenter();
     Eva::EmVector half = bounds.GetHalf();
-    part.m_x = center.x;
-    part.m_y = center.y;
-    part.m_z = center.z;
-    part.m_half_x = half.x;
-    part.m_half_y = half.y;
-    part.m_half_z = half.z;
+    part.m_middle.x = center.x;
+    part.m_middle.y = center.y;
+    part.m_middle.z = center.z;
+    part.m_half.x = half.x;
+    part.m_half.y = half.y;
+    part.m_half.z = half.z;
     part.m_radius = sqrtf(half.y * half.y + half.x * half.x + half.z * half.z);
 }
 
@@ -1646,9 +1646,9 @@ void MapObjectModel::CalcBounds() {
         for (auto it = group.m_parts.begin(); it != group.m_parts.end(); ++it) bounds.AddPart(m_model_parts[*it]);
         Eva::EmVector center = bounds.GetCenter();
         Eva::EmVector half = bounds.GetHalf();
-        group.m_x = center.x;
-        group.m_y = center.y;
-        group.m_z = center.z;
+        group.m_middle.x = center.x;
+        group.m_middle.y = center.y;
+        group.m_middle.z = center.z;
         group.m_radius = sqrtf(half.y * half.y + half.x * half.x + half.z * half.z);
     }
     if (m_model_parts.size() > 0) {
