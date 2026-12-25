@@ -60,11 +60,13 @@ void StaticCmdUnit::GetContext(CommandContext& ctx) const {
     if (m_tag_buf) {
         ctx.tag_begin = m_tag_buf;
         ctx.tag_end = m_tag_cur;
-        ctx.unk10 = ctx.unk18 = nullptr;
+        ctx.unk10 = nullptr;
+        ctx.unk18 = nullptr;
     } else {
         ctx.tag_begin = nullptr;
         ctx.tag_end = nullptr;
-        ctx.unk10 = ctx.unk18 = nullptr;
+        ctx.unk10 = nullptr;
+        ctx.unk18 = nullptr;
     }
 }
 
