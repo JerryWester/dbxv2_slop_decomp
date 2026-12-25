@@ -25,6 +25,11 @@ public:
     // Defined here: the only retail copy is inlined in ??_G 0x1407af260.
     ~PopupPhotoUI() override;
     void vf09(float elapsed) override;                 // 0x1407af3a0
+    void vf11(Eva::EmDrawContext* ctx) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf11(ctx);
+        }
+    }
     void vf13(const OggyEventPrefix* event) override;  // folded, external
     void vf14(const OggyEventPrefix* event) override;  // folded, external
     void vf17(const OggyEventPrefix* event) override;  // 0x1407af2c0
