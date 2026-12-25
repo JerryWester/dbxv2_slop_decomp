@@ -13560,6 +13560,21 @@ discoveries = ["Claim #419 matched ??_GQuestManager (60/60 bytes) 100% exact and
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyPlayer"
+band = 2
+reason = "The player's own character in the lobby, survey range 0x1404b0170-0x1404b0cd0. Claim #2514."
+scope_reviewed = true
+layout_known = true
+scope_notes = "23 members: constructor, destructors, the camera, questions to the pad and to the state flags. Left out unread: 0x1404b0390 (save global), 0x1404b0650 (creation, reaches the account), 0x1404b0930, 0x1404b0c30, 0x1404b0cd0 (off limits). 0x1404b0170 is the job functor template."
+scope_functions = ["0x1404b0250", "0x1404b02a0", "0x1404b02e0", "0x1404b0380", "0x1404b0630", "0x1404b08a0", "0x1404b08b0", "0x1404b08d0", "0x1404b08f0", "0x1404b0910", "0x1404b0970", "0x1404b0990", "0x1404b09b0", "0x1404b09d0", "0x1404b09f0", "0x1404b0a00", "0x1404b0a40", "0x1404b0a60", "0x1404b0a80", "0x1404b0ad0", "0x1404b0ae0", "0x1404b0b10", "0x1404b0b30"]
+class_recovery = "partial"
+recovery_notes = "22/23 exact. ILobbyChara plus CSingleton at +0xbe0, the owned camera at +0xbe8, an int at +0xbf0, 0xc00 bytes. The methods of LobbyCommandPad and CameraLocal are called by address; their signatures are guesses."
+behavior = "Asks the pad of the character for ten buttons, tells whether the player can act (not in the air without a ride, no teleport, no script), ends a ride when the input is turned off and moves the camera of the player each frame."
+discoveries = ["Claim #2514: CanActOnFoot (0x1404b0a80) repeats the conditions of CanAct (0x1404b0a00) and does not call it. CameraJob (95.16%, same size 0xfe): the game loads the camera into rcx and copies it to rbx, cl loads rbx here; a second local for the argument gave the same code, an inline helper was further away."]
+deferred_reason = "CameraJob differs in one register copy; the members left out are not to be written."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CLobbyScript"
 band = 3
 reason = "Issue #420, #563, #598, #2245: the script of a lobby character. 4/5 exact."

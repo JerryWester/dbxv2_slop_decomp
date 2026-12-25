@@ -6638,6 +6638,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyPlayer"
+functions = [
+  "0x1404b0250", "0x1404b02a0", "0x1404b02e0", "0x1404b0380",
+  "0x1404b0630", "0x1404b08a0", "0x1404b08b0", "0x1404b08d0",
+  "0x1404b08f0", "0x1404b0910", "0x1404b0970", "0x1404b0990",
+  "0x1404b09b0", "0x1404b09d0", "0x1404b09f0", "0x1404b0a00",
+  "0x1404b0a40", "0x1404b0a60", "0x1404b0a80", "0x1404b0ad0",
+  "0x1404b0ae0", "0x1404b0b10", "0x1404b0b30",
+]
+
+[[unit]]
 name = "Game/Lobby/CLobbyTextLogView"
 inline_level = 2
 functions = [

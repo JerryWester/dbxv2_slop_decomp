@@ -45,6 +45,18 @@ struct LobbyCommandPad {
 
     ~LobbyCommandPad();  // 0x1403c1ac0
 
+    // Questions of CLobbyPlayer, not reviewed.
+    int sub_1403c2120();  // 0x1403c2120
+    int sub_1403c2140();  // 0x1403c2140
+    int sub_1403c2180();  // 0x1403c2180
+    int sub_1403c21c0();  // 0x1403c21c0
+    int sub_1403c2200();  // 0x1403c2200
+    int sub_1403c2240();  // 0x1403c2240
+    int sub_1403c2270();  // 0x1403c2270
+    int sub_1403c22a0();  // 0x1403c22a0
+    int sub_1403c2370();  // 0x1403c2370
+    int sub_1403c23c0();  // 0x1403c23c0
+
     LobbyPadButton* m_buttons[BUTTON_COUNT];  // +0x00
     unsigned char m_pada0[0x30];              // +0xa0
     Eva::EmVector m_move_stick;               // +0xd0
