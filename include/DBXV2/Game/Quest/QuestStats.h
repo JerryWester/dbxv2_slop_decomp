@@ -244,6 +244,7 @@ public:
 
     void AddCount04(int player);                               // 0x1407fa4d0
     void AddEnemyDefeat();                                     // 0x1407fa560
+    void AddDefeat(int player);                                // 0x1407fa5d0
     void AddAllyDefeat();                                      // 0x1407fa660
     void AddSlot(int slot, int unused, int kind);              // 0x1407fa6d0
     void AddHypnotized(int player);                            // 0x1407fa790
