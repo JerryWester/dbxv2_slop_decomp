@@ -5135,6 +5135,14 @@ complete = true
 functions = ["0x140791b20", "0x140791ba0", "0x140791df0"]
 
 [[unit]]
+name = "XG/PhysicsCalls"
+functions = [
+  "0x140309210", "0x140309230", "0x140309bb0", "0x140309bf0",
+  "0x140309c50", "0x140309cf0", "0x140309db0", "0x140309e80",
+  "0x140309f50", "0x14030a1b0", "0x14030a2b0", "0x14030ae00",
+]
+
+[[unit]]
 name = "XG/SecondaryAction"
 functions = [
   "0x140357cd0", "0x140357d80", "0x140357e30", "0x140357fc0",

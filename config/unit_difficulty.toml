@@ -20383,6 +20383,22 @@ behavior = "Gives access to the six table files of the figure battles that the s
 
 [[unit]]
 module = "DBXV2"
+name = "XG/PhysicsCalls"
+band = 3
+reason = "#2431: 12 functions, the largest with 439 bytes; a std::vector, a lock and calls into the physics library."
+deferred_reason = "0x140309230 (14.9%): the game builds the last row in a register by inserting four floats and reads its lanes from there. Six forms tried; the insert appears when the elements are set on a local matrix whose rows are then copied one by one, but then for every row (1%). Next step: only the last row through two vectors. 0x14030a1b0 (94.7%): one instruction, the result of the frame record is passed one place later; constructor, returned record, by reference and by value tried."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2431: the game's functions between HavokWorld and IkBone, called by MapNode, MapWorld, UserApp and the command reader of HavokWorld. Call lists were checked two levels deep; the library is called by address only. Left out: 0x1403091d0 (library), 0x140309410 (builds library shapes), 0x140309f90 with 0x14030a180, 0x14030a400, 0x14030a750 and 0x14030ab40 (expanded collectors of the library, or battle side). The unit is no class; its name is a guess."
+scope_functions = ["0x140309210", "0x140309230", "0x140309bb0", "0x140309bf0", "0x140309c50", "0x140309cf0", "0x140309db0", "0x140309e80", "0x140309f50", "0x14030a1b0", "0x14030a2b0", "0x14030ae00"]
+class_recovery = "unknown"
+behavior = "Threads register with the physics library when they start and leave it when they end; the first one starts and ends the library. Commands add, remove and delete bodies with or without their joints, a shape is released together with the object that belongs to it, and the number of worker threads is 1 to 12."
+elapsed_hours = 0.3
+iterations = 8
+discoveries = ["#2431: 10 of 12 exact. The symbol map had cut 0x140309c50 (0x9f bytes) into five pieces; 0x140309210 is 0xf bytes long, not 0x15.", "A thread takes the first free place in the list of thread ids, the place also picks its 0x80 bytes of memory at 0x141585700 (64 places). If all places are taken it is added at the end.", "size() > 0 shifts before the test, size() != 0 does not, unless the size is used again.", "The start-up functions 0x1400039e0 (the 64 records, constructor of the library) and 0x140003a20 (the lock) belong to this file and are not written; so are the ones at exit, 0x140f56eb0 and 0x140f56f10. They stand together, so the records, the list and the lock are in one file.", "The release of a shape stands expanded in the command 0x140309cf0 and on its own at 0x14030ae00; __forceinline on the helper is an inference."]
+
+[[unit]]
+module = "DBXV2"
 name = "XG/SecondaryAction"
 band = 3
 reason = "#1869: 13 functions, the largest with 391 bytes, ownership through a command queue."
