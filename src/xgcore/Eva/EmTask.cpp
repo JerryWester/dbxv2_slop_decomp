@@ -8,7 +8,7 @@ namespace Eva {
 
 // ---- values ----
 
-EmTask::EmTask() : m_data(nullptr) {}
+inline EmTask::EmTask() : m_data(nullptr) {}
 
 EmTask& EmTask::operator=(EmTaskHandle_t* const handle) {
     m_data = reinterpret_cast<EmTaskData*>(handle);
@@ -253,7 +253,7 @@ EmTaskSystem::EmTaskSystem()
     m_flush_group = nullptr;
 }
 
-EmTaskSystem::~EmTaskSystem() { Finalize(); }
+inline EmTaskSystem::~EmTaskSystem() { Finalize(); }
 
 void EmTaskSystem::Uninstantiate() { EmTaskManager::GetInstance().Destroy(this); }
 
@@ -737,7 +737,10 @@ void IEmTaskSystem::GetTaskInfo(unsigned int handle, int index, EmTaskInfo* info
     if (system) system->GetTaskInfo(index, info);
 }
 
-IEmTaskSystem* EmTask::getTaskSystem() {
+// On its own at 0x1800835c0 and expanded in the members below, like the constructor
+// (0x180016d00) in CreateTask and IEmTaskSystem::CancelDelay (0x1800836f0) in
+// EmTask::CancelDelay (0x180083550). The other members are called.
+inline IEmTaskSystem* EmTask::getTaskSystem() {
     if (!m_data) return 0;
     const int handle = EmTaskManager::GetInstance().GetSystemHandle(*this);
     return EmTaskManager::GetInstance().GetSystem(handle);
@@ -831,7 +834,7 @@ void IEmTaskSystem::SetDestructor(EmTask& task, void (*destructor)(EmTask& task)
         SetDestructorFunctor(task, nullptr);
 }
 
-void IEmTaskSystem::CancelDelay(EmTask& task, int deferred) { SetDelay(task, 0, deferred); }
+inline void IEmTaskSystem::CancelDelay(EmTask& task, int deferred) { SetDelay(task, 0, deferred); }
 
 void IEmTaskSystem::CancelDelayGroup(unsigned int group, unsigned int context, EmTaskGroupEval eval, int deferred) {
     SetDelayGroup(group, context, eval, 0, deferred);
