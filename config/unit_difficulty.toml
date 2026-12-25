@@ -4222,20 +4222,6 @@ iterations = 3
 discoveries = ["Claim #1300 (0.08h, 3 iterations). Replacing EmMatrix m = EmMathConst::mIdentity with Row(0..3) copies matches DrawToonClusterCustomColor (1287 bytes) 100% exact (reloc_targets.py: 60 matched, 0 flagged) and improves DrawToonCluster from 80.42% (0x3d6 vs 0x3d3) to 90.83% (0x3d6 vs 0x3d6) after also swapping width/height declaration order.", "Claim #683. DBXV2 imports 13 DynToonRUController members (symbols.txt __imp_ entries at 0x140f5b8d8-0x140f5b980): SetMainCluster, SetBlendCluster, SetBlendRatio, IsExsistCluster, GetMainCluster, GetBlendCluster, GetBlendRatio, IsPrepared, DetachTRU, the destructor, both SetTexture overloads and SetShaderParameter, plus the vftable. It does not import the constructor (DBXV2 inlines it through the imported vftable), GetTRUType, GetClusterNum, GetTexture or GetColorCustomizer.", "The render_pass build defines these members inline in the header. Their exported bodies (0x18001b690, 0x18001e050-0x180020900) sit with the other header-inline COMDAT exports, such as the constructors and DynToonPropertyBundle accessors, not with the .cpp-defined DetachTRU and IsTRUAttached at 0x1800565b0/0x1800575a0. No render_pass target function references any of the setters: the DynToonUtil, LightingInterface and SceneDynToonLightManager callers call IsTRUAttached and the unit's virtual slot directly. DynToonPropertyBundle's destructor calls DetachTRU rather than the controller destructor. So render_pass inlines them internally.", "The header now declares the 12 imported inline members (destructor, IsPrepared and the 10 accessors listed above, apart from DetachTRU, which is already out of line) without bodies in the class. It defines them inline after the class under #ifdef RENDERPASS_EXPORTS, following the xgcore DrawPrimitiveDirect pattern from #242. A cl141 probe built with the DBXV2 flags now emits __imp_ calls for SetMainCluster/SetBlendCluster/SetBlendRatio/IsPrepared/GetMainCluster/IsExsistCluster.", "Rebuilt all 21 dependent objects (13 render_pass, 8 DBXV2). A per-function baseline of all 5202 target/base function pairs in every module (4179 exact) is unchanged afterwards: no exact match was lost or gained, and no base function's bytes or relocation identities changed."]
 
 [[unit]]
-module = "render_pass_x64"
-name = "DynToon/DynToonRenderingUnitDytc"
-band = 3
-reason = "Issue #205: ready queue rank 1, effort 7.55, medium confidence. Separating sampler lookup and handle capture exactly matches the 99-byte canvas texture setter, preserving all 36 previous matches. Three cluster/initialization functions remain unmatched."
-blockers = ["SetMainCluster and SetBlendCluster need the target default-cluster temporary lifetime and rendered-store scheduling; conditional input mutation, store-then-override and direct indexed forms do not reproduce both (issue #205).", "initialize needs the target final slot-reset and register-restore schedule; explicit store order and a local reset helper do not match. Review original inline helper boundaries before further variants (issue #205)."]
-deferred_reason = "Released at 37/40. Retained the exact texture-setter recovery and restored unsuccessful cluster/initialization probes. Next investigate helper boundaries and default-value lifetime against other recovered slot-update call sites; no compiler or ABI limitation is established."
-class_recovery = "partial"
-recovery_notes = "Listed canvas allocation, cluster selection, blending and texture/customization wrappers mostly match. Cluster setters and initialization remain unmatched; guessed virtual/interface details and broader controller/container ownership still need review."
-behavior = "Bind a canvas texture and capture its sampler handle after obtaining the sampler pool; manage toon cluster slots, blend state and canvas resources."
-elapsed_hours = 0.044
-iterations = 5
-discoveries = ["Separating the sampler-pool lookup from handle capture reproduces the target fifth-argument load/store ordering; all 99 instruction bytes and call relocation identities agree.", "All 36 earlier matches preserve raw bytes and relocation identities; 288 other target/base object hashes are unchanged.", "Store-then-override preserves the requested cluster register but not the target default-value register/schedule; direct indexed mutation rereads the slot index and grows both setters.", "Explicit initialization store order and a shared local reset helper change scheduling without matching; these probes were removed. No shared declarations or compiler flags changed."]
-
-[[unit]]
 module = "xgcore"
 name = "Afx/InputCodecExtended"
 band = 3
@@ -4636,6 +4622,23 @@ class_recovery = "reviewed"
 recovery_notes = "5/6 exact (ctor, dtor, IsValid, Release, Set); Get (0x29 vs 0x2a) is structurally identical."
 behavior = "Owns a single heap-allocated lighting resource EMB buffer (pointer + byte size) with copy-on-Set, IsValid, Get, and Release."
 discoveries = ["Claim #1364 (C-0092 item 1): split from Game/Common/LightingInterface to match retail TU boundary; 5/6 exact preserved, 0 flagged in reloc_targets.py."]
+
+[[unit]]
+module = "render_pass_x64"
+name = "DynToon/DynToonRenderingUnitDytc"
+band = 3
+reason = "Issue #205: ready queue rank 1, effort 7.55, medium confidence. Separating sampler lookup and handle capture exactly matches the 99-byte canvas texture setter, preserving all 36 previous matches. Three cluster/initialization functions remain unmatched."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x180019ad0", "0x18001c780", "0x18001eb50", "0x180057b00", "0x180057c30", "0x180057ce0", "0x180057d50", "0x180057d90", "0x180057da0", "0x180057db0", "0x180057dd0", "0x180057de0", "0x180057e10", "0x180057e70", "0x180057ed0", "0x180057ee0", "0x180057f60", "0x180057fe0", "0x180057ff0", "0x180058090", "0x180058140", "0x180058230", "0x180058290", "0x180058480", "0x1800584c0", "0x180058530", "0x180058620", "0x180058660", "0x180058680", "0x1800586a0", "0x1800586c0", "0x1800586e0", "0x180058720", "0x180058740", "0x180058800", "0x180058900", "0x180058920", "0x180058a80", "0x180058ab0", "0x180058ac0", "0x180022cf0"]
+class_recovery = "partial"
+recovery_notes = "Listed canvas allocation, cluster selection, blending and texture/customization wrappers mostly match. Cluster setters and initialization remain unmatched; guessed virtual/interface details and broader controller/container ownership still need review."
+behavior = "Bind a canvas texture and capture its sampler handle after obtaining the sampler pool; manage toon cluster slots, blend state and canvas resources."
+elapsed_hours = 0.044
+iterations = 5
+discoveries = ["Separating the sampler-pool lookup from handle capture reproduces the target fifth-argument load/store ordering; all 99 instruction bytes and call relocation identities agree.", "All 36 earlier matches preserve raw bytes and relocation identities; 288 other target/base object hashes are unchanged.", "Store-then-override preserves the requested cluster register but not the target default-value register/schedule; direct indexed mutation rereads the slot index and grows both setters.", "Explicit initialization store order and a shared local reset helper change scheduling without matching; these probes were removed. No shared declarations or compiler flags changed.", "Claim #2455 (listing only, no new source): 0x180022cf0 already had an exact body in the object of this unit and were listed nowhere. 38/41 exact now."]
+blockers = ["SetMainCluster and SetBlendCluster need the target default-cluster temporary lifetime and rendered-store scheduling; conditional input mutation, store-then-override and direct indexed forms do not reproduce both (issue #205).", "initialize needs the target final slot-reset and register-restore schedule; explicit store order and a local reset helper do not match. Review original inline helper boundaries before further variants (issue #205)."]
+deferred_reason = "Released at 37/40. Retained the exact texture-setter recovery and restored unsuccessful cluster/initialization probes. Next investigate helper boundaries and default-value lifetime against other recovered slot-update call sites; no compiler or ABI limitation is established."
 
 [[unit]]
 module = "render_pass_x64"
