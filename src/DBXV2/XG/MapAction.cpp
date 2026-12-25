@@ -54,19 +54,35 @@ void MapAction::OnRemoved(void* spring) {
     }
 }
 
-// The game loads the rows unaligned; a local copy of the matrix gives that.
-static inline EmVector ToParent(const EmVector& point, const EmMatrix& matrix) {
-    EmMatrix copy = matrix;
-    EmVector result;
-    result.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(copy.r[0], _mm_set1_ps(point.x)), _mm_mul_ps(copy.r[1], _mm_set1_ps(point.y))), _mm_mul_ps(copy.r[2], _mm_set1_ps(point.z))), copy.r[3]);
+// The library wants 0 in the last part.
+static inline MapVector4 ToPhysics(const EmVector& v) {
+    MapVector4 result = {_mm_setr_ps(v.x, v.y, v.z, 0.0f)};
     return result;
 }
 
-static inline EmVector ToWorld(const EmVector& point, const EmMatrix& matrix) {
+// A row of a matrix, scaled. The copy of the row keeps the order of the sums.
+static inline EmVector Scale(const EmVector& row, float scale) {
+    EmVector result = row;
+    result.v = _mm_mul_ps(result.v, _mm_set1_ps(scale));
+    return result;
+}
+
+static inline EmVector Add(const EmVector& a, const EmVector& b) {
     EmVector result;
-    result.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(point.x), matrix.r[0]),
-                                                _mm_mul_ps(_mm_set1_ps(point.y), matrix.r[1])),
-                                     _mm_mul_ps(_mm_set1_ps(point.z), matrix.r[2])),
+    result.v = _mm_add_ps(a.v, b.v);
+    return result;
+}
+
+static inline EmVector ToParent(const EmVector& point, const EmMatrix& matrix) {
+    EmVector turned = Add(Add(Scale(matrix.Row(0), point.x), Scale(matrix.Row(1), point.y)), Scale(matrix.Row(2), point.z));
+    turned.v = _mm_add_ps(turned.v, matrix.r[3]);
+    return turned;
+}
+
+static inline EmVector TransformPoint(const EmVector& point, const EmMatrix& matrix) {
+    EmVector result;
+    result.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(Scale(matrix.Row(0), point.x).v, Scale(matrix.Row(1), point.y).v),
+                                     Scale(matrix.Row(2), point.z).v),
                           matrix.r[3]);
     return result;
 }
@@ -130,12 +146,12 @@ MapSpring* MapAction::Create() {
         float length = GetMapFloat(m_properties, "Length", -1.0f);
         if (length < 0.0f) {
             // As far as the ends are apart now.
-            EmVector distance = ToWorld(position_a, node_a->m_matrix) - ToWorld(position_b, node_b->m_matrix);
+            EmVector world_a = TransformPoint(position_a, node_a->m_matrix);
+            EmVector world_b = TransformPoint(position_b, node_b->m_matrix);
+            EmVector distance = world_a - world_b;
             length = sqrtf(distance.x * distance.x + distance.y * distance.y + distance.z * distance.z);
         }
-        position_b = EmVector(position_b.x, position_b.y, position_b.z, 0.0f);
-        position_a = EmVector(position_a.x, position_a.y, position_a.z, 0.0f);
-        spring->SetEnds(position_a, position_b, length);
+        spring->SetEnds(ToPhysics(position_a), ToPhysics(position_b), length);
         spring->m_strength = GetMapFloat(m_properties, "Strength", 0.0f);
         spring->m_damping = GetMapFloat(m_properties, "Damping", 0.0f);
         spring->m_on_compression = GetMapInt(m_properties, "On Compression", 1) != 0;

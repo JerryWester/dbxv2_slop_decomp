@@ -15,7 +15,7 @@ struct MapSpring {
     static void* operator new(size_t size);
     static void operator delete(void*, size_t) {}
     MapSpring(MapBodyId body_a, MapBodyId body_b);  // 0x140cb02f0
-    void SetEnds(const Eva::EmVector& position_a, const Eva::EmVector& position_b, float length);  // 0x140cb03f0
+    void SetEnds(const MapVector4& position_a, const MapVector4& position_b, float length);  // 0x140cb03f0
 
     unsigned char m_unknown00[0x10];
     MapAction* m_owner;  // +0x10
