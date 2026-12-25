@@ -547,12 +547,13 @@ void EmShaderContext::ResetContext(unsigned int width, unsigned int height) {
     m_hemisphere_upper = vec(s_hemisphere_upper);
     m_hemisphere_middle = vec(s_hemisphere_middle);
     m_hemisphere_lower = vec(s_hemisphere_lower);
-    GetHemiSphereCoeffA(m_hemisphere_coeff[0]);
-    m_hemisphere_coeff[0] = EmVector(m_hemisphere_coeff[0].x, m_hemisphere_coeff[0].y, m_hemisphere_coeff[0].z, 1.0f);
-    GetHemiSphereCoeffB(m_hemisphere_coeff[1]);
-    m_hemisphere_coeff[1] = EmVector(m_hemisphere_coeff[1].x, m_hemisphere_coeff[1].y, m_hemisphere_coeff[1].z, 1.0f);
-    GetHemiSphereCoeffC(m_hemisphere_coeff[2]);
-    m_hemisphere_coeff[2] = EmVector(m_hemisphere_coeff[2].x, m_hemisphere_coeff[2].y, m_hemisphere_coeff[2].z, 1.0f);
+    EmVector coeff;
+    GetHemiSphereCoeffA(coeff);
+    m_hemisphere_coeff[0] = EmVector(coeff.x, coeff.y, coeff.z, 1.0f);
+    GetHemiSphereCoeffB(coeff);
+    m_hemisphere_coeff[1] = EmVector(coeff.x, coeff.y, coeff.z, 1.0f);
+    GetHemiSphereCoeffC(coeff);
+    m_hemisphere_coeff[2] = EmVector(coeff.x, coeff.y, coeff.z, 1.0f);
 
     m_rim_color = one;
     m_rim_param[0] = 0.0f;
