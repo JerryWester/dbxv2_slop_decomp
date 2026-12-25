@@ -2101,7 +2101,7 @@
 0x18004bd31 0x1f6 frag_18004bd31 kind=frag
 0x18004bf27 0x13 frag_18004bf27 kind=frag
 0x18004bf40 0x123 sub_18004bf40 kind=func
-0x18004c070 0x17 sub_18004c070 kind=func
+0x18004c070 0x17 ?ApplyTextures@EmParticleElementEmitter@Eva@XG@@QEAAXPEBUEmParticleDrawContext@23@@Z kind=func  # guess
 0x18004c087 0x26 frag_18004c087 kind=frag
 0x18004c0ad 0x1a frag_18004c0ad kind=frag
 0x18004c0c7 0xbf frag_18004c0c7 kind=frag
@@ -2222,7 +2222,7 @@
 0x1800544e9 0xe frag_1800544e9 kind=frag
 0x180054500 0x166 sub_180054500 kind=func
 0x180054670 0x4c XG::Eva::EmRandom::vf54 kind=func  # guess
-0x1800546c0 0x162 sub_1800546c0 kind=func
+0x1800546c0 0x162 ?BeginInstance@EmParticleElementEmitter@Eva@XG@@QEAAXPEAUEmParticleDrawContext@23@PEBU423@I@Z kind=func  # guess
 0x180054830 0x3c XG::Eva::EmRandom::vf81 kind=func  # guess
 0x18005486c 0x16f frag_18005486c kind=frag
 0x1800549db 0x20 frag_1800549db kind=frag
@@ -2237,7 +2237,7 @@
 0x180054f3d 0x104 frag_180054f3d kind=frag
 0x180055041 0x15 frag_180055041 kind=frag
 0x180055060 0x46 ?GetVertexCount@?$EmParticleNodeAxis@$0CAE@@Eva@XG@@UEBAIXZ kind=leaf  # particle nodes with a texture (#1819)
-0x1800550b0 0x488 sub_1800550b0 kind=func
+0x1800550b0 0x488 ?ApplyMatrix@?$EmParticleNodeAxis@$0CAE@@Eva@XG@@QEAAXPEAUEmParticleDrawContext@23@PEAVEmParticleInstance@23@@Z kind=func  # guess
 0x180055570 0x4d2 XG::Eva::EmRandom::vf69 kind=func  # guess
 0x180055a50 0x48 ?Initialize@EmParticleNode205@Eva@XG@@UEAAHPEAUEmParticleCreateContext@23@PEAVEmParticleNode@23@@Z kind=func  # particle nodes with a texture (#1819)
 0x180055a98 0xd6 frag_180055a98 kind=frag

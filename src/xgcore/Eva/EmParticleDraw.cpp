@@ -2,12 +2,17 @@
 // vertices in the command buffer (Eva/EmParticleEngine.h).
 #include "Eva/EmParticleDraw.h"
 #include <math.h>
+#include "Eva/EmMatrixMath.h"
+#include "Eva/EmSampler.h"
 #include "Eva/EmSprite.h"
+#include "Eva/EmTextureContainer.h"
 
 namespace XG {
 namespace Eva {
 
 using namespace ParticleDraw;
+
+void EmMatrixInverse(EmMatrix* out, const EmMatrix* in);
 
 template <class Vertex>
 void EmParticleBatch::DrawElements(EmParticleDrawContext* context, short* material) {
@@ -126,6 +131,125 @@ void EmParticleNode2::SetTangents(EmParticleVertexPNCTT* out, const EmVector* co
     out[3].tangent = out[2].tangent;
     out[4].tangent = out[1].tangent;
     out[5].tangent.Set(sides[1].x, sides[1].y, sides[1].z);
+}
+
+void EmParticleElementEmitter::ApplyTextures(const EmParticleDrawContext* context) {
+    EmDrawContext* draw_context = context->context;
+    if (!draw_context) return;
+    const EMP_NODE* data = m_data;
+    const EmTextureContainer* textures = draw_context->m_state.m_texture_container;
+    if (!textures) return;
+    const unsigned int first = m_unk28;
+    for (int i = 0; i < data->texture_count; ++i) {
+        const EmParticleSamplers* samplers = context->samplers->m_items[first + i];
+        if (!samplers) continue;
+        const EMP_TEXTURE* layer = data->GetTexture(i);
+        if (!layer) continue;
+        const unsigned int index = layer->texture;
+        if (index < textures->m_textures.m_count) {
+            const EmTexture* texture = textures->m_textures[index];
+            if (texture) texture->SetTexture(draw_context, i);
+        }
+        if (EmSamplerMemoryPool::m_pInstance) {
+            const unsigned int sampler = samplers->m_sampler;
+            if (sampler != 0xffffffff)
+                EmSamplerMemoryPool::m_pInstance->SetSampler(draw_context, static_cast<GE::ShaderStage>(4), i, sampler);
+        }
+    }
+}
+
+// The view is relative to the instance then, but the scale is only in the world matrix.
+void EmParticleElementEmitter::BeginInstance(EmParticleDrawContext* out, const EmParticleDrawContext* context,
+                                             unsigned int instance) {
+    *out = *context;
+    if (!m_nodes.m_count) return;
+    const EmParticleInstance* place = m_nodes.First()->GetInstance(instance);
+    const EmParticle* particle = place->m_unk80;
+    if (!particle->m_jump) return;
+    EmShaderContext* shader = &context->context->m_shader_context;
+    const __m128 factor = _mm_set1_ps(particle->m_scale);
+    EmMatrix world = place->m_matrix;
+    world.r[0] = _mm_mul_ps(world.r[0], factor);
+    world.r[1] = _mm_mul_ps(world.r[1], factor);
+    world.r[2] = _mm_mul_ps(world.r[2], factor);
+    setWorldMatrix(shader, world);
+    EmMatrix view = shader->m_view;
+    EmMatrix matrix = place->m_matrix;
+    view = *MultiplyMatrix(&matrix, &view);
+    EmMatrixInverse(&out->view, &view);
+}
+
+inline EmVector addColor(const EmColor& color, const EmColor& offset) {
+    EmVector sum;
+    sum.v = color.v;
+    sum.x += offset.r;
+    sum.y += offset.g;
+    sum.z += offset.b;
+    sum.w += offset.a;
+    return sum;
+}
+
+inline void setShaderConstant(EmDrawContext* context, unsigned int index, const float* value) {
+    context->m_ge_device_context.m_device.SetVertexShaderConstantFloat(index, value, 1);
+}
+
+inline EmVector transform(const EmVector& point, const EmMatrix& m) {
+    EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(point.x), m.r[0]),
+                                           _mm_mul_ps(_mm_set1_ps(point.y), m.r[1])),
+                                _mm_mul_ps(_mm_set1_ps(point.z), m.r[2])), m.r[3]);
+    return r;
+}
+
+inline __m128 multiplyRow(const EmVector& row, const EmMatrix& m) {
+    const __m128 xy = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(row.y), m.r[1]), _mm_mul_ps(_mm_set1_ps(row.x), m.r[0]));
+    const __m128 zw = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(row.w), m.r[3]), _mm_mul_ps(_mm_set1_ps(row.z), m.r[2]));
+    return _mm_add_ps(zw, xy);
+}
+
+template <>
+void EmParticleNodeAxis<0x204>::ApplyMatrix(EmParticleDrawContext* context, EmParticleInstance* instance) {
+    EmDrawContext* draw_context = context->context;
+    EmShaderContext* shader = &draw_context->m_shader_context;
+    const __m128 factor = _mm_set1_ps(instance->m_unk80->m_scale);
+    EmVector size;
+    size.v = _mm_mul_ps((EmVector(2.0f, 2.0f, 2.0f, 2.0f) * (m_size + m_offsets.size)).v, factor);
+    EmMatrix matrix = m_matrix;
+    matrix.r[0] = _mm_mul_ps(matrix.r[0], _mm_set1_ps(size.x));
+    matrix.r[1] = _mm_mul_ps(matrix.r[1], _mm_set1_ps(size.y));
+    matrix.r[2] = _mm_mul_ps(matrix.r[2], _mm_set1_ps(size.z));
+    EmVector position;
+    position.v = _mm_mul_ps(m_position.v, factor);
+    position.Set(position.x, position.y, position.z, 1.0f);
+    EmMatrix parent = instance->m_matrix;
+    parent.r[3] = transform(position, instance->m_matrix).v;
+    EmMatrix world;
+    world.r[0] = multiplyRow(matrix.Row(0), parent);
+    world.r[1] = multiplyRow(matrix.Row(1), parent);
+    world.r[2] = multiplyRow(matrix.Row(2), parent);
+    world.r[3] = multiplyRow(matrix.Row(3), parent);
+    world.r[3] = _mm_add_ps(world.r[3], _mm_sub_ps(instance->m_position.v, instance->m_matrix.r[3]));
+    setWorldMatrix(shader, world);
+    applyMatrixWVP(shader);
+
+    EmVector value;
+    value = addColor(m_color, m_offsets.color);
+    setShaderConstant(draw_context, 0x4e, &value.x);
+    value = addColor(m_color2, m_offsets.color2);
+    setShaderConstant(draw_context, 0x4f, &value.x);
+
+    // The sizes of two texture parts are in one register.
+    value = EmMathConst::vOne;
+    int i = 0;
+    for (EmList<EmParticleTexture>::Iterator it = m_textures.First(); it != m_textures.Last(); ++it, ++i) {
+        EmVector rect;
+        rect.v = it->m_rect.v;
+        const unsigned int place = (i & 1) * 2;
+        (&value.x)[place] = rect.z - rect.x;
+        (&value.x)[place + 1] = rect.w - rect.y;
+        setShaderConstant(draw_context, 0x29 + static_cast<unsigned int>(i) / 2, &value.x);
+        setShaderConstant(draw_context, 0x4a + i, &rect.x);
+    }
 }
 
 template void EmParticleNode2::SetColors<EmParticleVertexPC>(EmParticleVertexPC*, float) const;

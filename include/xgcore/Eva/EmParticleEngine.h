@@ -661,7 +661,8 @@ struct EMP_TEXTURE {
     enum { FLAG_LOOP = 1, FLAG_RANDOM_FRAME = 2, FLAG_TURNED = 0x10 };
     enum { MIRROR_ALWAYS = 1, MIRROR_RANDOM = 2 };
 
-    unsigned char unk00[2];
+    unsigned char unk00;
+    signed char texture;     // 0x01 in the texture container of the draw context
     unsigned char flags;     // 0x02
     unsigned char unk03[5];
     unsigned char mirror_x;  // 0x08
