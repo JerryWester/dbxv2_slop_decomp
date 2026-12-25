@@ -11,6 +11,16 @@ public:
     TvHud();                                           // 0x140615410
     ~TvHud() override;                                 // inlined in ??_G 0x140615510
     void vf09(float elapsed) override;                 // 0x140615620
+    void vf11(Eva::EmDrawContext* ctx) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf11(ctx);
+        }
+    }
+    void vf13(const OggyEventPrefix*) override {
+        SetMenuFlagMask(2, 1);
+        SetMenuFlagMask(1, 1);
+    }
+    void vf14(const OggyEventPrefix*) override {}
     void vf17(const OggyEventPrefix* event) override;  // 0x140615570
 
     void Close();  // 0x1406155b0
