@@ -5517,6 +5517,24 @@ discoveries = ["Claim #282 measurements cover this claim only: three compile/com
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmMoviePlayer"
+band = 3
+reason = "Issue #2676: movie player of the PC version (DirectShow) and the renderer that copies the pictures to textures."
+blockers = ["FindPin has the constant argument of its only caller in it (link-time code generation)."]
+scope_reviewed = true
+layout_known = true
+scope_notes = "Player vtable 0x180352f40 (19 slots of IEmMovie), renderer vtable 0x180352db8 (45 slots of CBaseRenderer and more). Left out: Create (0x1800b9680), the file name helper (0x1800b94b0), both deleting destructors and SetMediaType (0x1800ba400), which call the allocator directly (#267), the DirectShow base classes and the std::wstring templates."
+scope_functions = ["0x1800b95d0", "0x1800b9600", "0x1800b9650", "0x1800b9660", "0x1800b9c30", "0x1800b9cc0", "0x1800b9d00", "0x1800b9d40", "0x1800b9d60", "0x1800b9da0", "0x1800b9de0", "0x1800b9e20", "0x1800b9e90", "0x1800b9f00", "0x1800b9f50", "0x1800ba0e0", "0x1800ba270", "0x1800ba360", "0x1800ba830"]
+class_recovery = "partial"
+recovery_notes = "Layout of the player (0x198 bytes) and of the renderer (0x270 bytes) known except 0x120 bytes of EmMovieInfo. Class and slot names are guesses. The base class is declared with the order of its bases, its slots and its size only."
+behavior = "Plays a movie with a DirectShow graph: play, stop, pause, seek, volume (log scale), loop at the end, position in seconds. The renderer takes YV12 or RGB24 pictures and copies each one to the next of three sets of textures."
+elapsed_hours = 0.4
+iterations = 6
+deferred_reason = "GetTexture: block order. SetVolume: the vtable is read before log10f. Constructor: one zero register instead of two. ReleaseTextures: only the home slots of the saved registers. DoRenderSample: registers and the zero pitch stores. FindPin: see blockers."
+discoveries = ["#2676 (0.4 h, 6 iterations): 13 of 19 functions exact. The time unit of the seek functions is 100 ns; the end counts as reached 0.1 s early."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmObject"
 band = 4
 reason = "#532: exploratory review of three generated ??_GEmObject...@Z_<va> extension candidates. They are not EmObject members, so they were left out of the TU; no source change."
