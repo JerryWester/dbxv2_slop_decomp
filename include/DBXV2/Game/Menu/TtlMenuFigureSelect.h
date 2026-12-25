@@ -44,6 +44,10 @@ public:
     ~TtlMenuFigureSelect() override;
     void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* context) override;
+    void vf13(const OggyEventPrefix*) override {
+        SetMenuFlagMask(2, 1);
+        SetMenuFlagMask(1, 1);
+    }
     void vf14(const OggyEventPrefix* event) override;
 
 private:
