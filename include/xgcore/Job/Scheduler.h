@@ -13,6 +13,7 @@ enum ThreadEventType { };
 typedef void (*ThreadCallback)(ThreadEventType type, unsigned int index);
 
 class JobItem;
+struct IPushJobFunctor;
 
 class XGCORE_API ISection {
 public:
@@ -58,6 +59,7 @@ public:
     class XGCORE_API Invoker {
     public:
         virtual void vf00();
+        virtual void Invoke(JobItem* item, IPushJobFunctor& push);  // [1] runs the job
     };
 
     struct WorkerDesc {
@@ -74,10 +76,19 @@ public:
         HANDLE thread;               // 0x08
     };
 
+    // The jobs of one worker: it takes them from the tail, others from the head.
+    // GUESS: names of the fields and of Pop.
     struct WorkQueue {
-        unsigned char m_data[0x48];
+        unsigned char m_unk00[0x08];
+        CRITICAL_SECTION m_lock;      // 0x08
+        JobItem** m_items;            // 0x30
+        volatile unsigned int m_head;  // 0x38
+        volatile unsigned int m_tail;  // 0x3c
+        unsigned int m_mask;          // 0x40
+
         int Steal(JobItem*& item);
         void Push(JobItem* const& item);
+        int Pop(JobItem*& item);
     };
 
     struct SyncHandle {
@@ -106,6 +117,7 @@ public:
 private:
     ErrorCode createWorker(const WorkerDesc& desc);
     void releaseWorker();
+    int worker_main(void* arg);
     int trySteal(JobItem*& item, WorkerData& worker);
     void execute(Section& section);
 

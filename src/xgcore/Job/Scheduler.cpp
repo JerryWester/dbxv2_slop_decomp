@@ -9,8 +9,15 @@ namespace Job {
 
 class JobItem {
 public:
-    unsigned char m_unk00[0x20];
-    int m_deps;  // 0x20
+    virtual ~JobItem();
+    unsigned char m_unk08[0x18];
+    int m_state;  // 0x20  0: ready, 2: skipped by the workers, 3: deleted after it ran
+};
+static_assert(sizeof(Scheduler::WorkQueue) == 0x48, "WorkQueue size");
+
+struct IPushJobFunctor {
+    virtual ~IPushJobFunctor() {}
+    virtual void Invoke(JobItem* item) = 0;
 };
 
 extern void sub_1800d4050(Section* section);
@@ -23,21 +30,24 @@ struct CriticalSectionGuard {
     ~CriticalSectionGuard() { LeaveCriticalSection(cs); }
 };
 
-struct IPushJobFunctor {
-    virtual ~IPushJobFunctor() {}
-    virtual void Invoke(JobItem* item) = 0;
-};
-
 struct PushJobFunctor : public IPushJobFunctor {
     explicit PushJobFunctor(Scheduler* s) : scheduler(s) {}
     virtual void Invoke(JobItem* item);
     Scheduler* scheduler;
 };
 
+// Gives a job that a job creates to the queue of the worker that runs it.
+struct WorkerPushFunctor : public IPushJobFunctor {
+    WorkerPushFunctor(Scheduler* s, unsigned int i) : scheduler(s), index(i) {}
+    virtual void Invoke(JobItem* item);
+    Scheduler* scheduler;
+    unsigned int index;
+};
+
 static inline long long forEachReadyJob(Section& section, IPushJobFunctor& fn) {
     long long count = 0;
     for (std::list<JobItem*>::iterator it = section.m_jobs.begin(); it != section.m_jobs.end(); ++it) {
-        if ((*it)->m_deps == 0) {
+        if ((*it)->m_state == 0) {
             fn.Invoke(*it);
             ++count;
         }
@@ -164,6 +174,73 @@ int Scheduler::trySteal(JobItem*& item, WorkerData& worker) {
         return 0;
     }
     return 1;
+}
+
+inline int Scheduler::WorkQueue::Pop(JobItem*& item) {
+    if (m_head >= m_tail) return 0;
+    unsigned int tail = m_tail - 1;
+    _InterlockedExchange(reinterpret_cast<volatile long*>(&m_tail), tail);
+    if (m_head <= tail) {
+        item = m_items[tail & m_mask];
+        return 1;
+    }
+    CriticalSectionGuard lock(&m_lock);
+    if (m_head <= tail) {
+        item = m_items[tail & m_mask];
+        return 1;
+    }
+    m_tail = tail + 1;
+    return 0;
+}
+
+// Thread of one worker. A round starts with m_running 2 and ends when every
+// worker has run out of jobs; the last one sets m_running to 1.
+int Scheduler::worker_main(void* arg) {
+    WorkerData& worker = *static_cast<WorkerData*>(arg);
+    WorkQueue& queue = m_queues[worker.index];
+    WorkerPushFunctor push(this, worker.index);
+    if (m_worker_desc.callback) m_worker_desc.callback(static_cast<ThreadEventType>(0), worker.index);
+    for (;;) {
+        WaitForSingleObject(m_start_sem->handle, INFINITE);
+        if (m_running == 0) {
+            if (m_worker_desc.callback) m_worker_desc.callback(static_cast<ThreadEventType>(1), worker.index);
+            return 0;
+        }
+        int global_empty = 0;
+        while (m_running != 1) {
+            JobItem* item = nullptr;
+            JobItem* stolen = nullptr;
+            if (!queue.Pop(item)) {
+                if (!global_empty) {
+                    EnterCriticalSection(&m_queue_lock);
+                    if (m_global_queue.empty()) {
+                        LeaveCriticalSection(&m_queue_lock);
+                        global_empty = 1;
+                    } else {
+                        item = m_global_queue.front();
+                        m_global_queue.pop_front();
+                        LeaveCriticalSection(&m_queue_lock);
+                    }
+                } else {
+                    if (!trySteal(stolen, worker)) {
+                        if (static_cast<unsigned int>(_InterlockedExchangeAdd(
+                                reinterpret_cast<volatile long*>(&m_finished_workers), 1)) < m_worker_count - 1) {
+                            WaitForSingleObject(m_sync_sem->handle, INFINITE);
+                        } else {
+                            m_running = 1;
+                            ReleaseSemaphore(m_sync_sem->handle, m_worker_count - 1, nullptr);
+                        }
+                    }
+                    item = stolen;
+                }
+            }
+            if (item && item->m_state != 2) {
+                m_invoker->Invoke(item, push);
+                if (item->m_state == 3) delete item;
+            }
+        }
+        ReleaseSemaphore(m_done_sem->handle, 1, nullptr);
+    }
 }
 
 void Scheduler::execute(Section& section) {
