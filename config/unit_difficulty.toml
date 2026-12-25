@@ -5526,7 +5526,7 @@ behavior = "Plays a movie with a DirectShow graph: play, stop, pause, seek, volu
 elapsed_hours = 0.4
 iterations = 6
 deferred_reason = "GetTexture: block order. SetVolume: the vtable is read before log10f. Constructor: one zero register instead of two. ReleaseTextures: only the home slots of the saved registers. DoRenderSample: registers, the zero pitch stores, and the four texture unmaps, which our build calls and the game has in place. FindPin: see blockers."
-discoveries = ["#2676 (0.4 h, 6 iterations): 13 of 19 functions exact. The time unit of the seek functions is 100 ns; the end counts as reached 0.1 s early."]
+discoveries = ["#2676 (0.4 h, 6 iterations): 13 of 19 functions exact. The time unit of the seek functions is 100 ns; the end counts as reached 0.1 s early.", "#2860 (3 compiles): the size of GetTexture 0x1800b95d0 was 0x29 in the symbol map; the function ends at 0x1800b95fe (0x2e, the size of ours). The game keeps the block that returns null inside the function, after the second test, ours has it at the end. Two separate tests put a null block after the first test only; index replaced by m_read and a conditional index give cmov."]
 
 [[unit]]
 module = "xgcore"
