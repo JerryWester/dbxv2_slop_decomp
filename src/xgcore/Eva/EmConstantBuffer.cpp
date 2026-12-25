@@ -100,7 +100,7 @@ void EmConstantBufferMemoryPool::Release() {
 
 void EmConstantBufferMemoryPool::SetConstantBuffer(EmDrawContext* context, GE::ShaderStage stage, unsigned int slot,
                                                    unsigned int handle) {
-    m_pool.Find(handle)->SetConstantBuffer(context, stage, slot);
+    m_pool.Lookup(handle)->SetConstantBuffer(context, stage, slot);
 }
 
 unsigned int EmConstantBufferMemoryPool::GetByteSize() {
