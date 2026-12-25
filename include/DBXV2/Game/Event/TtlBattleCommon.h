@@ -670,14 +670,48 @@ private:
 };
 static_assert(sizeof(TtlFigure) == 0x1d8, "element size");
 
-// The places of both teams.
+// The places of both teams. A position is 0 to 2 in the front row and 3 to 5 in
+// the back row, -1 for none; the column is the position modulo 3.
 struct TtlBoard {
+    void CopyTo(TtlBoard* board) const;       // 0x14090b4d0
+    int GetFigureBehind(int team, int position);   // 0x14090b590
     int GetFigure(int team, int position);    // 0x14090b5d0, -1 for none
     int CountPlaced(int team);                // 0x14090b600
-    int Func90B990(int team, int position);   // 0x14090b990
+    int GetFigureBefore(int team, int position);   // 0x14090b670
+    int FindPosition(int team, int figure);   // 0x14090b6b0
+    void GetRow(int team, int position, int* figures);     // 0x14090b6e0, three
+    int GetFigureAfter(int team, int position);    // 0x14090b750, the next one in the row
+    int GetFigureAhead(int team, int position);    // 0x14090b7a0, the one before it in the row
+    void GetColumn(int team, int position, int* figures);  // 0x14090b810, two
+    void Clear();                             // 0x14090b890
+    int HasFigureBehind(int team, int position);   // 0x14090b950
+    int Func90B990(int team, int position);   // 0x14090b990, whether a figure is there
+    int HasFigureBefore(int team, int position);   // 0x14090b9c0
     int IsRowComplete(int team, int position);     // 0x14090ba00
+    int HasFigureAfter(int team, int position);    // 0x14090ba70
+    int HasFigureAhead(int team, int position);    // 0x14090bad0
     int IsColumnComplete(int team, int position);  // 0x14090bb20
+
+    int m_figures[2][6];  // -1 for none
 };
+static_assert(sizeof(TtlBoard) == 0x30, "copied as a whole");
+
+// A position beside another one, or -1.
+int GetPositionBehind(int position);  // 0x14090b4f0
+int GetPositionBefore(int position);  // 0x14090b510
+int GetPositionAhead(int position);   // 0x14090b530
+int GetPositionAfter(int position);   // 0x14090b560
+
+// Places are the positions of both teams with the bench: 0 to 11 and 12 to 23.
+int GetPlaceAt(int team, int position);  // 0x14090b650
+int GetTeamOfPlace(int place);           // 0x14090b7f0
+int Func90B8F0(int place);               // 0x14090b8f0, whether it belongs to team 0
+int Func90B900(int position);            // 0x14090b900, back row
+int Func90B920(int position);            // 0x14090b920, second column
+int IsBench(int place);                  // 0x14090bba0
+int Func90BBC0(int position);            // 0x14090bbc0, front row
+int Func90BBE0(int position);            // 0x14090bbe0, first column
+int IsLastColumn(int position);          // 0x14090bc10
 
 // What the strongest attack of a figure looks like. GUESS.
 struct TtlAttackRecord {

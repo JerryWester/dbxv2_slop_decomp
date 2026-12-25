@@ -2716,6 +2716,21 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/TtlBoard"
+complete = false
+inline_level = 2
+functions = [
+  "0x14090b4d0", "0x14090b4f0", "0x14090b510", "0x14090b530",
+  "0x14090b560", "0x14090b590", "0x14090b5d0", "0x14090b600",
+  "0x14090b650", "0x14090b670", "0x14090b6b0", "0x14090b6e0",
+  "0x14090b750", "0x14090b7a0", "0x14090b7f0", "0x14090b810",
+  "0x14090b890", "0x14090b8f0", "0x14090b900", "0x14090b920",
+  "0x14090b950", "0x14090b990", "0x14090b9c0", "0x14090ba00",
+  "0x14090ba70", "0x14090bad0", "0x14090bb20", "0x14090bba0",
+  "0x14090bbc0", "0x14090bbe0", "0x14090bc10",
+]
+
+[[unit]]
 name = "Game/TtlEnergyCharge"
 complete = true
 inline_level = 2

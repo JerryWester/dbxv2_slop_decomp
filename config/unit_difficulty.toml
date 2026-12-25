@@ -8124,6 +8124,22 @@ discoveries = ["Claim #327 recovered the full 11-function TU of XG::Game::System
 
 [[unit]]
 module = "DBXV2"
+name = "Game/TtlBoard"
+band = 2
+reason = "Claim #2569, number 1 of the class survey of 2026-12-25. 31 functions of 9 to 118 bytes about the places on the board of the figure battle."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All functions between 0x14090b4d0 and 0x14090bc10 that take the board or a place. The struct is 0x30 bytes: six figures for each of two teams (copy, reset and every access)."
+scope_functions = ["0x14090b4d0", "0x14090b4f0", "0x14090b510", "0x14090b530", "0x14090b560", "0x14090b590", "0x14090b5d0", "0x14090b600", "0x14090b650", "0x14090b670", "0x14090b6b0", "0x14090b6e0", "0x14090b750", "0x14090b7a0", "0x14090b7f0", "0x14090b810", "0x14090b890", "0x14090b8f0", "0x14090b900", "0x14090b920", "0x14090b950", "0x14090b990", "0x14090b9c0", "0x14090ba00", "0x14090ba70", "0x14090bad0", "0x14090bb20", "0x14090bba0", "0x14090bbc0", "0x14090bbe0", "0x14090bc10"]
+class_recovery = "reviewed"
+recovery_notes = "No virtual interface and no owner; TtlBattleLogic holds the board. TtlBoard is our name, and the member names are guesses. What position 6 means is open."
+behavior = "Keeps which figure stands on which place, finds the figure behind, before or beside a position, and says whether a row or a column is complete."
+iterations = 9
+deferred_reason = "GetFigureBehind 0x14090b590 and HasFigureBehind 0x14090b950: one instruction, the game compares the old position with -4 where cl compares the new one with -1; six forms of the helper and the call tried. Func90B990 0x14090b990: same size but for a prefix, cl puts the index in r8 instead of rdx; five forms tried."
+discoveries = ["Claim #2569: position % 3 == 1 after a separate return for -1 gives the early xor eax/ret; with && it does not.", "Claim #2569: two nested if statements with return 1 and one common return 0 give the shared last comparison (jmp into the other branch); return a && b in each branch does not."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/TtlEnergyCharge"
 band = 2
 reason = "Ten functions of one small class, the largest 251 bytes. Claim #2324."
