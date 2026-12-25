@@ -1,19 +1,8 @@
 #include "Eva/IEmMovie.h"
-#include "XG/Heap.h"
-#include <string.h>
+#include "Eva/EmMoviePlayer.h"
 
 namespace XG {
 namespace Eva {
-
-namespace {
-class EmMovieImpl : public IEmMovie {
-public:
-    EmMovieImpl() { memset(m_data, 0, sizeof(m_data)); }
-    virtual void vf08() override {}
-    virtual void vf10() override {}
-    unsigned char m_data[0x198];
-};
-}  // namespace
 
 IEmMovie::IEmMovie() {}
 
@@ -28,10 +17,10 @@ ErrorCode IEmMovie::Create(const EmMovieCreateParameter& param) {
     return static_cast<ErrorCode>(-2);
 }
 
-// NON_MATCHING: magic-static singleton uses TLS _Init_thread_epoch (SECREL gap)
-// and opaque EmMovieImpl concrete layout/dtor.
+// NON_MATCHING: same stores and calls; the order of the checks of the static
+// object differs in all functions of this kind in the DLL.
 IEmMovie* IEmMovie::GetInstance() {
-    static EmMovieImpl s_instance;
+    static EmMoviePlayer s_instance;
     return &s_instance;
 }
 

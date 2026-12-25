@@ -11075,18 +11075,18 @@ module = "xgcore"
 name = "Eva/IEmMovie"
 band = 2
 reason = "Issue #376: xgcore prospective exploration candidate (band 2, effort 11.55, 6 functions, 346 bytes). 4/6 functions (37/346 bytes) match 100% exact on attempt 1 with v140: GetPlayerNum (6), ~IEmMovie (11), Create (6), and IEmMovie (14). Deleting destructor (0x180096be0) depends on #267; GetInstance (0x1800ba020) constructs a magic-static derived EmMovieImpl (TLS SECREL gap + opaque derived layout)."
-blockers = ["#267", "Opaque derived EmMovieImpl layout and TLS _Init_thread_epoch SECREL relocation for GetInstance (0x1800ba020)."]
+blockers = ["#267", "Link-time code generation orders the checks of the function-local static in GetInstance (0x1800ba020) differently."]
 scope_reviewed = true
 layout_known = true
-scope_notes = "All 6 XG::Eva::IEmMovie functions reviewed (0x1800389f0 GetPlayerNum, 0x180096bb0 ~IEmMovie, 0x180096bc0 Create, 0x180096bd0 IEmMovie, 0x180096be0 deleting-dtor, 0x1800ba020 GetInstance). IEmMovie is an 8-byte abstract interface base class (vptr only, 6 virtual slots: [0] ~IEmMovie, [1..2] pure virtual, [3] returns nullptr, [4] GetPlayerNum returning 1, [5] Create returning ErrorCode(-2))."
+scope_notes = "All 6 XG::Eva::IEmMovie functions reviewed (0x1800389f0 GetPlayerNum, 0x180096bb0 ~IEmMovie, 0x180096bc0 Create, 0x180096bd0 IEmMovie, 0x180096be0 deleting-dtor, 0x1800ba020 GetInstance). IEmMovie is an 8-byte abstract interface base class (vptr only, 19 virtual slots; [1], [2], [16] and [18] are pure)."
 scope_functions = ["0x1800389f0", "0x180096bb0", "0x180096bc0", "0x180096bd0", "0x180096be0", "0x1800ba020"]
 class_recovery = "partial"
-recovery_notes = "4/6 listed functions (37/346 bytes) match 100% exact with verified relocation targets (??_7IEmMovie@Eva@XG@@6B@): GetPlayerNum (6), ~IEmMovie (11), Create (6), IEmMovie (14). Deleting destructor depends on #267; GetInstance constructs a magic-static derived EmMovieImpl with unrecovered member layout. Virtual slots 1..3 remain unnamed."
+recovery_notes = "4/6 listed functions (37/346 bytes) match 100% exact with verified relocation targets (??_7IEmMovie@Eva@XG@@6B@): GetPlayerNum (6), ~IEmMovie (11), Create (6), IEmMovie (14). Deleting destructor depends on #267; GetInstance constructs the DirectShow player EmMoviePlayer (0x198 bytes). The slot names except GetPlayerNum and Create are guesses; slots 3 and 15 have none."
 behavior = "Abstract movie playback interface: default GetPlayerNum returns 1, default Create returns ErrorCode(-2), and GetInstance returns a magic-static concrete movie singleton."
 elapsed_hours = 0.03
 iterations = 1
-deferred_reason = "Land 4/6 exact (37/346 bytes) and release #376. Remaining 2 functions: deleting-dtor (#267) and magic-static GetInstance (TLS SECREL + opaque derived EmMovieImpl layout)."
-discoveries = ["Claim #376 matched 4/6 functions (37/346 bytes) on attempt 1 with v140: GetPlayerNum (6), ~IEmMovie (11), Create (6), and IEmMovie (14). Elapsed is claim-to-verification wall time, not active labor."]
+deferred_reason = "Land 4/6 exact (37/346 bytes) and release #376. Remaining 2 functions: deleting-dtor (#267) and magic-static GetInstance (order of the static checks)."
+discoveries = ["Claim #376 matched 4/6 functions (37/346 bytes) on attempt 1 with v140: GetPlayerNum (6), ~IEmMovie (11), Create (6), and IEmMovie (14). Elapsed is claim-to-verification wall time, not active labor.", "#2677 (0.4 h, 4 iterations): all 19 slots of the interface and the real class of the static object; GetInstance now has the same stores and calls, no new exact function."]
 
 [[unit]]
 module = "xgcore"
