@@ -73,8 +73,6 @@ static_assert(sizeof(AuraFile) == AuraFile::HEADER_SIZE, "start of the file");
 
 // Null when the file has no row for the character and the costume.
 const AuraChara* FindAura(const AuraFile* file, int chara, int costume);  // 0x14085c550
-// The same function by its address, for Lobby/LobbyCharaUnk5f8.
-const AuraChara* sub_14085c550(const AuraFile* file, int chara, int costume);
 
 }  // namespace Common
 }  // namespace Game

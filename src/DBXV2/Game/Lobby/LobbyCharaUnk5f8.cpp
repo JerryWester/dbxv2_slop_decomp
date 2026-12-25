@@ -101,7 +101,7 @@ void LobbyCharaUnk5f8::sub_140495d00() {
     if (m_chara->m_unk5a8 == nullptr) return;
     int id = m_chara->m_unk5a8->vf30();
     int costume = m_chara->m_unk5a8->vf29();
-    const AuraChara* row = Common::sub_14085c550(GetFile(), id, costume);
+    const AuraChara* row = Common::FindAura(GetFile(), id, costume);
     if (row == nullptr || (row->m_flags0c & 1) == 0) return;
     if (m_state08 != STATE_TRANSFORMED || m_index0c >= 0) {
         StopEffects();
@@ -240,7 +240,7 @@ int LobbyCharaUnk5f8::GetAuraIndex(ILobbyChara* chara) {
     Common::IChara* model = chara->m_unk5a8;
     if (model == nullptr) return -1;
     const AuraFile* file = GetFile();
-    const AuraChara* row = Common::sub_14085c550(file, model->vf30(), model->vf29());
+    const AuraChara* row = Common::FindAura(file, model->vf30(), model->vf29());
     int index = -1;
     if (row != nullptr) {
         int aura = row->m_aura08;
