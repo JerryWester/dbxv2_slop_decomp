@@ -43,6 +43,11 @@ const Eva::EmShaderDriverPsId PS_ID_GLARE = static_cast<Eva::EmShaderDriverPsId>
 const Eva::EmShaderParamId PARAM_COLOR = static_cast<Eva::EmShaderParamId>(0x74);
 const Eva::EmShaderParamId PARAM_POSITION = static_cast<Eva::EmShaderParamId>(0x76);
 
+}  // namespace
+
+// In the game these two classes are in an unnamed namespace (RTTI). Not here: its
+// number in the symbol names depends on the path of the checkout.
+
 // Puts back the colour of the "ballon_" material after it is drawn.
 class DBLMaterialCallbackEnd : public Eva::IEmMaterialCallbackFunctor {
 public:
@@ -84,6 +89,8 @@ private:
     Eva::EmVector m_position;                         // +0x20
     std::function<void(Eva::EmVector&)> m_get_scale;  // +0x30
 };
+
+namespace {
 
 static const char* const s_ball_prefix = "ballon_";
 static const char* const s_ball_node_prefix = "SCD_DBall_";

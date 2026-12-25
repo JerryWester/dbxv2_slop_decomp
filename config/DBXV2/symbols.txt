@@ -12806,12 +12806,12 @@
 0x14028bc60 0x117 sub_14028bc60 kind=func
 0x14028bd80 0x171 sub_14028bd80 kind=func
 0x14028bf00 0x1a2 ??0CharaAttach@Common@Game@XG@@QEAA@XZ kind=func
-0x14028c0d0 0xd8 ?Call@DBLMaterialCallbackBegin@?A0xf31efe15@Common@Game@XG@@UEAAXPEAVEmDrawContext@Eva@5@PEAVEmMaterial@75@W4EmMaterialCallbackId@75@@Z kind=func
-0x14028c1b0 0x78 ?Call@DBLMaterialCallbackEnd@?A0xf31efe15@Common@Game@XG@@UEAAXPEAVEmDrawContext@Eva@5@PEAVEmMaterial@75@W4EmMaterialCallbackId@75@@Z kind=func
+0x14028c0d0 0xd8 ?Call@DBLMaterialCallbackBegin@Common@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@PEAVEmMaterial@64@W4EmMaterialCallbackId@64@@Z kind=func
+0x14028c1b0 0x78 ?Call@DBLMaterialCallbackEnd@Common@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@PEAVEmMaterial@64@W4EmMaterialCallbackId@64@@Z kind=func
 0x14028c230 0xd7 ??_GCharaAttach@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14028c310 0x31 ??_GCharaAttachLayoutFixer@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14028c350 0x6d ??_GDBLMaterialCallbackBegin@?A0xf31efe15@Common@Game@XG@@UEAAPEAXI@Z kind=func
-0x14028c3c0 0x31 ??_GDBLMaterialCallbackEnd@?A0xf31efe15@Common@Game@XG@@UEAAPEAXI@Z kind=func
+0x14028c350 0x6d ??_GDBLMaterialCallbackBegin@Common@Game@XG@@UEAAPEAXI@Z kind=func
+0x14028c3c0 0x31 ??_GDBLMaterialCallbackEnd@Common@Game@XG@@UEAAPEAXI@Z kind=func
 0x14028c400 0x31 ??_GIEmMaterialCallbackFunctor@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14028c440 0xa4 ?BeginToon@CharaAttach@Common@Game@XG@@QEAAXXZ kind=func
 0x14028c4f0 0x29 ?SetSubBuffer@CharaAttach@Common@Game@XG@@QEAAXHPEBH@Z kind=func
