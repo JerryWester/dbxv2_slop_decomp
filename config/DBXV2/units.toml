@@ -11102,6 +11102,13 @@ complete = true
 functions = ["0x1408a6e80", "0x1408a6f40", "0x1408a6f90", "0x1408a6fb0", "0x1408a6ff0", "0x1408a7030", "0x1408a7090"]
 
 [[unit]]
+name = "Game/Menu/TtlFigureCustomLevel"
+functions = [
+  "0x1408ad070", "0x1408ad110", "0x1408ad190", "0x1408ad1a0",
+  "0x1408ad9b0",
+]
+
+[[unit]]
 name = "Game/Menu/TtlFigureCustomLimit"
 functions = [
   "0x1408ada30", "0x1408adc30", "0x1408adee0", "0x1408adf20",

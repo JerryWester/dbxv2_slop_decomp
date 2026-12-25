@@ -41554,9 +41554,10 @@
 0x1408acc3d 0x13 frag_1408acc3d kind=frag
 0x1408acc50 0x2bb XG::Game::Menu::TtlFigureCustomLevel::TtlFigureCustomLevel_ctor_or_dtor_1 kind=func  # guess
 0x1408acf10 0xdb ??_GTtlFigureCustomLevel@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1408ad070 0x9a XG::Game::Menu::TtlFigureCustomLevel::vf11 kind=func  # guess
-0x1408ad110 0x77 XG::Game::Menu::TtlFigureCustomLevel::vf09 kind=func  # guess
-0x1408ad1a0 0x11a sub_1408ad1a0 kind=func
+0x1408ad070 0x9a ?vf11@TtlFigureCustomLevel@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # #2605 guess
+0x1408ad110 0x77 ?vf09@TtlFigureCustomLevel@Menu@Game@XG@@UEAAXM@Z kind=func  # #2605 guess
+0x1408ad190 0xd ?ProcClose@TtlFigureCustomLevel@Menu@Game@XG@@AEAAHM@Z kind=leaf  # #2605 guess
+0x1408ad1a0 0x11a ?ProcMain@TtlFigureCustomLevel@Menu@Game@XG@@AEAAHM@Z kind=func  # #2605 guess
 0x1408ad2c0 0x444 sub_1408ad2c0 kind=func
 0x1408ad710 0x3c sub_1408ad710 kind=func
 0x1408ad74c 0xd9 frag_1408ad74c kind=frag
@@ -41564,7 +41565,7 @@
 0x1408ad840 0x4e sub_1408ad840 kind=func
 0x1408ad88e 0xbd frag_1408ad88e kind=frag
 0x1408ad94b 0x59 frag_1408ad94b kind=frag
-0x1408ad9b0 0x80 sub_1408ad9b0 kind=func
+0x1408ad9b0 0x80 ?ProcTutorial@TtlFigureCustomLevel@Menu@Game@XG@@AEAAHM@Z kind=func  # #2605 guess
 0x1408ada30 0x1f2 ??0TtlFigureCustomLimit@Menu@Game@XG@@QEAA@HPEAVFesReceptionState@123@@Z kind=func  # #2595 guess
 0x1408adc30 0xd3 ??_GTtlFigureCustomLimit@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1408add10 0x59 XG::Game::Menu::TtlFigureCustomLimit::vf17 kind=func  # guess

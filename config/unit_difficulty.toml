@@ -20627,6 +20627,19 @@ discoveries = ["Claim #665: the TitleCmn (#661) patterns transferred directly: a
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlFigureCustomLevel"
+band = 2
+reason = "Issue #2605: 5 functions, all exact; the largest has 0x11a bytes and opens a dialog."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The display part of the class at 0x1408acc50-0x1408ada2f; the vtable is 0x141121cb0. Left out and not read, as they use or reach the save data: the constructor 0x1408acc50, the deleting destructor 0x1408acf10, slot 17 (0x1408acff0), 0x1408ad2c0, 0x1408ad710 and 0x1408ad840. Only the members that the 5 functions use are known, which is all they need."
+scope_functions = ["0x1408ad070", "0x1408ad110", "0x1408ad190", "0x1408ad1a0", "0x1408ad9b0"]
+class_recovery = "partial"
+recovery_notes = "RTTI gives the class and its parent; all other names are guesses. The types of the owned windows follow from the constructors that 0x1408acc50 calls. Open: +0x1f0, +0x200, +0x210 and +0x230 to +0x247."
+behavior = "Draws and updates the screen on which the level of a figure is raised with its panel, its movie and its tutorial, and asks in a dialog before the level is raised."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlFigureCustomLimit"
 band = 3
 reason = "Issue #2595: 9 functions, all exact; the largest has 0x218 bytes and gives two pictures to the movie."
