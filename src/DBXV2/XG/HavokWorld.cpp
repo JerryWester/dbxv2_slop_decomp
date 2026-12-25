@@ -44,14 +44,45 @@ int sub_140303e00(HavokWorld* world, const unsigned int* command, int* released)
 
 struct HavokMaterialTable {
     HavokMaterialId Add(const void* material);  // 0x140ca83d0
+    void Set(unsigned short id, const void* material);  // 0x140ca8620
     void Remove(unsigned short id);             // 0x140ca8710
 };
 struct HavokMotionPropertiesTable {
     HavokMotionPropertiesId Add(const void* properties);  // 0x140caa070
+    void Set(unsigned short id, const void* properties);  // 0x140caa1c0
     void Remove(unsigned short id);                       // 0x140caa2b0
 
     unsigned char m_unknown00[0x28];
     unsigned char* m_entries;  // +0x28, 0x40 bytes each
+};
+
+// A material of the library; its pieces are called by address.
+struct HavokBaseObject {  // hkBaseObject
+    virtual ~HavokBaseObject();  // 0x140ab7dd0
+};
+struct HavokObject : HavokBaseObject {  // hkReferencedObject
+    virtual ~HavokObject() {}
+
+    unsigned int m_size_and_references;  // +0x08
+};
+struct HavokMaterialName {
+    ~HavokMaterialName();  // 0x140ab94f0
+
+    const char* m_text;
+};
+struct HavokMaterial : HavokObject {
+    HavokMaterial();                                          // 0x140ca6ec0
+    HavokMaterial& operator=(const HavokMaterial& other);  // 0x140302660
+
+    HavokMaterialName m_name;  // +0x10
+    int m_unknown18;           // +0x18, 1 for a material that has a name here
+    unsigned char m_unknown1c[0x44];
+};
+static_assert(sizeof(HavokMaterial) == 0x60, "HavokMaterial");
+struct HavokMotionProperties {
+    int m_unknown00;  // 1 for a set that has a name here
+    int m_unknown04[3];
+    __m128 m_unknown10[3];
 };
 
 // The first joint of each body, 0x7fffffff for none.
@@ -292,6 +323,50 @@ HavokMaterialId HavokWorld::AddMaterial(const void* material) {
 HavokMotionPropertiesId HavokWorld::AddMotionProperties(const void* properties) {
     MonitorLock lock(m_monitor);
     return m_motion_properties->Add(properties);
+}
+
+HavokMaterialId HavokWorld::AddMaterial(const char* name, const void* material) {
+    HavokMaterialId result;
+    if (name == nullptr || name[0] == '\0') {
+        result.value = 0xffff;
+        return result;
+    }
+    MonitorLock lock(m_monitor);
+    HavokMaterialTable* materials = m_materials;
+    HavokMaterial copy;
+    copy = *static_cast<const HavokMaterial*>(material);
+    copy.m_unknown18 = 1;
+    const std::unordered_map<std::string, unsigned short>::iterator it = m_material_names.find(name);
+    if (it != m_material_names.end()) {
+        materials->Set(it->second, &copy);
+        result.value = it->second;
+        return result;
+    }
+    unsigned short id = materials->Add(&copy).value;
+    m_material_names[name] = id;
+    result.value = id;
+    return result;
+}
+
+HavokMotionPropertiesId HavokWorld::AddMotionProperties(const char* name, const void* properties) {
+    HavokMotionPropertiesId result;
+    if (name == nullptr || name[0] == '\0') {
+        result.value = 0xffff;
+        return result;
+    }
+    HavokMotionProperties copy = *static_cast<const HavokMotionProperties*>(properties);
+    copy.m_unknown00 = 1;
+    MonitorLock lock(m_monitor);
+    const std::unordered_map<std::string, unsigned short>::iterator it = m_motion_properties_names.find(name);
+    if (it != m_motion_properties_names.end()) {
+        m_motion_properties->Set(it->second, &copy);
+        result.value = it->second;
+        return result;
+    }
+    unsigned short id = m_motion_properties->Add(&copy).value;
+    m_motion_properties_names[name] = id;
+    result.value = id;
+    return result;
 }
 
 // Prepares an object of the library and passes four values on. GUESS: arg2 is unused.

@@ -15373,8 +15373,8 @@
 0x140302980 0x8b ??_GHavokWorld@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140302a10 0x19c sub_140302a10 kind=func
 0x140302bb0 0xc3 sub_140302bb0 kind=func
-0x140302c80 0x217 hkReferencedObject::hkReferencedObject_ctor_or_dtor_4 kind=func  # guess
-0x140302ea0 0x214 sub_140302ea0 kind=func
+0x140302c80 0x217 ?AddMaterial@HavokWorld@XG@@QEAA?AUHavokMaterialId@2@PEBDPEBX@Z kind=func
+0x140302ea0 0x214 ?AddMotionProperties@HavokWorld@XG@@QEAA?AUHavokMotionPropertiesId@2@PEBDPEBX@Z kind=func
 0x1403030c0 0x153 ?AllocCommand@HavokWorld@XG@@QEAAPEAII@Z kind=func  # guess
 0x140303220 0x4f ?FinishThreads@HavokWorld@XG@@UEAAHXZ kind=func  # guess
 0x140303270 0x21b hknpCustomUFMShapeTagCodec<2,_6,_8>::hknpCustomUFMShapeTagCodec_ctor_or_dtor_1 kind=func  # guess

@@ -60,6 +60,10 @@ public:
     HavokMaterialId AddMaterial(const void* material);               // 0x140303590
     HavokMotionPropertiesId AddMotionProperties(const void* properties);  // 0x140303610
 
+    // The same under a name; a name that exists gets the new values.
+    HavokMaterialId AddMaterial(const char* name, const void* material);  // 0x140302c80
+    HavokMotionPropertiesId AddMotionProperties(const char* name, const void* properties);  // 0x140302ea0
+
     // The ids that belong to a name, 0xffff if there is none.
     HavokMaterialId FindMaterial(const char* name) const;                  // 0x140305100
     HavokMotionPropertiesId FindMotionProperties(const char* name) const;  // 0x1403051f0
