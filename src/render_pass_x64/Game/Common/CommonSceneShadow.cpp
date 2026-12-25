@@ -1,5 +1,7 @@
 // XG::Game::Common::CommonSceneShadow
 #include "Game/Common/CommonSceneShadow.h"
+#include "Eva/EmCamera.h"
+#include "Game/Common/MatrixUtil.h"
 #include "RenderPass/OrthoMatrix.h"
 #include <math.h>
 #include <algorithm>
@@ -51,12 +53,12 @@ CommonSceneShadow::CommonSceneShadow() {
     m_scene_aabb_enable = 0;
     m_force_scene_min_y = 0;
     m_scene_min_y = 0;
-    m_unk28 = 1.0f;
+    m_sin_gamma = 1.0f;
     m_adjust_near_clip_coeff = 0;
     m_adjust_near_clip_threshold = 0.85f;
-    m_unk34 = 0;
-    m_unk350 = 0;
-    m_unk354 = 0;
+    m_adjust_near_clip = 0;
+    m_near_z = 0;
+    m_far_z = 0;
     m_aabb_floor_height = -9999.0f;
     m_aabb_ceiling_height = 9999.0f;
     m_frustum_center = EmMathConst::vZero;
@@ -67,9 +69,9 @@ CommonSceneShadow::CommonSceneShadow() {
 }
 
 CommonSceneShadow::~CommonSceneShadow() {
-    for (unsigned int i = 0; i < m_unk358.size(); ++i) std::vector<ShadowPoint>().swap(m_unk358[i]);
-    std::vector<std::vector<ShadowPoint> >().swap(m_unk358);
-    std::vector<ShadowPoint>().swap(m_unk370);
+    for (unsigned int i = 0; i < m_polygons.size(); ++i) std::vector<ShadowPoint>().swap(m_polygons[i]);
+    std::vector<std::vector<ShadowPoint> >().swap(m_polygons);
+    std::vector<ShadowPoint>().swap(m_points);
 }
 
 int CommonSceneShadow::isAvailable() const { return m_scene_aabb_enable && m_lispsm ? 1 : 0; }
@@ -129,33 +131,27 @@ Eva::EmVector& mulVectorMatrix(Eva::EmVector& v, const Eva::EmMatrix& m) {
 }
 
 void matrixLookAtLH(Eva::EmMatrix& out, const Eva::EmVector& eye, const Eva::EmVector& at, const Eva::EmVector& up) {
-    Eva::EmVector zaxis = at - eye;
-    float zlen = sqrtf(zaxis.x * zaxis.x + zaxis.y * zaxis.y + zaxis.z * zaxis.z);
-    if (zlen != 0.0f) {
-        float inv = 1.0f / zlen;
-        zaxis.v = _mm_mul_ps(zaxis.v, _mm_set1_ps(inv));
-    }
-    Eva::EmVector xaxis;
-    xaxis.Set(up.y * zaxis.z - up.z * zaxis.y,
-              up.z * zaxis.x - up.x * zaxis.z,
-              up.x * zaxis.y - up.y * zaxis.x,
-              up.w);
-    float xlen = sqrtf(xaxis.x * xaxis.x + xaxis.y * xaxis.y + xaxis.z * xaxis.z);
-    if (xlen != 0.0f) {
-        float inv = 1.0f / xlen;
-        xaxis.v = _mm_mul_ps(xaxis.v, _mm_set1_ps(inv));
-    }
-    Eva::EmVector yaxis;
-    yaxis.Set(zaxis.y * xaxis.z - zaxis.z * xaxis.y,
-              zaxis.z * xaxis.x - zaxis.x * xaxis.z,
-              zaxis.x * xaxis.y - zaxis.y * xaxis.x,
-              zaxis.w);
-    out.Row(0).Set(xaxis.x, yaxis.x, zaxis.x, 0.0f);
-    out.Row(1).Set(xaxis.y, yaxis.y, zaxis.y, 0.0f);
-    out.Row(2).Set(xaxis.z, yaxis.z, zaxis.z, 0.0f);
-    out.Row(3).Set(-(eye.x * xaxis.x + eye.y * xaxis.y + eye.z * xaxis.z),
-                   -(eye.x * yaxis.x + eye.y * yaxis.y + eye.z * yaxis.z),
-                   -(eye.x * zaxis.x + eye.y * zaxis.y + eye.z * zaxis.z),
+    EmVector d = at - eye;
+    EmVector z;
+    z.v = d.v;
+    float zlen = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    if (zlen != 0.0f) z.v = _mm_mul_ps(d.v, _mm_set1_ps(1.0f / zlen));
+    EmVector x(up.y * z.z - up.z * z.y,
+               up.z * z.x - up.x * z.z,
+               up.x * z.y - up.y * z.x,
+               up.w);
+    float xlen = sqrtf(x.x * x.x + x.y * x.y + x.z * x.z);
+    if (xlen != 0.0f) x.v = _mm_mul_ps(x.v, _mm_set1_ps(1.0f / xlen));
+    EmVector y(z.y * x.z - x.y * z.z,
+               x.x * z.z - z.x * x.z,
+               z.x * x.y - x.x * z.y,
+               z.w);
+    out.Row(0).Set(x.x, y.x, z.x, 0.0f);
+    out.Row(1).Set(x.y, y.y, z.y, 0.0f);
+    out.Row(2).Set(x.z, y.z, z.z, 0.0f);
+    out.Row(3).Set(-(x.x * eye.x + x.y * eye.y + x.z * eye.z),
+                   -(y.x * eye.x + y.y * eye.y + y.z * eye.z),
+                   -(z.x * eye.x + z.y * eye.y + z.z * eye.z),
                    1.0f);
 }
 
@@ -498,6 +494,295 @@ void clipBodyByPlane(std::vector<std::vector<ShadowPoint> > polys,
         std::vector<std::vector<ShadowPoint> > empty;
         polys.clear();
         polys.swap(empty);
+    }
+}
+
+namespace {
+
+inline float vectorLength(EmVector v) { return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z); }
+
+inline void normalize(EmVector& v) {
+    float length = vectorLength(v);
+    if (length != 0.0f) v.v = _mm_mul_ps(_mm_set1_ps(1.0f / length), v.v);
+}
+
+// The product of the first three parts; w comes from a.
+inline EmVector cross(const EmVector& a, const EmVector& b) {
+    return EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
+}
+
+inline EmVector transformPosition(const EmVector& p, const Eva::EmMatrix& m) {
+    EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(p.y), m.r[1]), _mm_mul_ps(_mm_set1_ps(p.x), m.r[0])),
+                                _mm_mul_ps(_mm_set1_ps(p.z), m.r[2])),
+                     m.r[3]);
+    return r;
+}
+
+inline EmVector transformVector4(const EmVector& p, const Eva::EmMatrix& m) {
+    return EmVector(p.x * m.m[0][0] + p.y * m.m[1][0] + p.z * m.m[2][0] + p.w * m.m[3][0],
+                    p.x * m.m[0][1] + p.y * m.m[1][1] + p.z * m.m[2][1] + p.w * m.m[3][1],
+                    p.x * m.m[0][2] + p.y * m.m[1][2] + p.z * m.m[2][2] + p.w * m.m[3][2],
+                    p.x * m.m[0][3] + p.y * m.m[1][3] + p.z * m.m[2][3] + p.w * m.m[3][3]);
+}
+
+inline Eva::EmMatrix multiply(const Eva::EmMatrix& a, const Eva::EmMatrix& b) {
+    Eva::EmMatrix r = a;
+    return mulMatrix(r, b);
+}
+
+// Inverts a matrix that only turns and moves.
+inline void invertRigid(Eva::EmMatrix& m) {
+    EmVector x = m.Row(0), y = m.Row(1), z = m.Row(2), t = m.Row(3);
+    m.m[0][0] = x.x;
+    m.m[0][1] = y.x;
+    m.m[0][2] = z.x;
+    m.m[1][0] = x.y;
+    m.m[1][1] = y.y;
+    m.m[1][2] = z.y;
+    m.m[2][0] = x.z;
+    m.m[2][1] = y.z;
+    m.m[2][2] = z.z;
+    m.m[3][0] = -dot3(t, x);
+    m.m[3][1] = -dot3(t, y);
+    m.m[3][2] = -dot3(t, z);
+}
+
+// The plane through p with the normal a x b.
+inline EmVector makePlane(const EmVector& p, const EmVector& a, const EmVector& b) {
+    EmVector n = cross(a, b);
+    normalize(n);
+    return EmVector(n.x, n.y, n.z, -n.x * p.x - n.y * p.y - n.z * p.z);
+}
+
+inline void setPoint(ShadowPoint& out, const EmVector& v) {
+    out.x = v.x;
+    out.y = v.y;
+    out.z = v.z;
+    out.w = v.w;
+}
+
+// The corners of the four side faces of the camera frustum.
+const int s_frustum_faces[4][4] = {
+    { 0, 2, 6, 4 },
+    { 1, 3, 7, 5 },
+    { 0, 1, 5, 4 },
+    { 2, 3, 7, 6 },
+};
+
+}  // namespace
+
+// Cuts the visible part of the camera frustum with the box of the scene, adds
+// the places where the light enters that box, and fits the light's view and
+// projection to the result.
+void CommonSceneShadow::calcBegin(const Eva::EmCamera* camera, const EmVector& light_dir) {
+    if (!isAvailable()) return;
+    m_adjust_near_clip = 1.0f;
+    m_light_dir = light_dir;
+    normalize(m_light_dir);
+    m_shadow_far = m_shadow_far_param;
+    m_camera_position = camera->GetPosition();
+    m_camera_dir = camera->GetInterest() - camera->GetPosition();
+    normalize(m_camera_dir);
+
+    m_polygons.reserve(6);
+    m_polygons.resize(6);
+    for (unsigned int i = 0; i < m_polygons.size(); ++i) m_polygons[i].resize(4);
+
+    EmVector box_min = m_scene_aabb_min;
+    EmVector box_max = m_scene_aabb_max;
+    float floor_height = m_aabb_floor_height;
+    float ceiling_height = m_aabb_ceiling_height;
+    if (m_lispsm && m_moving_aabb) {
+        // A box around the camera that holds its whole view.
+        const EmVector& position = camera->GetPosition();
+        const Eva::EmFrustum& frustum = camera->GetFrustum();
+        float scale = m_shadow_far_param / frustum.near_clip;
+        EmVector corner(scale * frustum.width * 0.5f, scale * frustum.height * 0.5f, m_shadow_far_param, 1.0f);
+        float radius = vectorLength(corner);
+        floor_height = position.y + m_aabb_floor_height;
+        ceiling_height = position.y + m_aabb_ceiling_height;
+        box_min.Set(position.x - radius, floor_height, position.z - radius, 0.0f);
+        box_max.Set(position.x + radius, ceiling_height, position.z + radius, 0.0f);
+    }
+    if (m_force_scene_min_y && m_scene_min_y > box_min.y) box_min.y = m_scene_min_y;
+    if (box_min.y <= floor_height) box_min.y = floor_height;
+    if (box_max.y >= ceiling_height) box_max.y = ceiling_height;
+    float planes[6][4] = {
+        { 0.0f, -1.0f, 0.0f, -box_min.y },
+        { 0.0f, 1.0f, 0.0f, box_max.y },
+        { -1.0f, 0.0f, 0.0f, -box_min.x },
+        { 1.0f, 0.0f, 0.0f, box_max.x },
+        { 0.0f, 0.0f, -1.0f, -box_min.z },
+        { 0.0f, 0.0f, 1.0f, box_max.z },
+    };
+
+    // The steeper the camera looks along the light, and the higher it is, the
+    // farther the shadows reach.
+    Eva::EmFrustum frustum = camera->GetFrustum();
+    float cosine = dot3(m_camera_dir, m_light_dir);
+    if (cosine < 0.0f) cosine = -cosine;
+    float fade = powf(1.0f - cosine, m_shadow_fade);
+    float height = (std::max)(m_camera_position.y - m_shadow_height, 0.0f) / (m_shadow_height_offset + 0.01f);
+    if (height < 0.0f) {
+        height = 0.0f;
+    } else if (height > 1.0f) {
+        height = 1.0f;
+    }
+    m_sin_gamma = (1.0f - fade) * height + fade;
+    float far_param = m_shadow_far_param;
+    float near_param = m_shadow_near;
+    float range = (far_param - near_param) * m_sin_gamma + near_param - frustum.near_clip;
+    m_shadow_far = range + frustum.near_clip;
+
+    float slope = tanf(frustum.fov_y * 0.5f);
+    float near_x = slope * frustum.aspect;
+    float distance = near_param;
+    if (m_shadow_far >= near_param) distance = (std::min)(m_shadow_far, far_param);
+    float far_y = distance * slope;
+    float far_x = far_y * frustum.aspect;
+    EmVector corners[8];
+    corners[0].Set(-near_x, -slope, 1.0f, 1.0f);
+    corners[1].Set(near_x, -slope, 1.0f, 1.0f);
+    corners[2].Set(-near_x, slope, 1.0f, 1.0f);
+    corners[3].Set(near_x, slope, 1.0f, 1.0f);
+    corners[4].Set(-far_x, -far_y, distance, 1.0f);
+    corners[5].Set(far_x, -far_y, distance, 1.0f);
+    corners[6].Set(-far_x, far_y, distance, 1.0f);
+    corners[7].Set(far_x, far_y, distance, 1.0f);
+    m_near_z = corners[0].z;
+    m_far_z = corners[7].z;
+
+    // The inverse of the view, which only turns and moves.
+    Eva::EmMatrix inverse = camera->GetViewMatrix();
+    invertRigid(inverse);
+    for (int i = 0; i < 8; ++i) corners[i] = transformVector4(corners[i], inverse);
+
+    for (int i = 0; i < 4; ++i) {
+        setPoint(m_polygons[0][i], corners[i]);
+        setPoint(m_polygons[1][i], corners[4 + i]);
+        setPoint(m_polygons[2][i], corners[s_frustum_faces[0][i]]);
+        setPoint(m_polygons[3][i], corners[s_frustum_faces[1][i]]);
+        setPoint(m_polygons[4][i], corners[s_frustum_faces[2][i]]);
+        setPoint(m_polygons[5][i], corners[s_frustum_faces[3][i]]);
+    }
+    if (!m_moving_aabb) {
+        for (int i = 0; i < 6; ++i) {
+            EmVector plane;
+            plane.v = _mm_loadu_ps(planes[i]);
+            clipBodyByPlane(m_polygons, plane, &m_polygons);
+        }
+    }
+    if (m_polygons.size() != 0) extrudePolygonsToAABB(m_points, m_polygons, m_light_dir, box_min, box_max);
+    m_bounds_min.Set(100000.0f, 100000.0f, 100000.0f, 1.0f);
+    m_bounds_max.Set(-100000.0f, -100000.0f, -100000.0f, 1.0f);
+    for (unsigned int i = 0; i < m_points.size(); ++i) {
+        EmVector p(m_points[i].x, m_points[i].y, m_points[i].z, m_points[i].w);
+        m_bounds_min.x = (std::min)(m_bounds_min.x, p.x);
+        m_bounds_min.y = (std::min)(m_bounds_min.y, p.y);
+        m_bounds_min.z = (std::min)(m_bounds_min.z, p.z);
+        m_bounds_max.x = (std::max)(m_bounds_max.x, p.x);
+        m_bounds_max.y = (std::max)(m_bounds_max.y, p.y);
+        m_bounds_max.z = (std::max)(m_bounds_max.z, p.z);
+    }
+    for (unsigned int i = 0; i < m_polygons.size(); ++i) std::vector<ShadowPoint>().swap(m_polygons[i]);
+    std::vector<std::vector<ShadowPoint> >().swap(m_polygons);
+
+    if (!isAvailable()) return;
+    EmVector up = m_camera_dir;
+    if (m_perspective) {
+        float gamma = dot3(up, m_light_dir);
+        m_sin_gamma = gamma;
+        if (gamma > 0.9f) {
+            // Too close to the light: turn away from it a little.
+            const EmVector& axis = fabsf(m_light_dir.y) > 0.9f ? EmMathConst::vX : EmMathConst::vY;
+            up.v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(0.01f), axis.v), up.v);
+            normalize(up);
+            gamma = dot3(up, m_light_dir);
+        }
+        if (gamma > m_adjust_near_clip_threshold) {
+            m_adjust_near_clip += (gamma - m_adjust_near_clip_threshold) * m_adjust_near_clip_coeff /
+                                  (1.0f - m_adjust_near_clip_threshold);
+        }
+        m_sin_gamma = sqrtf(1.0f - gamma * gamma);
+        m_light_up = cross(cross(m_light_dir, up), m_light_dir);
+        normalize(m_light_up);
+        up = m_light_up;
+    }
+    EmVector at = m_camera_position + m_light_dir;
+    matrixLookAtLH(m_light_view, m_camera_position, at, up);
+    calcAABB(m_points, m_bounds_min, m_bounds_max, &m_light_view, nullptr);
+    m_corners[0].Set(m_bounds_min.x, m_bounds_min.y, m_bounds_min.z, 1.0f);
+    m_corners[1].Set(m_bounds_max.x, m_bounds_min.y, m_bounds_min.z, 1.0f);
+    m_corners[2].Set(m_bounds_max.x, m_bounds_max.y, m_bounds_min.z, 1.0f);
+    m_corners[3].Set(m_bounds_min.x, m_bounds_max.y, m_bounds_min.z, 1.0f);
+    m_corners[4].Set(m_bounds_min.x, m_bounds_min.y, m_bounds_max.z, 1.0f);
+    m_corners[5].Set(m_bounds_max.x, m_bounds_min.y, m_bounds_max.z, 1.0f);
+    m_corners[6].Set(m_bounds_max.x, m_bounds_max.y, m_bounds_max.z, 1.0f);
+    m_corners[7].Set(m_bounds_min.x, m_bounds_max.y, m_bounds_max.z, 1.0f);
+    Eva::EmMatrix to_world;
+    to_world.Inverse(m_light_view);
+    for (int i = 0; i < 8; ++i) m_corners[i] = transformPosition(m_corners[i], to_world);
+    m_planes[0].v = makePlane(m_corners[0], m_corners[3] - m_corners[0], m_corners[4] - m_corners[0]).v;
+    m_planes[1].v = makePlane(m_corners[6], m_corners[2] - m_corners[6], m_corners[5] - m_corners[6]).v;
+    m_planes[2].v = makePlane(m_corners[0], m_corners[4] - m_corners[0], m_corners[1] - m_corners[0]).v;
+    m_planes[3].v = makePlane(m_corners[6], m_corners[7] - m_corners[6], m_corners[2] - m_corners[6]).v;
+    m_planes[4].v = makePlane(m_corners[0], m_corners[1] - m_corners[0], m_corners[3] - m_corners[0]).v;
+    m_planes[5].v = makePlane(m_corners[6], m_corners[5] - m_corners[6], m_corners[7] - m_corners[6]).v;
+
+    if (m_perspective) {
+        // Light space perspective: the best near distance for the angle between
+        // the view and the light.
+        float depth = fabsf(m_bounds_max.y - m_bounds_min.y);
+        float inv_sin = 1.0f / m_sin_gamma;
+        float base = inv_sin * m_near_z * m_adjust_near_clip;
+        float near_clip = (sqrtf((depth * m_sin_gamma + base) * base) + base) * inv_sin;
+        near_clip = (std::max)(near_clip, depth * 0.02f);
+        float far_clip = near_clip + depth;
+        EmVector position;
+        position.v = _mm_sub_ps(m_camera_position.v, _mm_mul_ps(_mm_set1_ps(near_clip - m_near_z), m_light_up.v));
+        EmVector target = position + m_light_dir;
+        matrixLookAtLH(m_view, position, target, m_light_up);
+        Eva::EmMatrix lispsm = EmMathConst::mIdentity;
+        lispsm.m[1][1] = far_clip / (far_clip - near_clip);
+        lispsm.m[1][3] = 1.0f;
+        lispsm.m[3][1] = -(far_clip * near_clip) / (far_clip - near_clip);
+        lispsm.m[3][3] = 0.0f;
+        Eva::EmMatrix projection = multiply(m_view, lispsm);
+        calcAABB(m_points, m_bounds_min, m_bounds_max, &projection, nullptr);
+        matrixOrthoOffCenterLH(projection, m_bounds_min.x, m_bounds_max.x, m_bounds_min.y, m_bounds_max.y,
+                               m_bounds_min.z, m_bounds_max.z);
+        m_projection = multiply(lispsm, projection);
+        EmVector world_min, world_max;
+        calcAABB(m_points, world_min, world_max, nullptr, nullptr);
+        m_light_center = (world_min + world_max) * EmVector(0.5f, 0.5f, 0.5f, 0.5f);
+        m_frustum_center = transformPosition(m_light_center, m_view);
+        m_frustum_radius = vectorLength(world_max - world_min) * 0.5f;
+        freePoints(m_points);
+    } else {
+        // The points stay until the next call here.
+        m_view = m_light_view;
+        float scale = m_ortho_proj_scale;
+        if (scale > 0.0f) {
+            float near_z = m_bounds_min.z;
+            float far_z = m_bounds_max.z;
+            m_projection.Row(0) = EmMathConst::mIdentity.Row(0);
+            m_projection.Row(1) = EmMathConst::mIdentity.Row(1);
+            m_projection.Row(2) = EmMathConst::mIdentity.Row(2);
+            m_projection.Row(3) = EmMathConst::mIdentity.Row(3);
+            m_projection.m[0][0] = 2.0f / scale;
+            m_projection.m[1][1] = 2.0f / scale;
+            m_projection.m[2][2] = 1.0f / (far_z - near_z);
+            m_projection.m[3][2] = -near_z / (far_z - near_z);
+        } else {
+            matrixOrthoOffCenterLH(m_projection, m_bounds_min.x, m_bounds_max.x, m_bounds_min.y, m_bounds_max.y,
+                                   m_bounds_min.z, m_bounds_max.z);
+        }
+        EmVector center;
+        center.v = _mm_mul_ps(_mm_add_ps(m_bounds_max.v, m_bounds_min.v), _mm_set1_ps(0.5f));
+        m_frustum_center = transformPosition(center, m_view);
+        m_frustum_radius = vectorLength(m_bounds_max - m_bounds_min) * 0.5f;
+        m_light_center = (m_bounds_min + m_bounds_max) * EmVector(0.5f, 0.5f, 0.5f, 0.5f);
     }
 }
 

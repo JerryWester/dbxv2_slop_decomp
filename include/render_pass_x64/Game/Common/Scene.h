@@ -580,7 +580,6 @@ public:
     int m_update_light_ui;                                  // 0x034
     int m_disp_light_dir[2];                                // 0x038
     CommonSceneShadow m_shadow;                             // 0x040 (MakeLightMatrix 0x18003c290: calcBegin/calcEnd, view +0xd0, proj +0x110)
-    unsigned char m_unk3d0[0x10];
     Eva::EmTextureContainer* m_env_map;                     // 0x3e0
     float m_system_time;                                    // 0x3e8
     int m_prev_camera_enabled;                              // 0x3ec

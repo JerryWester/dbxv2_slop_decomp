@@ -142,19 +142,22 @@ private:
     float m_ortho_proj_scale;               // 0x01c
     int m_lispsm;                           // 0x020
     int m_moving_aabb;                      // 0x024
-    float m_unk28;                          // 0x028
+    float m_sin_gamma;                      // 0x028 sine of the angle between view and light
     float m_adjust_near_clip_coeff;         // 0x02c
     float m_adjust_near_clip_threshold;     // 0x030
-    int m_unk34;                            // 0x034
-    char m_unk38[0x58];                     // 0x038
+    float m_adjust_near_clip;               // 0x034
+    int m_unk38[2];                         // 0x038
+    Eva::EmMatrix m_light_view;             // 0x040
+    Eva::EmVector m_light_dir;              // 0x080
     Eva::EmMatrix m_view;                   // 0x090
     Eva::EmMatrix m_projection;             // 0x0d0
     Eva::EmVector m_frustum_center;         // 0x110
     float m_frustum_radius;                 // 0x120
     Eva::EmVector m_light_center;           // 0x130 culling sphere centre
     Eva::EmVector m_planes[6];              // 0x140 light frustum planes (xyz normal, w distance)
-    Eva::EmVector m_unk1a0[2];              // 0x1a0
-    Eva::EmVector m_corners[8];             // 0x1c0 camera frustum corners
+    Eva::EmVector m_bounds_min;             // 0x1a0 bounds of the lit points in light space
+    Eva::EmVector m_bounds_max;             // 0x1b0
+    Eva::EmVector m_corners[8];             // 0x1c0 corners of those bounds in world space
     int m_unk240;                           // 0x240
     char m_unk244[0xac];                    // 0x244
     int m_unk2f0;                           // 0x2f0
@@ -166,11 +169,14 @@ private:
     int m_scene_aabb_enable;                // 0x320
     int m_force_scene_min_y;                // 0x324
     float m_scene_min_y;                    // 0x328
-    char m_unk32c[0x24];                    // 0x32c
-    int m_unk350;                           // 0x350
-    int m_unk354;                           // 0x354
-    std::vector<std::vector<ShadowPoint> > m_unk358;  // 0x358
-    std::vector<ShadowPoint> m_unk370;    // 0x370
+    int m_unk32c;                           // 0x32c
+    Eva::EmVector m_camera_position;        // 0x330
+    Eva::EmVector m_camera_dir;             // 0x340
+    float m_near_z;                         // 0x350 depth of the end planes of the used camera frustum
+    float m_far_z;                          // 0x354
+    std::vector<std::vector<ShadowPoint> > m_polygons;  // 0x358 the lit body, face by face
+    std::vector<ShadowPoint> m_points;      // 0x370 points the shadow map has to hold
+    Eva::EmVector m_light_up;               // 0x390
 };
 
 }  // namespace Common
