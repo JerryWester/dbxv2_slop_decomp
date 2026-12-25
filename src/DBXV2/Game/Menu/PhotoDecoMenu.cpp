@@ -8,16 +8,22 @@
 #include "Eva/IEmSpriteContainer.h"
 #include "Eva/IEmSpriteNode.h"
 #include "Game/Common/FrameTiming.h"
+#include "Game/Common/InputMgr.h"
+#include "Game/Common/KeyboardSystem.h"
+#include "Game/Common/Pad/CSystem.h"
 #include "Game/Menu/FrameList.h"
 #include "Game/Menu/PhotoButton.h"
 #include "Game/Menu/StampList.h"
 #include "Game/Sprite/Sprite.h"
+#include <algorithm>
 #include <cmath>
 #include <cwchar>
 #include <string>
 
-// Drv.h pulls in <objbase.h>, which defines this as struct.
+// Drv.h pulls in the Windows headers, which define these.
 #undef interface
+#undef min
+#undef max
 
 namespace std {
 extern template basic_string<wchar_t>& basic_string<wchar_t>::assign(const wchar_t*);  // 0x140158980
@@ -26,18 +32,62 @@ extern template basic_string<wchar_t>& basic_string<wchar_t>::assign(const wchar
 namespace XG { namespace Game {
 namespace Common { unsigned int FormatString(wchar_t* output, unsigned int count, const wchar_t* format, ...); }
 namespace Menu {
+extern Common::InputMgr* g_141568158;
+
+// GUESS: names. The part of the record of a stamp that is read here; StampList has another view.
+struct PhotoStampRecord {
+    unsigned char unknown00[0x0c];
+    float min_scale;
+    float max_scale;
+};
+class PhotoStampTable {
+public:
+    const PhotoStampRecord* GetRecord(int id);  // 0x1407a0c80
+};
+
 // GUESS: names. Photo data singleton.
 class PhotoData {
 public:
+    PhotoStampTable* GetStampTable();                  // 0x1407b2150
+    Eva::EmTextureContainer* GetStampTextures();       // folded: 0x14024cc90
     const Eva::EMS_HEADER* GetFrameSprites(int kind);  // 0x1407b2060
     Eva::EmTextureContainer* GetFrameTextures();       // 0x1407b21f0
     int RequestFrame(int frame);                       // 0x1407b2970
     int IsFrameLoaded();                               // folded: 0x140155e70
 };
 extern PhotoData* g_141580fd0;
+void sub_14066d890(OggyBase* self, int first, int second, int third);
 
 namespace {
-enum { kFrameSprites = 7 };  // file of PhotoData
+enum { kStampSprites = 5, kFrameSprites = 7 };  // files of PhotoData
+
+// GUESS: names. Buttons of the pad and scan codes of the keys.
+enum Button {
+    kButtonUp = 0x1000,
+    kButtonDown = 0x2000,
+    kButtonA = 0x10000,
+    kButtonB = 0x20000,
+    kButtonX = 0x40000,
+    kButtonL1 = 0x100000,
+    kButtonR1 = 0x200000,
+    kButtonSelect = 0x400000,
+    kButtonL2 = 0x4000000,
+    kButtonR2 = 0x8000000,
+};
+enum Key {
+    kKeyBack = 0x0e,
+    kKeyW = 0x11,
+    kKeyEnter = 0x1c,
+    kKeyA = 0x1e,
+    kKeyS = 0x1f,
+    kKeyD = 0x20,
+    kKeyX = 0x2d,
+    kKeySpace = 0x39,
+    kKeyUp = 0xc8,
+    kKeyLeft = 0xcb,
+    kKeyRight = 0xcd,
+    kKeyDown = 0xd0,
+};
 const char* s_action_map = "PhotoDecoMenu";
 const char* s_action_names[19] = {"UP_DOWN", "LEFT_RIGHT", "ROTATE", "A",    "B",     "X",      "Y",  "L1", "L2", "R1",
                                   "R2",      "UP",         "DOWN",   "LEFT", "RIGHT", "START", "SELECT", "L3", "R3"};
@@ -183,6 +233,32 @@ int PhotoDecoMenu::IsDialogOpen() {
     return is_open;
 }
 
+// Expanded in Show, called in PlacePart.
+inline void PhotoDecoMenu::StorePlace(int kind, int index) {
+    if (kind == kKindPart) {
+        if (index >= 0 && index < kPartCount) {
+            if (m_parts378[index].m_is_frame != 0) {
+                m_frame714 = m_place6f8.m_id;
+            } else {
+                m_parts378[index].m_id = m_place6f8.m_id;
+            }
+            m_parts378[index].m_x = m_place6f8.m_x;
+            m_parts378[index].m_y = m_place6f8.m_y;
+            m_parts378[index].m_scale_x = m_place6f8.m_scale_x;
+            m_parts378[index].m_scale_y = m_place6f8.m_scale_y;
+            m_parts378[index].m_rotation = m_place6f8.m_rotation;
+        }
+    } else if (index >= 0 && index < kTextCount) {
+        m_texts558[index].m_place.m_id = m_place6f8.m_id;
+        m_texts558[index].m_place.m_color = m_place6f8.m_color;
+        m_texts558[index].m_place.m_x = m_place6f8.m_x;
+        m_texts558[index].m_place.m_y = m_place6f8.m_y;
+        m_texts558[index].m_place.m_scale_x = m_place6f8.m_scale_x;
+        m_texts558[index].m_place.m_scale_y = m_place6f8.m_scale_y;
+        m_texts558[index].m_place.m_rotation = m_place6f8.m_rotation;
+    }
+}
+
 void PhotoDecoMenu::Show(int visible) {
     SetStateMask(1, visible);
     if (m_mode338 == kModeFrame || m_mode338 == kModeStamp || m_mode338 == kModePlaceStamp) {
@@ -207,7 +283,7 @@ void PhotoDecoMenu::Show(int visible) {
         value.number = 0.0;
         m_ui40->interface->set_member(m_ui40, m_show_order250, nullptr, 1, &value);
     }
-    m_unknown358 = 0;
+    m_cursor358 = 0;
     m_mode338 = kModeMenu;
     if (m_ui40 != nullptr) {
         sub_1407ab070(1);
@@ -254,31 +330,6 @@ void PhotoDecoMenu::UpdateButtons(float elapsed) {
     if (m_button350 != nullptr) {
         m_button350->sub_1407a33a0(0);
         m_button350->vf09(elapsed);
-    }
-}
-
-void PhotoDecoMenu::StorePlace(int kind, int index) {
-    if (kind == kKindPart) {
-        if (index >= 0 && index < kPartCount) {
-            if (m_parts378[index].m_is_frame != 0) {
-                m_frame714 = m_place6f8.m_id;
-            } else {
-                m_parts378[index].m_id = m_place6f8.m_id;
-            }
-            m_parts378[index].m_x = m_place6f8.m_x;
-            m_parts378[index].m_y = m_place6f8.m_y;
-            m_parts378[index].m_scale_x = m_place6f8.m_scale_x;
-            m_parts378[index].m_scale_y = m_place6f8.m_scale_y;
-            m_parts378[index].m_rotation = m_place6f8.m_rotation;
-        }
-    } else if (index >= 0 && index < kTextCount) {
-        m_texts558[index].m_place.m_id = m_place6f8.m_id;
-        m_texts558[index].m_place.m_color = m_place6f8.m_color;
-        m_texts558[index].m_place.m_x = m_place6f8.m_x;
-        m_texts558[index].m_place.m_y = m_place6f8.m_y;
-        m_texts558[index].m_place.m_scale_x = m_place6f8.m_scale_x;
-        m_texts558[index].m_place.m_scale_y = m_place6f8.m_scale_y;
-        m_texts558[index].m_place.m_rotation = m_place6f8.m_rotation;
     }
 }
 
@@ -332,6 +383,168 @@ void PhotoDecoMenu::CreateFrame() {
     }
 }
 
+void PhotoDecoMenu::MoveMenuCursor() {
+    const int count = m_mode338 == kModeOrder ? 11 : 13;
+    m_actions298[0]->GetAnalog();  // the results are not used
+    m_actions298[0]->GetRepeat();
+    m_actions298[11]->GetDown();
+    m_actions298[12]->GetDown();
+    const int last = m_cursor358;
+    const int is_up = Common::Pad::IsRepeated(kButtonUp) || Common::Keyboard::IsPressed(kKeyW) ||
+                      Common::Keyboard::IsPressed(kKeyUp);
+    const int is_down = Common::Pad::IsRepeated(kButtonDown) || Common::Keyboard::IsPressed(kKeyS) ||
+                        Common::Keyboard::IsPressed(kKeyDown);
+    if (is_up) {
+        --m_cursor358;
+    }
+    if (is_down) {
+        ++m_cursor358;
+    }
+    if (m_cursor358 < 0) {
+        m_cursor358 = count - 1;
+    } else if (m_cursor358 >= count) {
+        m_cursor358 = 0;
+    }
+    PhotoDecoUiValue value;
+    value.type = 4;
+    value.number = m_cursor358;
+    m_ui40->interface->set_member(m_ui40, m_move_cursor210, nullptr, 1, &value);
+    if (last != m_cursor358) {
+        PlayIndexedMenuSound(3);
+    }
+}
+
+void PhotoDecoMenu::PlacePart(float elapsed) {
+    if (m_part35c < 0 || m_part35c >= kPartCount || m_parts378[m_part35c].m_is_frame == 1) {
+        m_mode338 = kModeMenu;
+        return;
+    }
+    if (Common::Pad::IsPressed(kButtonSelect) || Common::Keyboard::IsPressed(kKeySpace)) {
+        ShowMenu(m_is_menu_visible368 == 0);
+    }
+
+    // Both buttons held for half a second: back to the original rotation.
+    if ((Common::Pad::IsHeld(kButtonL1) && Common::Pad::IsHeld(kButtonR1)) ||
+        (Common::Keyboard::IsHeld(kKeyLeft) && Common::Keyboard::IsHeld(kKeyRight))) {
+        if (m_rotation_hold36c <= 0.0f) {
+            m_rotation_hold36c = elapsed;
+        } else {
+            m_rotation_hold36c += elapsed;
+            if (m_rotation_hold36c >= 0.5f) {
+                m_parts378[m_part35c].m_rotation = 0.0f;
+            }
+        }
+        return;
+    }
+    if ((m_rotation_hold36c > 0.0f && m_rotation_hold36c < 0.5f) || m_rotation_hold36c >= 1.0f) {
+        m_rotation_hold36c = 0.0f;
+    } else if (m_rotation_hold36c >= 0.5f && m_rotation_hold36c < 1.0f) {
+        m_rotation_hold36c += elapsed;
+        return;
+    }
+
+    // The same for the scale.
+    if ((Common::Pad::IsHeld(kButtonL2) && Common::Pad::IsHeld(kButtonR2)) ||
+        (Common::Keyboard::IsHeld(kKeyUp) && Common::Keyboard::IsHeld(kKeyDown))) {
+        if (m_scale_hold370 <= 0.0f) {
+            m_scale_hold370 = elapsed;
+        } else {
+            m_scale_hold370 += elapsed;
+            if (m_scale_hold370 >= 0.5f) {
+                m_parts378[m_part35c].m_scale_x = 1.0f;
+                m_parts378[m_part35c].m_scale_y = 1.0f;
+            }
+        }
+        return;
+    }
+    if ((m_scale_hold370 > 0.0f && m_scale_hold370 < 0.5f) || m_scale_hold370 >= 1.0f) {
+        m_scale_hold370 = 0.0f;
+    } else if (m_scale_hold370 >= 0.5f && m_scale_hold370 < 1.0f) {
+        m_scale_hold370 += elapsed;
+        return;
+    }
+
+    if (Common::Pad::IsPressed(kButtonA) || Common::Keyboard::IsPressed(kKeyEnter)) {
+        PlayIndexedMenuSound(0);
+        if (!m_is_menu_visible368) {
+            ShowMenu(1);
+        }
+        m_last_mode334 = m_mode338;
+        m_mode338 = kModeMenu;
+    } else if (Common::Pad::IsPressed(kButtonB) || Common::Keyboard::IsPressed(kKeyBack)) {
+        PlayIndexedMenuSound(1);
+        if (m_last_mode334 == kModeStamp) {
+            m_stamp_list340->Show(1);
+            if (m_parts378[m_part35c].m_id != -1) {
+                m_stamp_list340->Select(m_parts378[m_part35c].m_id);
+            }
+        } else {
+            StorePlace(kKindPart, m_part35c);
+        }
+        if (!m_is_menu_visible368) {
+            ShowMenu(1);
+        }
+        const int mode = m_last_mode334;
+        m_last_mode334 = m_mode338;
+        m_mode338 = mode;
+    } else if (m_part35c >= 0 && m_part35c < kPartCount && m_parts378[m_part35c].m_is_frame == 0) {
+        float x = 0.0f;
+        float y = 0.0f;
+        if (g_141568158->GetControlType() == 2) {  // the keyboard
+            if (Common::Keyboard::IsHeld(kKeyA)) {
+                x = -1.0f;
+            } else if (Common::Keyboard::IsHeld(kKeyD)) {
+                x = 1.0f;
+            }
+            if (Common::Keyboard::IsHeld(kKeyW)) {
+                y = 1.0f;
+            } else if (Common::Keyboard::IsHeld(kKeyS)) {
+                y = -1.0f;
+            }
+        } else {
+            x = fabsf(Common::Pad::GetInput().left_x) >= 0.2f ? Common::Pad::GetInput().left_x : 0.0f;
+            y = fabsf(Common::Pad::GetInput().left_y) >= 0.2f ? Common::Pad::GetInput().left_y : 0.0f;
+        }
+        m_parts378[m_part35c].m_x += x * 10.0f;
+        m_parts378[m_part35c].m_y -= y * 10.0f;
+        if (y > 0.0f) {
+            m_parts378[m_part35c].m_y -= 1.0f;
+        } else if (y < 0.0f) {
+            m_parts378[m_part35c].m_y += 1.0f;
+        } else if (x < 0.0f) {
+            m_parts378[m_part35c].m_x -= 1.0f;
+        } else if (x > 0.0f) {
+            m_parts378[m_part35c].m_x += 1.0f;
+        }
+        m_parts378[m_part35c].m_rotation +=
+            Common::Pad::IsHeld(kButtonL1) || Common::Keyboard::IsHeld(kKeyLeft) ? -1.0f : 0.0f;
+        m_parts378[m_part35c].m_rotation +=
+            Common::Pad::IsHeld(kButtonR1) || Common::Keyboard::IsHeld(kKeyRight) ? 1.0f : 0.0f;
+        m_parts378[m_part35c].m_scale_x +=
+            Common::Pad::IsHeld(kButtonL2) || Common::Keyboard::IsHeld(kKeyUp) ? 0.01f : 0.0f;
+        m_parts378[m_part35c].m_scale_y +=
+            Common::Pad::IsHeld(kButtonL2) || Common::Keyboard::IsHeld(kKeyUp) ? 0.01f : 0.0f;
+        m_parts378[m_part35c].m_scale_x +=
+            Common::Pad::IsHeld(kButtonR2) || Common::Keyboard::IsHeld(kKeyDown) ? -0.01f : 0.0f;
+        m_parts378[m_part35c].m_scale_y +=
+            Common::Pad::IsHeld(kButtonR2) || Common::Keyboard::IsHeld(kKeyDown) ? -0.01f : 0.0f;
+        m_parts378[m_part35c].m_x = std::max(0.0f, std::min(m_parts378[m_part35c].m_x, 1280.0f));
+        m_parts378[m_part35c].m_y = std::max(0.0f, std::min(m_parts378[m_part35c].m_y, 720.0f));
+        const float low = g_141580fd0->GetStampTable()->GetRecord(m_parts378[m_part35c].m_id)->min_scale;
+        const float high = g_141580fd0->GetStampTable()->GetRecord(m_parts378[m_part35c].m_id)->max_scale;
+        m_parts378[m_part35c].m_scale_x = std::max(std::min(m_parts378[m_part35c].m_scale_x, high), low);
+        m_parts378[m_part35c].m_scale_y = std::max(std::min(m_parts378[m_part35c].m_scale_y, high), low);
+        if (Common::Pad::IsHeld(kButtonX) || Common::Keyboard::IsHeld(kKeyX)) {
+            PlayIndexedMenuSound(0);
+            m_parts378[m_part35c].m_rotation = 0.0f;
+            m_parts378[m_part35c].m_scale_x = 1.0f;
+            m_parts378[m_part35c].m_scale_y = 1.0f;
+            m_parts378[m_part35c].m_x = 640.0f;
+            m_parts378[m_part35c].m_y = 360.0f;
+        }
+    }
+}
+
 void PhotoDecoMenu::StateStart(float elapsed) {
     if (m_ui40 == nullptr) {
         return;
@@ -353,13 +566,81 @@ void PhotoDecoMenu::StateStart(float elapsed) {
         values[2].number = 0.0;
         m_ui40->interface->set_member(m_ui40, m_set_line218, nullptr, 3, values);
     }
-    ShowMenu(1);
+    {
+        // As ShowMenu(1), which stands in place here; PlacePart calls it.
+        m_is_menu_visible368 = 1;
+        PhotoDecoUiValue value;
+        value.type = 4;
+        value.number = 1.0;
+        m_ui40->interface->set_member(m_ui40, m_show_menu1f8, nullptr, 1, &value);
+    }
     PhotoDecoUiValue value;
     value.type = 4;
     value.number = 0.0;
     m_ui40->interface->set_member(m_ui40, m_show_order250, nullptr, 1, &value);
     CallMovie(m_ui40, m_start200);
     m_state260 = &PhotoDecoMenu::StateMain;
+}
+
+void PhotoDecoMenu::StateLoad(float elapsed) {
+    if (!Battle::AreCharacterFilesReady(&m_char_files)) {
+        return;
+    }
+    if (m_ui40 == nullptr) {
+        if (!OggyBase::vf07()) {
+            return;
+        }
+        OggyBase::vf08(1, -1, -1);
+        sub_14066d890(this, 3, 0, 0);
+        m_init1f0 = m_ui40->interface->lookup(m_ui40, "photoUiInit");
+        m_show_menu1f8 = m_ui40->interface->lookup(m_ui40, "photoUiVisible");
+        m_start200 = m_ui40->interface->lookup(m_ui40, "photoUiStart");
+        m_end208 = m_ui40->interface->lookup(m_ui40, "photoUiEnd");
+        m_move_cursor210 = m_ui40->interface->lookup(m_ui40, "photoCursorMove");
+        m_set_line218 = m_ui40->interface->lookup(m_ui40, "photoSetObjName");
+        m_add_stamp220 = m_ui40->interface->lookup(m_ui40, "photoAddStamp");
+        m_remove_stamp228 = m_ui40->interface->lookup(m_ui40, "photoRemoveStamp");
+        m_push_left230 = m_ui40->interface->lookup(m_ui40, "photoPushLcursor");
+        m_push_right238 = m_ui40->interface->lookup(m_ui40, "photoPushRcursor");
+        m_set_arrows240 = m_ui40->interface->lookup(m_ui40, "photoSetLRcursorState");
+        m_lock_item248 = m_ui40->interface->lookup(m_ui40, "photoItemLock");
+        m_show_order250 = m_ui40->interface->lookup(m_ui40, "photoCursorColorChange");
+        m_set_frame_base258 = m_ui40->interface->lookup(m_ui40, "photoSetFrameBase");
+    }
+    if (g_141580fd0->GetFrameSprites(kFrameSprites) == nullptr) {
+        return;
+    }
+    // The first part is the frame, the others are the stamps.
+    Sprite::Sprite* frame = new (nullptr, -1, nullptr) Sprite::Sprite;
+    frame->Bind(nullptr, nullptr);
+    frame->SetPaused(1);
+    frame->SetVisible(0);
+    m_parts378[0].m_sprite = frame;
+    m_parts378[0].m_is_frame = 1;
+    const Eva::EMS_HEADER* sprites = g_141580fd0->GetFrameSprites(kStampSprites);
+    if (sprites == nullptr) {
+        return;
+    }
+    Eva::EmTextureContainer* textures = g_141580fd0->GetStampTextures();
+    m_stamps270 = Eva::IEmSpriteContainer::Instantiate(nullptr, -1, nullptr, sprites, textures);
+    for (int i = 1; i < kPartCount; ++i) {
+        Sprite::Sprite* stamp = new (nullptr, -1, nullptr) Sprite::Sprite;
+        stamp->Bind(m_stamps270, textures);
+        stamp->SetPaused(1);
+        stamp->SetVisible(0);
+        m_parts378[i].m_sprite = stamp;
+        m_parts378[i].m_is_frame = 0;
+        m_parts378[i].m_x = 640.0f;
+        m_parts378[i].m_y = 360.0f;
+    }
+    for (int i = 0; i < kTextCount; ++i) {
+        m_texts558[i].m_draw.ConfigureTextSlot(1, nullptr, 0, 0, 0, 0, 1);
+        m_texts558[i].m_place.m_x = 640.0f;
+        m_texts558[i].m_place.m_y = 360.0f;
+        Common::Message::TextParam* param = m_texts558[i].m_draw.GetParam();
+        param->SetWord28(0);
+    }
+    m_state260 = &PhotoDecoMenu::StateStart;
 }
 
 }}}  // namespace XG::Game::Menu

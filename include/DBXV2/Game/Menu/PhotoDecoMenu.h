@@ -86,37 +86,47 @@ private:
     void LoadPlace(int kind, int index);          // 0x1407a8740, to the edited place
     void ShowMenu(int visible);                   // 0x1407a8850
     void CreateFrame();                           // 0x1407a88b0
+    void MoveMenuCursor();                        // 0x1407a89a0
+    void PlacePart(float elapsed);                // 0x1407a9d30, input of kModePlaceStamp
     void StateStart(float elapsed);               // 0x1407aa5b0
+    void StateLoad(float elapsed);                // 0x1407aa8f0
     void StateMain(float elapsed);                // 0x1407aacf0, not part of this unit
     void sub_1407a8470();                         // writes the selected text
     void sub_1407ab070(int is_changed);           // writes the lines of the menu
 
-    std::uintptr_t m_movie1f0;                    // functions of the movie
+    std::uintptr_t m_init1f0;                     // functions of the movie, by their names there
     std::uintptr_t m_show_menu1f8;
     std::uintptr_t m_start200;
     std::uintptr_t m_end208;
-    std::uintptr_t m_movie210;
+    std::uintptr_t m_move_cursor210;
     std::uintptr_t m_set_line218;
-    std::uintptr_t m_movie220[6];
-    std::uintptr_t m_show_order250;
-    unsigned char m_unknown258[8];
+    std::uintptr_t m_add_stamp220;
+    std::uintptr_t m_remove_stamp228;
+    std::uintptr_t m_push_left230;
+    std::uintptr_t m_push_right238;
+    std::uintptr_t m_set_arrows240;
+    std::uintptr_t m_lock_item248;
+    std::uintptr_t m_show_order250;               // photoCursorColorChange
+    std::uintptr_t m_set_frame_base258;
     State m_state260;
     Eva::IEmSpriteContainer* m_stamps270;         // sprites of the stamps
     Eva::IEmSpriteContainer* m_frame278;          // sprites of the frame
     Common::SamplerManager m_samplers280;
     Drv::IAction* m_actions298[kActionCount];
     int m_pad330;                                 // user whose pad is bound
-    int m_unknown334;
+    int m_last_mode334;                           // the Mode that B goes back to
     int m_mode338;                                // a Mode
     StampList* m_stamp_list340;                   // owned
     FrameList* m_frame_list348;                   // owned
     PhotoButton* m_button350;                     // owned
-    int m_unknown358;
+    int m_cursor358;                              // line of the menu
     int m_part35c;                                // selected part
     int m_order_part360;                          // part that blinks in kModeOrder
     int m_text364;                                // selected text
     int m_is_menu_visible368;
-    unsigned char m_unknown36c[0x0c];
+    float m_rotation_hold36c;                     // seconds L1 and R1 are held
+    float m_scale_hold370;                        // seconds L2 and R2 are held
+    unsigned char m_unknown374[4];
     PhotoDecoPart m_parts378[kPartCount];
     OggyBase* m_text_menu530;                     // owned, for kModeText
     unsigned char m_unknown538[8];
