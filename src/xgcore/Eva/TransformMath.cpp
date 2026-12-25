@@ -280,6 +280,13 @@ void MatrixRotationAxis(EmMatrix* out, const EmVector* axis, float s, float c) {
     out->r[3] = _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
+// sub_18000fab0. Scales a vector to length 1; one of length 0 stays as it is.
+void Normalize3(EmVector* v) {
+    const float x = v->x, y = v->y, z = v->z;
+    const float length = std::sqrt(x * x + y * y + z * z);
+    if (length != 0.0f) v->v = _mm_mul_ps(_mm_set1_ps(1.0f / length), v->v);
+}
+
 // sub_180041890. Unexported; the inverse below calls the internal copy from
 // Eva/EmMatrixMath.h, as retail keeps its pointers in rdx and r8 across the call.
 float EmMatrixDeterminant(const EmMatrix* m) {
@@ -304,6 +311,16 @@ void EmMatrixPerspective(EmMatrix* out, float fov_y, float aspect, float near_cl
 // sub_18000fa00, unexported (EmCamera).
 void EmMatrixRotateZ(EmMatrix* out, const EmMatrix* in, float s, float c) {
     RotateZOf(out, in, s, c);
+}
+
+// sub_180031440, unexported (EmMaterial and the shader drivers).
+void EmMatrixTransposeRotation(EmMatrix* out, const EmMatrix* in) {
+    TransposeRotationOf(out, in);
+}
+
+// sub_1800726c0, unexported (the eye position drivers).
+void EmMatrixInverseRigid(EmMatrix* m) {
+    InverseRigidOf(m);
 }
 
 }  // namespace Eva

@@ -45,6 +45,7 @@ class EmObject;
 template <class T>
 struct EmResQueue {
     void Push(T* item);  // sub_1800177d0
+    void Grow(unsigned int capacity);  // sub_180017690
 
     T** m_data;               // 0x00
     unsigned int m_capacity;  // 0x08

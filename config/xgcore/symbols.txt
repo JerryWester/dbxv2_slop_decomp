@@ -375,7 +375,7 @@
 0x18000f810 0xc4 ?EmMatrixPerspective@Eva@XG@@YAXPEAUEmMatrix@12@MMMM@Z kind=func  # private math helper
 0x18000f8e0 0x11f ??XEmMatrix@Eva@XG@@QEAAAEAU012@AEBU012@@Z kind=func
 0x18000fa00 0xb0 ?EmMatrixRotateZ@Eva@XG@@YAXPEAUEmMatrix@12@PEBU312@MM@Z kind=func  # private math helper
-0x18000fab0 0x4b sub_18000fab0 kind=leaf
+0x18000fab0 0x4b ?Normalize3@Eva@XG@@YAXPEAUEmVector@12@@Z kind=leaf  # guess
 0x18000fb00 0x2ed ?EmMatrixLookAt@Eva@XG@@YAXPEAUEmMatrix@12@PEBUEmVector@12@11@Z kind=func  # private math helper
 0x18000fdf0 0x13 ?SetUpVector@EmCamera@Eva@XG@@QEAAXAEBUEmVector@23@@Z kind=leaf  # exact (export)
 0x18000fe10 0x4 ??0?$NonCopyable@VAnimation@Eva@XG@@@XG@@IEAA@XZ kind=leaf  # exact
@@ -406,10 +406,10 @@
 0x1800101d2 0x101 frag_1800101d2 kind=frag
 0x1800102d3 0x10 frag_1800102d3 kind=frag
 0x1800102f0 0x9d ?allocCanvas@EmCanvasMemoryPool@Eva@XG@@AEAAIXZ kind=func  # inferred name
-0x180010390 0x80 sub_180010390 kind=func
+0x180010390 0x80 ?Add@?$EmHandlePool@UEmCanvasNode@Eva@XG@@@Eva@XG@@QEAAIXZ kind=func  # guess
 0x180010410 0x9c sub_180010410 kind=func
 0x1800104b0 0x13d sub_1800104b0 kind=func
-0x180010640 0x69 sub_180010640 kind=func
+0x180010640 0x69 ?Clear@?$EmHandlePool@UEmCanvasNode@Eva@XG@@@Eva@XG@@QEAAXXZ kind=func  # guess
 0x1800106c0 0x4 ?GetTexture@EmSpriteContext@Eva@XG@@QEBAPEBVEmTexture@23@XZ kind=leaf  # exact (export)
 0x1800106d0 0x4 ?GetVertexIndexBufferHandle@ModelMeshCore@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
 0x1800106e0 0x5 ?GetSocketName@SkeletonSocket@Eva@XG@@QEBAPEBDXZ kind=leaf  # exact (export)
@@ -656,11 +656,11 @@
 0x180017250 0xa3 ?SetConstantBuffer@EmConstantBufferMemoryPool@Eva@XG@@QEAAXPEAVEmDrawContext@23@W4ShaderStage@GE@3@II@Z kind=func  # exact
 0x180017300 0x30 ?GetSampler@EmSamplerMemoryPool@Eva@XG@@QEAAPEAVEmSampler@23@I@Z kind=leaf  # exact (export)
 0x180017330 0xdd ?GetByteSize@EmConstantBufferMemoryPool@Eva@XG@@QEAAIXZ kind=leaf  # exact
-0x180017410 0x95 sub_180017410 kind=func
+0x180017410 0x95 ?Remove@?$EmHandlePool@VEmConstantBuffer@Eva@XG@@@Eva@XG@@QEAAXI@Z kind=func  # guess
 0x1800174b0 0x9c ??1?$EmHandlePool@VEmSampler@Eva@XG@@@Eva@XG@@QEAA@XZ kind=func
 0x180017550 0x13d ??0?$EmHandlePool@VEmConstantBuffer@Eva@XG@@@Eva@XG@@QEAA@I@Z kind=func
 0x180017690 0x13d sub_180017690 kind=func
-0x1800177d0 0x77 sub_1800177d0 kind=func
+0x1800177d0 0x77 ?Push@?$EmResQueue@VEmConstantBuffer@Eva@XG@@@Eva@XG@@QEAAXPEAVEmConstantBuffer@23@@Z kind=func  # guess
 0x180017850 0x8 ?GetResBuffer@EmGeDeviceContext@Eva@XG@@QEAAPEAUEmResBuffer@23@XZ kind=leaf  # exact (export)
 0x180017860 0x1b ?GetContext@EmDraw@Eva@XG@@QEBAPEBVEmDrawContext@23@I@Z kind=leaf  # exact (export)
 0x180017880 0x116 sub_180017880 kind=func
@@ -1381,7 +1381,7 @@
 0x1800313a0 0x6b ?GetNearFar@EmShaderContext@Eva@XG@@QEBAXAEAM0@Z kind=leaf  # exact (export)
 0x180031410 0x17 ?IsSubSceneChagne@EmContextParameter@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
 0x180031430 0xf ?GetAnisotropy@EmContextParameter@Eva@XG@@QEBAII@Z kind=leaf  # exact (export)
-0x180031440 0xef sub_180031440 kind=func
+0x180031440 0xef ?EmMatrixTransposeRotation@Eva@XG@@YAXPEAUEmMatrix@12@PEBU312@@Z kind=func  # guess
 0x180031530 0x5 ?GetBillboardType@EmContextParameter@Eva@XG@@QEBAEXZ kind=leaf  # exact (export)
 0x180031540 0x20 ?GetViewMatrix@EmShaderContext@Eva@XG@@QEBAXAEAUEmMatrix@23@@Z kind=leaf  # exact (export)
 0x180031560 0x7 ?GetMrtDepthEnable@EmShaderContext@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
@@ -3076,7 +3076,7 @@
 0x180072590 0x85 ??_EEmGlobalDriverMemoryPool@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180072620 0x85 ??_EEmShaderDriverMemoryPool@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800726b0 0xc ?GetElapsedTime@EmShaderContext@Eva@XG@@QEBAXAEAUEmTuple@23@@Z kind=leaf  # exact (export)
-0x1800726c0 0xa3 sub_1800726c0 kind=func
+0x1800726c0 0xa3 ?EmMatrixInverseRigid@Eva@XG@@YAXPEAUEmMatrix@12@@Z kind=func  # guess
 0x180072770 0xd ?GetUserFlagVs@EmShaderContext@Eva@XG@@QEBAXAEAHH@Z kind=leaf  # exact (export)
 0x180072780 0x24 ?GetLightSpecularColor@EmShaderContext@Eva@XG@@QEBAXAEAUEmVector@23@H@Z kind=leaf  # exact (export)
 0x1800727b0 0x33 ?LightColor@Eva@XG@@YAXPEAMAEBUEmVector@12@PEBM@Z kind=leaf
