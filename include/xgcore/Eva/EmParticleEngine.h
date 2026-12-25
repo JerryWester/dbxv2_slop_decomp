@@ -119,6 +119,7 @@ public:
 
 // One textured layer of an EMP_NODE.
 struct EMP_TEXTURE;
+struct EMG_HEADER;
 
 // One animated value of an EMP_ANIMATION. The times of its keys come before the
 // values, padded to a multiple of two.
@@ -225,6 +226,11 @@ struct EMP_NODE {
         return result;
     }
 
+    const EMG_HEADER* GetModel() const {
+        if (!mesh) return nullptr;
+        return reinterpret_cast<const EMG_HEADER*>(reinterpret_cast<const char*>(this) + mesh);
+    }
+
     char name[0x20];           // 0x00
     union {
         unsigned int node_flags;  // 0x20
@@ -267,8 +273,16 @@ struct EMP_NODE {
             float range;
         } emit[3];                 // 0xa0
         struct {
-            unsigned int unka0;    // 0xa0 order of the batches
-            unsigned char unka4[0x0c];
+            union {
+                unsigned int unka0;    // 0xa0 order of the batches
+                struct {
+                    unsigned char unka0_0[2];
+                    unsigned char depth_offset;  // 0xa2 in percent, 100: none
+                };
+            };
+            unsigned char unka4[4];
+            unsigned int vertex_format;  // 0xa8 like the flag of a vertex declaration
+            unsigned char unkac[4];
             short material;        // 0xb0
             short texture_count;   // 0xb2
             unsigned int textures; // 0xb4 table of offsets
@@ -372,6 +386,7 @@ struct EmParticleSamplersArray {
 struct EmParticleDrawContext {
     EmParticleDrawContext(EmDrawContext* context_, ParticleStats* stats_)
         : context(context_), view(EmMathConst::mIdentity), stats(stats_), samplers(nullptr) {}
+    EmParticleDrawContext() : context(nullptr), stats(nullptr), samplers(nullptr) { view = EmMathConst::mIdentity; }
 
     EmDrawContext* context;            // 0x00
     EmMatrix view;                     // 0x10 view to world
@@ -552,6 +567,7 @@ public:
     // The same for the elements that all have vertices of one kind.
     template <class Vertex>
     void DrawElements(EmParticleDrawContext* context, short* material);
+
 
     // Defined behind the emitters.
     unsigned int GetOrder() const;
@@ -958,6 +974,8 @@ public:
     void Update(const EmParticleUpdateContext* context) override;
     void Reset(const EmParticleUpdateContext* context) override;
     unsigned int GetVertexCount() const override;
+    // Type 0x204: puts one instance in its place. sub_1800550b0
+    void ApplyMatrix(EmParticleDrawContext* context, EmParticleInstance* instance);
 
     EmParticleSpin m_spin;  // 0x1c0
     int m_unk1cc;           // 0x1cc
@@ -1005,7 +1023,7 @@ static_assert(sizeof(EmParticleNodeDefault) == 0x1e0 && sizeof(EmParticleNode000
 class EmParticleEmitter : public EmListNode<EmParticleEmitter> {
 public:
     EmParticleEmitter()
-        : m_data(nullptr), m_pools(nullptr), m_unk28(0), m_unk30(nullptr), m_unk38(0), m_flags(0) {}
+        : m_data(nullptr), m_pools(nullptr), m_unk28(0), m_materials(nullptr), m_unk38(0), m_flags(0) {}
     virtual int Initialize(EmParticleCreateContext* context, unsigned int* samplers_index);  // [1]
     virtual void Finalize();                                                                  // [2]
     virtual void vf03();
@@ -1048,7 +1066,7 @@ public:
     const EMP_NODE* m_data;               // 0x18
     EmParticlePools* m_pools;             // 0x20
     int m_unk28;                          // 0x28
-    void* m_unk30;                        // 0x30
+    EmMaterialContainer* m_materials;      // 0x30
     EmParticleFixed m_unk38;              // 0x38
     unsigned int m_flags;                 // 0x3c
     EmList<EmParticleNode> m_nodes;       // 0x40
@@ -1064,9 +1082,18 @@ public:
     virtual int IsApart();          // [10] nonzero: not in one batch with others
     virtual void vf11();
 
-    // Begins the material of the elements, returns 0 if there is nothing to draw.
-    // GUESS: the last argument. sub_18004ba50
-    int BeginMaterial(EmParticleDrawContext* context, short* material, int unk);
+    // Begins the material of the elements, returns 0 if they are not drawn. With
+    // keep, a material that has begun already goes on.
+    int BeginMaterial(EmParticleDrawContext* context, short* material, int keep);
+    // Applies the textures of the first node. GUESS. sub_18004c070
+    void ApplyTextures(const EmParticleDrawContext* context);
+    // A context for one instance, with its matrix as the world matrix. sub_1800546c0
+    void BeginInstance(EmParticleDrawContext* out, const EmParticleDrawContext* context, unsigned int instance);
+    // Draws strips, one instance after the other with its own matrix.
+    template <class Vertex>
+    void DrawInstances(EmParticleDrawContext* context, short* material);
+    // Draws the mesh of type 0x204 once for each instance of each node.
+    void DrawMesh(EmParticleDrawContext* context, short* material);
     // Both write the vertices of all nodes that run and return the end of them.
     template <class Vertex>
     Vertex* SetTriangles(Vertex* out, const EmParticleDrawContext* context);

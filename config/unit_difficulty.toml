@@ -11149,10 +11149,27 @@ scope_notes = "The drawing of the elements that a batch holds, with the vertices
 scope_functions = ["0x1800591a0", "0x1800594c0", "0x1800597c0", "0x180059ae0", "0x180059df0", "0x18005a110", "0x18005c060", "0x18005c110", "0x18005c230", "0x18005c2e0", "0x18005c3c0", "0x18005c470", "0x18005c590", "0x18005c640", "0x18005c770", "0x18005c820", "0x18005c950", "0x18005ca00"]
 class_recovery = "partial"
 recovery_notes = "All names are guesses. The kinds of vertices follow from the declaration number and the stride; the same numbers are in Eva/EmTraceVertex."
-behavior = "Looks for the first emitter with nodes, begins its material and asks it whether it makes triangles or strips; writes the vertices of all visible emitters, draws them and counts the draw, its primitives and vertices. Strips are joined by triangles without an area. A batch of 512 KB or more is not drawn."
+behavior = "Looks for the first emitter with nodes, begins its material and asks it whether it makes triangles or strips; writes the vertices of all visible emitters, draws them and counts the draw, its primitives and vertices. Strips are joined by triangles without an area. A batch of 512 KB or more is not drawn. The helpers are in Eva/EmParticleDraw.h now, shared with Eva/EmParticleDrawInstances."
 elapsed_hours = 0.12
 iterations = 6
 discoveries = ["#2602: the six functions SetVertices are the slots 10 to 15 of the nodes with elements, overloads that cl puts into the table in reverse order.", "#2602: ParticleStats has the values of the frame and the greatest ones behind them, which were two fields of the engine.", "#2602: the type of the primitives is an int; as an unsigned number it goes to another register."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/EmParticleDrawInstances"
+band = 3
+reason = "Six instances of a function of about 0x400 bytes, a drawing of meshes and a dispatcher. Claim #2614."
+deferred_reason = "#2614: The instances of DrawInstances have the code of the game but for four things: the game keeps r9 in its place on the stack, although no caller sets it, which moves everything behind it by five bytes (so the scores are near 0 for 1 to 2 percent of other instructions); vertices are copied piece by piece as in Eva/EmParticleDraw; the rows of the identity matrix are stored as integers; one argument is set in another order. DrawMesh keeps the mesh in a place of a parameter instead of one of its own. BeginMaterial loads the two vectors of the place before the offset is computed; cl folds or sinks the loads in every form tried (vectors as locals, as EmVector with its operators, in one expression)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "EmParticleBatch::Draw and what it calls for emitters that are drawn on their own, and the beginning of a material. Called but not written: 0x1800546c0, 0x1800550b0, 0x18004c070."
+scope_functions = ["0x18004ba50", "0x180058430", "0x18005a430", "0x18005a820", "0x18005aca0", "0x18005b060", "0x18005b450", "0x18005b850", "0x18005bc50"]
+class_recovery = "partial"
+recovery_notes = "All names are guesses. The kinds of vertices are the flags of the vertex declarations."
+behavior = "Draw chooses by the kind of vertices whether all emitters are drawn in one go or each on its own. DrawInstances draws the strips of one instance of the particle after the other, each with its own matrix and material. DrawMesh copies vertices and indices of the mesh to the command buffer once and draws them for each instance of each node. BeginMaterial ends the material before and begins the next one, sorted by the place of the particle; without a material it takes technique 50."
+elapsed_hours = 0.11
+iterations = 5
+discoveries = ["#2614: the mesh of type 0x204 has the layout of an EMG file (EMG_HEADER, EMG_MESH_GROUP, EMG_MESH).", "#2614: the six loops in Draw are there once for each kind of vertices; an inline template stays a call with cl, a macro gives the exact code.", "#2614: m_unk30 of an emitter is the material container, 0xa8 of a node the kind of its vertices, 0xa2 how far it is sorted to the eye."]
 
 [[unit]]
 module = "xgcore"

@@ -265,6 +265,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Eva/EmParticleDrawInstances"
+functions = [
+  "0x18004ba50", "0x180058430", "0x18005a430", "0x18005a820",
+  "0x18005aca0", "0x18005b060", "0x18005b450", "0x18005b850",
+  "0x18005bc50",
+]
+
+[[unit]]
 name = "Eva/EmParticleNode1"
 complete = false
 functions = ["0x180042780", "0x180042990", "0x180042c00", "0x180042d70", "0x1800437e0", "0x180043c20"]
