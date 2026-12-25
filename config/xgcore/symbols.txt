@@ -5899,7 +5899,7 @@
 0x1800d4069 0x5d frag_1800d4069 kind=frag
 0x1800d40c6 0xb frag_1800d40c6 kind=frag
 0x1800d40e0 0x81 ??0Manager@Log@XG@@QEAA@XZ kind=func  # exact
-0x1800d4170 0x77 ??_GManager@Log@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800d4170 0x77 ??_EManager@Log@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800d41f0 0x49 ??_GBufferAppender@Log@XG@@UEAAPEAXI@Z kind=func  # GUESS name; the appender in Log::Manager
 0x1800d4240 0xc ?Output@BufferAppender@Log@XG@@UEAAXPEAVLogger@23@PEBD@Z kind=leaf  # GUESS name
 0x1800d4250 0xd5 ?OutputString@Log@XG@@YAXPEBD0ZZ kind=func  # exact
@@ -5909,7 +5909,7 @@
 0x1800d4480 0x8 ?GetInstancePtr@?$Singleton@VManager@Log@XG@@@XG@@SAPEAVManager@Log@2@XZ kind=leaf  # exact (export)
 0x1800d4490 0x16 ??1?$Singleton@VManager@Log@XG@@@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x1800d44b0 0x15 ??0?$Singleton@VManager@Log@XG@@@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x1800d44d0 0x86 ??_G?$Singleton@VManager@Log@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800d44d0 0x86 ??_E?$Singleton@VManager@Log@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800d4560 0x3e ??_GScheduler@Job@XG@@UEAAPEAXI@Z_1800d4560 kind=func  # medium
 0x1800d45b0 0x12f ??1Manager@Log@XG@@UEAA@XZ kind=func  # exact
 0x1800d46e0 0xa8 ??1Logger@Log@XG@@QEAA@XZ kind=func  # called by the manager destructor
