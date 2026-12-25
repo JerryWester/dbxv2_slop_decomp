@@ -957,3 +957,24 @@ Five functions became exact (#2062) when the source was written plainly:
 - **A 64-bit position split into two halves (xgcore).** `LARGE_INTEGER position; position.QuadPart =
   m_position;` with `LowPart` and `HighPart` gives other registers in the whole function than a cast
   and a shift (`EmFileHandleWin::Read`, #2777, exact).
+- **The home slots name the parameter to copy (v141).** When only the home slots of the saved registers
+  or of small locals differ, copy a parameter (or `this`) into a local at the top of the function and
+  use the local: `MapPhysicsWorld* world = physics;` (`XG/SecondaryConstraint::OnCreate`, #2766, exact).
+  If a local of the game lies in the home slot of a parameter and ours does not, that is the parameter
+  to copy: `count` in `DynToon/DynToonBlock::EstimateVertexDataSize` (#2922, exact), `this` in
+  `Game/Lobby/CMap::DrawObjectListJob` (#2932, exact; a copy of its other parameter changed
+  nothing). It does not always work: `Game/Demo/CutTexture::Add` (#2933) and
+  `XG/SecondaryBody::MoveToBoneMatrix` (#2762) keep their difference.
+- **Retail reads all vectors before it stores anything else (v141).** Pass each vector by value through
+  an inline helper: `static inline __m128 LoadRow(MapVector4 v) { return
+  _mm_loadu_ps(reinterpret_cast<const float*>(&v)); }`. The copy for the parameter is the early read
+  (`XG/HavokWorld::QueueTransform`, #2828, exact). It did not help where the vectors are
+  constants (`Game/Common/SceneShaderParamRecord::Clear`, #2885).
+- **Two equal blocks whose stores stand in a different order (v141).** That is a loop of two rounds
+  that cl unrolled, not two statements: `for (int i = 0; i < 2; ++i) { if (m_motions[i])
+  m_channels[i].Restart(); }` (`XG/MapObjectModel::Restart`, #2834, exact).
+- **`movaps` in retail and `movups` in ours, or the other way round (v141).** One access to a `__m128`
+  anywhere in the function decides how all vector copies in it are written. If ours has `movups` too
+  many, look for the only intrinsic and copy the struct there instead: `params[i] =
+  reinterpret_cast<const Vector4&>(diffuse)` in place of `_mm_storeu_ps(&params[i].x, diffuse.v)`
+  (`DynToon/DynToonLightInterface::ApplyShaderConstants`, #2864, exact).
