@@ -42,18 +42,20 @@ public:
     EmPtrArray<EmMaterial> m_variants;   // 0x10
 };
 
+class EmMaterialContainer;
+
+class IOnCreateCallback {
+public:
+    virtual void vf00();
+    virtual void OnCreate(EmMaterialContainer* container, const EMM_HEADER* header, const char* name);  // [1]
+};
+
 class XGCORE_API EmMaterialContainer {
     // The DLL exports no copy members.
     EmMaterialContainer(const EmMaterialContainer&) = delete;
     EmMaterialContainer& operator=(const EmMaterialContainer&) = delete;
 
 public:
-    class XGCORE_API IOnCreateCallback {
-    public:
-        virtual void vf00();
-        virtual void OnCreate(EmMaterialContainer* container, const EMM_HEADER* header, const char* name);  // [1]
-    };
-
     class XGCORE_API Impl {
         // The DLL exports no copy members.
         Impl(const Impl&) = delete;

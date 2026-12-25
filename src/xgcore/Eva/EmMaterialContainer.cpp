@@ -1,4 +1,5 @@
 #include "Eva/EmMaterialContainer.h"
+#include "Eva/EmMaterialContainerList.h"
 #include "Eva/IEmFile.h"
 #include "Eva/EmTechniqueNameMap.h"
 #include <intrin.h>
@@ -10,18 +11,6 @@ namespace Eva {
 
 enum EmResult : int {};
 
-struct EmMaterialContainerIdTable {
-    void Remove(unsigned int id);  // sub_180030460
-};
-
-class EmMaterialContainerList {
-public:
-    void* m_unk00;
-    EmMaterialContainerIdTable m_ids;  // 0x08
-
-    static EmMaterialContainerList* m_pInstance;
-};
-
 // ---- Impl ----
 
 void EmMaterialContainer::Impl::Release(EmMaterialContainer* container) {
@@ -29,7 +18,7 @@ void EmMaterialContainer::Impl::Release(EmMaterialContainer* container) {
     Impl* impl = container->m_impl;
     if (impl && impl->m_ref > 0 && impl->SubRef() <= 0) {
         EmMaterialContainerList* list = EmMaterialContainerList::m_pInstance;
-        if (list && impl->m_list_id) list->m_ids.Remove(impl->m_list_id);
+        if (list && impl->m_list_id) list->m_table.Remove(impl->m_list_id);
         delete container;
     }
 }

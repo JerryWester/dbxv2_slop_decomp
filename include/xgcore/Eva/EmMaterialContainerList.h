@@ -80,6 +80,7 @@ public:
 
 private:
     friend class EmMeshGroup;
+    friend class EmMaterialContainer;
     friend class EmDraw;
     friend class Afx::EvaCoreEvent;  // LTCG inlined GetInstance
     friend void sub_1800abff0(EmDrawContext* context, ModelMeshGroup* group);
