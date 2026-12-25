@@ -264,19 +264,19 @@ int QuestAutoTalk::HasChanged(const Condition& condition, EventCast* cast, int s
     case kQuestStage:
         if (!sub_1408197e0(!set)) return 0;
         {
-            const int stage = cast->GetCharaCode();
+            const int stage = cast->GetStage();
             result = sub_140814740() == stage;
         }
         break;
     case kQuestOtherStage:
         if (!sub_1408197e0(!set)) return 0;
         {
-            const int stage = cast->GetCharaCode();
+            const int stage = cast->GetStage();
             result = sub_140814740() != stage;
         }
         break;
     case kStageState:
-        return sub_140818fc0(cast->GetCharaCode(), set);
+        return sub_140818fc0(cast->GetStage(), set);
     case kNotFlag19:
         return IsFlagChanged2f8(cast, 1 << 19, !set);
     case kFlag17:
@@ -287,9 +287,9 @@ int QuestAutoTalk::HasChanged(const Condition& condition, EventCast* cast, int s
         }
         break;
     case kOnStage:
-        if (cast->GetCharaCode() == cast->m_chara3a8) return 0;
-        if (cast->GetCharaCode() != condition.stage && cast->m_master360 != condition.stage) return 0;
-        result = cast->GetCharaCode() == condition.stage;
+        if (cast->GetStage() == cast->m_chara3a8) return 0;
+        if (cast->GetStage() != condition.stage && cast->m_previousStage360 != condition.stage) return 0;
+        result = cast->GetStage() == condition.stage;
         if (!set) result ^= 1;
         break;
     default:
@@ -395,14 +395,14 @@ int QuestAutoTalk::TestCount(const Condition& condition, int act, int more) {
             case kQuestStage:
                 holds = 0;
                 if (!HasStyleGuards()) {
-                    const int stage = cast->GetCharaCode();
+                    const int stage = cast->GetStage();
                     holds = sub_140814740() == stage;
                 }
                 break;
             case kQuestOtherStage:
                 holds = 0;
                 if (!HasStyleGuards()) {
-                    const int stage = cast->GetCharaCode();
+                    const int stage = cast->GetStage();
                     holds = sub_140814740() != stage;
                 }
                 break;
@@ -410,10 +410,10 @@ int QuestAutoTalk::TestCount(const Condition& condition, int act, int more) {
                 holds = cast->m_flags2fc.b17;
                 break;
             case kStageState:
-                holds = IsGuardActive(cast->GetCharaCode());
+                holds = IsGuardActive(cast->GetStage());
                 break;
             case kOnStage:
-                holds = cast->GetCharaCode() == condition.stage;
+                holds = cast->GetStage() == condition.stage;
                 break;
             default:
                 holds = 0;

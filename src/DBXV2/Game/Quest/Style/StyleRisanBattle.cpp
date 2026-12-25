@@ -84,8 +84,8 @@ enum {
 
 inline EventCast* AsCast(StyleCast* cast) { return reinterpret_cast<EventCast*>(cast); }
 // The slot is named after the character, but it gives the stage of the cast.
-inline int GetCastStage(EventCast* cast) { return cast->GetCharaCode(); }
-inline bool IsOnStage(int stage, EventCast* cast) { return stage == cast->GetCharaCode(); }
+inline int GetCastStage(EventCast* cast) { return cast->GetStage(); }
+inline bool IsOnStage(int stage, EventCast* cast) { return stage == cast->GetStage(); }
 // Whether a bit was set (or cleared) since the last update.
 inline int IsChanged2fc(EventCast* cast, unsigned int mask, int on) {
     if (on) {
@@ -332,7 +332,7 @@ int StyleRisanBattle::vf15() {
             EventCast* cast = quest->GetSideCast(i);
             if (cast != nullptr && cast->m_flags2f8.b5 && !cast->IsActionDone()) {
                 int centre = m_centre18;
-                if (cast->GetCharaCode() == centre) {
+                if (cast->GetStage() == centre) {
                     is_empty = 0;
                 } else if (cast->IsLeaving()) {
                     is_leaving = 1;
@@ -726,7 +726,7 @@ void StyleRisanBattle::BringBeatenBack(float dt) {
                 change->SetupFade(cast->GetTeam(), m_centre18, nullptr, 1, 3, 2.0f, 0.1f, -1, -1);
             }
         } else {
-            cast->vf15(cast->GetCharaCode(), m_centre18, 1, 1);
+            cast->vf15(cast->GetStage(), m_centre18, 1, 1);
             Battle::Mob* mob = cast->vf37();
             if (mob != nullptr) {
                 mob->vf61();

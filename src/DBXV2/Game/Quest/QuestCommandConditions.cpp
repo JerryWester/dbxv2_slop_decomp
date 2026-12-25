@@ -31,7 +31,7 @@ struct ConditionMob {
 inline ConditionMob* GetConditionMob(EventCast* cast) { return reinterpret_cast<ConditionMob*>(cast->vf37()); }
 
 // The slot is named after the character, but it gives the stage of the cast.
-inline int GetStage(EventCast* cast) { return cast->GetCharaCode(); }
+inline int GetStage(EventCast* cast) { return cast->GetStage(); }
 
 // The kinds of quests with a boss for many players: HLQ, RBQ, PRB, PRD, RBD and GBB.
 inline int IsBossKind(int kind) {
@@ -289,12 +289,12 @@ int TestCastStatus(QuestScript* script, EventContext* context) {
             return 0;
         }
         if (!is_not) {
-            if (GetStage(cast) != stage || cast->m_master360 == stage) {
+            if (GetStage(cast) != stage || cast->m_previousStage360 == stage) {
                 return 0;
             }
             return 1;
         }
-        if (GetStage(cast) == stage || cast->m_master360 != stage) {
+        if (GetStage(cast) == stage || cast->m_previousStage360 != stage) {
             return 0;
         }
         return 1;

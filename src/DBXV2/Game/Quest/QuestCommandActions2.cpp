@@ -152,7 +152,7 @@ struct ActionStage {
 inline ActionQuest* GetQuest() { return static_cast<ActionQuest*>(g_1415681b8); }
 inline ActionBattle* GetBattle() { return static_cast<ActionBattle*>(g_1415681c0); }
 // The number that action 58 sets to the new stage; EventCast.h has another name.
-inline int GetStage(EventCast* cast) { return cast->GetCharaCode(); }
+inline int GetStage(EventCast* cast) { return cast->GetStage(); }
 
 inline int IsOnStage(EventCast* cast, int stage) { return GetStage(cast) == stage; }
 inline void LockSkill(EventCast* cast, unsigned int skill, int is_allowed) {
@@ -579,7 +579,7 @@ int ExitWithDemo(QuestScript* script, EventContext* context) {
             if (stage == -1) {
                 stage = GetStage(cast);
             }
-            cast->SetMasterPair(stage, GetStage(cast));
+            cast->SetStages(stage, GetStage(cast));
         } else {
             // Takes back that the cast is to come, and tells the other players.
             cast->m_flags2f8.b2 = 0;
