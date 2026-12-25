@@ -1,6 +1,6 @@
 #include <math.h>
 #include "Eva/EmDrawContext.h"
-#include "Eva/EmCanvas.h"
+#include "Eva/EmCanvasImpl.h"
 #include "Eva/EmTexture.h"
 #include "Eva/EmSampler.h"
 #include "Eva/EmVertexBuffer.h"

@@ -1,4 +1,4 @@
-#include "Eva/EmCanvas.h"
+#include "Eva/EmCanvasImpl.h"
 
 namespace XG {
 namespace Eva {
@@ -11,8 +11,6 @@ enum {
     CMD_SET_TEXTURE = 0x4a,
     CMD_SET_RW_TEXTURE = 0x4b,
 };
-
-static inline EmCanvasMemoryPool* canvasPool() { return EmCanvasMemoryPool::m_pInstance; }
 
 static inline unsigned long long* allocCommand(EmDrawContext* context, unsigned __int64 qwords) {
     return context->m_ge_device_context.m_device.m_command_list->Allocate(qwords, 8);
@@ -69,11 +67,6 @@ void EmCanvasPortfolio::Release() {
     EmCanvasMemoryPool* pool = canvasPool();
     for (EmCanvas* canvas = pool->BeginData(); canvas; canvas = pool->NextData()) canvas->Release(0);
     canvasPool()->Clear();
-}
-
-void EmCanvasPortfolio::ResetDevice() {
-    EmCanvasMemoryPool* pool = canvasPool();
-    for (EmCanvas* canvas = pool->BeginData(); canvas; canvas = pool->NextData()) canvas->ResetDevice();
 }
 
 void EmCanvasPortfolio::LostDevice() {
@@ -187,13 +180,6 @@ void EmCanvasPortfolio::SetDepthStencil(EmDrawContext* context, unsigned int han
     unsigned long long* cmd = allocCommand(context, 2);
     cmd[0] = (CMD_SET_DEPTH_STENCIL << 16) | 2;
     cmd[1] = reinterpret_cast<unsigned long long>(canvas->m_surface.GetAddressOf());
-}
-
-unsigned int EmCanvasPortfolio::GetByteSizeTex() {
-    unsigned int size = 0;
-    EmCanvasMemoryPool* pool = canvasPool();
-    for (EmCanvas* canvas = pool->BeginData(); canvas; canvas = pool->NextData()) size += canvas->m_byte_size;
-    return size;
 }
 
 __declspec(noinline) EmCanvasPortfolio* EmCanvasPortfolio::GetInstance() {
