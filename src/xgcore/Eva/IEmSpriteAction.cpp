@@ -18,7 +18,8 @@ static __forceinline void LerpColorOf(EmColor* color, const EmColor* target, flo
     const float a = color->a * s + target->a * t;
     const float b = color->b * s + target->b * t;
     const float g = color->g * s + target->g * t;
-    const float r = color->r * s + target->r * t;
+    float r = target->r * t;
+    r += color->r * s;
     color->r = r < 0.0f ? 0.0f : r;
     color->g = g < 0.0f ? 0.0f : g;
     color->b = b < 0.0f ? 0.0f : b;
