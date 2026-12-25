@@ -196,6 +196,43 @@ void QuestStats::ClearFlags51() {
     second->m_flag51 = 0;
 }
 
+// One more figure with counts of its own, once for each.
+void QuestStats::AddFigure(int player) {
+    if (player < 0) return;
+    for (int i = 0; i < m_count50; ++i) {
+        if (m_vec58[i].m_player00 >= 0 && player == m_vec58[i].m_player00) return;
+    }
+    m_count50++;
+    QuestStatsElem44 figure;
+    figure.m_player00 = player;
+    m_vec58.push_back(figure);
+}
+
+// Begins a mission with this many members: only the defeats of the sides stay.
+void QuestStats::SetMembers(int count) {
+    if (count < 0) return;
+    m_count30 = 0;
+    m_vec38.clear();
+    m_count50 = 0;
+    m_vec58.clear();
+    m_count70 = 0;
+    m_unk74 = 0;
+    m_vec78.clear();
+    m_table.ClearSlots();
+    m_count30 = count;
+    m_vec38.reserve(count);
+    for (int i = 0; i < count; ++i) {
+        QuestStatsElem40 member;
+        m_vec38.push_back(member);
+    }
+}
+
+void QuestStats::AddPhase() {
+    m_count70++;
+    m_unk74++;
+    m_vec78.push_back(QuestStatsElemB4());
+}
+
 QuestStatsElem40* QuestStats::GetPlayerStats(int player) {
     if (IsMember(player)) {
         MonitorLock lock(m_monitor);
