@@ -17,6 +17,8 @@ public:
     ~RecordTenkaichi() override;                       // inlined in ??_G 0x1405c37d0
     void vf03() override;                              // 0x1405c3920, clears the texts
     void vf09(float elapsed) override;                 // 0x1405c4150
+    void vf11(Eva::EmDrawContext* ctx) override { OggyBase::vf11(ctx); }
+    void vf13(const OggyEventPrefix*) override { SetMenuFlagMask(1, 1); }
     void vf17(const OggyEventPrefix* event) override;  // 0x1405c38c0
 
     void sub_1405c3be0();  // closes it
