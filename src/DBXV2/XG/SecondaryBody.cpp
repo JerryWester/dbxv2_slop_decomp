@@ -283,6 +283,11 @@ inline bool IsBodyAdded(const MapPhysicsWorld* world, BodyHandle id) {
 }
 inline bool IsBody(const MapPhysicsWorld* world, BodyHandle id) { return id.IsValid() && IsBodyValid(world, id); }
 
+// Whether the world knows the body and has it in the simulation.
+inline bool IsBodyInSimulation(const MapPhysicsWorld* world, const BodyHandle& id) {
+    return world->HasBody(id) && world->m_bodies[id.value & 0xffffff].m_unknown78 + 1 != 0;
+}
+
 // A body starts with its transform.
 inline const float (*GetTransform(const MapPhysicsWorld* world, MapBodyId id))[4] {
     return reinterpret_cast<const float(*)[4]>(&world->m_bodies[id.value & 0xffffff]);
@@ -810,10 +815,11 @@ void SecondaryBody::Remove(int deferred) {
     }
 }
 
-void SecondaryBody::OnRemove(MapPhysicsWorld* world, int, void* user) {
+void SecondaryBody::OnRemove(MapPhysicsWorld* physics, int, void* user) {
+    MapPhysicsWorld* world = physics;
     BodyHandle id = static_cast<IdData*>(user)->id;
     if (!id.IsValid()) id = m_id;
-    if (id.IsValid() && IsBodyAdded(world, id)) sub_140c815a0(world, &id, 1, 0);
+    if (IsBodyInSimulation(world, id)) sub_140c815a0(world, &id, 1, 0);
 }
 
 void SecondaryBody::SetVelocities(const EmVector* linear, const EmVector* angular, int deferred) {
