@@ -578,7 +578,10 @@ static __forceinline void setBlendStateAll(EmGeDeviceContext& c, unsigned int va
     for (unsigned int i = 1; i < 8; i++) setBlendState(c, i, blendValue(value));
 }
 
-static inline void setZBufferState(EmGeDeviceContext& c, int enable, int write) {
+// SetZBufferState is a function of its own in the DLL and is expanded in all three places
+// of SetAlphaBlendPriority and SetLowRezAlphaBlendPriority. __forceinline: a plain inline
+// function stays a call in the third place.
+static __forceinline void setZBufferState(EmGeDeviceContext& c, int enable, int write) {
     devStateInt(c.m_device, CMD_DEPTH_TEST, enable);
     devStateInt(c.m_device, CMD_DEPTH_WRITE, write);
     c.m_zbuffer_enable = enable;
