@@ -88,12 +88,36 @@ InputMgr::InputMgr() : m_current_pad(-1) {
     std::memset(m_pads, 0, sizeof(m_pads));
 }
 
-InputMgr::~InputMgr() {}
+namespace {
 
-void InputMgr::ConvertScanToVirtual(const unsigned int* scan, unsigned int* out) {
-    for (int i = 0; i < KEY_NUM; ++i) {
+// The bodies of ConvertScanToVirtual and GetPadKind. The game calls those from other files and has them in
+// place in the short functions here.
+inline void ScanToVirtual(const unsigned int* scan, unsigned int* out) {
+    for (int i = 0; i < InputMgr::KEY_NUM; ++i) {
         out[i] = scan[i] != KEY_NONE ? Drv::Keybd::GetVirtualFromScan(scan[i]) : KEY_NONE;
     }
+}
+
+inline int PadKind(int pad) {
+    if (pad <= 3) return 0;
+    if (pad <= 7) return 1;
+    return 2;
+}
+
+}  // namespace
+
+// The same as SetKeys, which the game has in place in the functions that apply settings.
+inline void InputMgr::PutKeys(int player, const KeyConfig& keys, bool without_saving) {
+    m_keys[player] = keys;
+    for (int i = 0; i < KEY_NUM; ++i) {
+        unsigned int key = m_keys[player].keys[i];
+        m_scan_keys[player].keys[i] = key != KEY_NONE ? Drv::Keybd::GetScanFromVirtual(key) : KEY_NONE;
+    }
+    if (!without_saving) SaveKeys(player, m_scan_keys[player]);
+}
+
+void InputMgr::ConvertScanToVirtual(const unsigned int* scan, unsigned int* out) {
+    ScanToVirtual(scan, out);
 }
 
 void InputMgr::ConvertToRemap(const PadConfig& config, Drv::Pad::Remap& remap) {
@@ -169,11 +193,11 @@ static inline void InitRemap(Drv::Pad::Remap& remap) {
 void InputMgr::RegisterRemaps(int pad1, int pad2) {
     Drv::Pad::Remap remap;
     InitRemap(remap);
-    if (GetPadKind(pad1) == 1 && Drv::Pad::GetStatus(pad1) == 1) {
+    if (PadKind(pad1) == 1 && Drv::Pad::GetStatus(pad1) == 1) {
         ConvertToRemap(m_pads[pad1][0], remap);
         Drv::Pad::RegisterRemap(Drv::Pad::GetCapabilities(pad1).names[1], remap);
     }
-    if (GetPadKind(pad2) == 1 && Drv::Pad::GetStatus(pad2) == 1) {
+    if (PadKind(pad2) == 1 && Drv::Pad::GetStatus(pad2) == 1) {
         ConvertToRemap(m_pads[pad2][1], remap);
         Drv::Pad::RegisterRemap(Drv::Pad::GetCapabilities(pad2).names[1], remap);
     }
@@ -188,14 +212,15 @@ int InputMgr::GetPadType(int pad) {
 }
 
 int InputMgr::GetPadKind(int pad) {
-    if (pad <= 3) return 0;
-    if (pad <= 7) return 1;
-    return 2;
+    return PadKind(pad);
 }
 
 void InputMgr::ResetPads(bool value) {
     g_141585150 = value;
-    SetCurrentPad(8);
+    if (m_current_pad != 8) {
+        m_current_pad = 8;
+        m_is_changed = 1;
+    }
     for (int i = 0; i < PAD_NUM; ++i) {
         std::memset(&m_pads[i][0], 0, sizeof(PadConfig));
         std::memset(&m_pads[i][1], 0, sizeof(PadConfig));
@@ -242,8 +267,8 @@ void InputMgr::ResetPads(bool value) {
 }
 
 void InputMgr::GetDefaultKeys(KeyConfig& out) {
-    GetDefaultScanKeys(out);
-    ConvertScanToVirtual(out.keys, out.keys);
+    out = s_default_scan_keys;
+    ScanToVirtual(out.keys, out.keys);
 }
 
 void InputMgr::GetDefaultScanKeys(KeyConfig& out) {
@@ -303,7 +328,7 @@ int InputMgr::GetCurrentPadType() {
 }
 
 int InputMgr::GetControlType() {
-    return GetPadKind(m_current_pad);
+    return PadKind(m_current_pad);
 }
 
 const char* const* InputMgr::GetPadNames(int index) {
@@ -356,7 +381,7 @@ void InputMgr::Initialize() {
     for (int i = 0; i < PLAYER_NUM; ++i) {
         if (!LoadKeys(i, m_scan_keys[i], true)) {
             m_scan_keys[i] = s_default_scan_keys;
-            ConvertScanToVirtual(m_scan_keys[i].keys, m_keys[i].keys);
+            ScanToVirtual(m_scan_keys[i].keys, m_keys[i].keys);
             SaveKeys(i, m_scan_keys[i]);
         }
     }
@@ -402,20 +427,20 @@ void InputMgr::Initialize() {
 }
 
 int InputMgr::IsCurrentKind1() {
-    return GetPadKind(m_current_pad) == 1;
+    return PadKind(m_current_pad) == 1;
 }
 
 int InputMgr::IsCurrentType4or5() {
-    int type = GetCurrentPadType();
+    int type = Drv::Pad::GetCapabilities(m_current_pad).type;
     return type == 4 || type == 5;
 }
 
 int InputMgr::IsCurrentKind2() {
-    return GetPadKind(m_current_pad) == 2;
+    return PadKind(m_current_pad) == 2;
 }
 
 int InputMgr::IsCurrentKind0() {
-    return GetPadKind(m_current_pad) == 0;
+    return PadKind(m_current_pad) == 0;
 }
 
 int InputMgr::LoadKeys(int player, KeyConfig& scan, bool apply) {
@@ -432,7 +457,7 @@ int InputMgr::LoadKeys(int player, KeyConfig& scan, bool apply) {
     }
     if (apply) {
         KeyConfig* keys = &m_keys[player];
-        ConvertScanToVirtual(scan.keys, keys->keys);
+        ScanToVirtual(scan.keys, keys->keys);
     }
     return 1;
 }
@@ -500,8 +525,8 @@ void InputMgr::ApplyPlayerSettings() {
     }
     KeyConfig keys;
     LoadKeys(g_14158515c, keys, true);
-    ConvertScanToVirtual(keys.keys, keys.keys);
-    SetKeys(g_14158515c, keys, false);
+    ScanToVirtual(keys.keys, keys.keys);
+    PutKeys(g_14158515c, keys, false);
 }
 
 static inline int FindButton(const Drv::Pad::Remap& remap, int button) {
@@ -605,7 +630,16 @@ void InputMgr::ApplyDefaultSettings() {
     g_141585158 = 0;
     PadConfig defaults;
     PadConfig config;
-    GetDefaultPadConfig(defaults);
+    {
+        // GetDefaultPadConfig in place
+        defaults.is_default = 1;
+        const char* name = Drv::Pad::GetCapabilities(0).names[0];
+        if (name != nullptr) {
+            Drv::Pad::Remap remap;
+            Drv::Pad::GetDefaultRemap(name, remap);
+            ConvertFromRemap(remap, defaults);
+        }
+    }
     LoadXInputConfig(0, config);
     SetXInputConfig(0, defaults, true);
     for (int pad = 4; pad < PAD_NUM; ++pad) {
@@ -613,11 +647,20 @@ void InputMgr::ApplyDefaultSettings() {
         GetDefaultPadConfig(defaults, pad);
         PadConfig saved;  // not used
         ReadPadConfig(0, Drv::Pad::GetCapabilities(pad).names[0], saved);
-        SetPadConfig(0, pad, defaults, true);
+        // SetPadConfig without saving in place
+        const char* name = Drv::Pad::GetCapabilities(pad).names[0];
+        if (name == nullptr || Drv::Pad::GetStatus(pad) != 1) continue;
+        std::string key(name);
+        Drv::Pad::Remap remap;
+        Drv::Pad::GetRemap(name, remap);
+        ConvertToRemap(defaults, remap);
+        Drv::Pad::RegisterRemap(name, remap);
+        Drv::Pad::ApplyRemap();
     }
     KeyConfig keys;
-    GetDefaultKeys(keys);
-    GetInstancePtr()->SetKeys(0, keys, true);
+    keys = s_default_scan_keys;
+    ScanToVirtual(keys.keys, keys.keys);
+    GetInstancePtr()->PutKeys(0, keys, true);
 }
 
 void InputMgr::SetPadConfig(int player, int pad, const PadConfig& config, bool without_saving) {

@@ -50,7 +50,7 @@ public:
     };
 
     InputMgr();
-    virtual ~InputMgr();
+    virtual ~InputMgr() {}
 
     void Initialize();
     void ConvertScanToVirtual(const unsigned int* scan, unsigned int* out);
@@ -97,6 +97,8 @@ public:
     int HasKeyboard();  // whether Windows lists a keyboard among its raw input devices
 
 private:
+    void PutKeys(int player, const KeyConfig& keys, bool without_saving);  // inline, in the source file
+
     KeyConfig m_keys[PLAYER_NUM];                            // +0x08, virtual keys
     KeyConfig m_scan_keys[PLAYER_NUM];                       // +0xc0, scan codes
     PadConfig m_pads[PAD_NUM][PLAYER_NUM];                   // +0x178

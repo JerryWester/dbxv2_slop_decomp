@@ -1425,7 +1425,6 @@ functions = [
 
 [[unit]]
 name = "Game/Common/InputMgr"
-inline_level = 2
 functions = [
   "0x1402f0dd0", "0x1402f1350", "0x1402f1390", "0x1402f1420",
   "0x1402f1480", "0x1402f1670", "0x1402f17d0", "0x1402f17e0",
