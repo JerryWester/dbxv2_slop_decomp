@@ -5,6 +5,11 @@
 #include "Game/Lobby/CharaStateUtil.h"
 #include "Game/System/UserLog.h"
 
+// The game has a copy of its own at 0x1404b90b0, which vf01 calls at 0x1404b92d4.
+extern template std::function<void(float)>& std::function<void(float)>::operator=(
+    decltype(std::bind(static_cast<void (XG::Game::Lobby::CharaShareStateRideFw::*)(float)>(nullptr),
+                       static_cast<XG::Game::Lobby::CharaShareStateRideFw*>(nullptr), std::placeholders::_1))&&);
+
 namespace XG {
 namespace Game {
 namespace Lobby {
@@ -18,8 +23,6 @@ enum RideFwAction {
 
 }  // namespace
 
-// Not exact: retail calls std::function::operator=(Binder) (0x1404b90b0), which
-// cl expands here because it is the only assignment of that type in the unit.
 void CharaShareStateRideFw::vf01() {
     CharaStateShareBase::vf01();
     m_unknown38 = 0;

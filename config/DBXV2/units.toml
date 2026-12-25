@@ -5790,6 +5790,7 @@ functions = [
     "0x1404b91c0",
     "0x1404b9310",
 ]
+complete = true
 
 [[unit]]
 name = "Game/Lobby/CharaShareStateRideReboost"

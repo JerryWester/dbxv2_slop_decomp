@@ -9315,7 +9315,7 @@ scope_functions = ["0x1404b8e70", "0x1404b8fa0"]
 module = "DBXV2"
 name = "Game/Lobby/CharaShareStateRideFw"
 band = 2
-reason = "Issue #1581: exploration, lobby ride state. 1/2 exact; vf01 is a partial."
+reason = "Issue #1581: exploration, lobby ride state. 2/2 exact since #2863."
 scope_reviewed = true
 layout_known = true
 scope_notes = "The own slots of the vtable. The deleting destructor is emitted by the factory in Game/Lobby/CharaStateShareBase (#1611). 0x1404b90b0, 0x1404b93c0 and 0x1404b93f0 are std::function instantiations and stay out of the unit."
@@ -9323,8 +9323,7 @@ class_recovery = "partial"
 recovery_notes = "Size 0xa8. Known: action to leave +0x3c, idle time +0x40, idle actions +0x44/+0x48, idle motions +0x50, update +0x68, by comparison with CharaShareStateFw."
 behavior = "Standing on a ride. Entering it plays the idle action, starts the ride and, after getting on, sends two user log records for the own character. It then follows the ride transitions and returns to teleport after a crash."
 elapsed_hours = 0.6
-discoveries = ["cl keeps std::function::operator=(Binder) out of line only when the translation unit has more than one assignment of that type; with one it expands it. vf01 becomes exact (0x14f bytes) when the unit has a second assignment of the update, but retail has no function that would hold one, so none is invented here."]
-deferred_reason = "vf01 expands std::function::operator=(Binder), which retail calls (0x1404b90b0). Needs evidence of a second assignment of the update in the original unit, for example the real TU boundary of the ride states."
+discoveries = ["cl keeps std::function::operator=(Binder) out of line only when the translation unit has more than one assignment of that type; with one it expands it. vf01 becomes exact (0x14f bytes) when the unit has a second assignment of the update, but retail has no function that would hold one, so none is invented here.", "Claim #2863 (1 compile, one more that did not build): vf01 is exact with an extern template line for std::function::operator=(Binder); a second assignment is not needed. The binder type is written with a cast of a null member pointer, because the method is private."]
 scope_functions = ["0x1404b91c0", "0x1404b9310"]
 
 [[unit]]

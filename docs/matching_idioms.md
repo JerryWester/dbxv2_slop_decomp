@@ -21,6 +21,17 @@ false `noexcept`, or replacement STL internals.
   extern template void std::vector<MyElem>::_Tidy();
   extern template void std::list<MyElem>::clear() noexcept;
   ```
+- **Keeping a single `std::function::operator=(Binder)` out-of-line:**
+  The game calls the assignment from `std::bind`, cl expands it when the unit
+  has only one (often with a security cookie the game does not have). The
+  binder type can be written without naming a private method, with a cast:
+  ```cpp
+  extern template std::function<void(float)>& std::function<void(float)>::operator=(
+      decltype(std::bind(static_cast<void (Cls::*)(float)>(nullptr),
+                         static_cast<Cls*>(nullptr), std::placeholders::_1))&&);
+  ```
+  Name the address of the game's standalone copy and the call site in the
+  comment (`CharaShareStateRideFw`, `AIBehaviorNpcMove`).
 - **Swap-to-clear idiom (`std::vector`):**
   Named local empty vectors swapped with member vectors (`std::vector<T> tmp;
   m_vec.swap(tmp);`) before later destructor statements produce the exact
