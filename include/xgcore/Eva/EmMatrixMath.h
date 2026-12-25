@@ -57,11 +57,12 @@ inline void TransposeDirect(EmMatrix& out, const EmMatrix& in) {
     out.r[3] = _mm_shuffle_ps(zw01, zw23, 0xdd);
 }
 
-// Transposes the rotation part; the last row and column are copied (sub_180031440;
-// the external definition is EmMatrixTransposeRotation in Eva/TransformMath).
-static __forceinline void SetMatrix(EmMatrix* out, float m00, float m01, float m02, float m03, float m10, float m11,
-                                    float m12, float m13, float m20, float m21, float m22, float m23, float m30,
-                                    float m31, float m32, float m33) {
+// Transposes the rotation part; the last row and column are copied (sub_180031440).
+static __declspec(noinline) void TransposeRotation(EmMatrix* out, const EmMatrix* in) {
+    float m00 = in->m[0][0], m01 = in->m[1][0], m02 = in->m[2][0], m03 = in->m[0][3];
+    float m10 = in->m[0][1], m11 = in->m[1][1], m12 = in->m[2][1], m13 = in->m[1][3];
+    float m20 = in->m[0][2], m21 = in->m[1][2], m22 = in->m[2][2], m23 = in->m[2][3];
+    float m30 = in->m[3][0], m31 = in->m[3][1], m32 = in->m[3][2], m33 = in->m[3][3];
     out->m[0][0] = m00;
     out->m[0][1] = m01;
     out->m[0][2] = m02;
@@ -80,19 +81,8 @@ static __forceinline void SetMatrix(EmMatrix* out, float m00, float m01, float m
     out->m[3][3] = m33;
 }
 
-static __forceinline void TransposeRotationOf(EmMatrix* out, const EmMatrix* in) {
-    SetMatrix(out, in->m[0][0], in->m[1][0], in->m[2][0], in->m[0][3], in->m[0][1], in->m[1][1], in->m[2][1],
-              in->m[1][3], in->m[0][2], in->m[1][2], in->m[2][2], in->m[2][3], in->m[3][0], in->m[3][1], in->m[3][2],
-              in->m[3][3]);
-}
-
-static __declspec(noinline) void TransposeRotation(EmMatrix* out, const EmMatrix* in) {
-    TransposeRotationOf(out, in);
-}
-
-// Inverts a matrix that holds only a rotation and a translation (sub_1800726c0;
-// the external definition is EmMatrixInverseRigid in Eva/TransformMath).
-static __forceinline void InverseRigidOf(EmMatrix* m) {
+// Inverts a matrix that holds only a rotation and a translation (sub_1800726c0).
+static __declspec(noinline) void InverseRigid(EmMatrix* m) {
     TransposeRotation(m, m);
     EmVector t = m->Row(3);
     float x = -(t.x * m->m[0][0] + t.y * m->m[1][0] + t.z * m->m[2][0]);
@@ -101,10 +91,6 @@ static __forceinline void InverseRigidOf(EmMatrix* m) {
     m->m[3][0] = x;
     m->m[3][1] = y;
     m->m[3][2] = z;
-}
-
-static __declspec(noinline) void InverseRigid(EmMatrix* m) {
-    InverseRigidOf(m);
 }
 
 // Determinant from the 2x2 minors of rows 0-1 and rows 2-3 (sub_180041890; the

@@ -4946,6 +4946,7 @@ discoveries = [
   "#1379 (0.15 h, 3 compiles; 9/14 exact preserved): added EmMatrixPerspective (0x18000f810, 95.35%, 0xc4 vs 0xc2 bytes) and EmMatrixRotateZ (0x18000fa00, 94.59%, 0xb0 vs 0xae bytes) plus shared PerspectiveMatrix and RotateZMatrix in Eva/EmMatrixMath.h. Every instruction in both functions matches retail except the two alternating movdqa stores on rows 1 and 3 of EmMathConst::mIdentity (same known open question as EmDrawUtil, EmSpriteContext, EmDrawContext, and EmShaderContext::SetScreenSize2D).",
   "#2716: TransposeRotation of Eva/EmMatrixMath.h hands its 16 values to a setter; the arguments are evaluated from right to left, which is the load order of the game. This made both functions exact.",
   "#2716: Normalize3: the squared length summed in steps with += (y, x, z) gives the order of the sum but another register for zero, no gain. Fifth build, not to be repeated without new evidence.",
+  "#2716: EmMatrixTransposeRotation and EmMatrixInverseRigid have their bodies here, without __forceinline. As plain inline helpers shared with the internal copies of Eva/EmMatrixMath.h they were not expanded, and both functions became a jump of 5 bytes. EmMatrixInverseRigid calls the internal copy of the transpose, as EmMatrixInverse does for the determinant: a call of the external function in this file makes cl save the pointer in rbx, where the game keeps it in rcx.",
 ]
 
 [[unit]]
