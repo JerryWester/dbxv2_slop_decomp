@@ -15,8 +15,8 @@ static_assert(sizeof(TtlMenuQuestBattleFigure) == 0x28, "stride of the vector");
 
 // Movie of the figure battle against a stage (STORYSELE.iggy), owned by TtlMenuQuestBattle: the
 // list of the stages and the detail window with its pages Com1, Story1 and Story2. The members
-// are named after the movie methods they call. Partial: the functions for rewards and for the
-// pictures and rarity of the figures are not part of this unit. GUESS: all other names.
+// are named after the movie methods they call. Partial: the functions for the pictures and
+// rarity of the figures are not part of this unit. GUESS: all other names.
 class TtlMenuQuestBattleUI : public OggyBaseSe {
 public:
     TtlMenuQuestBattleUI();                // 0x1408c7d70
@@ -38,6 +38,8 @@ public:
     void DetailSetCom1_EnemyName(const wchar_t* name);                           // 0x1408c84a0
     void DetailSetCom1_FigureIconLevel(const std::vector<TtlMenuQuestBattleFigure>& figures,
                                        const wchar_t* text);                     // 0x1408c8670
+    void DetailSetCom1_Reward(unsigned int number, const wchar_t* first,
+                              const wchar_t* second);                            // 0x1408c8870
     void DetailSetSpin(int page, int count, int number);                         // 0x1408c8950
     void DetailSetSpin(const wchar_t* text, int number);                         // 0x1408c89c0
     void DetailSetSpin();                  // 0x1408c8a70, no text
@@ -52,6 +54,8 @@ public:
     void DetailSetStory1_Outline(const wchar_t* text);                           // 0x1408c9020
     void DetailSetStory1_PageNumber(const wchar_t* text, unsigned int page,
                                     unsigned int count);                         // 0x1408c9030
+    void DetailSetStory1_Reward(unsigned int number, const wchar_t* first,
+                                const wchar_t* second);                          // 0x1408c9100
     void DetailSetStory2_DispEnemy(unsigned int count);                          // 0x1408c91e0
     void DetailSetStory2_EnemyImage(unsigned int enemy, const wchar_t* name);    // 0x1408c91f0
     void DetailSetStory2_EnemyName(unsigned int enemy, const wchar_t* name);     // 0x1408c9200

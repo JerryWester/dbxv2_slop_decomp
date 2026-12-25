@@ -27,13 +27,15 @@ enum TtlMenuQuestBattleMethod {
     kMethodDetailSetSpin = 22,
     kMethodDetailSetCom1_Base = 25,
     kMethodDetailSetCom1_Common,
-    kMethodDetailSetCom1_EnemyImage = 28,
+    kMethodDetailSetCom1_Reward,
+    kMethodDetailSetCom1_EnemyImage,
     kMethodDetailSetCom1_EnemyName,
     kMethodDetailSetCom1_FigureIconLevel = 31,
     kMethodDetailSetStory1_PageNumber = 33,
     kMethodDetailSetStory1_Base,
     kMethodDetailSetStory1_Common,
-    kMethodDetailSetStory1_EnemyImage = 37,
+    kMethodDetailSetStory1_Reward,
+    kMethodDetailSetStory1_EnemyImage,
     kMethodDetailSetStory1_EnemyName,
     kMethodDetailSetStory1_FigureIconLevel = 40,
     kMethodDetailSetStory1_Outline = 42,
@@ -182,6 +184,18 @@ void TtlMenuQuestBattleUI::DetailSetCom1_FigureIconLevel(
     }
 }
 
+void TtlMenuQuestBattleUI::DetailSetCom1_Reward(unsigned int number, const wchar_t* first,
+                                                const wchar_t* second) {
+    if (m_ui40 != nullptr) {
+        OggyDataValues arguments(3);
+        arguments.SetInt64(0, number);
+        arguments.SetWideString(1, first);
+        arguments.SetWideString(2, second);
+        m_ui40->interface->set_member(m_ui40, m_methods[kMethodDetailSetCom1_Reward], nullptr,
+                                      arguments.GetCount(), arguments.GetData());
+    }
+}
+
 void TtlMenuQuestBattleUI::DetailSetSpin(int page, int count, int number) {
     wchar_t text[32];
     Common::FormatString(text, 32, L"%d/%d", page, count);
@@ -259,6 +273,18 @@ void TtlMenuQuestBattleUI::DetailSetStory1_PageNumber(const wchar_t* text, unsig
     arguments.SetInt64(2, count);
     m_ui40->interface->set_member(m_ui40, m_methods[kMethodDetailSetStory1_PageNumber], nullptr,
                                   arguments.GetCount(), arguments.GetData());
+}
+
+void TtlMenuQuestBattleUI::DetailSetStory1_Reward(unsigned int number, const wchar_t* first,
+                                                  const wchar_t* second) {
+    if (m_ui40 != nullptr) {
+        OggyDataValues arguments(3);
+        arguments.SetInt64(0, number);
+        arguments.SetWideString(1, first);
+        arguments.SetWideString(2, second);
+        m_ui40->interface->set_member(m_ui40, m_methods[kMethodDetailSetStory1_Reward], nullptr,
+                                      arguments.GetCount(), arguments.GetData());
+    }
 }
 
 void TtlMenuQuestBattleUI::DetailSetStory2_DispEnemy(unsigned int count) {
