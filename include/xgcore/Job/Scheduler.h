@@ -165,10 +165,6 @@ struct PA_StatsBuffer {
 };
 
 extern PA_StatsBuffer g_pa_buffer;  // dat_1805d3dc0 (current at dat_1805f7e00)
-
-// PA_SendSignal(4); a function of its own because LTCG inlined that case
-// into the frame function of the application framework.
-inline void PA_FlipStats() { g_pa_buffer.current = (g_pa_buffer.current == 0); }
 #endif
 
 }  // namespace Job

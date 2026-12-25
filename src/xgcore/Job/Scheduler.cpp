@@ -55,26 +55,6 @@ static inline long long forEachReadyJob(Section& section, IPushJobFunctor& fn) {
     return count;
 }
 
-struct PA_Executer : public Scheduler::Executer {
-    explicit PA_Executer(Scheduler* s) { m_unk08 = s; }
-    virtual ~PA_Executer();
-};
-
-struct PA_Invoker : public Scheduler::Invoker {
-    PA_Invoker() {}
-    virtual ~PA_Invoker();
-};
-
-static __forceinline PA_Executer* getPAExecuter() {
-    static PA_Executer s_executer(Scheduler::GetInstancePtr());
-    return &s_executer;
-}
-
-static __forceinline PA_Invoker* getPAInvoker() {
-    static PA_Invoker s_invoker;
-    return &s_invoker;
-}
-
 }  // namespace
 
 // ---- free functions ----
@@ -94,8 +74,6 @@ void SetThreadCallback(ThreadCallback callback) {
 }
 
 // ---- Scheduler ----
-
-const Scheduler::WorkerDesc& Scheduler::GetWorkerDesc() const { return m_worker_desc; }
 
 int Scheduler::IsRunning() const { return m_running != 0; }
 
@@ -282,39 +260,6 @@ void Scheduler::execute(Section& section) {
 XGCORE_API PA_Stats& PA_GetCurrentStats() { return g_pa_buffer.stats[g_pa_buffer.current]; }
 
 XGCORE_API const PA_Stats& PA_GetStats() { return g_pa_buffer.stats[g_pa_buffer.current == 0]; }
-
-void PA_SendSignal(int signal) {
-    switch (signal) {
-    case 0: {
-        PA_Executer* executer = getPAExecuter();
-        PA_Invoker* invoker = getPAInvoker();
-        Scheduler::GetInstancePtr()->SetExecuter(executer);
-        Scheduler::GetInstancePtr()->SetInvoker(invoker);
-        break;
-    }
-    case 1:
-        Scheduler::GetInstancePtr()->SetExecuter(nullptr);
-        Scheduler::GetInstancePtr()->SetInvoker(nullptr);
-        break;
-    case 2:
-        memset(&g_pa_buffer, 0, sizeof(g_pa_buffer));
-        break;
-    case 3: {
-        PA_Stats& st = g_pa_buffer.stats[g_pa_buffer.current];
-        st.unk12000 = 0;
-        st.unk12008 = 0;
-        st.worker_count = Scheduler::GetInstancePtr()->GetWorkerDesc().count;
-        LARGE_INTEGER t;
-        QueryPerformanceCounter(&t);
-        st.unk12018 = 0;
-        st.start_time = t;
-        break;
-    }
-    case 4:
-        PA_FlipStats();
-        break;
-    }
-}
 
 }  // namespace Job
 }  // namespace XG
