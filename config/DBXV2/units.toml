@@ -9152,7 +9152,6 @@ functions = [
 
 [[unit]]
 name = "Game/Lobby/CMap"
-inline_level = 2
 functions = [
     "0x1403f4230",
     "0x1403f4310",

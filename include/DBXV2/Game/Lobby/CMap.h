@@ -58,6 +58,15 @@ public:
         if (id == -1) return nullptr;
         return id == 0 ? m_maps[0] : m_maps[id];
     }
+    // The body of GetLayer; the game also has it in place in other members.
+    MapWorld* FindLayer(int id) const {
+        switch (id) {
+            case -1:
+            case 0:
+                return nullptr;
+        }
+        return m_layers[id];
+    }
     int GetMapNumber() const;                  // 0x1403f6ed0, 1 for the first map
     int GetUnk370() const;                     // 0x1403f6ef0
     int GetRoomIndex() const;                  // 0x1403f6f00

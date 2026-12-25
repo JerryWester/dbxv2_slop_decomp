@@ -95,9 +95,10 @@ inline int HasEffects() {
 
 }  // namespace
 
-// Submits the job of an object that is drawn on its own.
+// Submits a job for one object. The game calls it for the objects that are drawn on their own and
+// has it in place in the loops over the sub scenes.
 template <class T>
-Job::HandlePrefix* SubmitJob(Job::QueuePrefix* queue, T* receiver, void (T::*callback)(Job::HandlePrefix*),
+inline Job::HandlePrefix* SubmitJob(Job::QueuePrefix* queue, T* receiver, void (T::*callback)(Job::HandlePrefix*),
                              void* owner) {  // 0x1403f4310
     Job::IFunctor* functor = new (nullptr, -1, nullptr) Job::Functor<T>(receiver, callback);
     return queue->Submit(functor, owner);
@@ -170,7 +171,7 @@ CMap::~CMap() {
 }
 
 void CMap::QueueObjects() {
-    if (m_step != 6 || !GetMap()) {
+    if (m_step != 6 || !GetMapOf(m_map_id)) {
         return;
     }
     Job::QueuePrefix* queue = GetDrawSection();
@@ -185,15 +186,15 @@ void CMap::QueueObjects() {
     }
     if (Common::GameRenderPass::GetInstancePtr()->GetInitialStateCopy().unk18 && !m_vec158.empty()) {
         Job::QueuePrefix* section = GetDrawSection();
-        for (MapObject* object : m_vec158) {
-            section->Submit(new (nullptr, -1, nullptr) Job::Functor<CMap>(this, &CMap::DrawSubScene16Job), object);
+        for (MapObject*& object : m_vec158) {
+            SubmitJob(section, this, &CMap::DrawSubScene16Job, object);
         }
     }
     if (!m_vec170.empty()) {
         CameraManager::GetInstance()->GetCamera();  // the result is not used
         Job::QueuePrefix* section = GetDrawSection();
-        for (MapObject* object : m_vec170) {
-            section->Submit(new (nullptr, -1, nullptr) Job::Functor<CMap>(this, &CMap::DrawSubScene17Job), object);
+        for (MapObject*& object : m_vec170) {
+            SubmitJob(section, this, &CMap::DrawSubScene17Job, object);
         }
     }
     if (m_unk448 < m_vec188.size()) {
@@ -244,7 +245,7 @@ inline float Clamp(float value, float low, float high) {
 void CMap::PrepareDrawJob(Job::HandlePrefix* job) {
     Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
     draw->GetContext(job->GetContextId());
-    if (m_step == 6 && GetMap()) {
+    if (m_step == 6 && GetMapOf(m_map_id)) {
         sub_1403fa320(job);
     }
 }
@@ -255,7 +256,7 @@ void CMap::DrawEffectJob(Job::HandlePrefix* job) {
     if (desc.unk0c > 0) {
         Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
         draw->GetContext(job->GetContextId());
-        if (m_step == 6 && GetMap()) {
+        if (m_step == 6 && GetMapOf(m_map_id)) {
             sub_1403fa5c0(job);
         }
     }
@@ -453,29 +454,27 @@ const std::string& CMap::GetUnk350() const { return m_str350; }
 
 MapWorld* CMap::GetExtraMap(int index) const { return m_extra_maps[index]; }
 
-MapWorld* CMap::GetLayer(int id) const {
-    switch (id) {
-        case -1:
-        case 0:
-            return nullptr;
-    }
-    return m_layers[id];
-}
+MapWorld* CMap::GetLayer(int id) const { return FindLayer(id); }
 
 void* CMap::GetUnk3b0() const { return m_unk3b0; }
 
-int CMap::GetAreaKind(int id) { return CResource::GetInstance()->sub_140414090(id); }
+namespace {
+// The body of GetAreaKind, which the game has in place in HaveSameArea.
+inline int FindAreaKind(int map) { return CResource::GetInstance()->sub_140414090(map); }
+}  // namespace
+
+int CMap::GetAreaKind(int id) { return FindAreaKind(id); }
 
 int CMap::GetCamera(const int& id, const char* name, Eva::EmVector* position, Eva::EmVector* target, float* fov,
                     int use_id) const {
     MapWorld* world;
     if (use_id) {
-        world = GetLayer(id);
+        world = FindLayer(id);
         if (!world) {
             return 0;
         }
     } else {
-        world = GetMap();
+        world = GetMapOf(m_map_id);
         if (!world) {
             return 0;
         }
@@ -495,12 +494,12 @@ int CMap::GetCamera(const int& id, const char* name, Eva::EmVector* position, Ev
 int CMap::GetPlace(const int& id, const char* name, Eva::EmVector* position, float* angle, int use_id) const {
     MapWorld* world;
     if (use_id) {
-        world = GetLayer(id);
+        world = FindLayer(id);
         if (!world) {
             return 0;
         }
     } else {
-        world = GetMap();
+        world = GetMapOf(m_map_id);
         if (!world) {
             return 0;
         }
@@ -540,7 +539,7 @@ int CMap::AreMapsLoaded() {
     if (!world || !world->UpdateLoad()) {
         return 0;
     }
-    world = GetMap();
+    world = GetMapOf(m_map_id);
     if (!world || !world->UpdateLoad()) {
         return 0;
     }
@@ -572,7 +571,7 @@ int CMap::IsValueZero(const char* name) {
     return result;
 }
 
-int CMap::HaveSameArea(int id1, int id2) { return kAreaMaps[GetAreaKind(id1)] == kAreaMaps[GetAreaKind(id2)]; }
+int CMap::HaveSameArea(int id1, int id2) { return kAreaMaps[FindAreaKind(id1)] == kAreaMaps[FindAreaKind(id2)]; }
 
 int CMap::IsOutdoor(int id) const {
     if ((id >= 1 && id <= 6) || (id >= 13 && id <= 15)) {
@@ -732,7 +731,7 @@ void CMap::UpdateObjectJob(Job::HandlePrefix* job) {
     Common::MapShadowManager* shadows = Common::MapShadowManager::GetInstancePtr();
     Eva::EmCamera* camera = CameraManager::GetInstance()->GetCamera();
     const float dt = Common::GetFrameDelta();
-    MapWorld* world = GetMap();
+    MapWorld* world = GetMapOf(m_map_id);
     if (!LobbyPhotoArt::GetInstance() || !LobbyPhotoArt::GetInstance()->sub_1402b53c0()) {
         if (object && object->m_unknown020) {
             MapObjectModel* model = object->GetShownModel(object->m_shown_model);
@@ -760,7 +759,7 @@ void CMap::UpdateStepObjectJob(Job::HandlePrefix* job) {
     Common::MapShadowManager* shadows = Common::MapShadowManager::GetInstancePtr();
     Eva::EmCamera* camera = CameraManager::GetInstance()->GetCamera();
     const float dt = Common::GetFrameDelta();
-    MapWorld* world = GetMap();
+    MapWorld* world = GetMapOf(m_map_id);
     if (!LobbyPhotoArt::GetInstance() || !LobbyPhotoArt::GetInstance()->sub_1402b53c0()) {
         MapObjectModel* model = object->GetShownModel(object->m_shown_model);
         if (model && model->HasAnimation()) {
@@ -801,7 +800,7 @@ void CMap::SetUnk1a0(int value) { m_unk1a0 = value; }
 void CMap::SetUnk1d8(void* value) { m_unk1d8 = value; }
 
 MapObject* CMap::FindListObject(const int& id, const char* name, int index) const {
-    MapWorld* world = GetLayer(id);
+    MapWorld* world = FindLayer(id);
     if (world) {
         MapObjectList* list = world->FindList(name);
         if (list) {
@@ -827,7 +826,7 @@ void CMap::SortMaps() {
     if (m_step != 6) {
         return;
     }
-    MapWorld* world = GetMap();
+    MapWorld* world = GetMapOf(m_map_id);
     if (world) {
         world->Sort(0);
         world->Sort(1);
