@@ -13910,6 +13910,20 @@ scope_functions = ["0x140440ff0", "0x1404410c0", "0x140441140", "0x140441270", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CIconPlayerWorking"
+band = 2
+reason = "Nine functions of one class, the largest of 396 bytes. Claim #2583."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: Lobby::CSingleton<CIconPlayerWorking>, vtable 0x141097918. Used by CLobbyOpc and by the 2D draw jobs of both lobbies. The functions of CResourceAdaptor (0x1403b3d80, 0x1403b46d0, 0x1403c2ba0) and 0x1403c7320 of CDraw2DBillBoardOnWorld are only declared."
+scope_functions = ["0x1404475f0", "0x140447790", "0x1404477d0", "0x1404478c0", "0x1404479d0", "0x140447ac0", "0x140447c20", "0x140447c50", "0x140447c70"]
+class_recovery = "partial"
+recovery_notes = "Layout and all functions of the class known; member and method names are guesses. Whether anything changes the two switches at +0x2a4 and +0x2a8 is not known."
+behavior = "Twenty marks above players who are busy. Add takes a free one under a lock and makes its sprite for the given kind; SetKind changes the sprite, SetPosition the place, Remove gives the mark back. Update moves the sprites on and hands those with a place to CDraw2DBillBoardOnWorld."
+discoveries = ["An inline function with an unsigned index gives the zero extended register in Add (ResetIcon).", "EmVector::Set with four zeros in a loop of twenty gives unaligned moves; memset and four float members give moves of eight bytes."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CLobbyBGObject"
 band = 3
 reason = "Issue #1782: a background object of the lobby and its effect owner. 23/24 exact."

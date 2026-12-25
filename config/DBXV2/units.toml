@@ -7208,6 +7208,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CIconPlayerWorking"
+complete = true
+functions = [
+  "0x1404475f0", "0x140447790", "0x1404477d0", "0x1404478c0",
+  "0x1404479d0", "0x140447ac0", "0x140447c20", "0x140447c50",
+  "0x140447c70",
+]
+
+[[unit]]
 name = "Game/Lobby/CLobbyBGObject"
 functions = [
     "0x140483870",
