@@ -213,7 +213,7 @@ unsigned int EmVertexBufferMemoryPool::CreateAddVB(const void* data, unsigned in
 }
 
 void EmVertexBufferMemoryPool::Remove(unsigned int handle) {
-    m_pool.Find(handle)->Release();
+    m_pool.Lookup(handle)->Release();
     m_pool.Remove(handle);
 }
 
@@ -259,7 +259,7 @@ void EmVertexBufferMemoryPool::SetRWGenericBuffer(EmDrawContext* context, GE::Sh
     m_pool.Find(handle)->SetRWGenericBuffer(context, stage, slot);
 }
 
-EmVertexBuffer* EmVertexBufferMemoryPool::GetVertexBuffer(unsigned int handle) { return m_pool.Find(handle); }
+EmVertexBuffer* EmVertexBufferMemoryPool::GetVertexBuffer(unsigned int handle) { return m_pool.Lookup(handle); }
 
 unsigned int EmVertexBufferMemoryPool::GetByteSize() {
     unsigned int size = 0;
@@ -292,7 +292,7 @@ void EmVertexBufferQueue::Execute(unsigned int count) {
         if (done >= count) break;
         EmVertexBufferDesc desc = *m_queue.PopInline();
         EmVertexBufferMemoryPool* pool = EmVertexBufferMemoryPool::GetInstance();
-        EmVertexBuffer* buffer = pool->m_pool.Find(desc.handle);
+        EmVertexBuffer* buffer = pool->m_pool.Lookup(desc.handle);
         if (buffer->Create(desc.data, desc.count, desc.stride, desc.usage, desc.flags)) pool->Remove(desc.handle);
         done += desc.count * desc.stride;
     }
