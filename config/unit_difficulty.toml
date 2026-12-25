@@ -14911,6 +14911,21 @@ scope_functions = ["0x14049a5b0", "0x14049a930", "0x14049ad40", "0x14049ad50", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CharaResourceEntry"
+band = 1
+reason = "Seven small functions, an allocation and a deleting destructor. Claim #2570."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The entry that Lobby::CResource and MatchingLobby::CResource keep for each character, between CResource and the next class of the lobby. 0x1403c3c50 of the data pool (0x141588770) is only declared."
+scope_functions = ["0x140416ba0", "0x140416bc0", "0x140416c00", "0x140416c20", "0x140416cc0", "0x140416d50", "0x140416d80", "0x140416d90", "0x140416da0"]
+class_recovery = "partial"
+recovery_notes = "All members of the entry that were found are written; names are guesses. LobbyCharaResourceBase (RTTI, vtable 0x14108e100) adds nothing that is known to CharaResourceBase."
+behavior = "Creates the resource of a character, marks the character as used in the data pool, frees both, and orders entries by priority for std::sort. Release frees at once when nothing loads; while files load it only changes the state, so that the update of CResource frees the entry later."
+discoveries = ["CreateResource needs a switch with one case instead of an if: the if gives the same size with this, kind and the new object in other registers.", "Release writes the zeros out in both branches; a call of 0x140416c00 stays a call with /Ob1."]
+deferred_reason = "Release (0x140416cc0, 95.45 percent, exact size): in the branch that frees the resource the target stores +0x18 before the joined pair at +0x10, then +0x08 and +0x00. Six forms tried: call of 0x140416c00 with break and with return, zeros in order of the members, in reverse order, time first, and pair before time (kept). Time directly before or after the member at +0x14 joins those two instead."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaRide"
 band = 3
 reason = "Issues #1540 and #1668: exploration unit for the ride object of a lobby character, which all CharaShareState classes query (#1530). 49/52 functions exact at inline_level 2."

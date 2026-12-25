@@ -4,6 +4,7 @@
 #include "Game/Common/AvatarDataManager.h"
 #include "Game/Common/Chara.h"
 #include "Game/Lobby/CConfig.h"
+#include "Game/Lobby/LobbyCharaResourceBase.h"
 #include <algorithm>
 #include <cstring>
 #include <vector>
@@ -61,9 +62,6 @@ extern const int dat_14108ccf0[16];           // the area of each stage
 extern const unsigned int dat_14108cd30[13];  // the stages of each area, a bit each
 extern const int dat_14108cd70[16];           // the numbers of the stages
 extern const unsigned int dat_14108cdb0[13];  // the extra maps of each area, a bit each
-
-// The class adds nothing that is known.
-class LobbyCharaResourceBase : public Common::CharaResourceBase {};
 
 int sub_1404a58e0(int id);  // 0x1404a58e0
 

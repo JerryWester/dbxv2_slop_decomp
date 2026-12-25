@@ -7931,6 +7931,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CharaResourceEntry"
+functions = [
+  "0x140416ba0", "0x140416bc0", "0x140416c00", "0x140416c20",
+  "0x140416cc0", "0x140416d50", "0x140416d80", "0x140416d90",
+  "0x140416da0",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaRide"
 inline_level = 2
 functions = [
