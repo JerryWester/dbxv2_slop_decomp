@@ -9937,6 +9937,22 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/PartnerCustomizeSkill"
+complete = true
+functions = [
+  "0x140650860",
+  "0x140650a90",
+  "0x140650ae0",
+  "0x140650cc0",
+  "0x140650df0",
+  "0x140650e60",
+  "0x140650eb0",
+  "0x140650ed0",
+  "0x140651070",
+  "0x1406510b0",
+]
+
+[[unit]]
 name = "Game/Menu/PartnerCustomizeStatus"
 complete = true
 functions = ["0x1406515c0", "0x140651780", "0x1406519b0", "0x140651960", "0x140651948"]

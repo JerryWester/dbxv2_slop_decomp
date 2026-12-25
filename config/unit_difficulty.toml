@@ -18088,6 +18088,22 @@ behavior = "Colour palette of the partner customize menus (AVATAR_PALLET.iggy): 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PartnerCustomizeSkill"
+band = 3
+reason = "procedure state machine with an owned list and texts (#2568)"
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140650860", "0x140650a90", "0x140650ae0", "0x140650cc0", "0x140650df0", "0x140650e60", "0x140650eb0", "0x140650ed0", "0x140651070", "0x1406510b0"]
+scope_notes = "Not in the unit and not read: 0x140650fc0, the state that opens the list (its callee 0x1406408d0 calls 0x140619700 and 0x140640c70, which use the save data)."
+class_recovery = "partial"
+recovery_notes = "Layout known from the constructor to +0x368. Names other than the class names from RTTI are guesses; what m_value240 and m_borrowed248 are is not known, they are only given to the list."
+behavior = "Page with the eight skills of a partner: loads the movie AVATAR, opens the list for a chosen slot, takes over the chosen skill and shows the texts again."
+elapsed_hours = 0.06
+iterations = 4
+discoveries = ["StateSelect is exact only with one test and return for each missing pointer."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PartnerCustomizeStatus"
 band = 3
 reason = "#460 implements untouched lifetime scope: ordinary destructor455, primary deleting wrapper60, associated Single<T> wrapper70 and secondary deleting adjustor12 match597/597 normal bytes on canonical-v141. Second owner compile preserves actual shared external string-destructor boundary rather than emitting an extra local SDK wrapper."
