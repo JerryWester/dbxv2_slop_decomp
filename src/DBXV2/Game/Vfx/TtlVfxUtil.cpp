@@ -1,54 +1,12 @@
 // XG::Game::Vfx::TtlVfxUtil
 #include "XG/Heap.h"
 #include "Game/Vfx/TtlVfxUtil.h"
+#include "Game/Battle/MobVfxParam.h"
+#include "Game/Vfx/Manager.h"
 
 namespace XG {
 namespace Game {
 namespace Vfx {
-
-struct VfxPlayParam {
-    VfxPlayParam()
-        : m_id(0),
-          m_owner(nullptr),
-          m_pos(Eva::EmMathConst::vW),
-          m_up(Eva::EmMathConst::vY),
-          m_dir(Eva::EmMathConst::vW),
-          m_scale(Eva::EmMathConst::vOne),
-          m_unk50(0),
-          m_unk54(0.0f),
-          m_unk58(0),
-          m_unk5c(0),
-          m_unk60(0),
-          m_unk64(-1),
-          m_unk68(0),
-          m_unk70(0.0f, 0.0f, 0.0f, 0.0f) {}
-
-    int m_id;                // 0x00
-    int m_pad04;             // 0x04
-    IVfxOwner* m_owner;      // 0x08
-    Eva::EmVector m_pos;     // 0x10
-    Eva::EmVector m_up;      // 0x20
-    Eva::EmVector m_dir;     // 0x30
-    Eva::EmVector m_scale;   // 0x40
-    int m_unk50;             // 0x50
-    float m_unk54;           // 0x54
-    unsigned short m_unk58;  // 0x58
-    unsigned short m_pad5a;  // 0x5a
-    int m_unk5c;             // 0x5c
-    int m_unk60;             // 0x60
-    int m_unk64;             // 0x64
-    int m_unk68;             // 0x68
-    int m_pad6c;             // 0x6c
-    Eva::EmVector m_unk70;   // 0x70
-};
-
-static_assert(sizeof(VfxPlayParam) == 0x80, "VfxPlayParam size");
-
-struct VfxManager141568368 {
-    void Play(const VfxPlayParam* param, int group, int sub_id, int stop_flag, int a5, int a6);  // 0x140965080
-};
-
-extern VfxManager141568368* dat_141568368;
 
 TtlVfxUtil::TtlVfxUtil()
     : m_default_group(-1),
@@ -61,25 +19,25 @@ void TtlVfxUtil::Stop(int index, int force_id) {
         return;
     }
 
-    VfxPlayParam param;
+    MobVfxParam param;
     if (entry.m_use_owner != 0 && force_id != 1) {
-        param.m_id = -1;
+        param.m_effectId00 = -1;
     } else {
-        param.m_id = entry.m_vfx_id;
+        param.m_effectId00 = entry.m_vfx_id;
     }
     if (entry.m_use_owner != 0) {
-        param.m_owner = &entry.m_owner;
+        param.m_owner08 = &entry.m_owner;
     }
-    dat_141568368->Play(&param, entry.m_group, entry.m_sub_id, 1, -1, -1);
+    Manager::GetInstancePtr()->Play(&param, entry.m_group, entry.m_sub_id, 1, -1, -1);
 }
 
 void TtlVfxUtil::Finalize() {
     for (int i = 0; static_cast<size_t>(i) < m_entries.size(); ++i) {
         if (m_entries[i].m_vfx_id >= 0 && m_entries[i].m_use_owner == 0) {
             if (m_entries[i].m_vfx_id != -1) {
-                VfxPlayParam param;
-                param.m_id = m_entries[i].m_vfx_id;
-                dat_141568368->Play(&param, m_entries[i].m_group, m_entries[i].m_sub_id, 1, -1, -1);
+                MobVfxParam param;
+                param.m_effectId00 = m_entries[i].m_vfx_id;
+                Manager::GetInstancePtr()->Play(&param, m_entries[i].m_group, m_entries[i].m_sub_id, 1, -1, -1);
             }
         }
     }
@@ -198,17 +156,18 @@ void TtlVfxUtil::PlayWithId(int index, int vfx_id, int use_owner) {
 }
 
 void TtlVfxUtil::Play(int index, int group, int sub_id, int vfx_id, int use_owner) {
+    TtlVfxEntry& entry = m_entries[index];
     m_entries[index].m_group = group;
     m_entries[index].m_sub_id = sub_id;
     m_entries[index].m_vfx_id = vfx_id;
     m_entries[index].m_use_owner = use_owner;
 
-    VfxPlayParam param;
+    MobVfxParam param;
     if (use_owner != 0) {
-        param.m_owner = &m_entries[index].m_owner;
+        param.m_owner08 = &entry.m_owner;
     }
-    param.m_id = m_entries[index].m_vfx_id;
-    dat_141568368->Play(&param, group, sub_id, 0, -1, -1);
+    param.m_effectId00 = entry.m_vfx_id;
+    Manager::GetInstancePtr()->Play(&param, group, sub_id, 0, -1, -1);
 }
 
 void TtlVfxUtil::Update() {
