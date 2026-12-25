@@ -15,6 +15,13 @@ public:
     void Load();                  // 0x1406367e0
     void Unload();                // 0x140636890
 
+    // Folded with the same functions of sibling movies; named after the method table.
+    void End(int flag);           // 0x140635c40
+    int IsEnded();                // 0x1405de1e0
+    int IsLoaded();               // 0x1404e2e70
+    int IsStarted();              // 0x1405de1f0
+    void Start(int flag);         // 0x140635cf0
+
 private:
     enum { kMethodCount = 4 };
 

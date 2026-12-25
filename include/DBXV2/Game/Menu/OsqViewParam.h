@@ -50,6 +50,8 @@ public:
     int GetItemValue(unsigned chapter, unsigned item) const;                 // 0x14063d050
     const std::wstring& GetItemText28(unsigned chapter, unsigned item) const;  // 0x14063d070
     const std::wstring& GetItemText08(unsigned chapter, unsigned item) const;  // 0x14063d090
+    // GUESS: name. The background of the archive that belongs to a chapter; not part of the unit.
+    int GetStage(unsigned chapter) const;                                    // 0x14063d160
 
 private:
     std::wstring m_text08;

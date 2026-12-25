@@ -30,6 +30,13 @@ public:
     void RateSetValue(int a, int b, int c, int d);   // 0x140635cc0
     void RateStart(int flag);             // 0x140635cf0
 
+    // Folded with the same functions of sibling movies; named after the method table.
+    int ArrowIsEnded();                      // 0x1405ddee0
+    int ArrowIsStarted();                    // 0x1405ddef0
+    int IsLoaded();                          // 0x1404e2e70
+    int RateIsEnded();                       // 0x1405de1e0
+    int RateIsStarted();                     // 0x1405de1f0
+
 private:
     enum { kMethodCount = 20 };
 

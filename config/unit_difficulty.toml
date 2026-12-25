@@ -18454,6 +18454,22 @@ discoveries = ["#1784: member +0x1c of the EMS action record (unk1c in xgcore Em
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OsqArchive"
+band = 3
+reason = "Issue #2472: new unit from the exploration queue. RTTI names a Single<OsqArchive> with three movies that are on main; the largest function has 0x2a9 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: OsqArchive : Single<OsqArchive>, member of Menu::OnlineScenario. Listed: lifetime, loading, drawing, the scroll and stage updates, the states and the small accessors. Left out by decision and not to be written: 0x140631bd0, 0x140632750, 0x140632cf0, 0x140632da0 and 0x140633220, which depend on 0x14063d360 (unread); two of them are called by declaration. 0x140043140, listed under CAccount, is the folded SingleBase::GetPrevCount, see #543. The size 0x1b40 follows from the last member and the 16-byte alignment of the movies."
+scope_functions = ["0x140631650", "0x140631760", "0x1406317d0", "0x140631820", "0x1406318b0", "0x140631b60", "0x140631f40", "0x140631fb0", "0x140632010", "0x1406320c0", "0x1406320d0", "0x1406320e0", "0x140632140", "0x1406321a0", "0x140632300", "0x1406324c0", "0x1406325e0", "0x140632a20", "0x140632cd0"]
+class_recovery = "partial"
+recovery_notes = "19/19 listed functions exact, relocations compared one by one. All member and method names are guesses. The folded movie functions got the names of the method tables from how the states use them; their bodies belong to other movies and were not read. Not established: OsqViewParam 0x14063d160 beyond its use as the background of a chapter, and what follows the choice 'leave'."
+behavior = "Map with the chapters of the offline story quests. Load requests the three movies and a new button guide. After the start the player chooses a chapter; the choice ends with decide, with button 0x40000, by a request from outside, or by cancelling, which leads through two end states to a hidden map. The map has four positions and scrolls one step at a time until the row of the chosen chapter is among the three visible ones; the arrows disappear at the ends and while a chapter is chosen. The background changes when the chapter belongs to another stage."
+elapsed_hours = 0.3
+iterations = 9
+discoveries = ["Claim #2472: the jump table over the map movement matches only as an inlined helper with one return per case; cases with the same value in a switch with assignments are merged first and the table disappears.", "Two arms that test the same member behind another test: 'else if (a && b) ... else if (!a && !b && c)' keeps the load of b in its own branch; with nested ifs cl moves the load in front of the outer test."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OsqArchiveUI1"
 band = 2
 reason = "Issue #851: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions and a run of movie method wrappers, built like OsqArchiveUI2 (#844). All match exactly with MSVC v141."

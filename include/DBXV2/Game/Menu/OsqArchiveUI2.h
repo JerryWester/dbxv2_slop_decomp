@@ -37,6 +37,17 @@ public:
     void StageChangeStart(int a, int b, int enable);                    // 0x140636580
     int StageIsChanged();                                               // 0x1406365b0
 
+    // Folded with the same functions of sibling movies; named after the method table.
+    void End(int flag);                                                 // 0x140635c40
+    int IsEnded();                                                      // 0x1405de1e0
+    int IsLoaded();                                                     // 0x1404e2e70
+    int IsStarted();                                                    // 0x1405de1f0
+    void PlaySound0();                                                  // 0x1405ab700
+    void PlaySound1();                                                  // 0x1405ab6e0
+    void PlaySound3();                                                  // 0x1405ab6f0
+    void QuestBackPushStart(int a);                                     // 0x140635950
+    void Start(int flag);                                               // 0x140635cf0
+
 private:
     enum { kMethodCount = 23 };
 
