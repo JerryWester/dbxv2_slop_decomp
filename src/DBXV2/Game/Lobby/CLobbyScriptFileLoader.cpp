@@ -31,7 +31,7 @@ CLobbyScriptFileLoader::CLobbyScriptFileLoader(const void* script, const void* a
     m_unk28.clear();
 }
 
-CLobbyScriptFileLoader::~CLobbyScriptFileLoader() {
+inline CLobbyScriptFileLoader::~CLobbyScriptFileLoader() {
     if (m_file50 != nullptr) {
         Common::ReleaseFile(m_file50);
         m_file50 = nullptr;
