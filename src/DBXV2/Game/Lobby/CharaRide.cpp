@@ -473,7 +473,8 @@ void CharaRide::UpdateGroundEffect(float dt) {
         normal = Load(Eva::EmMathConst::vZero);
         Eva::EmVector end;
         end = place;
-        end = Add(end, Scale(GetParams().m_unk3c, offset));
+        const unsigned int id = m_ride_id;
+        end = Add(end, Scale(g_lobbyRideParams[id <= LOBBY_RIDE_LAST ? id : 0].m_unk3c, offset));
         if (map->CastRay(&start, &end, 0x1d, &normal, nullptr, nullptr) != 0) {
             hit = 1;
         }
