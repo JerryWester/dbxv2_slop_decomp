@@ -313,6 +313,20 @@ public:
     int GetMenuFlag2();  // 0x14066d580
     int GetMenuFlag1();  // 0x14066d590
     int IsSuspended();  // 0x14066d5a0: m_flags1b4.suspended
+    int GetMenuFlag3();  // 0x14066d570
+    int GetMenuFlag6();  // 0x14066d5b0, set when a dialog is closed without a decision
+    int GetMenuFlag4();  // 0x14066d5c0
+    int IsUiSlot29Enabled();  // 0x14066d5d0: not m_flags1b4.bit5
+    void ClearMenuFlags();  // 0x14066d7d0
+    // GUESS: names. The texts of the message file, and one of them by name. With `lite` the
+    // name with _LITE is tried first, with `pc` the one with -PC. A name that is not found
+    // is returned as it is.
+    const void* GetMessages();  // 0x14066d140, null while it loads
+    const wchar_t* GetMessageText(const wchar_t* name, int pc, int lite);  // 0x14066d170
+    int HasTranslatedTexts(int index);  // 0x14066d5e0, receiver unused
+    // GUESS: names. Kept, the destructor leaves the count of open menus alone.
+    void ClearKeepsCount();  // 0x14066ddd0: m_unk1b0 = false
+    void SetKeepsCount();    // 0x14066dde0: m_unk1b0 = true
     int GetDialogNotification();  // 0x14066d130, receiver unused
     void SetDialogNotification(int value);  // 0x14066d820, stores the low byte
 
@@ -337,6 +351,7 @@ protected:
             unsigned int bit3 : 1;
             unsigned int bit4 : 1;
             unsigned int bit5 : 1;           // disables UI slot 29 when set
+            unsigned int bit6 : 1;
         } m_flags1b4;
     };
     Battle::CharacterFileTable m_char_files; // +0x1b8

@@ -6,8 +6,22 @@
 #include <cwchar>
 
 
+namespace std {
+extern template wstring& wstring::assign(const wchar_t*, wstring::size_type);
+extern template wstring::size_type wstring::find_last_of(const wchar_t*, wstring::size_type) const noexcept;
+}
+
 namespace XG {
 namespace Game {
+namespace Common { namespace Message {
+// As in Game/Common/Message/OverrideMgr.h, whose <string> changes how cl expands the
+// strings of this file.
+class OverrideMgr {
+public:
+    static OverrideMgr* GetInstance();
+    const wchar_t* Find(const wchar_t* key);
+};
+}}
 namespace Menu {
 
 extern void* g_menu_singleton_141568158;
@@ -75,8 +89,11 @@ void* sub_1402edf90();
 void* sub_1402ed5d0();
 void sub_14066ce70(const OggyEventPrefix* event, void* second, void* context);
 
-// Caller-only event query contract; the external 47-byte helper is not recovered.
-extern "C" int sub_140661540(const OggyEventPrefix* event, int index);
+// GUESS: name. Compares the name of an event with one of the four known ones.
+const char* const g_menu_event_names_1414bfa90[4] = {"exit", "decide", "cancel", "playSe"};
+int IsMenuEvent(const OggyEventPrefix* event, int index) {
+    return std::strcmp(event->name, g_menu_event_names_1414bfa90[index]) == 0;
+}
 // GUESS: dialog closed without a decision; byte owner unknown.
 extern unsigned char dat_14158cf04;
 
@@ -94,6 +111,22 @@ int OggyBase::IsSuspended() {
     return m_flags1b4.suspended;
 }
 
+int OggyBase::GetMenuFlag3() { return m_flags1b4.bit3; }
+
+int OggyBase::GetMenuFlag6() { return m_flags1b4.bit6; }
+
+int OggyBase::GetMenuFlag4() { return m_flags1b4.bit4; }
+
+int OggyBase::IsUiSlot29Enabled() { return !m_flags1b4.bit5; }
+
+void OggyBase::ClearMenuFlags() { m_unk1b4 = 0; }
+
+void OggyBase::ClearKeepsCount() { m_unk1b0 = false; }
+
+void OggyBase::SetKeepsCount() { m_unk1b0 = true; }
+
+int OggyBase::HasTranslatedTexts(int index) { return sub_140790710()->vf12(index)->vf01() != 0; }
+
 int OggyBase::GetDialogNotification() {
     return dat_14158cf04;
 }
@@ -105,19 +138,19 @@ void OggyBase::SetDialogNotification(int value) {
 void sub_14066ce70(const OggyEventPrefix* event, void*, void* context) {
     OggyBase* self = static_cast<OggyBase*>(context);
     static_assert(offsetof(OggyBase, m_unk1b4) == 0x1b4, "Observed menu flag word");
-    if (sub_140661540(event, 0)) {
+    if (IsMenuEvent(event, 0)) {
         self->vf13(event);
         return;
     }
-    if (sub_140661540(event, 1)) {
+    if (IsMenuEvent(event, 1)) {
         self->vf14(event);
         return;
     }
-    if (sub_140661540(event, 2)) {
+    if (IsMenuEvent(event, 2)) {
         self->vf15(event);
         return;
     }
-    if (sub_140661540(event, 3)) {
+    if (IsMenuEvent(event, 3)) {
         self->vf16(event);
         return;
     }
@@ -144,8 +177,45 @@ void OggyBase::SetMessageSourceFile(const char* path, int flags) {
 // generic +8 getter ICF alias at this MsgData callsite, not an account object.
 extern "C" unsigned int sub_140043140(const Common::Message::MsgData* data);
 int sub_1402baa00(int arg);
-std::size_t sub_14066dc50(std::wstring* value, const wchar_t* pattern,
-                         std::size_t position);
+
+const void* OggyBase::GetMessages() {
+    if (!Battle::AreCharacterFilesReady(&m_char_files)) return nullptr;
+    return Battle::GetLoadedCharacterFile(&m_char_files, 0);
+}
+
+const wchar_t* OggyBase::GetMessageText(const wchar_t* name, int pc, int lite) {
+    using Common::Message::MsgData;
+    const wchar_t* text = Common::Message::OverrideMgr::GetInstance()->Find(name);
+    if (text != nullptr) return text;
+    if (!Battle::AreCharacterFilesReady(&m_char_files)) return nullptr;
+    const MsgData* data = static_cast<const MsgData*>(Battle::GetLoadedCharacterFile(&m_char_files, 0));
+    if (data == nullptr) return nullptr;
+    if (lite && sub_1402baa00(0)) {
+        // Both forms are the same in the game.
+        if (pc) {
+            std::wstring full_name(name);
+            full_name.append(L"_LITE");
+            if (MsgData::FindEntryW(data, full_name.c_str()) < MsgData::GetCount(data)) {
+                return MsgData::ResolveTextW(data, full_name.c_str(), 0);
+            }
+        }
+        std::wstring full_name(name);
+        full_name.append(L"_LITE");
+        if (MsgData::FindEntryW(data, full_name.c_str()) < MsgData::GetCount(data)) {
+            return MsgData::ResolveTextW(data, full_name.c_str(), 0);
+        }
+    }
+    if (pc) {
+        std::wstring full_name(name);
+        full_name.append(L"-PC");
+        if (MsgData::FindEntryW(data, full_name.c_str()) < MsgData::GetCount(data)) {
+            return MsgData::ResolveTextW(data, full_name.c_str(), 0);
+        }
+    }
+    const unsigned int index = MsgData::FindEntryW(data, name);
+    if (index >= MsgData::GetCount(data)) return name;
+    return static_cast<const wchar_t*>(MsgData::GetText(data, index, 0));
+}
 
 void sub_14066d890(OggyBase* self, int first, int, int third) {
     static_assert(offsetof(OggyBase, m_ui40) == 0x40, "Observed UI pointer offset");
@@ -168,7 +238,7 @@ void sub_14066d890(OggyBase* self, int first, int, int third) {
         const void* text = Common::Message::MsgData::GetText(data, i, 0);
         if (third && sub_1402baa00(0)) {
             std::wstring full_name(static_cast<const wchar_t*>(name));
-            std::size_t position = sub_14066dc50(&full_name, L"_LITE", std::wstring::npos);
+            std::size_t position = full_name.find_last_of(L"_LITE");
             if (position != std::wstring::npos) {
                 std::wstring prefix(static_cast<const wchar_t*>(name));
                 prefix.erase(position);
