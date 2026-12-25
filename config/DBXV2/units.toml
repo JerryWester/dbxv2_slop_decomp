@@ -942,6 +942,22 @@ complete = true
 functions = ["0x1404bdae0", "0x1404bdb30", "0x1404bdba0", "0x1404bdbd0", "0x1404bdbe0"]
 
 [[unit]]
+name = "Game/Menu/CSSkillSelect"
+functions = [
+    "0x140509360",
+    "0x1405095d0",
+    "0x1405096a0",
+    "0x140509860",
+    "0x1405098b0",
+    "0x1405098d0",
+    "0x140509930",
+    "0x140509940",
+    "0x140509950",
+    "0x140509dd0",
+    "0x140509de0",
+]
+
+[[unit]]
 name = "Game/Menu/CharaBg"
 complete = true
 inline_level = 2
