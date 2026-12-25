@@ -6294,6 +6294,21 @@ discoveries = ["elapsed_hours and iterations are those of #2286; #1894 took 0.33
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CmnDemoListFactory"
+band = 3
+reason = "Issue #2550: 28 functions, 27 exact; nested strings, a hash map and a vector of 0xf8-byte entries, no indirect calls."
+deferred_reason = "0x1402b6230, the copy constructor of an entry, differs in one member: retail copies the eight bytes at +0x78 through xmm0. A probe gives that only for a member of two floats or for a double, although the constructor sets all bits. Next step: such a type whose own constructor fills it with 0xff bytes, checked against 0x1402b6400 and 0x1402b7390."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI names CmnDemoListFactory. Left out: 0x1402b6b90 (closed), 0x1402b5910 (CmnDemoStage), 0x1402b7240 (folded), the map helpers 0x1402b59f0 and 0x1402b6640, which only the unread parser 0x1402b81b0 instantiates, and the plain STL helpers 0x1402b60c0, 0x1402b6610, 0x1402b67b0. 0x1402b7900 is declared by address."
+scope_functions = ["0x1402b5970", "0x1402b5a90", "0x1402b5d00", "0x1402b5f10", "0x1402b5f90", "0x1402b6170", "0x1402b6230", "0x1402b6400", "0x1402b6560", "0x1402b65d0", "0x1402b6670", "0x1402b6710", "0x1402b6810", "0x1402b6ac0", "0x1402b71b0", "0x1402b7210", "0x1402b7230", "0x1402b7250", "0x1402b7260", "0x1402b7280", "0x1402b7350", "0x1402b7390", "0x1402b7460", "0x1402b7470", "0x1402b7480", "0x1402b74d0", "0x1402b75e0", "0x1402b7620"]
+class_recovery = "partial"
+recovery_notes = "Sizes 0x58 and 0xf8 agree with the views that the archive menu uses. The parser is not read, so the meaning of the texts and numbers of an entry is not established. All names except the class name are guesses."
+behavior = "Reads data/system/demo_movie_list.dml into a list of event scenes. An entry has a name, a title and one setting, or one setting per character with a selected character. The name of a scene can end in an underscore and a character code, which is split off."
+discoveries = ["Claim #2550: 11 of the 28 functions are library templates; they come from the two containers and from two explicit member instantiations for callers outside of the unit."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/CmnDemoPlayer"
 band = 4
 reason = "Claims #1879/#1894 and #2121: 40 functions, 36 exact, among them a loading job of 0x4a8 bytes with owned objects and a 0x8e8 start function with strings, singletons and cleanup states."

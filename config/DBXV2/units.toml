@@ -1314,6 +1314,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CmnDemoListFactory"
+functions = [
+  "0x1402b5970", "0x1402b5a90", "0x1402b5d00", "0x1402b5f10",
+  "0x1402b5f90", "0x1402b6170", "0x1402b6230", "0x1402b6400",
+  "0x1402b6560", "0x1402b65d0", "0x1402b6670", "0x1402b6710",
+  "0x1402b6810", "0x1402b6ac0", "0x1402b71b0", "0x1402b7210",
+  "0x1402b7230", "0x1402b7250", "0x1402b7260", "0x1402b7280",
+  "0x1402b7350", "0x1402b7390", "0x1402b7460", "0x1402b7470",
+  "0x1402b7480", "0x1402b74d0", "0x1402b75e0", "0x1402b7620",
+]
+
+[[unit]]
 name = "Game/Common/CmnDemoPlayer"
 complete = false
 functions = [
