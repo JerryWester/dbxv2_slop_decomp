@@ -441,18 +441,18 @@ void DeviceBase::DispatchIndirect(GenericBuffer* args, unsigned int offset) {
 
 // Buffers and shaders ------------------------------------------------------------
 
-void DeviceBase::SetVertexBuffer(unsigned int slot, VertexBuffer* buffer, unsigned int stride, unsigned int offset) {
+void DeviceBase::SetVertexBuffer(unsigned int slot, VertexBuffer* buffer, unsigned int offset, unsigned int stride) {
     if (!buffer || slot >= 16) return;
     buffer->AddRef();
     unsigned long long* cmd = m_command_list->Allocate(4, 8);
     cmd[0] = (CMD_VERTEX_BUFFER << 16) | 4;
-    cmd[1] = (stride << 16) | static_cast<unsigned long long>(offset);
+    cmd[1] = (offset << 16) | static_cast<unsigned long long>(stride);
     cmd[2] = slot;
     cmd[3] = reinterpret_cast<unsigned long long>(buffer);
 }
 
-void DeviceBase::SetVertexBuffer(VertexBuffer* buffer, unsigned int stride, unsigned int offset) {
-    SetVertexBuffer(0, buffer, stride, offset);
+void DeviceBase::SetVertexBuffer(VertexBuffer* buffer, unsigned int offset, unsigned int stride) {
+    SetVertexBuffer(0, buffer, offset, stride);
 }
 
 #define SET_RESOURCE(NAME, TYPE, ID)                                          \

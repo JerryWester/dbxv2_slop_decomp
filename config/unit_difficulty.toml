@@ -9497,14 +9497,14 @@ blockers = ["#267"]
 scope_reviewed = true
 layout_known = true
 scope_notes = "All 11 XG::GE::SharedCmdUnit functions reviewed (0x1800e50f0..0x1800e5530). SharedCmdUnit inherits CmdUnit and is 0x10 bytes: vptr (+0x00) and CmdUnit* m_unit (+0x08). Create allocates a 0x40-byte SharedCmdUnitImpl backed by CmdPool::GetInstancePtr() via XG::g_heap.Alloc. Note 0x1800e50f0 is the deleting destructor of the internal 0x40-byte impl (vtable dat_1803564a0), while 0x1800e5530 is SharedCmdUnit's own deleting destructor."
-scope_functions = ["0x1800e50f0", "0x1800e53a0", "0x1800e53c0", "0x1800e5400", "0x1800e54b0", "0x1800e54e0", "0x1800e54f0", "0x1800e5500", "0x1800e5510", "0x1800e5520", "0x1800e5530"]
+scope_functions = ["0x1800e50f0", "0x1800e5130", "0x1800e51b0", "0x1800e5250", "0x1800e5300", "0x1800e53a0", "0x1800e53c0", "0x1800e5400", "0x1800e54b0", "0x1800e54e0", "0x1800e54f0", "0x1800e5500", "0x1800e5510", "0x1800e5520", "0x1800e5530"]
 class_recovery = "partial"
-recovery_notes = "7/11 listed functions (151/613 bytes) match 100% exact with verified relocation targets (??_7SharedCmdUnit, ??_7CmdUnit): ~SharedCmdUnit (54), Release (42), Reset (11), GetStats (11), AddNewTag (11), ReserveCommand (11), and ReserveBuffer (11). SharedCmdUnit() (0x16 vs 0x16) differs only in instruction scheduling between vptr and m_unit stores; Create and both deleting destructors depend on #267 (XG::g_heap.Alloc/Free ABI)."
+recovery_notes = "Claim #2649: 11/15 exact with the four functions of the implementation class (AddNewTag, ReserveCommand, ReserveBuffer and NewSegment; the last name is a guess). 7/11 listed functions (151/613 bytes) match 100% exact with verified relocation targets (??_7SharedCmdUnit, ??_7CmdUnit): ~SharedCmdUnit (54), Release (42), Reset (11), GetStats (11), AddNewTag (11), ReserveCommand (11), and ReserveBuffer (11). SharedCmdUnit() (0x16 vs 0x16) differs only in instruction scheduling between vptr and m_unit stores; Create and both deleting destructors depend on #267 (XG::g_heap.Alloc/Free ABI)."
 behavior = "Pimpl wrapper implementing CmdUnit by forwarding all 5 operations (Reset, GetStats, AddNewTag, ReserveCommand, ReserveBuffer) to an owned heap-allocated SharedCmdUnitImpl backed by CmdPool::GetInstancePtr(); Release and ~SharedCmdUnit delete m_unit."
 elapsed_hours = 0.05
 iterations = 2
 deferred_reason = "Land 7/11 exact (151/613 bytes) and release #354. Create and deleting destructors depend on #267; default ctor differs only on 2-instruction store scheduling."
-discoveries = ["Claim #354 matched 7/11 functions (151/613 bytes) on attempt 1 with v140: ~SharedCmdUnit (54), Release (42), Reset (11), GetStats (11), AddNewTag (11), ReserveCommand (11), and ReserveBuffer (11). Elapsed is claim-to-verification wall time, not active labor."]
+discoveries = ["#2649: NewSegment expands CmdPool::AllocCmdSegment, so that body is inline in GE/CmdPoolImpl.h. The end of a segment is kept 16 bytes before the real one, which leaves room for a jump to the next segment.", "Claim #354 matched 7/11 functions (151/613 bytes) on attempt 1 with v140: ~SharedCmdUnit (54), Release (42), Reset (11), GetStats (11), AddNewTag (11), ReserveCommand (11), and ReserveBuffer (11). Elapsed is claim-to-verification wall time, not active labor."]
 
 [[unit]]
 module = "xgcore"
@@ -10716,7 +10716,7 @@ class_recovery = "partial"
 recovery_notes = "All names are guesses; the roles of the commands come from the encoders in GE/Device, the methods of the context from d3d11.h. The state and its changes are known completely."
 behavior = "Sets surfaces, render states, samplers, buffers and shaders in the wanted state and marks what changed; clears; draws and dispatches after the state cache has applied the differences. The direct draws create immutable buffers for one call."
 iterations = 7
-discoveries = ["The parameter of the vertex count must be D3D11_PRIMITIVE_TOPOLOGY: with an unsigned int the switch works in eax instead of ecx (Draw, DrawIndexed, DrawIndexedInstanced).", "The calls before a draw and the clearing of the changes are two inline functions; as one, cl keeps a call.", "The flags of the states are one byte for setting and two for clearing (union). Two adjacent dwords set to 0 become one qword store.", "The home slot of the released resource was tried with six forms (union read, union by value, memcpy, a reference that is set to null, a class with a destructor, a returned count); none reserves it.", "Draw takes the offset in the high half of the vertex buffer argument and the stride in the low half: the names stride and offset of DeviceBase::SetVertexBuffer are exchanged."]
+discoveries = ["The parameter of the vertex count must be D3D11_PRIMITIVE_TOPOLOGY: with an unsigned int the switch works in eax instead of ecx (Draw, DrawIndexed, DrawIndexedInstanced).", "The calls before a draw and the clearing of the changes are two inline functions; as one, cl keeps a call.", "The flags of the states are one byte for setting and two for clearing (union). Two adjacent dwords set to 0 become one qword store.", "The home slot of the released resource was tried with six forms (union read, union by value, memcpy, a reference that is set to null, a class with a destructor, a returned count); none reserves it.", "Draw takes the offset in the high half of the vertex buffer argument and the stride in the low half (the names in DeviceBase::SetVertexBuffer were exchanged until #2649)."]
 
 [[unit]]
 module = "xgcore"
@@ -10841,6 +10841,22 @@ elapsed_hours = 0.03
 iterations = 1
 deferred_reason = "4/5 exact (96/219 bytes; #370, #1370). Remaining vector deleting destructor (0x1800959d0) and XG::GE::Initialize (0x1800e7770, skipped) depend on #267."
 discoveries = ["Claim #370 matched 3/4 functions (33/156 bytes) on attempt 1 with v140: ~Engine (11), Engine (14), and GetInstance (8). Elapsed is claim-to-verification wall time, not active labor.", "Claim #1370 (C-0092 item 3d): added XG::GE::Finalize (0x1800e77f0, 63 B) — 100.00% exact on attempt 1 (4/5 exact, 96/219 bytes, reloc_targets 6/6 verified 0 flagged); skipped XG::GE::Initialize (0x1800e7770, 119 B) because it allocates 0x9910 bytes via sub_1800d17f0 (#267)."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/EngineImpl"
+band = 4
+reason = "Claim #2649: 28/34 exact at the first landing. The part of the engine that does not depend on the platform. Exploration from the xgcore survey (area 6)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The virtual functions of the table 0x180356b78 that have a body here, the six commands of a device that are the same on every platform, the two loops over recorded commands and the frame time. Left out because they allocate or free (#267): 0x1800e7770, 0x1800e7840, 0x1800e8220-0x1800e82f0 and 0x1800e94f0-0x1800e95e0."
+scope_functions = ["0x1800e7540", "0x1800e75a0", "0x1800e75d0", "0x1800e7600", "0x1800e7660", "0x1800e7690", "0x1800e76c0", "0x1800e8430", "0x1800e8550", "0x1800e8560", "0x1800e8570", "0x1800e8580", "0x1800e8590", "0x1800e85b0", "0x1800e85c0", "0x1800e8720", "0x1800e87b0", "0x1800e8810", "0x1800e8820", "0x1800e8880", "0x1800e8da0", "0x1800e8db0", "0x1800e8e20", "0x1800e8e40", "0x1800e8e70", "0x1800e8e80", "0x1800e8f00", "0x1800e8f10", "0x1800e8f20", "0x1800e8f30", "0x1800e9030", "0x1800e9130", "0x1800e9460", "0x1800e94e0"]
+deferred_reason = "#2649: waitUntil 0x1800e76c0 (0xa7 vs 0xa4): the counter and its difference to the start are in exchanged registers and one nop is missing; four forms of the loop tried. RegisterUserCommand and vf26: the registers of the index and the pointer; three forms each. countOutputs 0x1800e8430 (same size): retail stores rcx in its home slot without a use, as in GE/CommandsDX11, and calls the import of CreateDXGIFactory1 directly. SyncFrame 0x1800e9130: retail expands PA::NotifySyncFrame, whose listener is static in GE/PA; next step is to make that body inline with a claim on GE/PA. SetDisplayDesc 0x1800e8880 (0x51a vs 0x513): the saved registers and stack slots of the results of the comparison; one form tried."
+class_recovery = "partial"
+recovery_notes = "Every name but those that the other modules use is a guess. The members at 0x660, 0x7c8, 0x8a0 and 0x930 are not typed. The constructor and the functions that fill the handler tables are not read."
+behavior = "Keeps the display modes and the display settings, limits the settings to what is allowed and asks for a reset when they need one, registers user commands, carries out or drops recorded commands, waits for the frame time and drops frames when they are late."
+iterations = 9
+discoveries = ["The handler tables have 0x4f entries: the first carries commands out, the second only gives back the resources that a command holds.", "A handler holds the engine and a pointer to a member function; it is 8 bytes only when the class is complete at the declaration.", "vf19 is only exact with std::find, the clamps of vf17 only as width <= max ? width : max.", "The header of a command must be read into a local once per round for both loops to be exact."]
 
 [[unit]]
 module = "xgcore"

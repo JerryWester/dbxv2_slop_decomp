@@ -386,8 +386,7 @@ void EngineDX11::DispatchIndirect(Command cmd) {
 
 // Buffers and shaders ------------------------------------------------------------
 
-// The two halves of cmd[1] are the offset (high) and the stride (low); the
-// parameters of DeviceBase::SetVertexBuffer have these names the other way round.
+// The two halves of cmd[1] are the offset (high) and the stride (low).
 void EngineDX11::SetVertexBuffer(Command cmd) {
     VertexBuffer* buffer = argPointer<VertexBuffer>(cmd[3]);
     releaseResource(buffer);

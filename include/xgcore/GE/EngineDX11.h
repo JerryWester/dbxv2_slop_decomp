@@ -3,7 +3,7 @@
 // commands of a device (GE/Device) set, and the functions which carry them out.
 // GUESS: every name here. The addresses at 0x18033fd30 are a table of these
 // functions; its index is the command id minus 4.
-#include "GE/Device.h"
+#include "GE/EngineImpl.h"
 #include <d3d11.h>
 #include <intrin.h>
 #include <string.h>
@@ -243,7 +243,7 @@ inline T* argPointer(unsigned long long value) {
 
 inline ShaderStage argStage(const unsigned long long& value) { return reinterpret_cast<const CommandArg&>(value).stage; }
 
-class EngineDX11 : public Engine {
+class EngineDX11 : public EngineImpl {
 public:
     typedef const unsigned long long* Command;  // see CmdUnit
 
@@ -345,7 +345,6 @@ private:
     void ApplyDispatch();
     void ApplyChangedSamplers(unsigned int begin, unsigned int end, unsigned int stages);
 
-    unsigned char unk640[0xa08 - 0x640];  // 0x0640
     EngineContext m_context;              // 0x0a08
     unsigned char unka18[0xc40 - 0xa18];  // 0x0a18
     ConstantBlocksDX11 m_blocks;          // 0x0c40

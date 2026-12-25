@@ -106,8 +106,8 @@ public:
     void Dispatch(unsigned int x, unsigned int y, unsigned int z);
     void DispatchIndirect(GenericBuffer* args, unsigned int offset);
 
-    void SetVertexBuffer(VertexBuffer* buffer, unsigned int stride, unsigned int offset);
-    void SetVertexBuffer(unsigned int slot, VertexBuffer* buffer, unsigned int stride, unsigned int offset);
+    void SetVertexBuffer(VertexBuffer* buffer, unsigned int offset, unsigned int stride);
+    void SetVertexBuffer(unsigned int slot, VertexBuffer* buffer, unsigned int offset, unsigned int stride);
     void SetIndexBuffer(IndexBuffer* buffer);
     void SetInputLayout(InputLayout* layout);
     void SetVertexShader(VertexShader* shader);
@@ -166,7 +166,9 @@ struct EngineContext {
 
 // GUESS: names. What the engine was created with (Engine vtable slot 10).
 struct EngineDesc {
-    unsigned char unk00[0x20];
+    unsigned char unk00[0x14];
+    unsigned int window_mode;  // 0x14 see DisplayDesc
+    unsigned char unk18[8];
     int depth_texture;  // 0x20 1: the main depth buffer can be read as a texture
 };
 
@@ -177,6 +179,13 @@ public:
     virtual void vf01() = 0;                                  // when the mode is reset
     virtual void vf02(CmdUnit* unit, unsigned int unk) = 0;   // at the start of a frame
     virtual void vf03() = 0;                                  // at the end of a frame
+};
+
+// Carries out one kind of command. GUESS: the names; see GE/EngineImpl.
+class ICommandHandler {
+public:
+    virtual ~ICommandHandler() {}
+    virtual void Execute(const unsigned long long* cmd) = 0;  // [1]
 };
 
 class XGCORE_API Engine {
@@ -199,23 +208,28 @@ public:
     virtual ICommandQueue* vf06() = 0;
     virtual void vf07() = 0;
     virtual int NeedsReset() = 0;            // [8] GUESS name
-    virtual void vf09() = 0;
+    virtual int vf09() = 0;                  // GUESS: 1 ready, 2 the display must be reset
     virtual const EngineDesc* GetDesc() = 0;  // [10] GUESS name
-    virtual void vf11() = 0;
+    virtual void vf11(Afx::DisplayDesc& desc) = 0;  // copies the desc
     virtual const Afx::DisplayDesc* GetDisplayDesc() = 0;           // [12] GUESS name
-    virtual void SetDisplayDesc(const Afx::DisplayDesc& desc) = 0;  // [13] GUESS name
+    virtual int SetDisplayDesc(const Afx::DisplayDesc& desc) = 0;   // [13] GUESS name; 1 when a reset is needed
     virtual const void* vf14() = 0;  // Returns at least 16 bytes used by RenderSettings.
     virtual int vf15() = 0;  // GUESS: a number, the options of DBXV2 add 1 to it
-    virtual void vf16() = 0; virtual void vf17() = 0;
+    virtual const Afx::WindowMode* vf16(unsigned int index) = 0;  // a display mode, vf15 is their number
+    // GUESS: the nearest display mode with this refresh rate.
+    virtual void vf17(Afx::WindowMode& mode, unsigned int width, unsigned int height, int refresh_numerator,
+                      int refresh_denominator) = 0;
     virtual Afx::WindowMode vf18() = 0;  // GUESS: the mode of the desktop
-    virtual void vf19() = 0;
+    virtual void vf19(const Afx::WindowMode& mode) = 0;  // adds a display mode
     virtual EngineContext* GetContext() = 0;  // [20] GUESS name
     virtual RawSurface* GetBackBuffer(unsigned int index) = 0;  // [21] GUESS name
     virtual RawSurface* vf22(unsigned int index) = 0;  // GUESS: the depth buffer of a window
     virtual void vf23() = 0;
-    virtual unsigned int RegisterUserCommand(UserCommandFunc func) = 0;  // [24] GUESS name
+    virtual int RegisterUserCommand(UserCommandFunc func) = 0;  // [24] GUESS name
     virtual void UnregisterUserCommand(unsigned int id) = 0;             // [25] GUESS name
-    virtual void vf26() = 0; virtual void vf27() = 0; virtual void vf28() = 0;
+    virtual int vf26(UserCommandFunc func) = 0;                      // the id of a user command, -1 for none
+    virtual void vf27(unsigned int id, UserCommandFunc func) = 0;    // sets a user command
+    virtual void vf28(Resource* resource) = 0;                       // appends to the list of resources
     virtual void Lock() = 0;                                             // [29] GUESS name
     virtual void Unlock() = 0;                                           // [30] GUESS name
     // GUESS: the GPU time of the last frame; DynamicResolutionMgr compares it
@@ -224,9 +238,26 @@ public:
     virtual ErrorCode Initialize(const EngineDesc& desc) = 0;            // [32]
     virtual void Finalize() = 0;                                         // [33]
 
-    unsigned char unk008[0x62c];
-    int m_frame_count;  // 0x634 GUESS names: frames in flight and the current one
-    int m_frame_index;  // 0x638
+    enum { COMMAND_COUNT = 0x4f, USER_COMMAND_COUNT = 0x20, FIRST_FREE_USER_COMMAND = 0x10 };
+
+    ICommandHandler* m_handlers[COMMAND_COUNT];        // 0x008
+    ICommandHandler* m_drop_handlers[COMMAND_COUNT];   // 0x280
+    UserCommandFunc m_user_commands[USER_COMMAND_COUNT];  // 0x4f8
+    int m_state;                      // 0x5f8  1 ready, 2 the display must be reset
+    int m_gamma_changed;              // 0x5fc
+    int m_sync_changed;               // 0x600
+    unsigned __int64 m_frame_time_count;  // 0x608  performance counter at the last frame
+    unsigned __int64 m_refresh_count; // 0x610  the same for WaitRefresh
+    float m_frame_time;               // 0x618
+    float m_gpu_frame_time;           // 0x61c
+    float m_delay;                    // 0x620  time by which the frames are late
+    float m_delay_limit;              // 0x624
+    int m_dropped;                    // 0x628  frames dropped in a row
+    int m_drop_state;                 // 0x62c  1 this frame is dropped, 2 the last one of a row
+    int m_sync_interval;              // 0x630  0 without vertical sync
+    int m_frame_count;                // 0x634  refreshes for one frame and the current one
+    int m_frame_index;                // 0x638
+    EngineDesc m_desc;                // 0x63c
 };
 
 XGCORE_API void Finalize();

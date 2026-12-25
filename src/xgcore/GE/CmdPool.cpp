@@ -1,4 +1,4 @@
-#include "GE/CmdPool.h"
+#include "GE/CmdPoolImpl.h"
 #include "GE/Heap.h"
 #include "GE/StaticCmdUnit.h"
 #include "XG/Heap.h"
@@ -8,24 +8,6 @@
 
 namespace XG {
 namespace GE {
-
-namespace {
-
-// A MonitorLock with the calls of Monitor that link-time code generation inlined.
-class ScopedCS {
-public:
-    explicit ScopedCS(Monitor& monitor) : m_cs(reinterpret_cast<CRITICAL_SECTION*>(&monitor)) {
-        EnterCriticalSection(m_cs);
-    }
-    ~ScopedCS() {
-        LeaveCriticalSection(m_cs);
-    }
-
-private:
-    CRITICAL_SECTION* m_cs;
-};
-
-}  // namespace
 
 // GUESS: names of the sort functions.
 // Merges the sorted runs [begin, middle) and [middle, last] through work.
@@ -131,19 +113,6 @@ TagSegment* CmdPool::CreateTagSegment() {
         result = &m_tag_segments.back();
     }
     return result;
-}
-
-void CmdPool::AllocCmdSegment(CmdSegment& seg, unsigned __int64 qwords) {
-    unsigned __int64 count = 1;
-    if (qwords != 0) {
-        count = (qwords + 0x1fff) >> 13;
-    }
-    ScopedCS lock(m_monitor);
-    unsigned __int64 addr = m_memory->m_address +
-                            ((m_segments_per_buffer * m_buffer_index + m_used_segments) << 16);
-    seg.begin = reinterpret_cast<void*>(addr);
-    seg.end = reinterpret_cast<void*>(addr + (count << 16));
-    m_used_segments += count;
 }
 
 // Sorts the tags of all segments by priority into unit, gives the segments
