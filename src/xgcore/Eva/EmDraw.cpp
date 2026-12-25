@@ -21,7 +21,8 @@ EmDrawContextArray::EmDrawContextArray(unsigned int count) {
     m_count = count;
 }
 
-EmDraw::EmDraw()
+// Expanded in GetInstance (0x18001b7c0); on its own at 0x18001ae80.
+inline EmDraw::EmDraw()
     : m_contexts(nullptr),
       m_width(0x500),
       m_height(0x2d0),
@@ -74,7 +75,8 @@ void EmDraw::Finalize() {
     EmMaterialContainerList::Finalize();
 }
 
-void EmDraw::CleanupResources() {
+// Expanded in LostDevice (0x18001b5e0); on its own at 0x18001b510.
+inline void EmDraw::CleanupResources() {
     contextArray()->m_data->m_ge_device_context.m_res_buffer.ReleaseDirectAll();
 }
 
@@ -167,7 +169,8 @@ void EmDraw::SetDeviceEventProc(void (*lost_cb)(), void (*reset_cb)(unsigned int
     m_reset_device_arg = arg;
 }
 
-const EmDrawContext* EmDraw::GetContext(unsigned int index) const {
+// Expanded in the two functions below; on its own at 0x180017860.
+inline const EmDrawContext* EmDraw::GetContext(unsigned int index) const {
     EmDrawContextArray* contexts = contextArray();
     if (index < contexts->m_count) return &contexts->m_data[index];
     return contexts->m_data;
