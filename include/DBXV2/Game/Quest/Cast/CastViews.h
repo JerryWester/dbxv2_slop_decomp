@@ -16,6 +16,7 @@ struct LobbyCharaTable;
 }  // namespace Lobby
 namespace Quest {
 class EventDemo;
+class QuestObjectManager;
 struct EventMobRecord;
 
 int IsRaidBossScaled();  // sub_140818bf0
@@ -202,7 +203,7 @@ struct CastQuestSystem {
     unsigned char m_unknown44c[0x908 - 0x44c];
     void* m_demo908;
     EventDemo* m_demo910;
-    unsigned char m_unknown918[0x920 - 0x918];
+    QuestObjectManager* m_objects918;
     CastLocator* m_locator920;
     CastRecords* m_records928;
     CastFlow* m_flow930;

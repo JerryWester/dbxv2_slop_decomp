@@ -10,6 +10,7 @@ namespace Battle {
 class Mob;
 }  // namespace Battle
 namespace Quest {
+class QuestNpcObject;
 namespace Attach {
 class AttachRoll;
 }  // namespace Attach
@@ -249,7 +250,7 @@ public:
         }
     }
     virtual Battle::Mob* vf37() { return nullptr; }
-    virtual int vf38() { return 0; }
+    virtual QuestNpcObject* vf38() { return nullptr; }
     virtual void vf39(int value) {}
     virtual void vf40(EventMobBattleParam* param, int reset, int copy330, int unused, int useParam) {}
     virtual void vf41();                            // 0x1407df410
@@ -337,8 +338,8 @@ public:
             m_value3ec = value;
         }
     }
-    virtual void vf103() {}
-    virtual void vf104() {}
+    virtual void vf103(int value) {}
+    virtual void vf104(int value) {}
     virtual void vf105() {}
     virtual void vf106() {}
     virtual void vf107() {}

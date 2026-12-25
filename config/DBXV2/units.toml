@@ -5956,6 +5956,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/Cast/EventCastNpc"
+complete = false
+functions = [
+  "0x1407d9d40", "0x1407d9dd0", "0x1407d9de0", "0x1407d9e30", "0x1407d9e40", "0x1407d9e60",
+  "0x1407d9e80", "0x1407d9ef0", "0x1407d9fb0", "0x1407d9fc0", "0x1407d9fd0", "0x1407da0d0",
+  "0x1407da240", "0x1407da280", "0x1407da6a0", "0x1407da840", "0x1407da930", "0x1407da960",
+  "0x1407db480", "0x1407db4b0",
+]
+
+[[unit]]
 name = "Game/Quest/Cate/QuestBaseAreaCategory"
 complete = true
 functions = ["0x1407c45b0", "0x1407c45d0"]

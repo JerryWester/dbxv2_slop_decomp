@@ -11431,6 +11431,19 @@ discoveries = ["0x1407d4620 was a bogus mid-instruction split inside vf120 (0x14
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cast/EventCastNpc"
+band = 3
+reason = "The cast member behind a character on the map of a quest, and its two small subclasses. 20 of 20 exact. Claim #2449."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI EventCastNpc (vtable 0x14110db68, 152 slots), EventCastNpcCharaAnim (0x14110e0b8) and EventCastShenron (0x14110eb30), which only have a constructor and a destructor. Slots 95, 103 and 119 are folded into other units. Slots 98 (0x1407da0e0) and 11 (0x1407da850) are left out unread: their calls reach the session object."
+scope_functions = ["0x1407d9d40", "0x1407d9dd0", "0x1407d9de0", "0x1407d9e30", "0x1407d9e40", "0x1407d9e60", "0x1407d9e80", "0x1407d9ef0", "0x1407d9fb0", "0x1407d9fc0", "0x1407d9fd0", "0x1407da0d0", "0x1407da240", "0x1407da280", "0x1407da6a0", "0x1407da840", "0x1407da930", "0x1407da960", "0x1407db480", "0x1407db4b0"]
+class_recovery = "partial"
+recovery_notes = "Layout and all slots known, two slots not written. Names are guesses."
+behavior = "A character on the map and the fighter it stands for share a team number. Slot 107 replaces the character by the fighter: it ends the character's conversations, moves the fighter to its place and direction, removes the character from the map and plays a scene with a line of the fighter. On another stage than the player's only the gate there is locked and freed again. Slots 105 and 106 set and clear the bits 30 and 31 of the cast flags; QuestObjectPlacer calls them by the sign of the value in the layout file."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestBaseAreaCategory"
 band = 1
 reason = "Claim #1069: quest category QuestBaseAreaCategory (RTTI, vtable dat_14110a6e0, base QuestCateInterface dat_14110a648). 2/2 exact with MSVC v141."

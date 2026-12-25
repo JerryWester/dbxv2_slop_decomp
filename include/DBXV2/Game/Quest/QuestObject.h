@@ -45,6 +45,7 @@ public:
     void SetKind(int kind);                  // ICF 0x14047e8c0 (m_unk80)
     int GetState();                          // ICF 0x1401c87c0 (m_state84)
     const Eva::EmVector* GetPosition();      // ICF 0x1403d0e40 (&m_position60)
+    const Eva::EmVector* GetAxis();          // ICF 0x1400476b0 (&m_axis70)
 
     void RegisterDrawJob(int section);           // 0x1407c3fe0
     void RegisterSubScene21Job(int section);     // 0x1407c4040
