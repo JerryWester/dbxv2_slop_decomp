@@ -60,8 +60,9 @@ inline void addDegeneratedVertexDataSize(unsigned int* size, unsigned int* count
     *count += degenerate_count;
 }
 
-void DynToonBlock::EstimateVertexDataSize(unsigned int* size, unsigned int* count,
+void DynToonBlock::EstimateVertexDataSize(unsigned int* size, unsigned int* number,
                                           unsigned int* vertex_size) const {
+    unsigned int* count = number;
     unsigned int total_size = 0;
     unsigned int total_count = 0;
     if (size || count) {
