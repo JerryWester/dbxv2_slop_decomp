@@ -978,3 +978,13 @@ Five functions became exact (#2062) when the source was written plainly:
   many, look for the only intrinsic and copy the struct there instead: `params[i] =
   reinterpret_cast<const Vector4&>(diffuse)` in place of `_mm_storeu_ps(&params[i].x, diffuse.v)`
   (`DynToon/DynToonLightInterface::ApplyShaderConstants`, #2864, exact).
+- **`_mm_store_ps` and `_mm_storeu_ps` are different stores to cl (v141), even where both give `movups`.**
+  Through a pointer to an aligned member the aligned form lets a caller that expands the function use
+  `movaps`, and still keeps its place among the neighbouring stores; an assignment to the `__m128`
+  member also gives `movaps`, but cl moves it across the store before it (constructor of
+  `PostFx/PostFxState_Yebis`, #2941, exact in both modules; its expansion in
+  `Game/Common/SceneShaderParam::Apply` went from 94.86 to 98.06%).
+- **A saved register that the function never uses (v140, xgcore)** belongs to a function the linker expanded
+  there. Look for an existing member with the same statements and check whether its body fits
+  (`Eva/EmDrawContext::CopyContext` expands the `CopyContext` of its two members, #2945, a probe:
+  3.95 to 97.37%, not in the source).
