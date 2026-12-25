@@ -28,12 +28,13 @@ struct OptionHudSub458 {
     void Reset();                 // observed callback0x1406a1230
     void Quit();                  // 0x1406a1240, asks first when something was changed
     void Update();                // 0x1406a3250
-    bool sub_1406a0ed0(Common::OggyUiPrefix* ui);  // finds the functions of the movie
-    void sub_1406a18f0(bool is_changed);
-    void sub_1406a1920(int first, int second);
-    void sub_1406a1dd0();         // shows the page of the controller
-    void sub_1406a2eb0(int first, int second, int third, int fourth, int fifth);
-    void sub_1406a3090(int first, int second, int third, int fourth);
+    // GUESS: names.
+    bool Initialize(Common::OggyUiPrefix* ui);  // 0x1406a0ed0, finds the functions of the movie
+    void SetDefault(bool is_default);           // 0x1406a18f0, saves with this mark
+    void Show(int device, int place);           // 0x1406a1920, makes the text of an action
+    void Register();                            // 0x1406a1dd0, gives the movie all devices and their keys
+    void AskInput(int device, int player, int kind, int number, int entry);  // 0x1406a2eb0
+    void AskDefault(int device, int player, int third, int fourth);          // 0x1406a3090
     OptionKeyConfig* m_config;
 };
 
@@ -79,9 +80,14 @@ struct OptionHudSub708 {
     OptionListItem* m_end;
 };
 
+// What the page of the controller needs to convert the settings of a pad, see
+// GetPadValue in OptionKeyConfig.cpp. The members between are not recovered.
 struct OptionHudSub740 {
     ~OptionHudSub740();  // sub_14066fde0
-    unsigned char m_data[0x10];
+    int m_input_num00;            // of a pad, 0x18: 16 buttons and 8 directions of axes
+    unsigned char m_unrecovered04[0x104];
+    int m_direction108;           // next direction of an axis to convert
+    int m_pad10c;
 };
 
 struct OptionSaveData {
@@ -249,9 +255,6 @@ private:
     int m_unknown738;              // +0x738, initialized to -1
     int m_unknown73c;              // +0x73c, initialized to 0
     OptionHudSub740 m_sub740;       // +0x740
-    // Complete allocation view only. This may continue the preceding subobject;
-    // original member boundaries, ownership and alignment remain unrecovered.
-    unsigned char m_unrecovered750[0x100];
     OptionHudSub850* m_sub850;      // +0x850
     unsigned char m_unrecovered858[8];
 };

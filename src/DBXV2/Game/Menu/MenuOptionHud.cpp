@@ -277,7 +277,7 @@ void MenuOptionHud::ApplySettings() {
     Common::System::sub_1402f5150(&size);
     Common::System::sub_1402f5100(Afx::IFramework::GetInstance()->DoGetProfile());
     Afx::IFramework::GetInstance()->vf40();
-    m_sub458.sub_1406a18f0(size.width != 0);
+    m_sub458.SetDefault(size.width != 0);
     Common::InputMgr* input = g_141568158;
     input->ApplyPlayerSettings();
     input->ApplyDefaultSettings();
@@ -298,17 +298,17 @@ void MenuOptionHud::UpdateStop() {
 
 void MenuOptionHud::OnControllerSet(const OggyEventPrefix* event) {
     const OptionEvent* numbers = reinterpret_cast<const OptionEvent*>(event);
-    m_sub458.sub_1406a2eb0(numbers->GetFirst(), numbers->Get(1), numbers->Get(2), numbers->Get(3), numbers->Get(4));
+    m_sub458.AskInput(numbers->GetFirst(), numbers->Get(1), numbers->Get(2), numbers->Get(3), numbers->Get(4));
 }
 
 void MenuOptionHud::OnControllerCheck(const OggyEventPrefix* event) {
     const OptionEvent* numbers = reinterpret_cast<const OptionEvent*>(event);
-    m_sub458.sub_1406a3090(numbers->GetFirst(), numbers->Get(1), numbers->Get(2), numbers->Get(3));
+    m_sub458.AskDefault(numbers->GetFirst(), numbers->Get(1), numbers->Get(2), numbers->Get(3));
 }
 
 void MenuOptionHud::OnControllerSelect(const OggyEventPrefix* event) {
     const OptionEvent* numbers = reinterpret_cast<const OptionEvent*>(event);
-    m_sub458.sub_1406a1920(numbers->GetFirst(), numbers->Get(1));
+    m_sub458.Show(numbers->GetFirst(), numbers->Get(1));
     m_controller5b0 = numbers->Get(1);
 }
 
@@ -379,8 +379,8 @@ void MenuOptionHud::ShowStickPage() {
 }
 
 void MenuOptionHud::ShowControllerPage() {
-    m_sub458.sub_1406a0ed0(m_ui40);
-    m_sub458.sub_1406a1dd0();
+    m_sub458.Initialize(m_ui40);
+    m_sub458.Register();
 }
 
 int MenuOptionHud::PlaySample(int index) {
