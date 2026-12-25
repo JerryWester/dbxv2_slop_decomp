@@ -7221,6 +7221,23 @@ elapsed_hours = 1.0
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/ArchiveFlow"
+band = 1
+reason = "Ten small functions around ArchiveFlowScript and a table of one file, #2477."
+scope_reviewed = true
+layout_known = true
+scope_functions = [
+  "0x1408048b0", "0x140804950", "0x140804970", "0x1408049c0",
+  "0x140804a40", "0x140804ad0", "0x140804b40", "0x140804bc0",
+  "0x140804c50", "0x140804cf0",
+]
+scope_notes = "All members between QuestTalkManager and 0x140804c60, which uses the save data and stays unread. Names are guesses; the class has no RTTI."
+behavior = "Loads data/quest/XEVENT/MenuArchiveFlow.afs and gives the row (0 to 2) and column (0 to 3) a scenario has for a partner, or for everybody else."
+class_recovery = "partial"
+recovery_notes = "9/10. Release: the game keeps the file table in rdi for the first null test and the reset, ours in rcx (3 bytes). Six forms gave the same code: plain, a local for the table, that local used again for the delete, a second null test, an inline function with a reference, an inline function for the reset."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/ArchiveFlowScript"
 band = 1
 reason = "Claim #1139: Three small functions, largest 0x6a (#1139). 3/3 exact with MSVC v141."

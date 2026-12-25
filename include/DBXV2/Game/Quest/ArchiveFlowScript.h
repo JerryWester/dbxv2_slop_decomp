@@ -9,7 +9,8 @@ namespace Quest {
 // GUESS: one flow script record (0xc4 bytes) of table 0.
 struct ArchiveFlowScriptRecord {
     int m_id00;
-    unsigned char m_unknown04[0xc4 - 4];
+    int m_others04;        // for a character that is no partner
+    int m_partners08[47];  // by partner
 };
 
 // RTTI ArchiveFlowScript (vtable dat_141111940): an EGC archive of the
