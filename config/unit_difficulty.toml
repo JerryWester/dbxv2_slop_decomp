@@ -10981,6 +10981,23 @@ discoveries = ["The handler tables have 0x4f entries: the first carries commands
 
 [[unit]]
 module = "xgcore"
+name = "GE/SamplerCache"
+band = 3
+reason = "#2701: the shared samplers behind CreateSampler and ResourceManager::Collect (3 functions)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Find, Collect and Add. Not listed: Finalize 0x1800ead30, the constructor 0x1800eaad0 and the tree functions 0x1800eade0 (erase), 0x1800eb540 (new node), 0x1800eb5b0 (insert), which reach the allocator, and the comparison 0x1800ebb00. All are called by address and unread."
+scope_functions = ["0x1800eabe0", "0x1800eac90", "0x1800eb420"]
+class_recovery = "partial"
+recovery_notes = "1/3 exact: Collect. Layout of the pool: allocator, then a std::map from the description to the sampler whose allocator holds a pointer. All names are GUESSES."
+behavior = "CreateSampler gives out an existing sampler with the same description and one more reference. A sampler that nobody holds any more is not given out again but dropped from the map; Collect drops all of these. Add keeps the first sampler of a description."
+iterations = 3
+discoveries = ["The size and head of the map lie 8 bytes later than usual, so its allocator has a state of one pointer. The comparison gets the keys in rcx and rdx, so it is a free operator behind std::less."]
+blockers = ["Find: the game keeps the head of the map in rbx and the result in r11 across the calls of the comparison, whose register use only link-time code generation knows.", "Add: one instruction, the constant argument of the insertion that link-time code generation dropped."]
+deferred_reason = "All three bodies are complete; the two partials depend on link-time code generation."
+
+[[unit]]
+module = "xgcore"
 name = "GE/ShaderCommandsDX11"
 band = 3
 reason = "Claim #2642: 22/29 exact at the first landing. The second half of the recorded commands of a device, ids 0x2c to 0x4d. Exploration from the xgcore survey (area 1)."

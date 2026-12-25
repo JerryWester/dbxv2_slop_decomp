@@ -1,62 +1,10 @@
 #include "GE/Resource.h"
+#include "GE/SamplerCache.h"
 #include "XG/Heap.h"
 #include <windows.h>
 
 namespace XG {
 namespace GE {
-
-namespace {
-
-class ScopedCS {
-public:
-    explicit ScopedCS(CRITICAL_SECTION& cs) : m_cs(&cs) {
-        EnterCriticalSection(m_cs);
-    }
-    ~ScopedCS() {
-        LeaveCriticalSection(m_cs);
-    }
-
-private:
-    CRITICAL_SECTION* m_cs;
-};
-
-}  // namespace
-
-struct PlatformResourcePool {
-    PlatformResourcePool();  // sub_1800eaad0
-    void Collect();          // sub_1800eac90
-    unsigned char m_data[0x20];
-};
-
-struct PlatformResourceManager {
-    PlatformResourceManager() : m_pool(nullptr) {
-        InitializeCriticalSectionAndSpinCount(&m_cs, 0);
-    }
-    ~PlatformResourceManager() {
-        DeleteCriticalSection(&m_cs);
-    }
-
-    void Finalize();  // sub_1800ead30
-
-    void Collect() {
-        EnterCriticalSection(&m_cs);
-        if (m_pool) {
-            m_pool->Collect();
-        }
-        LeaveCriticalSection(&m_cs);
-    }
-
-    void LostDevice() {
-        ScopedCS lock(m_cs);
-    }
-
-    void ResetDevice() {
-        ScopedCS lock(m_cs);
-    }
-
-    CRITICAL_SECTION m_cs;       // 0x00
-    PlatformResourcePool* m_pool;  // 0x28
-};
 
 static_assert(sizeof(PlatformResourceManager) == 0x30, "PlatformResourceManager size");
 static_assert(sizeof(ResourceManager) == 0x58, "ResourceManager size");

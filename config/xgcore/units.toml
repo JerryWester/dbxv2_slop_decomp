@@ -1271,6 +1271,12 @@ functions = [
 ]
 
 [[unit]]
+name = "GE/SamplerCache"
+functions = [
+  "0x1800eabe0", "0x1800eac90", "0x1800eb420",
+]
+
+[[unit]]
 name = "GE/ShaderCommandsDX11"
 complete = false
 functions = [
