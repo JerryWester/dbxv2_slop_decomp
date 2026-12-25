@@ -12,6 +12,11 @@ public:
     // Defined here: the only retail copy is inlined in ??_G 0x1404c3a70.
     ~DArtBookMainUI() override { vf04(); }
     void vf09(float elapsed) override;                 // 0x1404c3b90
+    void vf11(Eva::EmDrawContext* ctx) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf11(ctx);
+        }
+    }
     void vf13(const OggyEventPrefix* event) override;  // 0x1404c3ac0
     void vf17(const OggyEventPrefix* event) override;  // 0x1404c3af0
 
