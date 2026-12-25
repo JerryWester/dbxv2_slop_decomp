@@ -192,8 +192,9 @@ HRESULT EmMovieRenderer::CheckMediaType(const AM_MEDIA_TYPE* type) {
     return S_FALSE;
 }
 
-// Body of Texture2D::Unmap. The DLL exports the function and expands it here.
-static __forceinline void unmapTexture(GE::Texture2D* texture) {
+// Does the same as Texture2D::Unmap. The game has this code in place in
+// DoRenderSample; our build calls it.
+static inline void unmapTexture(GE::Texture2D* texture) {
     GE::PlatformResource* platform = texture->m_desc->platform;
     if (!platform || !platform->resource) return;
     if ((texture->m_desc->flags & 0x10001) != 0x10000) return;

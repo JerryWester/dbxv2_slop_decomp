@@ -5530,7 +5530,7 @@ recovery_notes = "Layout of the player (0x198 bytes) and of the renderer (0x270 
 behavior = "Plays a movie with a DirectShow graph: play, stop, pause, seek, volume (log scale), loop at the end, position in seconds. The renderer takes YV12 or RGB24 pictures and copies each one to the next of three sets of textures."
 elapsed_hours = 0.4
 iterations = 6
-deferred_reason = "GetTexture: block order. SetVolume: the vtable is read before log10f. Constructor: one zero register instead of two. ReleaseTextures: only the home slots of the saved registers. DoRenderSample: registers and the zero pitch stores. FindPin: see blockers."
+deferred_reason = "GetTexture: block order. SetVolume: the vtable is read before log10f. Constructor: one zero register instead of two. ReleaseTextures: only the home slots of the saved registers. DoRenderSample: registers, the zero pitch stores, and the four texture unmaps, which our build calls and the game has in place. FindPin: see blockers."
 discoveries = ["#2676 (0.4 h, 6 iterations): 13 of 19 functions exact. The time unit of the seek functions is 100 ns; the end counts as reached 0.1 s early."]
 
 [[unit]]
