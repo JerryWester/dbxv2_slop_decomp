@@ -2372,6 +2372,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QuestDialogueTalk"
+complete = false
+inline_level = 2
+functions = [
+  "0x1407bb4e0", "0x1407bb6a0", "0x1407bb750", "0x1407bb950",
+  "0x1407bc720", "0x1407bcb10", "0x1407bcd10", "0x1407bce00",
+  "0x1407bd0d0", "0x1407bd110",
+]
+
+[[unit]]
 name = "Game/Quest/QuestHudObject"
 functions = ["0x1407bf710", "0x1407bf7f0", "0x1407bf8a0", "0x1407bf8f0", "0x1407bf960", "0x1407bf9f0", "0x1407bfb50", "0x1407bfbc0", "0x1407bfc00", "0x1407bfc40"]
 complete = true

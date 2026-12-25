@@ -13150,6 +13150,21 @@ discoveries = ["The unrolled loops over the 100 records match only with inline m
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestDialogueTalk"
+band = 5
+reason = "#2371: exchanges between fighters during a mission, written for a request of Jerry (dialogue in the middle of a mission). Start has 0xdc4 bytes with exception cleanup."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1407bb4e0", "0x1407bb6a0", "0x1407bb750", "0x1407bb950", "0x1407bc720", "0x1407bcb10", "0x1407bcd10", "0x1407bce00", "0x1407bd0d0", "0x1407bd110"]
+scope_notes = "All methods of the class. Left out as instantiated library templates: the vector helpers 0x1407baf50, 0x1407bb190, 0x1407bb450, the vector destructors 0x1407bb590 and 0x1407bb610 and the deallocation 0x1407bd370."
+class_recovery = "partial"
+recovery_notes = "RTTI names the class; its vtable has one slot. Every member is typed, size 0x78 from the allocation. Names of members, methods, kinds, flags and file records are guesses. The Dialogue* classes in the source are views of EventCast, Mob, MainSystem and the quest object, only as far as this unit uses them."
+behavior = "Update takes each fighter in turn with up to four partners within 25 units and asks for an exchange when he goes down or has a target; without one it tries him and the opponent whose target he is. Start keeps the exchanges of the file that fit the group and the part of the story, picks one at random, hands all its lines to QuestTalkManager at once and notes the group, which then has no second exchange of that kind. AddUsed is also what script action 70 calls, to keep an exchange from starting."
+deferred_reason = "6/10 exact. Group::Set: two pairs of instructions in another order. AddUsed: retail makes the zero for the kinds after the first copy and uses it for the count as well. FindPartner: the partner, the index and the parts of the speaker are in other registers. Start: same order of work; retail has the body of Used::Fits expanded here, calls it in AddUsed and calls the first Speaker::Matches. A forced inline body gives this shape to Start, but then Fits itself is no longer exact, so it is a plain call here."
+discoveries = ["Used::Fits matches only with a test of one member as an inline method that takes the address of the mark; with the test in the loop the compiler keeps a second counter.", "Accessors for the slot of a fighter, the team of a cast and the stage of the battle give the loads of retail before the calls next to them.", "The table for the part of the story maps 3 to 21 as a start and to 22 as an end; everything else is the same in the three switches."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/EventTable"
 band = 3
 reason = "Issue #410: DBXV2 prospective exploration rank 1176 (band 3, effort 13.35, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (??_GEventTable 60B, ~EventTable 415B; 475/475 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
