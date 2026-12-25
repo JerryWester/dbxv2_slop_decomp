@@ -20627,6 +20627,20 @@ discoveries = ["Claim #665: the TitleCmn (#661) patterns transferred directly: a
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlFigureCustomLimit"
+band = 3
+reason = "Issue #2595: 9 functions, all exact; the largest has 0x218 bytes and gives two pictures to the movie."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The display part of the class at 0x1408ada30-0x1408aeed7; the vtable is 0x141121e80. Left out and not read: 0x1408add10, 0x1408ae1b0 and 0x1408ae700 use the save data, 0x1408ae0d0 carries the change out. The cleanup calls 0x140855af0, which is only declared."
+scope_functions = ["0x1408ada30", "0x1408adc30", "0x1408adee0", "0x1408adf20", "0x1408adf80", "0x1408adfe0", "0x1408ae050", "0x1408ae0a0", "0x1408aecc0"]
+class_recovery = "partial"
+recovery_notes = "Complete layout (0x290). RTTI gives the class and its parent; all other names are guesses. Open: +0x214, the first argument of the constructor."
+discoveries = ["Claim #2595: the destructor calls ReleaseUiMovie and not OggyBase::vf04 as its sibling windows do; the bytes are the same, only the target of the call shows it."]
+behavior = "Opens the screen on which the limit of a figure is raised, draws its window with the comparison, gives the pictures of the two figures to the movie, and tells TtlFigureCustomLimitAnim the picture and the rank of the selected one."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlFigureCustomLimitAnim"
 band = 3
 reason = "Claim #2531, from the member survey of 2026-12-25. 14 functions of 47 to 439 bytes: eight states, three calls into the movie and three virtual functions."
