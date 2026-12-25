@@ -11,6 +11,15 @@ class CmnList : public OggyBaseSe {
 public:
     explicit CmnList(int capacity);                    // 0x14065fc20
     ~CmnList() override {}                             // inlined in ??_G 0x14065fd90
+    void vf09(float elapsed) override {
+        if (m_ui40 == nullptr) {
+            if (OggyBase::vf07()) {
+                OggyBase::vf08(1, -1, -1);
+            }
+        } else {
+            OggyBase::vf09(elapsed);
+        }
+    }
     void vf17(const OggyEventPrefix* event) override;  // 0x14065feb0
 
     void AddItem(const std::wstring& text, int value, int mark);  // 0x14065fe00
