@@ -7745,6 +7745,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Event/TtlQuestInitialize"
+complete = false
+functions = [
+  "0x140904030", "0x140904080", "0x140904130", "0x140904220",
+  "0x140904270", "0x140904400", "0x140904440", "0x140904480",
+  "0x1409044d0", "0x1409045c0", "0x140904670", "0x140904770",
+]
+
+[[unit]]
 name = "Game/Event/TtlRoomControl"
 complete = true
 functions = ["0x1408d8c10", "0x1408d8d00", "0x1408d9310", "0x1408d9580", "0x1408d95d0"]

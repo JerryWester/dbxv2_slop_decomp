@@ -14670,6 +14670,22 @@ discoveries = ["The drawing section is fetched before the loading screen is read
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/TtlQuestInitialize"
+band = 2
+reason = "Claim #2613: new unit from the table of small areas of the class survey, the phase that prepares a quest of the figure battle. 12/12 functions exact with the default /Ob1."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All functions of the class (RTTI) between 0x140904030 and 0x140904880 except slot 9 (0x140904310), which stays unread because its calls reach the save system. Slots 3 and 5 are folded. Call lists were checked by name two levels deep; the quest system is an opaque view with one field (+0x960)."
+scope_functions = ["0x140904030", "0x140904080", "0x140904130", "0x140904220", "0x140904270", "0x140904400", "0x140904440", "0x140904480", "0x1409044d0", "0x1409045c0", "0x140904670", "0x140904770"]
+class_recovery = "partial"
+recovery_notes = "0x60 bytes: IPhase, Procedure::Single at +0x08, step +0x50, finished +0x54, loading screen +0x58. Open: slot 9 (step 2). The names of the states are guesses from what the quest system is asked. TtlBattleSystem gets the fields +0x6f20 and +0x6f28, which MainSystem and CameraInternal know as well."
+behavior = "Shows the loading screen on black, removes all fighters of the figure battle, waits for the members of the quest, tells the host the stage and resets the camera, and starts the parts of the quest one after the other, each when the one before is ready. At the end the loading screen leaves. If the phase ends earlier, the quest is stopped."
+elapsed_hours = 0.3
+iterations = 2
+discoveries = ["The color of the screen fade is a local whose number is set; the constructor of Color would be called."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlRoomControl"
 band = 3
 reason = "Issue #422: DBXV2 prospective exploration rank 1186 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TtlRoomControl 557B, ??_GTtlRoomControl 60B; 617/617 bytes) match 100% exact on attempt 3 with MSVC v141 (19.16.27054, /Ob1)."

@@ -1024,6 +1024,7 @@ struct TtlBattleSystem {
     void SetupMob(int index);      // 0x140169910
     void ActivateMob(int index);   // 0x140153e60
     int IsWaiting();               // 0x140169cd0
+    void SetValueC8(int value);    // 0x1401580d0
     void Func1580E0(int unk0);     // 0x1401580e0
 
     Battle::Mob* GetMob(int index) {
@@ -1042,6 +1043,10 @@ struct TtlBattleSystem {
     Battle::Mob* m_mobs[kMobCount];  // +0x3a58
     unsigned char m_unk3ac8[0xf90];
     TtlBattleScene* m_scene;         // +0x4a58
+    unsigned char m_unk4a60[0x24c0];
+    int m_current_stage;             // +0x6f20
+    int m_unk6f24;                   // +0x6f24
+    int m_loading_stage;             // +0x6f28
 };
 extern TtlBattleSystem* g_1415681c0;
 
