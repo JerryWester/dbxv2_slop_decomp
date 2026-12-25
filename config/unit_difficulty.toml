@@ -21569,7 +21569,7 @@ recovery_notes = "#1869: 12/13 listed functions exact. Layout complete (0x20 byt
 behavior = "One force of the secondary motion of a model. Creates, adds, removes and releases its physics action at once or through the command queue of the physics world, which then calls it back."
 elapsed_hours = 0.07
 iterations = 7
-discoveries = ["#1869: the last member of the functor (+0x18) is a second callback, called for the cleanup.", "#1869: the kind is checked as a signed range; a comparison with 0 folds the table access.", "#1900: a length below 0 asks for the present distance; the game then hands the points over in world space instead of body space, and scales nothing. Otherwise the length is multiplied by the mean of the six scales of both bodies. Strength and damping are multiplied by the mean mass factor of the bodies."]
+discoveries = ["#1869: the last member of the functor (+0x18) is a second callback, called for the cleanup.", "#1869: the kind is checked as a signed range; a comparison with 0 folds the table access.", "#1900: a length below 0 asks for the present distance; the game then hands the points over in world space instead of body space, and scales nothing. Otherwise the length is multiplied by the mean of the six scales of both bodies. Strength and damping are multiplied by the mean mass factor of the bodies.", "#2909 (2 compiles): CreateSpring 0x1403577b0: turning the first pivot before the second matrix is read (44%) and turning the second pivot first (32%) are both further away, so the source order of the two matrices and pivots is confirmed."]
 
 [[unit]]
 module = "DBXV2"
