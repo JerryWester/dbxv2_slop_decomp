@@ -11441,6 +11441,21 @@ discoveries = ["#2680: the limit of nodes as one conditional expression (max_nod
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmParticleMath"
+band = 2
+reason = "Two rotation helpers without a class; claim #2718"
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x180045f10", "0x1800460a0"]
+scope_notes = "Called by the particle nodes and IEmTraceEngine::CreateTrace; callees are sinf and cosf only."
+behavior = "MatrixFromAngles builds the rotation about x, then y, then z; QuatFromTo builds the quaternion that turns one unit vector into another through the direction halfway between them."
+elapsed_hours = 0.2
+iterations = 4
+deferred_reason = "MatrixFromAngles: rows 1 and 3 of the identity matrix are copied with movdqa, the shared cause of 11 other xgcore functions; the rest is the same. QuatFromTo: the game loads the parts of the halfway vector from the stack after the test for zero, ours keeps them in registers."
+discoveries = ["#2718 (0.2 h, 4 iterations): QuatFromTo gives the same code with the length in place, in a helper by value, with _mm_load_ps and _mm_store_ps through a pointer, and with a normalize that returns a copy."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmParticleNode1"
 band = 3
 reason = "#1836: 3/6 exact, 482 of 1983 bytes. The base of the particle nodes that start other nodes; the sibling of EmParticleNode2 (#1819). #2640: 17/33 exact with the emitters, the shapes and their debug drawing."

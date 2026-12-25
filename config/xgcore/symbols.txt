@@ -1985,8 +1985,8 @@
 0x180045dff 0xc4 frag_180045dff kind=frag
 0x180045ed0 0x17 ?Reset@?$EmParticleNode1Of@$0BAE@@Eva@XG@@UEAAXPEBUEmParticleUpdateContext@23@@Z kind=leaf  # guess
 0x180045ef0 0x14 ??0EmRandom@Eva@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
-0x180045f10 0x181 sub_180045f10 kind=func
-0x1800460a0 0x117 sub_1800460a0 kind=func
+0x180045f10 0x181 ?MatrixFromAngles@Eva@XG@@YAXPEAUEmMatrix@12@MMM@Z kind=func
+0x1800460a0 0x117 ?QuatFromTo@Eva@XG@@YAXPEAUEmQuat@12@PEBUEmVector@12@1@Z kind=func
 0x1800461c0 0x31 ?AddInstance@EmParticleNode@Eva@XG@@UEAAIPEAVEmParticleInstance@23@@Z kind=leaf  # particle nodes with a texture (#1819)
 0x180046200 0x100 ??0EmParticleNode@Eva@XG@@QEAA@XZ kind=leaf  # #1652: particle pools
 0x180046300 0x67 sub_180046300 kind=func  # #833: deleting wrapper of unresolved owner; not EmRandom (see #524 scope review)

@@ -314,6 +314,10 @@ functions = [
 ]
 
 [[unit]]
+name = "Eva/EmParticleMath"
+functions = ["0x180045f10", "0x1800460a0"]
+
+[[unit]]
 name = "Eva/EmParticleNode1"
 complete = false
 functions = [
