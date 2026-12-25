@@ -204,7 +204,7 @@ void EmIndexBufferMemoryPool::LostDevice() {
 
 EmIndexBuffer* EmIndexBufferMemoryPool::GetIndexBuffer(unsigned int handle) {
     if (!handle) return nullptr;
-    return m_pool.Find(handle);
+    return m_pool.Lookup(handle);
 }
 
 unsigned int EmIndexBufferMemoryPool::GetByteSize() {
