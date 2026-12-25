@@ -9587,6 +9587,7 @@ functions = [
 
 [[unit]]
 name = "Game/Common/Procedure/SingleBase"
+inline_level = 2
 complete = false
 functions = ["0x1402a8f30", "0x1402a8f90", "0x1402a9030", "0x1402a90c0", "0x1402a91b0", "0x1402a91c0"]
 
