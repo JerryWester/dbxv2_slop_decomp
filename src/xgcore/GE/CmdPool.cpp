@@ -2,6 +2,7 @@
 #include "GE/Heap.h"
 #include "GE/StaticCmdUnit.h"
 #include "XG/Heap.h"
+#include "XG/MonitorImpl.h"
 #include <windows.h>
 #include <cstring>
 #include <memory>
