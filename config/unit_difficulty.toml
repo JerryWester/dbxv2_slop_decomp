@@ -7851,17 +7851,17 @@ discoveries = ["3/6 exact. Release, its inlined copy in the deleting destructor 
 module = "DBXV2"
 name = "Game/Quest/QuestVoice"
 band = 3
-reason = "Claim #1094: QuestVoice (vtable 0x141113e38, deleting destructor only) and its nine unnamed methods, the next Quest-system unit per Jerry's priority. 10/11 exact with MSVC v141."
+reason = "Claim #1094: QuestVoice (vtable 0x141113e38, deleting destructor only) and its nine unnamed methods, the next Quest-system unit per Jerry's priority. 10/11 exact with MSVC v141, 11/11 with #2386."
 scope_reviewed = true
 layout_known = true
 scope_notes = "QuestVoice ctor 0x14081ac40 and the nine adjacent unnamed functions 0x14081ae60-0x14081b9e3 (before StyleAllstarBattle) are all QuestVoice methods: they share the voice sheet to slot mapping (0x144->1, 0x146->2, 0x145->4, 0x147->3, 0x148..0x17b->sheet-0x143, else 0) and the 0x1598-byte layout: vptr, Sound::Handle* players[0x8a] +0x8, std::vector<Handle*> extra[0x8a] +0x458, float timers[0x8a] +0x1148 (-1 idle), int done[0x8a] +0x1370. Callers: QuestBattleTalk::vf09, quest script helpers."
 scope_functions = ["0x14081ac40", "0x14081ace0", "0x14081ae60", "0x14081af20", "0x14081afb0", "0x14081b150", "0x14081b390", "0x14081b5d0", "0x14081b660", "0x14081b7e0", "0x14081b990"]
 class_recovery = "partial"
-recovery_notes = "10/11 exact (3011 of 3435 bytes). Equivalent: StopAll (the inline Stop body over sheets 0x142..0x17a; v141 strength-reduces the slot index differently from retail's 64-bit sheet counter plus separate 32-bit slot counter)."
+recovery_notes = "11/11 exact (3435 bytes; the last one, StopAll, under #2386). Names are guesses, the vtable has only the destructor."
 behavior = "Quest voice playback: loads a player per voice sheet and extra players per sheet, plays a line by index across the sheet's players (or by cue name), optionally posts the subtitle notification, fades and stops lines, reports when a sheet has finished (3 s after its last line), and releases everything on destruction."
 elapsed_hours = 0.35
 iterations = 14
-discoveries = ["Stop's range check matches as slot < sizeof(a)/sizeof(a[0]) (signed test then unsigned jae).", "IsStopped returns 1 straight from inside the extra-player loop; Play keeps the incoming line in a separate local."]
+discoveries = ["Stop's range check matches as slot < sizeof(a)/sizeof(a[0]) (signed test then unsigned jae).", "IsStopped returns 1 straight from inside the extra-player loop; Play keeps the incoming line in a separate local.", "#2386: StopAll became exact when GetSlot tests its two sheet ranges as signed comparisons, each with its own result (5 + sheet - 0x148, 0x25 + sheet - 0x168); an unsigned cast of the difference stops the compiler from widening the sheet counter."]
 
 [[unit]]
 module = "DBXV2"

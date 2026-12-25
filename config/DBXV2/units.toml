@@ -2439,7 +2439,7 @@ functions = [
 
 [[unit]]
 name = "Game/Quest/QuestVoice"
-complete = false
+complete = true
 functions = [
   "0x14081ac40", "0x14081ace0", "0x14081ae60", "0x14081af20",
   "0x14081afb0", "0x14081b150", "0x14081b390", "0x14081b5d0",

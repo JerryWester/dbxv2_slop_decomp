@@ -41,9 +41,10 @@ private:
             slot = 4;
         } else if (sheet == 0x147) {
             slot = 3;
-        } else if (static_cast<unsigned int>(sheet - 0x148) <= 0x1f ||
-                   static_cast<unsigned int>(sheet - 0x168) <= 0x13) {
-            slot = sheet - 0x143;
+        } else if (sheet >= 0x148 && sheet <= 0x167) {
+            slot = 5 + (sheet - 0x148);
+        } else if (sheet >= 0x168 && sheet <= 0x17b) {
+            slot = 0x25 + (sheet - 0x168);
         }
         return slot;
     }
