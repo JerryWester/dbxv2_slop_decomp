@@ -2,7 +2,7 @@
 #include "AE/XAudio2Proxy.h"
 #include "Afx/IFramework.h"
 #include "XG/Heap.h"
-#include "XG/Thread.h"
+#include "XG/ThreadImpl.h"
 #include <algorithm>
 #include <float.h>
 #include <math.h>

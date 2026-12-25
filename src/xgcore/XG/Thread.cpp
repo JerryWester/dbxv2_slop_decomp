@@ -1,4 +1,5 @@
 #include "XG/Thread.h"
+#include "XG/ThreadImpl.h"
 #include <process.h>
 #include <windows.h>
 
@@ -58,24 +59,6 @@ ErrorCode ThreadCreate(const ThreadDesc& desc, unsigned int (__stdcall* entry)(v
     ThreadSetPriority(out_handle, desc.priority);
     ResumeThread(out_handle);
     return kErrorCode_Success;
-}
-
-void ThreadRelease(void* handle) {
-    if (handle) {
-        CloseHandle(handle);
-    }
-}
-
-int ThreadWait(void* handle) {
-    if (!handle) {
-        return 0;
-    }
-    WaitForSingleObject(handle, INFINITE);
-    DWORD exit_code = 0;
-    if (!GetExitCodeThread(handle, &exit_code)) {
-        return 0;
-    }
-    return static_cast<int>(exit_code);
 }
 
 void ThreadExit(int code) {
