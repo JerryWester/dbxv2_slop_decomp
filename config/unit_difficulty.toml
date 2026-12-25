@@ -4712,7 +4712,7 @@ deferred_reason = "5/6 exact; LightingResource::Get (0x29 vs 0x2a) retains the p
 class_recovery = "reviewed"
 recovery_notes = "5/6 exact (ctor, dtor, IsValid, Release, Set); Get (0x29 vs 0x2a) is structurally identical."
 behavior = "Owns a single heap-allocated lighting resource EMB buffer (pointer + byte size) with copy-on-Set, IsValid, Get, and Release."
-discoveries = ["Claim #1364 (C-0092 item 1): split from Game/Common/LightingInterface to match retail TU boundary; 5/6 exact preserved, 0 flagged in reloc_targets.py."]
+discoveries = ["Claim #1364 (C-0092 item 1): split from Game/Common/LightingInterface to match retail TU boundary; 5/6 exact preserved, 0 flagged in reloc_targets.py.", "#2845 (0.05 h, 4 iterations, nothing kept): Get with IsValid as a condition calls it (4.55%); a pointer that is null at first and set in the if is the nearest form (62.50%, one byte longer): the game keeps the zero in eax and joins the two tests with and, cl joins them with test. Two assignments to one int (valid &= ...) give 50% as before. The exact IsValid returns the joined value and does not test it, so it does not decide this."]
 
 [[unit]]
 module = "render_pass_x64"
