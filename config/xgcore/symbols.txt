@@ -6714,7 +6714,7 @@
 0x1800f039e 0x255 frag_1800f039e kind=frag
 0x1800f05f3 0x111 frag_1800f05f3 kind=frag
 0x1800f0704 0xb1 frag_1800f0704 kind=frag
-0x1800f07c0 0x75 sub_1800f07c0 kind=func
+0x1800f07c0 0x75 ??1ShapeData@DrawUtil@GE@XG@@UEAA@XZ kind=func
 0x1800f0840 0x3b ??_GResourceManager@GE@XG@@UEAAPEAXI@Z_1800f0840 kind=func  # medium
 0x1800f0880 0x84 sub_1800f0880 kind=func
 0x1800f0910 0x3b sub_1800f0910 kind=func

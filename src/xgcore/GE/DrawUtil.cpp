@@ -176,20 +176,48 @@ struct TeapotBuilder {
     TeapotMesh* m_mesh;  // 0x08
 };
 
-class TeapotShape : public DrawUtil::ShapeData {
+}  // namespace
+
+// The buffers of a shape. The destructor sets one vtable only, so there is no
+// class below this one.
+class DrawUtil::ShapeData {
 public:
+    virtual ~ShapeData();
+
     VertexBuffer* m_vertex_buffer;  // 0x08
     IndexBuffer* m_index_buffer;    // 0x10
     TeapotBuilder* m_builder;       // 0x18
     TeapotArrays m_arrays;          // 0x20
 
-    TeapotShape()
+    ShapeData()
         : m_vertex_buffer(nullptr), m_index_buffer(nullptr), m_builder(nullptr) {
         m_arrays.positions = nullptr;
         m_arrays.normals = nullptr;
         m_arrays.indices = nullptr;
     }
 };
+
+typedef DrawUtil::ShapeData TeapotShape;
+
+// GUESS: name.
+inline void releaseBuffer(Resource* buffer) {
+    long count = _InterlockedDecrement(reinterpret_cast<volatile long*>(&buffer->m_ref));
+    if (count == 0)
+        ResourceManager::GetInstancePtr()->Release(buffer);
+}
+
+DrawUtil::ShapeData::~ShapeData() {
+    if (m_vertex_buffer) {
+        releaseBuffer(m_vertex_buffer);
+        m_vertex_buffer = nullptr;
+    }
+    if (m_index_buffer) {
+        releaseBuffer(m_index_buffer);
+        m_index_buffer = nullptr;
+    }
+}
+
+namespace {
 
 // GE::DeviceBase bodies, inlined here by LTCG.
 inline void* allocBuffer(DeviceWin32Dx11& device, unsigned int size) {

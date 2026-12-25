@@ -11,10 +11,7 @@ namespace GE {
 // that uses the device set with SetGeDevice (and does nothing without one).
 class XGCORE_API DrawUtil {
 public:
-    class ShapeData {
-    public:
-        virtual ~ShapeData();
-    };
+    class ShapeData;  // see DrawUtil.cpp
 
     static void SetGeDevice(DeviceWin32Dx11* device);
 
