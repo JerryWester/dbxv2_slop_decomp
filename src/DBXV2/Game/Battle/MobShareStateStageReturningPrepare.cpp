@@ -209,12 +209,12 @@ int MobShareStateStageReturningPrepare::OnUpdate(float dt) {
                 return 0;
             }
             if (m_changesArea60 != 0) {
-                cast->vf15(cast->GetCharaCode(), m_area28, 1, 1);
+                cast->vf15(cast->GetStage(), m_area28, 1, 1);
                 m_phase5c = 2;
                 break;
             }
             int owner = battle->m_gateOwner6f20;
-            if (owner == cast->GetCharaCode()) {
+            if (owner == cast->GetStage()) {
                 cast->SetName(m_startName30.c_str(), 1);
             }
             return MOB_STATE_STAGE_RETURNING_RECOVERY;

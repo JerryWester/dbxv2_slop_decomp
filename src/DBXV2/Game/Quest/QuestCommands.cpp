@@ -38,9 +38,8 @@ inline int Compare(int below, T value, const T& limit) {
 }
 
 inline CommandMob* GetMob(EventCast* cast) { return reinterpret_cast<CommandMob*>(cast->vf37()); }
-// EventCast calls it GetCharaCode, but action 58, the change of the stage,
-// sets this number to the new stage.
-inline int GetStage(EventCast* cast) { return cast->GetCharaCode(); }
+// The stage the cast is on; action 58 changes it.
+inline int GetStage(EventCast* cast) { return cast->GetStage(); }
 // The parts are private in HudCockpit.
 template <typename T>
 inline T* GetHudPart(Battle::HudCockpit* hud, int offset) {

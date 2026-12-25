@@ -102,8 +102,8 @@ EventCast::EventCast()
       m_value350(-1),
       m_state354(0),
       m_state358(-1),
-      m_master35c(-1),
-      m_master360(-1),
+      m_stage35c(-1),
+      m_previousStage360(-1),
       m_value364(-1),
       m_value368(-1),
       m_value36c(-1),
@@ -202,7 +202,7 @@ void EventCast::ProcessRequest() {
     }
     switch (m_request3b0) {
     case 0:
-        SetGoal(GetCharaCode());
+        SetGoal(GetStage());
         break;
     case 2:
         vf64();
@@ -222,8 +222,8 @@ void EventCast::ProcessRequest() {
         m_state354 = 7;
         break;
     }
-    int value = m_master360;
-    int code = GetCharaCode();
+    int value = m_previousStage360;
+    int code = GetStage();
     if (g_1415681c0 != nullptr && g_1415827e8 != nullptr) {
         CastGate* gate = xv2p_StageGtFindGate(
             reinterpret_cast<CastGates*>(g_1415681c0->m_gates6f38), code, value);
@@ -357,7 +357,7 @@ void EventCast::UpdateDemo() {
     }
     for (std::vector<CastEntry>::iterator it = m_entries08.begin(); it != m_entries08.end();) {
         CastEntry entry = *it;
-        if (entry.m_code08 != GetCharaCode()) {
+        if (entry.m_code08 != GetStage()) {
             ++it;
             continue;
         }
@@ -407,8 +407,8 @@ void EventCast::AddAttach(unsigned int slot) {
     }
 }
 
-int EventCast::GetMaster35c() {
-    return m_master35c;
+int EventCast::GetStage35c() {
+    return m_stage35c;
 }
 
 int EventCast::GetPlayerIndex() {
@@ -445,7 +445,7 @@ int EventCast::GetSide() {
 }
 
 int EventCast::IsBusy() {
-    int code = GetCharaCode();
+    int code = GetStage();
     int count = 0;
     CastQuestSystem* quest = g_1415681b8;
     if (quest != nullptr && quest->m_casts960 != nullptr) {
@@ -454,7 +454,7 @@ int EventCast::IsBusy() {
             if (quest->m_casts960 != nullptr) {
                 EventCast* cast = quest->m_casts960->GetCast(i);
                 if (cast != nullptr && cast->m_playerIndex2d4 != m_playerIndex2d4 &&
-                    (cast->m_flagWord2f8 & 0x20) && cast->GetCharaCode() == code &&
+                    (cast->m_flagWord2f8 & 0x20) && cast->GetStage() == code &&
                     (cast->m_flagWord2f8 & 0x40) && !cast->IsPlayerSide()) {
                     count++;
                 }
@@ -464,14 +464,14 @@ int EventCast::IsBusy() {
     return count;
 }
 
-int EventCast::GetCharaCode() {
+int EventCast::GetStage() {
     if (m_flagWord2f8 & 0x80000) {
         if (IsLocal()) {
             return GetHypnoValue(1);
         }
         return GetHypnoValue(2);
     }
-    return m_master35c;
+    return m_stage35c;
 }
 
 void EventCast::vf27(int value) {
@@ -526,7 +526,7 @@ void EventCast::vf48() {
 }
 
 int EventCast::vf73(int player) {
-    if (m_data38 != nullptr && GetCharaCode() == player && m_state354 != 4 && m_state354 != 5) {
+    if (m_data38 != nullptr && GetStage() == player && m_state354 != 4 && m_state354 != 5) {
         return 1;
     }
     return 0;
@@ -626,7 +626,7 @@ int EventCast::IsSpawned() {
     }
     if (((m_flags304 & 0x200) || m_state358 == 0) && !IsLeaving() &&
         (m_kind2dc == 1 || (quest->IsHostSide() && (m_flags304 & 0x10)) || battle->IsGbb())) {
-        int code = GetCharaCode();
+        int code = GetStage();
         if (quest->m_casts960 == nullptr) {
             return quest->m_flow930->IsActive();
         }
@@ -635,7 +635,7 @@ int EventCast::IsSpawned() {
         for (int i = 0; i < n; i++) {
             EventCast* cast = quest->GetCastAt(i);
             if (cast != nullptr && cast != this && (battle->IsGbb() || cast->m_kind2dc == 1) &&
-                cast->GetCharaCode() == code && cast->m_role2d8 != 1 && cast->m_role2d8 != 3) {
+                cast->GetStage() == code && cast->m_role2d8 != 1 && cast->m_role2d8 != 3) {
                 ready = false;
             }
         }
@@ -654,7 +654,7 @@ int EventCast::IsSpawned() {
 
 int EventCast::vf74() {
     int local = sub_140816b70();
-    if (local != GetCharaCode() && m_state354 != 4 && m_state354 != 5 && GetTeam() < 0) {
+    if (local != GetStage() && m_state354 != 4 && m_state354 != 5 && GetTeam() < 0) {
         return 1;
     }
     return 0;
@@ -684,7 +684,7 @@ int EventCast::IsLocalPlayerChara() {
     CastBattle* battle = g_1415681c0;
     if (battle != nullptr) {
         int local = battle->m_local6f20;
-        return local == GetCharaCode();
+        return local == GetStage();
     }
     return 0;
 }
@@ -717,7 +717,7 @@ void EventCast::SetName(const char* name, int notify) {
          sub_140279a10(location.c_str(), nullptr, &pos, &dir) == nullptr &&
          !FindGbbLocation(location, &pos, &dir))) {
         sub_140279a10("VS_INIT_POS_A_0", nullptr, &pos, &dir);
-        if (location.size() != 0 && GetCharaCode() == sub_140816b70() && notify) {
+        if (location.size() != 0 && GetStage() == sub_140816b70() && notify) {
             sub_140183ff0("Warning! LocationName Invalid! [%s]", name);
         }
     }
@@ -811,7 +811,7 @@ void EventCast::SetStats(EventMobBattleParam* param) {
 
 void EventCast::vf63(int value, const char* name) {
     m_location3b8 = name;
-    vf15(GetCharaCode(), value, 1, 2);
+    vf15(GetStage(), value, 1, 2);
 }
 
 int EventCast::AddEntry(int value00, int value04, int code, int value0c, int flags, float value14,
@@ -954,9 +954,9 @@ void EventCast::Set40c(int a, int b) {
     m_value410 = b;
 }
 
-void EventCast::SetMasterPair(int master, int previous) {
-    m_master35c = master;
-    m_master360 = previous;
+void EventCast::SetStages(int stage, int previous) {
+    m_stage35c = stage;
+    m_previousStage360 = previous;
 }
 
 void EventCast::SetLife318(float value) {
@@ -1230,8 +1230,8 @@ void EventCast::Set414(int a, int b) {
 }
 
 void EventCast::vf15(int unused, int code, int master, int state) {
-    if (master && GetCharaCode() != code) {
-        SetMaster(code);
+    if (master && GetStage() != code) {
+        SetStage(code);
         g_14157f958->Reset(m_playerIndex2d4);
         SetRequest(state, code);
     }
@@ -1321,13 +1321,13 @@ void EventCast::Snapshot() {
     EventCast* master = GetMaster();
     if (master != nullptr && m_dirty458 != 0) {
         m_snapLife45c = master->m_life308;
-        m_snapChara460 = GetCharaCode();
+        m_snapChara460 = GetStage();
         m_snapState464 = m_state354;
         m_snapFlags468 = m_flagWord2f8;
         m_snapFlags46c = m_flagWord2fc;
         CastQuestSystem* quest = g_1415681b8;
         if (quest != nullptr && quest->m_voice940 != nullptr && quest->m_voice940->m_enabled7c != 0) {
-            m_chara3a8 = GetCharaCode();
+            m_chara3a8 = GetStage();
         }
         m_dirty458 = 0;
     }
@@ -1344,13 +1344,13 @@ void EventCast::Init(CastSetup* setup) {
     m_team34c = data->m_value04;
     m_value350 = -1;
     m_state354 = 0;
-    m_master35c = data->m_chara10;
+    m_stage35c = data->m_chara10;
     m_chara3a8 = data->m_chara10;
-    if (m_master35c == 72 && g_1415681b8 != nullptr) {
-        m_master35c = g_1415681b8->m_chara448;
-        m_chara3a8 = m_master35c;
+    if (m_stage35c == 72 && g_1415681b8 != nullptr) {
+        m_stage35c = g_1415681b8->m_chara448;
+        m_chara3a8 = m_stage35c;
     }
-    m_master360 = -1;
+    m_previousStage360 = -1;
     m_value3a4 = -1;
     m_value368 = -1;
     m_value36c = m_spec40.GetParts20();

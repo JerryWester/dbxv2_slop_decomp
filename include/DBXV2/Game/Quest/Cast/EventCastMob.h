@@ -21,7 +21,7 @@ struct CastPacket {
 // AreaChange request and answer (vf124, vf136).
 struct CastAreaPacket : CastPacket {
     int m_unknown10;
-    short m_master14;
+    short m_stage14;
     short m_old16;
     unsigned short m_count18;
     unsigned short m_pad1a;
@@ -276,7 +276,7 @@ public:
     void vf121(int on) override;                            // 0x1407d86a0
     void vf122() override;                                  // 0x1407d8ff0
     void vf123(float value) override;                       // 0x1407d9500
-    void vf124(int old, int master) override;               // 0x1407d8500
+    void vf124(int old, int stage) override;               // 0x1407d8500
     void vf125(int a, int b, float value) override;         // 0x1407d9300
     void vf126(int id, int kind, float damage, int keep, int player) override;  // 0x1407d8d90
     void vf127(int value) override;                         // 0x1407d9690

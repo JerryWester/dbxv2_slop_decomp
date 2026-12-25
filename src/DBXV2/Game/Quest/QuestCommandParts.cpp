@@ -49,7 +49,7 @@ struct CommandDemoSystem {
 };
 
 inline CommandMob* GetMob(EventCast* cast) { return reinterpret_cast<CommandMob*>(cast->vf37()); }
-inline int GetStage(EventCast* cast) { return cast->GetCharaCode(); }  // see QuestCommands.cpp
+inline int GetStage(EventCast* cast) { return cast->GetStage(); }  // see QuestCommands.cpp
 inline CommandTitle* GetTitle(Battle::HudCockpit* hud) {
     return reinterpret_cast<CommandTitle*>(reinterpret_cast<char*>(hud) + 0x1b4a8);
 }
@@ -157,7 +157,7 @@ int ChangeStage(QuestScript* script, EventContext* context) {
         if (battle->m_isChanging6f28 == 0) {
             EventCast* host = quest->GetHost();
             if (host != nullptr) {
-                host->SetMaster(stage);  // its stage, see GetStage
+                host->SetStage(stage);  // its stage, see GetStage
             }
             if (g_1415681b8->m_areaChange908 != nullptr) {
                 g_1415681b8->m_areaChange908->SetLoadWait(10, -1);

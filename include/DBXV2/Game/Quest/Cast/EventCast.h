@@ -299,13 +299,13 @@ public:
     virtual int vf84() { return -1; }
     virtual int GetTeam() { return m_team34c; }     // [85] +0x2a8
     virtual __int64 vf86() { return -1; }
-    virtual int GetCharaCode();                     // [87] 0x1407de610
+    virtual int GetStage();                         // [87] 0x1407de610
     virtual void SetMode(int mode) { m_kind2dc = mode; }  // [88]
-    virtual void SetMaster(int master) {            // [89]
-        int old = m_master35c;
-        m_master360 = old;
-        m_master35c = master;
-        vf124(old, master);
+    virtual void SetStage(int stage) {              // [89]
+        int old = m_stage35c;
+        m_previousStage360 = old;
+        m_stage35c = stage;
+        vf124(old, stage);
     }
     virtual void vf90(__int64 value) {}
     // GUESS: true when the player of a player's character has left; the name
@@ -358,7 +358,7 @@ public:
     virtual void vf121(int on) {}
     virtual void vf122() {}
     virtual void vf123(float value) {}
-    virtual void vf124(int old, int master) {}
+    virtual void vf124(int old, int stage) {}
     virtual void vf125(int a, int b, float value) {}
     virtual void vf126(int id, int kind, float damage, int keep, int player) {}
     virtual void vf127(int value) {}
@@ -394,7 +394,7 @@ public:
     void CopyData(CastData* out);                   // 0x1407ddfe0
     void UpdateDemo();                              // 0x1407de0f0
     void AddAttach(unsigned int slot);              // 0x1407de3a0
-    int GetMaster35c();                             // 0x1407de3d0
+    int GetStage35c();                              // 0x1407de3d0
     EventCast* GetMaster() {                        // 0x1407de3e0
         EventCast* master = this;
         if (vf94()) {
@@ -441,7 +441,7 @@ public:
     void SendCharaState();                          // 0x1407dfac0
     void SendAttach3Event0(int value);              // 0x1407dfb80
     void Set40c(int a, int b);                      // 0x1407dfbb0
-    void SetMasterPair(int master, int previous);   // 0x1407dfbc0
+    void SetStages(int stage, int previous);        // 0x1407dfbc0
     void SetLife318(float value);                   // 0x1407dfbd0
     void SetGuard(int guard);                       // 0x1407dfc20
     int FillSetup(CastSetup* setup);                // 0x1407dfc40
@@ -563,8 +563,8 @@ public:
     int m_value350;
     int m_state354;
     int m_state358;
-    int m_master35c;
-    int m_master360;
+    int m_stage35c;
+    int m_previousStage360;  // the stage before the last change
     int m_value364;
     int m_value368;
     int m_value36c;

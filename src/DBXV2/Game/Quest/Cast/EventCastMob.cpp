@@ -581,7 +581,7 @@ Battle::Mob* EventCastMob::vf37() {
     if (battle != nullptr && battle->IsPaused()) {
         return nullptr;
     }
-    if (!CanTalk() && GetCharaCode() != sub_140816b70()) {
+    if (!CanTalk() && GetStage() != sub_140816b70()) {
         mob = nullptr;
     }
     return mob;
@@ -634,7 +634,7 @@ void EventCastMob::vf48() {
 }
 
 int EventCastMob::vf73(int player) {
-    if (GetCharaCode() == player && static_cast<unsigned int>(m_state354 - 4) > 1) {
+    if (GetStage() == player && static_cast<unsigned int>(m_state354 - 4) > 1) {
         return 1;
     }
     return 0;
@@ -809,7 +809,7 @@ int EventCastMob::vf75() {
         local = battle->m_local6f20;
         mob = vf37();
     }
-    if ((CanTalk() || local == GetCharaCode()) && mob != nullptr) {
+    if ((CanTalk() || local == GetStage()) && mob != nullptr) {
         return 1;
     }
     return 0;
@@ -885,7 +885,7 @@ void EventCastMob::vf149(int code) {
         return;
     }
     EventCast* host = quest->m_casts960->GetHost();
-    if (host == nullptr || code != host->GetCharaCode()) {
+    if (host == nullptr || code != host->GetStage()) {
         return;
     }
     if (!AppearWithEntry(0, 4, code, 0x3c, 4, nullptr, 100)) {
@@ -1013,7 +1013,7 @@ void EventCastMob::vf07() {
         return;
     }
     int local = battle->m_local6f20;
-    if (local != GetCharaCode()) {
+    if (local != GetStage()) {
         return;
     }
     JoinAlly();
@@ -1177,7 +1177,7 @@ void EventCastMob::SetPosition(const Eva::EmVector* pos, const Eva::EmVector* di
         mob->SetDir(dir, 1);
         mob->SetPitch(0.0f, 1);
         xv2p_DprintfPatched2("CastMove ID[%d], Stage[%d], x[%f] y[%f] z[%f]", GetPlayerIndex(),
-                             GetCharaCode(), pos->x, pos->y, pos->z);
+                             GetStage(), pos->x, pos->y, pos->z);
     }
     m_pos320 = *pos;
 }
@@ -1240,13 +1240,13 @@ void EventCastMob::vf61(int arg) {
     if (battle != nullptr && (quest = g_1415681b8) != nullptr) {
         int slot = battle->GetTeamSlot(GetTeam());
         int chara = quest->GetSlotChara(slot);
-        if (GetCharaCode() == chara) {
+        if (GetStage() == chara) {
             int value = quest->GetSlotValue(slot);
-            vf15(GetCharaCode(), value, 1, 0);
+            vf15(GetStage(), value, 1, 0);
             return;
         }
     }
-    vf15(GetCharaCode(), arg, 1, 0);
+    vf15(GetStage(), arg, 1, 0);
 }
 
 
@@ -1712,14 +1712,14 @@ void EventCastMob::vf19(int a, int b, int c) {
     }
 }
 
-void EventCastMob::vf124(int old, int master) {
+void EventCastMob::vf124(int old, int stage) {
     CastAreaPacket packet = {};
     packet.m_head00.m_type00 = 'H';
     packet.m_head00.m_subtype01 = 'L';
     packet.m_head00.m_session02 = 0xff;
     packet.m_seq0c = m_value580++;
     packet.m_old16 = static_cast<short>(old);
-    packet.m_master14 = static_cast<short>(master);
+    packet.m_stage14 = static_cast<short>(stage);
     packet.m_count18 = 0;
     if (g_14157f958 != nullptr) {
         packet.m_count18 = g_14157f958->GetEntry(GetPlayerIndex())->m_value04;
@@ -1954,12 +1954,12 @@ void EventCastMob::vf143(int kind, int a, int b) {
         }
         break;
     case 1:
-        if (b >= 0 && b == GetMaster35c()) {
+        if (b >= 0 && b == GetStage35c()) {
             return;
         }
         SetFlag2f8(4, a);
         if (IsSpawned() && !(m_flagWord2fc & 0x80000)) {
-            PlayEffect(1, a, GetMaster35c());
+            PlayEffect(1, a, GetStage35c());
         }
         break;
     case 2:
@@ -2010,10 +2010,10 @@ int EventCastMob::vf136(const CastPacket* packet) {
         }
     }
     const CastAreaPacket* area = static_cast<const CastAreaPacket*>(packet);
-    SetMasterPair(area->m_master14, area->m_old16);
+    SetStages(area->m_stage14, area->m_old16);
     if (CanTalk() && !IsLocal()) {
         int local = sub_140816b70();
-        if (local != GetCharaCode()) {
+        if (local != GetStage()) {
             vf22();
             vf19(0, 1, 1);
         } else if (!IsLeaving()) {
@@ -2032,7 +2032,7 @@ int EventCastMob::vf136(const CastPacket* packet) {
     }
     CastQuestSystem* quest = g_1415681b8;
     if (quest != nullptr && quest->m_flow930->IsActive()) {
-        quest->OnAreaChange(this, area->m_master14, area->m_old16);
+        quest->OnAreaChange(this, area->m_stage14, area->m_old16);
     }
     return 1;
 }
@@ -2059,10 +2059,10 @@ void EventCastMob::vf11(float delta) {
                         int slot = (b2->GetTeamSlot(myTeam) == 1);
                         int sideTeam = side->GetTeam();
                         if (static_cast<unsigned int>(sideTeam) <= 13) {
-                            if (GetCharaCode() == q2->GetSlotChara(slot + 1) && !b2->Func156480(myTeam, sideTeam)) {
+                            if (GetStage() == q2->GetSlotChara(slot + 1) && !b2->Func156480(myTeam, sideTeam)) {
                                 m_state354 = 9;
                             }
-                            if (GetCharaCode() == side->GetCharaCode() && b2->Func156480(myTeam, sideTeam)) {
+                            if (GetStage() == side->GetStage() && b2->Func156480(myTeam, sideTeam)) {
                                 m_state354 = 0;
                             }
                         }
@@ -2112,11 +2112,11 @@ void EventCastMob::vf120(float delta) {
         EventCast* sideCast = quest->m_casts960->GetBySide(side);
         if (sideCast != nullptr) {
             int needUpdate = (sideCast->m_role2d8 == 1 || sideCast->m_role2d8 == 3) ? 1 : 0;
-            if (sideCast->GetCharaCode() != GetCharaCode()) {
+            if (sideCast->GetStage() != GetStage()) {
                 needUpdate = 1;
             }
             if (sideCast->IsPlayerSide() || needUpdate != 0) {
-                int newSide = quest->FindSideByChara(GetCharaCode());
+                int newSide = quest->FindSideByChara(GetStage());
                 if (newSide >= 0) {
                     SetTeamSide(newSide);
                     if (g_1415681c0->IsGbb() && GetSide() < 0) {
@@ -2143,7 +2143,7 @@ void EventCastMob::vf120(float delta) {
         }
     }
     if (m_flags2fc.b2) {
-        int newSide = quest->FindSideByChara(GetCharaCode());
+        int newSide = quest->FindSideByChara(GetStage());
         if (newSide >= 0) {
             SetTeamSide(newSide);
         }
@@ -2486,7 +2486,7 @@ void EventCastMob::vf20() {
         return;
     }
     int local = sub_140816b70();
-    if (local != GetCharaCode()) {
+    if (local != GetStage()) {
         return;
     }
     if (!vf75()) {
@@ -2790,14 +2790,14 @@ void EventCastMob::vf03() {
     if (CanTalk()) {
         if (!vf78()) {
             int local = battle->m_local6f20;
-            if (local == GetCharaCode()) {
+            if (local == GetStage()) {
                 JoinAlly();
             } else if (battle->IsGbb()) {
                 vf22();
             }
         } else if (battle->IsGbb() && m_state358 == 0 && IsPlayerSide()) {
             int local = battle->m_local6f20;
-            if (local == GetCharaCode()) {
+            if (local == GetStage()) {
                 JoinAlly();
             } else {
                 vf22();
@@ -2846,14 +2846,14 @@ void EventCastMob::vf03() {
                     int m = q->m_mode_a00->GetMode();
                     if ((m == 4 || m == 5) && q->m_demoa10 != nullptr &&
                         sub_14081e540(q->m_demoa10)) {
-                        int side = q->FindSideByChara(GetCharaCode());
+                        int side = q->FindSideByChara(GetStage());
                         SetTeamSide(side);
                         mob->SetSlot27cc(side);
                     }
                 }
             }
             if (b->IsGbb()) {
-                int side = quest->FindSideByChara(GetCharaCode());
+                int side = quest->FindSideByChara(GetStage());
                 if (side >= 0) {
                     SetTeamSide(side);
                     mob->SetSlot27cc(side);
