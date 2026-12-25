@@ -36,8 +36,7 @@ private:
 // The screen of the offline story quests: owns the map with the chapters (OsqArchive) and the
 // page of one quest (OsqDetail). RTTI names Single<OnlineScenario> and OggyBase as the parents.
 // Partial: the states that load, use the save data or show rewards are only declared.
-// Event/Archive.h has an opaque view of the same class with the same method names; do not
-// include both. GUESS: all names.
+// GUESS: all names.
 class OnlineScenario : public Common::Procedure::Single<OnlineScenario>, public OggyBase {
 public:
     // The owner answers the last two with Func630420 or Func630440.
@@ -58,6 +57,9 @@ public:
     void Func630440();                    // 0x140630440, the player chooses again
     void SetSound(OsqSound* sound);       // 0x140631390
     void Open(int quest);                 // 0x140631510, -1: the map
+    int GetDecision();                    // folded: 0x1405f2c60
+    int GetSelected();                    // folded: 0x1401c9940
+    int IsLoaded();                       // folded: 0x1403bdbb0
 
 private:
     enum { kFileCount = 1 };

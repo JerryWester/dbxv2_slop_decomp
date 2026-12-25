@@ -65,7 +65,10 @@ void Archive::DrawJob(Job::HandlePrefix* job) {
     device->ApplyPriority();
     if (!m_demo.IsActive()) {
         if (m_back.IsCreated()) m_back.Draw(context);
-        if (m_scenario.IsLoaded() && !m_scenario.IsClosed()) m_scenario.GetUi()->vf11(context);
+        if (m_scenario.IsLoaded() && !m_scenario.IsClosed()) {
+            Menu::OggyBase& ui = m_scenario;
+            ui.vf11(context);
+        }
         if (m_menu.IsLoaded() && !m_menu.IsFinished()) m_menu.Draw(context);
     }
     device->SetCullMode(static_cast<Eva::EmCullMode>(2));
@@ -218,7 +221,8 @@ void Archive::Update() {
     Single::Update();
     if (m_finished == 0) {
         m_back.Update(Common::GetFrameDelta());
-        m_scenario.GetUi()->vf09(Common::GetFrameDelta());
+        Menu::OggyBase& ui = m_scenario;
+        ui.vf09(Common::GetFrameDelta());
         m_menu.Update(Common::GetFrameDelta());
         if (Common::IsLastFrameworkFrame()) {
             RegisterJobImpl(reinterpret_cast<Job::QueuePrefix*>(

@@ -3,6 +3,7 @@
 #include "Game/Common/ScrFade.h"
 #include "Game/Event/IPhase.h"
 #include "Game/Menu/OggyBase.h"
+#include "Game/Menu/OnlineScenario.h"
 #include "Game/Menu/OsqArchiveBack.h"
 #include "Game/Menu/OsqSound.h"
 #include "Job/Functor.h"
@@ -13,30 +14,6 @@ class EmDrawContext;
 }
 namespace Game {
 namespace Menu {
-
-// The list of the online scenarios. GUESS: all method names.
-class OnlineScenario {
-public:
-    enum Decision { DECISION_NONE, DECISION_START };
-
-    OnlineScenario();   // 0x14062e5e0
-    ~OnlineScenario();  // 0x14062e710
-
-    void Request();                  // 0x140630250
-    void Release();                  // 0x1406302e0
-    int IsClosed();                  // 0x140630400
-    void Func630420();               // 0x140630420
-    void Func630440();               // 0x140630440
-    void SetSound(OsqSound* sound);  // 0x140631390
-    void Open(int index);            // 0x140631510
-    int GetDecision();               // folded: 0x1405f2c60
-    int GetSelected();               // folded: 0x1401c9940
-    int IsLoaded();                  // folded: 0x1403bdbb0
-    OggyBase* GetUi() { return reinterpret_cast<OggyBase*>(m_ui); }
-
-    void* m_unk0000[10];
-    unsigned char m_ui[0x47b0];  // +0x50 the movie of the list
-};
 
 // The menu of one scenario with its demos. GUESS: all method names.
 class OsqArchiveMenu {
@@ -153,7 +130,6 @@ private:
     int m_selected;                    // +0x0070 the scenario that was started
     int m_unk74;                       // +0x0074
     Menu::OsqArchiveBack m_back;       // +0x0078
-    void* m_unka8;                     // GUESS: alignment of m_scenario
     Menu::OnlineScenario m_scenario;   // +0x00b0
     Menu::OsqArchiveMenu m_menu;       // +0x48b0
     Menu::OsqSound m_sound;            // +0x4ad0
