@@ -138,8 +138,8 @@ static inline const Eva::EMG_HEADER* GetModel(const Eva::EMO_MODEL_GROUP* group,
     unsigned int offset = group->model_offset[index];
     const Eva::EMG_HEADER* model =
         reinterpret_cast<const Eva::EMG_HEADER*>(reinterpret_cast<const char*>(group) + offset);
-    if (!offset) return nullptr;
-    return model;
+    if (offset) return model;
+    return nullptr;
 }
 
 static inline const Eva::EMG_MESH* GetMesh(const Eva::EMG_MESH_GROUP* group, const unsigned int* table, int index) {
