@@ -11189,7 +11189,7 @@ recovery_notes = "All 0x48 bytes of the object at 0x1805d2e20 are known."
 behavior = "Saves the sticky, toggle and filter keys, mouse trails, screen saver, beep, mouse thresholds and mouse speed. The game mode turns off their shortcuts (unless the user has the function itself on), the trails, the screen saver, the beep and the mouse acceleration, and sets the default mouse speed; leaving it or ending the program puts the saved values back."
 deferred_reason = "The constructor (3.85%) addresses the one object directly in retail (LTCG knew this). SetGameMode (97.48%) loads the flags of the filter keys from the saved copy in retail and from the local copy in ours; six spellings of the copies and tests did not change that."
 elapsed_hours = 0.08
-discoveries = ["Release of the framework is exact without setting rcx, so the three functions are static.", "Compile rounds were not counted."]
+discoveries = ["Release of the framework is exact without setting rcx, so the three functions are static.", "Compile rounds were not counted.", "#2711 (sweep of small differences): SetGameMode (97.5%): the original reads the flags of the filter keys again from the saved structure as 8 bytes, ours from the copy. Failed: testing the saved structure itself (a byte test, 95%), the copy directly before its test (82%), assignment instead of initialization (no change)."]
 
 [[unit]]
 module = "xgcore"
