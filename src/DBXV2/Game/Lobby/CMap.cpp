@@ -602,6 +602,7 @@ void CMap::DrawObjectJob(Job::HandlePrefix* job) {
 }
 
 void CMap::DrawObjectListJob(Job::HandlePrefix* job) {
+    const CMap* map = this;
     std::vector<MapObject*>* list = static_cast<std::vector<MapObject*>*>(job->GetTarget());
     if (!list) {
         job->Detach();
@@ -618,7 +619,7 @@ void CMap::DrawObjectListJob(Job::HandlePrefix* job) {
     device->ApplyPriority();
     Common::LightingInterface::GetInstancePtr()->Apply(context, 1, Eva::EmMathConst::vW, 0, 0);
     context->GetGeDeviceContext()->SetColorBufferMask(7);
-    const int flags = m_draw_flags;
+    const int flags = map->m_draw_flags;
     MapObjectModel* model = object->GetShownModel(object->m_shown_model);
     if (model) {
         int count = *reinterpret_cast<int*>(reinterpret_cast<char*>(model) + 0x208);
