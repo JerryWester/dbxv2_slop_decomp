@@ -29,8 +29,10 @@ public:
     void vf10(Eva::EmVector& out) override;              // 0x1404bd4b0
     void vf11(Eva::EmVector& out) override;              // 0x1404bd4b0 (the same body)
     Vfx::EffectSfix32 GetMotionStep() override;          // 0x1404bd4c0
+    // Both are the shared body 0x140196e20, which was not read.
+    void vf15(Eva::EmVector& out) override;
+    void vf16(Eva::EmVector& out, int node) override;
     int IsVisible() override;                            // 0x1404bd4f0
-    // Slots 15 and 16 are the shared body 0x140196e20, which was not read.
 
     // GUESS: name. Free again, at the origin and visible.
     void Reset() {
