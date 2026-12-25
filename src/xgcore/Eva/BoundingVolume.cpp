@@ -37,7 +37,7 @@ void BoundingVolume::Compute(const EmVector& minimum, const EmVector& maximum) {
     m_max = maximum;
 
     EmVector midpoint;
-    midpoint.v = _mm_div_ps(_mm_add_ps(minimum.v, maximum.v), _mm_set1_ps(2.0f));
+    midpoint.v = _mm_div_ps(_mm_add_ps(_mm_load_ps(&minimum.x), _mm_load_ps(&maximum.x)), _mm_set1_ps(2.0f));
     const float x = maximum.x - midpoint.x;
     const float y = maximum.y - midpoint.y;
     const float z = maximum.z - midpoint.z;
