@@ -1,8 +1,8 @@
 #include "XG/Heap.h"
 #include "Game/Menu/FesTVHUD.h"
 #include "Game/Lobby/CControlAdaptor.h"
+#include "Game/Lobby/CLobbyPlayer.h"
 #include "Game/Lobby/CMapAdaptor.h"
-#include "Game/Lobby/ILobbyChara.h"
 #include "Game/Menu/ButtonGuide.h"
 #include "XG/Singleton.h"
 #include <string.h>
@@ -28,10 +28,6 @@ public:
 };
 static_assert(sizeof(CControl) == 0x710, "allocation size");
 
-class CLobbyPlayer : public ILobbyChara, public CSingleton<CLobbyPlayer> {
-public:
-    int sub_1404b0930() const;  // meaning open
-};
 CLobbyPlayer* sub_1402f9d10();  // CSingleton<CLobbyPlayer>::GetInstance out of line
 
 }  // namespace Lobby
