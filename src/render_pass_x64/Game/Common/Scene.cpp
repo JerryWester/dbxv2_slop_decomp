@@ -991,10 +991,10 @@ void Scene::UpdateLightMatrix(const Eva::EmMatrix& view, const Eva::EmMatrix& pr
         System::RenderSettings::GetDesc(desc);
         float sm_size = static_cast<float>(1 << desc.unk0c) * 1024.0f;
         sc->SetLightScaleBiasMatrix_SM(sm_size, sm_size);
+        sc->SetLightProjectionMatrix_PM(proj);
+        sc->SetLightViewMatrix_PM(view);
+        sc->SetLightScaleBiasMatrix_PM(512.0f, 512.0f);
     }
-    sc->SetLightProjectionMatrix_PM(proj);
-    sc->SetLightViewMatrix_PM(view);
-    sc->SetLightScaleBiasMatrix_PM(512.0f, 512.0f);
 }
 
 void Scene::ApplyCharaEdgeParam(Eva::EmDrawContext* context, unsigned int a, unsigned int b, unsigned int c) {
@@ -1263,10 +1263,12 @@ void Scene::PreRenderMain() {
     SceneParameters& sp = getSceneParameter();
     applyDfdAutoAdjustment(ctx, sp.dfd_auto_adjustment);
     applyShimmerDofParameter(ctx, sp.shimmer_dof);
-    sc->SetFadeColor(Eva::EmVector(1.0f, 1.0f, 1.0f, 1.0f),
-                     Eva::EmVector(0.0f, 0.0f, 0.0f, 1.0f),
-                     Eva::EmVector(0.0f, 0.0f, 0.0f, 1.0f),
-                     0.0f, 0);
+    {
+        Eva::EmVector scale(1.0f, 1.0f, 1.0f, 1.0f);
+        Eva::EmVector offset(0.0f, 0.0f, 0.0f, 1.0f);
+        Eva::EmVector color(0.0f, 0.0f, 0.0f, 1.0f);
+        sc->SetFadeColor(scale, offset, color, 0.0f, 0);
+    }
     if (m_env_map) {
         m_env_map->SetTexture(ctx, 5, 0);
         m_sampler.SetSampler(ctx, 5, 0, static_cast<GE::ShaderStage>(4));
@@ -1279,9 +1281,11 @@ void Scene::PreRenderMain() {
         sp.shadow_param.unk10.b = 1.0f;
     }
     gdc->SetVertexShaderConstantF(0x31, &sp.shadow_param.unk10.r, 1);
-    float shadow_far = m_shadow.getShadowFar();
-    float sf[4] = { shadow_far * sp.shadow_param.unk40, shadow_far, 0.0f, 0.0f };
-    ctx->GetGDC()->SetPixelShaderConstantF(0x82, sf, 1);
+    {
+        float shadow_far = m_shadow.getShadowFar();
+        float sf[4] = { shadow_far * sp.shadow_param.unk40, shadow_far, 0.0f, 0.0f };
+        ctx->GetGDC()->SetPixelShaderConstantF(0x82, sf, 1);
+    }
     sc->SetShadowMapColor(*reinterpret_cast<const Eva::EmColor*>(&sp.shadow_param.unk10), 0);
     m_grass_action.PreRenderMain(ctx);
     {
