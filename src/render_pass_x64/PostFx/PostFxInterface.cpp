@@ -101,10 +101,13 @@ extern "C" void sub_18007d6f0(PPFX::IPfxContext_Dx11* ctx, int a);
 extern "C" void sub_18007d730(PPFX::IPfxContext_Dx11* ctx, int a, int b);
 extern "C" void sub_18007ddb0(PPFX::IPfxContext_Dx11* ctx, int a);
 extern "C" void sub_18007de40(PPFX::IPfxContext_Dx11* ctx, int a, const void* matrix);
-// Applies the color filter of the frame; not listed yet.
-extern "C" void sub_1800706d0(PPFX::IPfxContext_Dx11* ctx, const XG::PostFx::PostFxState_Yebis* state,
-                              const XG::PostFx::PostFxColorFilterState_Yebis* color_filter,
-                              const XG::PostFx::PostFxInitConfig* config);
+extern "C" void sub_18007dc90(PPFX::IPfxContext_Dx11* ctx, float a);
+extern "C" void sub_18007de60(PPFX::IPfxContext_Dx11* ctx, int a, float angle, bool b);
+extern "C" void sub_18007dec0(PPFX::IPfxContext_Dx11* ctx, int a, float b);
+extern "C" void sub_18007df20(PPFX::IPfxContext_Dx11* ctx, int a, float r, float g, float b);
+extern "C" void sub_18007df80(PPFX::IPfxContext_Dx11* ctx, int a, float r, float g, float b);
+extern "C" void sub_18007dfc0(PPFX::IPfxContext_Dx11* ctx, int a, float r, float g, float b, float c);
+extern "C" void sub_18007e0e0(PPFX::IPfxContext_Dx11* ctx, int a, float temperature, float b);
 extern "C" PPFX::IPfxContext_Dx11* sub_18007ec20();  // opaque YEBIS context creator
 
 namespace XG {
@@ -959,6 +962,10 @@ void PostFxInterface::convertToClipCoordinate(Eva::EmVector& out, const Eva::EmV
     out.w = w / w;
 }
 
+void setColorFadeMatrix(PPFX::IPfxContext_Dx11* context, int index, float r, float g, float b, float rate);
+void applyColorFilter(PPFX::IPfxContext_Dx11* context, const PostFxState_Yebis& state,
+                      const PostFxColorFilterState_Yebis& color_filter, const PostFxInitConfig& config);
+
 namespace {
 
 struct Param2 {
@@ -984,6 +991,8 @@ inline void normalize(Eva::EmVector& v) {
     float length = vectorLength(v);
     if (length != 0.0f) v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
 }
+
+inline float lerp(float a, float b, float rate) { return a + (b - a) * rate; }
 
 // The product of the first three parts; w comes from a.
 inline Eva::EmVector cross(const Eva::EmVector& a, const Eva::EmVector& b) {
@@ -1180,7 +1189,7 @@ void PostFxInterface::applyYebisPfxState(PPFX::IPfxContext_Dx11* context, const 
     sub_18007c500(context, 0x30003, cur_state.u68);
     if (!cur_state.enables[5]) sub_18007c4c0(context, 1.0f, 1.0f, -1, 32.0f, -FLT_MAX);
 
-    sub_1800706d0(context, &cur_state, &color_filter, &config);
+    applyColorFilter(context, cur_state, color_filter, config);
     if (!cur_state.enables[7]) sub_18007ddb0(context, 0);
     sub_18007c520(context, cur_state.enables[8] ? cur_state.uc0 : 1.0f, -FLT_MAX);
     sub_18007c930(context, cur_state.enables[9]);
@@ -1259,6 +1268,38 @@ void setColorFadeMatrix(PPFX::IPfxContext_Dx11* context, int index, float r, flo
         { r * rate, g * rate, b * rate, 1.0f },
     };
     sub_18007de40(context, index, matrix);
+}
+
+// Sets the colors of the picture: the filter of the state first, then the one
+// that is kept apart, a fade to a color for each, and the brightness that
+// PostFxInitConfig gives for the value unk164 of the state. GUESS: name.
+void applyColorFilter(PPFX::IPfxContext_Dx11* context, const PostFxState_Yebis& state,
+                      const PostFxColorFilterState_Yebis& color_filter, const PostFxInitConfig& config) {
+    if (!context) return;
+    sub_18007ddb0(context, 0);
+    sub_18007ddb0(context, 1);
+
+    sub_18007de60(context, 0, state.u70 * 0.0174532924f, true);
+    sub_18007dec0(context, 0, state.u74);
+    sub_18007df20(context, 0, state.u78, state.u7c, state.u80);
+    sub_18007df80(context, 0, state.u84, state.u88, state.u8c);
+    sub_18007dfc0(context, 0, state.u90, state.u94, state.u98, 0.0f);
+    sub_18007e0e0(context, 0, state.u9c, state.ua0);
+
+    sub_18007de60(context, 0, color_filter.enable * 0.0174532924f, true);
+    sub_18007dec0(context, 0, color_filter.f04);
+    sub_18007df20(context, 0, color_filter.f08, color_filter.f0c, color_filter.f10);
+    sub_18007df80(context, 0, color_filter.f14, color_filter.f18, color_filter.f1c);
+    sub_18007dfc0(context, 0, color_filter.f20, color_filter.f24, color_filter.f28, 0.0f);
+    sub_18007e0e0(context, 0, color_filter.color_temp, color_filter.f30);
+
+    setColorFadeMatrix(context, 0, state.ub0.r, state.ub0.g, state.ub0.b, state.ub0.a);
+    setColorFadeMatrix(context, 0, color_filter.f40, color_filter.f44, color_filter.f48, color_filter.f4c);
+
+    float scale = lerp(config.unkac, config.unkb0, state.unk164);
+    float value = lerp(config.unkb4, config.unkb8, state.unk164);
+    sub_18007df20(context, 0, scale, scale, scale);
+    sub_18007dc90(context, value);
 }
 
 int PostFxInterface::UsesVelocity() const {

@@ -2335,7 +2335,7 @@
 0x18007026c 0x244 frag_18007026c kind=frag
 0x1800704b0 0x7 frag_1800704b0 kind=frag
 0x1800704c0 0x205 ?updatePostFxCameraState@PostFxInterface@PostFx@XG@@IEAAXXZ kind=func  # exact
-0x1800706d0 0x20 sub_1800706d0 kind=func
+0x1800706d0 0x20 ?applyColorFilter@PostFx@XG@@YAXPEAVIPfxContext_Dx11@PPFX@@AEBUPostFxState_Yebis@12@AEBUPostFxColorFilterState_Yebis@12@AEBUPostFxInitConfig@12@@Z kind=func  # GUESS: name
 0x1800706f0 0x260 frag_1800706f0 kind=frag
 0x180070950 0x1 frag_180070950 kind=frag
 0x180070960 0x9 ?updateYebisPfxState@PostFxInterface@PostFx@XG@@IEAAXXZ kind=func  # exact
