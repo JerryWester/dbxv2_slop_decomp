@@ -78,7 +78,7 @@ void DeletePlatformResource(PlatformResource* platform);                        
 ErrorCode CreatePlatformTexture(const PlatformTextureDesc& desc, const void* data, PlatformResource** out);  // sub_180102fb0
 ErrorCode CreatePlatformTextureFromResource(void* resource, PlatformResource** out);  // sub_180103230
 void UpdateTextureDesc(Texture2DDesc* desc, PlatformResource* platform);             // sub_180103500
-unsigned char GetFormatBitsPerPixel(unsigned int format);                             // sub_180103f00
+unsigned int GetFormatBitsPerPixel(DXGI_FORMAT format);                               // sub_180103f00
 
 static_assert(sizeof(TextureCreationDesc) == 0x20, "TextureCreationDesc size");
 static_assert(sizeof(Texture2DDesc) == 0x50, "Texture2DDesc size");
@@ -272,7 +272,8 @@ void Texture2D::Unmap(const TextureMapIndex&) {
 unsigned int Texture2D::QuerySize() const {
     const Texture2DDesc* desc = m_desc;
     if (!desc->platform) return 0;
-    unsigned char bits = GetFormatBitsPerPixel(kTextureFormatTable[(unsigned char)desc->format]);
+    unsigned char bits =
+        GetFormatBitsPerPixel(static_cast<DXGI_FORMAT>(kTextureFormatTable[(unsigned char)desc->format]));
     unsigned int size = 0;
     if (desc->dimension == 1) return (bits * desc->width >> 3) * desc->height;
     if (desc->dimension == 6) {

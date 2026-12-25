@@ -10823,6 +10823,21 @@ discoveries = ["#1559: 4/9 exact. Map clears the mapping with = {0} (movdqu; Zer
 
 [[unit]]
 module = "xgcore"
+name = "GE/FormatBits"
+band = 1
+reason = "#2696: a leaf that no unit had; called by Texture2D::QuerySize and by the creation of an index buffer."
+scope_reviewed = true
+layout_known = true
+scope_notes = "One free function, 0x180103f00."
+scope_functions = ["0x180103f00"]
+class_recovery = "partial"
+recovery_notes = "1/1 exact with its jump table. The name is a GUESS."
+behavior = "Bits per pixel of the DXGI formats 1 to 99, 0 for any other number. BC1 and BC4 count 4 bits, the other compressed formats 8."
+iterations = 2
+discoveries = ["The function returns an int and takes a signed value: 32-bit returns, and the index is sign-extended before the table. The callers narrow the result to a byte."]
+
+[[unit]]
+module = "xgcore"
 name = "GE/GenericBuffer"
 band = 3
 reason = "Issue #366: untouched prospective exploration candidate in xgcore GE (9 functions, 991 bytes), paired with GE/ConstantBuffer (#357). 3/9 functions (187/991 bytes) match 100% exact with v140 on attempt 1: Unmap (85), GetPlatformResource (9), and QuerySize (93)."

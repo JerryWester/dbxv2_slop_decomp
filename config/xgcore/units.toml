@@ -1192,6 +1192,12 @@ functions = [
 ]
 
 [[unit]]
+name = "GE/FormatBits"
+functions = [
+  "0x180103f00",
+]
+
+[[unit]]
 name = "GE/GenericBuffer"
 functions = [
     "0x1800f4910", "0x1800f49a0", "0x1800f4a20", "0x1800f4ac0",
