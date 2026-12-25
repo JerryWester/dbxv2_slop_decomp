@@ -786,7 +786,7 @@
 0x18001bd20 0xb ?GetActiveNum@EmCanvasPortfolio@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
 0x18001bd30 0x8 ?GetCommandUnit@EmGeDeviceContext@Eva@XG@@QEBAPEBVCmdUnit@GE@3@XZ kind=leaf  # exact (export)
 0x18001bd40 0x27 ?GetGeDeviceContext@EmDraw@Eva@XG@@QEBAPEBVEmGeDeviceContext@23@I@Z kind=leaf  # exact (export)
-0x18001bd70 0x7b ??_GEmDraw@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18001bd70 0x7b ??_EEmDraw@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001bdf0 0xb ?GetSystemPrioritySubScene@EmGeDeviceContext@Eva@XG@@QEBAIW4EmSystemPrioritySubSceneId@23@@Z kind=leaf  # exact (export)
 0x18001be00 0x2b ?PopCommandPriority@EmGeDeviceContext@Eva@XG@@QEAA?ATEmCommandPriority@23@XZ kind=leaf  # exact (export)
 0x18001be30 0x40 ?GetPriority@EmGeDeviceContext@Eva@XG@@QEBA?ATEmCommandPriority@23@XZ kind=leaf  # exact (export)
@@ -1184,7 +1184,7 @@
 0x18002a3c0 0x19 ?SetLightDirection@EmShaderContext@Eva@XG@@QEAAXHAEBUEmVector@23@@Z kind=leaf  # exact (export)
 0x18002a3e0 0x4 ?GetNum@EmMaterialContainerList@Eva@XG@@QEAAIXZ kind=leaf  # exact (export)
 0x18002a3f0 0x13 ?IsEnable@EmLight@Eva@XG@@QEBAHI@Z kind=leaf  # exact (export)
-0x18002a410 0x8a ??_GEmLightSystem@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18002a410 0x8a ??_EEmLightSystem@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18002a4a0 0xb ?SetConeAngle@EmLight@Eva@XG@@QEAAXMM@Z kind=leaf  # exact (export)
 0x18002a4b0 0xb ?SetAttenuationRange@EmLight@Eva@XG@@QEAAXMM@Z kind=leaf  # exact (export)
 0x18002a4c0 0x9 ?SetDiffuseColor@EmLight@Eva@XG@@QEAAXAEBUEmColor@23@@Z kind=leaf  # exact (export)
@@ -1353,7 +1353,7 @@
 0x180031080 0x5 ?GetTechConfigInfo@EmMaterial@Eva@XG@@QEBAAEBUEmMaterialTechConfigInfo@23@XZ kind=leaf  # exact (export)
 0x180031090 0x4 ?GetTechIndex@EmMaterial@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x1800310a0 0x7 ?SetFvfFlag@EmMaterial@Eva@XG@@QEAAXI@Z kind=leaf  # exact (export)
-0x1800310b0 0x8a ??_GEmEditMaterial@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800310b0 0x8a ??_EEmEditMaterial@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180031140 0x4 ?SetCustomFlag@EmContextParameter@Eva@XG@@QEAAXI@Z kind=leaf  # exact (export)
 0x180031150 0x4 ?SetBillboardType@EmContextParameter@Eva@XG@@QEAAXE@Z kind=leaf  # exact (export)
 0x180031160 0x12 ?SetBillboardEnable@EmContextParameter@Eva@XG@@QEAAXH@Z kind=leaf  # exact (export)
@@ -1408,7 +1408,7 @@
 0x180031850 0x19 ??0EmContextParameter@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x180031870 0xe ?Clear@EmShaderDriverFlagSet@Eva@XG@@QEAAXXZ kind=leaf  # exact (export)
 0x180031880 0x11 ??0MergeSpec@Animation@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x1800318a0 0x77 ??_GEmMaterial@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800318a0 0x77 ??_EEmMaterial@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180031940 0x59 sub_180031940 kind=func
 0x1800319a0 0x87 sub_1800319a0 kind=func
 0x180031a30 0x1dd sub_180031a30 kind=func
@@ -2535,7 +2535,7 @@
 0x180060e60 0x2a7 sub_180060e60 kind=func
 0x180061110 0x23 ?SetName@EmComputeShader@Eva@XG@@QEAAXPEBD@Z kind=func  # exact
 0x180061140 0x23 ?SetName@EmVertexShader@Eva@XG@@QEAAXPEBD@Z kind=func  # exact
-0x180061170 0xad ??_GEmTechniqueNameMap@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180061170 0xad ??_EEmTechniqueNameMap@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180061220 0x12 ?GetShaderDriverFlag@EmTechnique@Eva@XG@@QEBAXAEAVEmShaderDriverFlagSet@23@@Z kind=leaf  # exact (export)
 0x180061240 0x90 ??_EEmTechniqueContainer@Eva@XG@@UEAAPEAXI@Z kind=func  # #527: vector deleting dtor (array branch)
 0x1800612d0 0x7b ??_EEmTechnique@Eva@XG@@UEAAPEAXI@Z kind=func  # #527: vector deleting dtor (array branch)
@@ -4001,7 +4001,7 @@
 0x180095620 0x7b ??_EResource@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800956a0 0x42 ??0InputLayout@GE@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
 0x1800956f0 0x2e ??4InputLayout@GE@XG@@QEAAAEAV012@AEBV012@@Z kind=leaf  # exact (export)
-0x180095720 0x7b ??_GInputLayout@GE@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180095720 0x7b ??_EInputLayout@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800957a0 0xb ??1StaticCmdUnit@GE@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x1800957b0 0xe ??0CmdUnit@GE@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x1800957c0 0x7b ??_GCmdUnit@GE@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -4012,7 +4012,7 @@
 0x180095930 0x7b ??_GMixer@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800959b0 0xb ??1Engine@GE@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x1800959c0 0xe ??0Engine@GE@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x1800959d0 0x7b ??_GEngine@GE@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800959d0 0x7b ??_EEngine@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180095a50 0x8 ?SetGeDevice@DrawUtil@GE@XG@@SAXPEAVDeviceWin32Dx11@23@@Z kind=leaf  # exact (export)
 0x180095a60 0x2b ?DrawLine@DrawUtil@GE@XG@@SAXAEBUVector4@3@0UColor@3@@Z kind=func  # exact
 0x180095a90 0x2b ?DrawLine@DrawUtil@GE@XG@@SAXAEBUVector4@3@0UColor@3@1@Z kind=func  # exact
@@ -4502,13 +4502,13 @@
 0x18009e4d0 0x59 sub_18009e4d0 kind=func
 0x18009e530 0xb ??1IEmZip@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x18009e540 0xe ??0IEmZip@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x18009e550 0x7b ??_GIEmZip@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18009e550 0x7b ??_EIEmZip@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18009e5d0 0x19 ?IsComplete@IEmZip@Eva@XG@@QEBAHXZ kind=func  # exact
 0x18009e5f0 0x18 ?IsError@IEmZip@Eva@XG@@QEBAHXZ kind=func  # exact
 0x18009e610 0x5 ?ResetProgress@IEmZipSystem@Eva@XG@@SAXXZ kind=leaf  # exact (export)
 0x18009e620 0xb ??1IEmZipSystem@Eva@XG@@MEAA@XZ kind=leaf  # exact (export)
 0x18009e630 0xe ??0IEmZipSystem@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x18009e640 0x7b ??_GIEmZipSystem@Eva@XG@@MEAAPEAXI@Z kind=func  # medium
+0x18009e640 0x7b ??_EIEmZipSystem@Eva@XG@@MEAAPEAXI@Z kind=func  # medium
 0x18009e6c0 0x2a sub_18009e6c0 kind=func
 0x18009e700 0x78 ?Instantiate@IEmZip@Eva@XG@@SAPEAV123@PEBDH0PEAX@Z kind=func  # exact
 0x18009e780 0x10 ?Initialize@IEmZipSystem@Eva@XG@@SA?AW4EmResult@23@XZ kind=func  # exact
@@ -5469,7 +5469,7 @@
 0x1800bef90 0x33 shared_vfunc_1800BEF90 kind=func  # guess
 0x1800befd0 0x54 ??0RemapManager@Pad@Drv@XG@@QEAA@XZ kind=func  # exact
 0x1800bf030 0x63 ??1RemapManager@Pad@Drv@XG@@UEAA@XZ kind=func  # exact
-0x1800bf0a0 0x77 ??_GRemapManager@Pad@Drv@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800bf0a0 0x77 ??_ERemapManager@Pad@Drv@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800bf120 0xa2 ??0Action@Drv@XG@@QEAA@PEBD@Z kind=func  # exact
 0x1800bf1d0 0x5 ?GetState@Action@Drv@XG@@UEBAHXZ kind=leaf  # exact (export)
 0x1800bf1e0 0x5 ?GetDown@Action@Drv@XG@@UEBAHXZ kind=leaf  # exact (export)
@@ -5478,15 +5478,15 @@
 0x1800bf210 0xf ?GetName@Action@Drv@XG@@QEBAPEBDXZ kind=leaf  # exact (export)
 0x1800bf220 0x26 ?Count@Action@Drv@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x1800bf250 0xa7 ??1Action@Drv@XG@@UEAA@XZ kind=func  # exact
-0x1800bf300 0x77 ??_GAction@Drv@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800bf300 0x77 ??_EAction@Drv@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800bf380 0xbe ??0ActionMap@Drv@XG@@QEAA@PEBDH@Z kind=func  # exact
 0x1800bf440 0x4 ?SetInputLevel@ActionMap@Drv@XG@@QEAAXH@Z kind=leaf  # exact (export)
 0x1800bf450 0xf ?GetName@ActionMap@Drv@XG@@QEBAPEBDXZ kind=leaf  # exact (export)
-0x1800bf460 0x77 ??_GActionMap@Drv@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800bf460 0x77 ??_EActionMap@Drv@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800bf4e0 0x32 sub_1800bf4e0 kind=func
 0x1800bf520 0x40 ??0StaticCmdUnit@GE@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
 0x1800bf560 0x36 ??4StaticCmdUnit@GE@XG@@QEAAAEAV012@AEBV012@@Z kind=leaf  # exact (export)
-0x1800bf5a0 0x7b ??_GStaticCmdUnit@GE@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800bf5a0 0x7b ??_EStaticCmdUnit@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800bf620 0x33 ?RenderThread@FrameworkCore@Afx@XG@@SAKPEAX@Z kind=func  # #1679: framework core
 0x1800bf660 0x49 ?flipStamps@FrameworkCore@Afx@XG@@IEAAXXZ kind=leaf  # #1679: framework core
 0x1800bf6b0 0x5e ?pushStamp@FrameworkCore@Afx@XG@@IEAAXH@Z kind=func  # #1679: framework core
@@ -6377,7 +6377,7 @@
 0x1800e4660 0x29 ?NotifySyncFrame@PA@GE@XG@@YAXMMMH@Z kind=func  # exact
 0x1800e4690 0x17 ?NotifyPreMix@PA@GE@XG@@YAXAEBVMixer@23@@Z kind=leaf  # exact (export)
 0x1800e46b0 0x17 ?NotifyPostMix@PA@GE@XG@@YAXAEBVMixer@23@@Z kind=leaf  # exact (export)
-0x1800e46d0 0xa5 ??_GCmdPool@GE@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800e46d0 0xa5 ??_ECmdPool@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800e4780 0x84 ??0CmdPool@GE@XG@@QEAA@XZ kind=func  # exact
 0x1800e4810 0x41 ??1CmdPool@GE@XG@@UEAA@XZ kind=func  # exact
 0x1800e4860 0x8f ?Initialize@CmdPool@GE@XG@@QEAA?AW4ErrorCode@3@_K0@Z kind=func  # exact
@@ -6409,7 +6409,7 @@
 0x1800e5500 0xb ?AddNewTag@SharedCmdUnit@GE@XG@@UEAAXI@Z kind=leaf  # exact (export)
 0x1800e5510 0xb ?ReserveCommand@SharedCmdUnit@GE@XG@@UEAAPEA_K_K0@Z kind=leaf  # exact (export)
 0x1800e5520 0xb ?ReserveBuffer@SharedCmdUnit@GE@XG@@UEAAPEA_K_K0@Z kind=leaf  # exact (export)
-0x1800e5530 0x99 ??_GSharedCmdUnit@GE@XG@@UEAAPEAXI@Z_1800e5530 kind=func  # medium
+0x1800e5530 0x99 ??_ESharedCmdUnit@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800e55d0 0x2c ??0StaticCmdUnit@GE@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x1800e5600 0x9f ?Create@StaticCmdUnit@GE@XG@@QEAA?AW4ErrorCode@3@_K0@Z kind=func  # exact
 0x1800e56a0 0x3b ?Release@StaticCmdUnit@GE@XG@@QEAAXXZ kind=func  # exact
@@ -6636,7 +6636,7 @@
 0x1800eb7c0 0x54 sub_1800eb7c0 kind=func
 0x1800eb820 0x2de sub_1800eb820 kind=func
 0x1800ebb00 0xf9 sub_1800ebb00 kind=leaf
-0x1800ebc00 0x77 ??_GResourceManager@GE@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800ebc00 0x77 ??_EResourceManager@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800ebc80 0x9a ??0ResourceManager@GE@XG@@QEAA@XZ kind=func  # exact
 0x1800ebd20 0x68 ??1ResourceManager@GE@XG@@UEAA@XZ kind=func  # exact
 0x1800ebd90 0x6b ?Initialize@ResourceManager@GE@XG@@QEAA?AW4ErrorCode@3@XZ kind=func  # exact
@@ -6803,9 +6803,9 @@
 0x1800f4bf0 0x9 ?GetPlatformResource@GenericBuffer@GE@XG@@UEAAPEAXXZ kind=leaf  # exact (export)
 0x1800f4c00 0x5d ?QuerySize@GenericBuffer@GE@XG@@UEBAIXZ kind=func  # exact
 0x1800f4c60 0x3c ?ReleaseResource@GenericBuffer@GE@XG@@UEAAXXZ kind=func  # exact
-0x1800f4ca0 0x77 ??_GConstantBuffer@GE@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800f4ca0 0x77 ??_EConstantBuffer@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800f4d20 0x77 shared_vfunc_1800F4D20 kind=func  # guess
-0x1800f4da0 0x77 ??_GGenericBuffer@GE@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800f4da0 0x77 ??_EGenericBuffer@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800f4e20 0xae ??1PlatformGenericBuffer@GE@XG@@QEAA@XZ kind=func
 0x1800f4ed0 0x127 ??0DepthStencilKeyDX11@GE@XG@@QEAA@AEBUD3D11_DEPTH_STENCIL_DESC@@@Z kind=leaf
 0x1800f5000 0x77 ?Set@OtherBlendKeysDX11@GE@XG@@QEAAAEAU123@AEBUD3D11_BLEND_DESC@@@Z kind=leaf
@@ -7103,7 +7103,7 @@
 0x180101fa0 0x6c ?Create@Sampler@GE@XG@@QEAA?AW4ErrorCode@3@AEBUSamplerCreationDesc@23@@Z kind=func  # exact
 0x180102010 0x9 ?GetPlatformResource@Sampler@GE@XG@@UEAAPEAXXZ kind=leaf  # exact (export)
 0x180102020 0x43 ?ReleaseResource@Sampler@GE@XG@@UEAAXXZ kind=func  # exact
-0x180102070 0x77 ??_GSampler@GE@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180102070 0x77 ??_ESampler@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1801020f0 0xcb sub_1801020f0 kind=func
 0x1801021c0 0xcb sub_1801021c0 kind=func
 0x180102290 0xce sub_180102290 kind=func
@@ -7129,7 +7129,7 @@
 0x180102e60 0x6a sub_180102e60 kind=func
 0x180102ed0 0x9 ?GetResource@Surface@GE@XG@@UEAAPEAXXZ kind=leaf  # exact (export)
 0x180102ee0 0x2d ?ReleaseResource@Surface@GE@XG@@UEAAXXZ kind=func  # exact
-0x180102f10 0x94 ??_GSurface@GE@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180102f10 0x94 ??_ESurface@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180102fb0 0x27a sub_180102fb0 kind=func
 0x180103230 0x129 sub_180103230 kind=func
 0x180103360 0x19c ?CreatePlatformTextureViews@GE@XG@@YA?AW4ErrorCode@2@PEAUID3D11Device@@AEBUPlatformTextureDesc@12@AEBUD3D11_TEXTURE2D_DESC@@PEAUID3D11Texture2D@@PEAPEAUID3D11ShaderResourceView@@PEAPEAUID3D11UnorderedAccessView@@@Z kind=func
