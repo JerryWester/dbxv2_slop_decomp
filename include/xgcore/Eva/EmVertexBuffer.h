@@ -93,6 +93,12 @@ private:
     static EmVertexBufferMemoryPool* m_pInstance;
 };
 
+// GUESS: value names; 0 creates a buffer at once, 1 puts it in the queue.
+enum EmVertexBufferCreateMode {
+    EM_VERTEX_BUFFER_CREATE_NOW = 0,
+    EM_VERTEX_BUFFER_CREATE_QUEUED = 1,
+};
+
 // Vertex buffers created off the render thread wait here (mode 1).
 class XGCORE_API EmVertexBufferQueue {
 public:
@@ -101,6 +107,8 @@ public:
     virtual ~EmVertexBufferQueue();
 
     static EmVertexBufferQueue* GetInstance();
+    static EmVertexBufferQueue* Instantiate(const char* file, int line, const char* name);
+    EmVertexBufferCreateMode GetCreateMode();
     void Execute(unsigned int count);
     int IsComplete();
     void Clear();

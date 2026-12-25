@@ -1039,7 +1039,8 @@
 0x1800261b0 0x7 ?IsCalculated@EmMotion@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x1800261c0 0x4 ?GetType@EmLight@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x1800261d0 0x4 ?IsMirrored@AnimationSequencer@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
-0x1800261e0 0x14 ?GetCreateMode@EmVertexBufferQueue@Eva@XG@@QEAA?AW4EmVertexBufferCreateMode@23@XZ kind=leaf  # exact (export)
+0x1800261e0 0x4 ?GetCreateMode@EmVertexBufferQueue@Eva@XG@@QEAA?AW4EmVertexBufferCreateMode@23@XZ kind=leaf  # exact (export)
+0x1800261f0 0x4 sub_1800261f0 kind=leaf  # was part of the entry at 0x1800261e0
 0x180026200 0x4 ?GetModelGroupCount@EmObject@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x180026210 0x7 sub_180026210 kind=leaf
 0x180026220 0xc sub_180026220 kind=leaf

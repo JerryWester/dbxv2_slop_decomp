@@ -272,6 +272,12 @@ EmVertexBufferQueue* EmVertexBufferQueue::GetInstance() {
     return &s_instance;
 }
 
+EmVertexBufferQueue* EmVertexBufferQueue::Instantiate(const char*, int, const char*) { return GetInstance(); }
+
+EmVertexBufferCreateMode EmVertexBufferQueue::GetCreateMode() {
+    return static_cast<EmVertexBufferCreateMode>(m_mode);
+}
+
 void EmVertexBufferQueue::Enqueue(EmVertexBufferDesc& desc) { m_queue.Push(desc); }
 
 void EmVertexBufferQueue::Dequeue(EmVertexBufferDesc& desc) { desc = *m_queue.Pop(); }
