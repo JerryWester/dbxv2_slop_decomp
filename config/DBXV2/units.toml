@@ -10379,6 +10379,7 @@ functions = ["0x14062c260", "0x14062c370", "0x14062c400", "0x14062c420", "0x1406
 
 [[unit]]
 name = "Game/Menu/Character"
+inline_level = 2
 complete = false
 functions = [
   "0x14065ad70", "0x14065ae50", "0x14065aec0", "0x14065b1f0",

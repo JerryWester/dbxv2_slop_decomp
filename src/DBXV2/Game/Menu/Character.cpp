@@ -14,6 +14,10 @@
 #include "Job/Functor.h"
 #include "XG/MapWorld.h"
 
+namespace std {
+extern template void vector<int>::_Tidy();  // 0x1400577f0
+}
+
 namespace XG {
 namespace Job {
 
