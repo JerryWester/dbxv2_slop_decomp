@@ -5,6 +5,7 @@
 // Lookups in the small tables that are loaded at start (the files are listed in
 // Game/SystemResourceManager). GUESS: all names here; the file names, the
 // marks at the start of the files, the strides and the uses are observed.
+// aura_setting.aur is described in Game/Common/AuraFile.h.
 namespace XG { namespace Game {
 
 namespace Battle {
@@ -39,25 +40,6 @@ struct CameraActionTable : SystemTableHeader {
     const CameraActionNode* GetRoot() const;  // 0x14085c240
     void SetOffsets();                      // 0x14085c250
 };
-
-// aura_setting.aur: which aura a character has.
-struct AuraCharaRow {
-    int chara00;
-    int costume04;
-    short type08;
-    unsigned char unk0a[6];
-};
-struct AuraTable : SystemTableHeader {
-    int num08;
-    unsigned int offset0c;
-    unsigned char unk10[8];
-    int numCharas18;
-    unsigned int offset1c;
-
-    void Prepare();                         // 0x14085c510
-    const AuraCharaRow* GetCharas() const;  // 0x14085c5c0
-};
-const AuraCharaRow* FindAura(const AuraTable* table, int chara, int costume);  // 0x14085c550
 
 // chara_body_shape.cbs
 struct CharaBodyRow {

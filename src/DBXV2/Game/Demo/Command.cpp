@@ -12,6 +12,7 @@
 #include "Eva/Skeleton.h"
 #include "Game/Battle/MobCharacterFiles.h"
 #include "Game/Battle/MobVfxParam.h"
+#include "Game/Common/AuraFile.h"
 #include "Game/Common/AvatarDataManager.h"
 #include "Game/Common/Chara.h"
 #include "Game/Common/CharaParamFiles.h"
@@ -62,36 +63,6 @@ void StopBankType(int bank_type, int release_ms);                   // 0x1403640
 int CharCodeToId(const char* code);  // 0x140290000
 namespace Demo {
 
-// The file of the auras: types, each with a list of effects.
-// GUESS: all names; offsets are from the start of the file.
-struct AuraFile;
-struct AuraEffect {
-    int m_unknown00;
-    int m_id04;
-};
-struct AuraType {
-    const AuraEffect* GetEffects(const AuraFile* file) const {
-        if (m_num08 <= 0 || m_offset0c == 0) return nullptr;
-        return reinterpret_cast<const AuraEffect*>(reinterpret_cast<const char*>(file) + m_offset0c);
-    }
-    int m_unknown00[2];
-    int m_num08;
-    unsigned int m_offset0c;
-};
-struct AuraFile {
-    enum { kHeaderSize = 0x20 };
-    const AuraType* GetTypes() const {
-        if (m_num08 <= 0 || m_offset0c < kHeaderSize) return nullptr;
-        return reinterpret_cast<const AuraType*>(reinterpret_cast<const char*>(this) + m_offset0c);
-    }
-    int m_unknown00[2];
-    int m_num08;
-    unsigned int m_offset0c;
-};
-struct AuraRecord {
-    int m_unknown00[2];
-    short m_type08;
-};
 // The two members used of a character that is there already.
 struct GivenMob {
     unsigned char m_unknown00[0xb0];
@@ -99,7 +70,6 @@ struct GivenMob {
     unsigned char m_unknownb1[0x4d8 - 0xb1];
     Common::IChara* m_chara4d8;
 };
-const AuraRecord* sub_14085c550(const AuraFile* file, int code, int costume);
 int sub_1402900d0(int chara);
 
 // The commands of a cutscene file. The arguments are offsets into the text
@@ -1432,7 +1402,7 @@ void CommandAura(const char* texts, const CommandArg* args, int count) {
     const int effect = GetInt(texts, args, count, 1);
     const int flag = GetInt(texts, args, count, 2);
     Actor* actors = GetActors();
-    const AuraFile* file = static_cast<const AuraFile*>(SystemResourceManager::GetInstancePtr()->GetFile1());
+    const Common::AuraFile* file = static_cast<const Common::AuraFile*>(SystemResourceManager::GetInstancePtr()->GetFile1());
     const Common::CharaModelSpecFile* charas =
         reinterpret_cast<const Common::CharaModelSpecFile*>(g_mob_files->GetFile(0));
     if (actors == nullptr) return;
@@ -1442,9 +1412,9 @@ void CommandAura(const char* texts, const CommandArg* args, int count) {
 
     int type = 0;
     const int costume = actors->GetUnknown28(index);
-    const AuraRecord* aura = sub_14085c550(file, actors->GetCode(index), costume);
-    if (aura == nullptr) aura = sub_14085c550(file, actors->GetCode(index), 0);
-    if (aura != nullptr) type = aura->m_type08;
+    const Common::AuraChara* aura = Common::FindAura(file, actors->GetCode(index), costume);
+    if (aura == nullptr) aura = Common::FindAura(file, actors->GetCode(index), 0);
+    if (aura != nullptr) type = aura->m_aura08;
     const GivenMob* mob = static_cast<const GivenMob*>(actors->GetUnknown10(index));
     bool given = false;
     if (mob != nullptr && (mob->m_flagsb0 & 0x10)) {
@@ -1458,9 +1428,9 @@ void CommandAura(const char* texts, const CommandArg* args, int count) {
         type = 0;
     }
 
-    const AuraType* types = file->GetTypes();
-    if (types == nullptr) return;
-    const AuraEffect* effects = types[type].GetEffects(file);
+    const Common::AuraEntry* entries = file->GetEntries();
+    if (entries == nullptr) return;
+    const Common::AuraEffect* effects = entries[type].GetEffects(file);
     if (effects == nullptr) return;
     Vfx::Manager* manager = Vfx::Manager::GetInstancePtr();
     if (manager == nullptr) return;

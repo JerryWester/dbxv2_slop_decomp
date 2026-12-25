@@ -1,5 +1,6 @@
 #include "Game/SystemTables.h"
 #include "Game/Battle/CameraInternal.h"
+#include "Game/Common/AuraFile.h"
 #include <string.h>
 
 namespace XG { namespace Game {
@@ -72,23 +73,27 @@ void CameraActionTable::SetOffsets() {
     }
 }
 
-void AuraTable::Prepare() {
-    if (sign00 != '!' && strncmp(magic01, "AUR", 3) == 0 && 0xfffe == endian04) sign00 = '!';
+namespace Common {
+
+void AuraFile::Prepare() {
+    if (m_sign00 != '!' && strncmp(m_magic01, "AUR", 3) == 0 && 0xfffe == m_endian04) m_sign00 = '!';
 }
 
-const AuraCharaRow* FindAura(const AuraTable* table, int chara, int costume) {
-    if (table == nullptr) return nullptr;
-    for (int i = 0; i < table->numCharas18; ++i) {
-        const AuraCharaRow* row = &table->GetCharas()[i];
-        if (row->chara00 == chara && row->costume04 == costume) return row;
+const AuraChara* FindAura(const AuraFile* file, int chara, int costume) {
+    if (file == nullptr) return nullptr;
+    for (int i = 0; i < file->m_num_charas18; ++i) {
+        const AuraChara* row = &file->GetCharas()[i];
+        if (row->m_chara00 == chara && row->m_costume04 == costume) return row;
     }
     return nullptr;
 }
 
-const AuraCharaRow* AuraTable::GetCharas() const {
-    if (num08 <= 0 || offset1c < sizeof(AuraTable)) return nullptr;
-    return reinterpret_cast<const AuraCharaRow*>(reinterpret_cast<const char*>(this) + offset1c);
+const AuraChara* AuraFile::GetCharas() const {
+    if (m_num08 <= 0 || m_chara_offset1c < HEADER_SIZE) return nullptr;
+    return reinterpret_cast<const AuraChara*>(reinterpret_cast<const char*>(this) + m_chara_offset1c);
 }
+
+}  // namespace Common
 
 namespace Battle {
 
