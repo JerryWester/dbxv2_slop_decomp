@@ -41,7 +41,7 @@ const int s_banks[SoundPlayer::NUM_TYPES] = {33, 34, 35};              // 0x1414
 const unsigned int s_num_handles[SoundPlayer::NUM_TYPES] = {16, 4, 1};  // 0x141496dc0
 
 inline float Round(float value) {
-    return static_cast<float>(static_cast<int>(value >= 0.0f ? value + 0.5f : value - 0.5f));
+    return static_cast<float>(static_cast<int>(value >= 0.0f ? value + 0.5f : value - 0.49999994f));
 }
 
 }  // namespace
