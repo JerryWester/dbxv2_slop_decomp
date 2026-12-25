@@ -25,7 +25,7 @@ inline void uninstantiateMaterial(EmMaterial* mat) {
 
 }  // namespace
 
-EmEditMaterial::EmEditMaterial(void* allocator) {
+inline EmEditMaterial::EmEditMaterial(void* allocator) {
     (void)allocator;
     m_variants.m_data = static_cast<EmMaterial**>(XG_NEW EmMaterial*[1]);
     m_variants.m_capacity = 1;
@@ -33,7 +33,7 @@ EmEditMaterial::EmEditMaterial(void* allocator) {
     m_material = nullptr;
 }
 
-EmEditMaterial::~EmEditMaterial() {
+inline EmEditMaterial::~EmEditMaterial() {
     if (m_variants.m_data) {
         ::operator delete(m_variants.m_data);
     }
@@ -48,14 +48,17 @@ EmResult EmEditMaterial::Create(const EMM_MATERIAL_INFO* info, int unk) {
 }
 
 void EmEditMaterial::EditTechniqueWithKey(unsigned int key_id, const void* key, unsigned int size) {
+    EmTechniqueNameMap* names = EmTechniqueNameMap::GetInstance();
     const char* tech_name = nullptr;
-    if (!EmTechniqueNameMap::GetInstance()->QueryTechniqueName(&tech_name, nullptr, key_id, key, size)) {
-        int idx = findTechniqueIndex(EmTechniqueContainer::GetInstance(), "White");
+    if (!names->QueryTechniqueName(&tech_name, nullptr, key_id, key, size)) {
+        EmTechniqueContainer* techniques = EmTechniqueContainer::GetInstance();
+        int idx = findTechniqueIndex(techniques, "White");
         EditTechnique(idx);
         return;
     }
 
-    int tech_idx = findTechniqueIndex(EmTechniqueContainer::GetInstance(), tech_name);
+    EmTechniqueContainer* techniques = EmTechniqueContainer::GetInstance();
+    int tech_idx = findTechniqueIndex(techniques, tech_name);
     int count = static_cast<int>(m_variants.m_count);
     int found = -1;
     for (int i = 0; i < count; ++i) {

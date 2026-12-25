@@ -1062,6 +1062,7 @@ functions = [
 
 [[unit]]
 name = "Eva/EmEditMaterial"
+inline_level = 1
 functions = [
     "0x18002d730", "0x18002d790", "0x18002d7c0", "0x18002d890",
     "0x18002d970", "0x18002d980", "0x18002da40", "0x18002dac0",
