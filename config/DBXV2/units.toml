@@ -972,6 +972,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/OptionKeyConfig"
+complete = false
+functions = [
+  "0x1406a0840", "0x1406a0890", "0x1406a0910", "0x1406a0b30", "0x1406a0cc0", "0x1406a0dc0",
+  "0x1406a0e70", "0x1406a0ea0", "0x1406a0ed0", "0x1406a1230", "0x1406a1240", "0x1406a1410",
+  "0x1406a18f0", "0x1406a1920", "0x1406a2df0", "0x1406a2eb0", "0x1406a3090", "0x1406a3250",
+  "0x1406a3260", "0x1406a32c0", "0x1406a3320", "0x1406a3380", "0x1406a3400", "0x1406a3710",
+  "0x1406a3820",
+]
+
+[[unit]]
 name = "Game/Menu/PopupUlt"
 complete = true
 inline_level = 2

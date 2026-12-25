@@ -18,17 +18,23 @@ struct OptionHudStr {
     unsigned char m_data[0x20];
 };
 
+struct OptionKeyConfig;
+
+// The page of the controller, see OptionKeyConfig.h.
 struct OptionHudSub458 {
     ~OptionHudSub458();  // sub_1406a0400
+    int GetDeviceNum() const;     // 0x1406a0e70
     std::wstring GetText() const;  // observed callback0x1406a0ea0
     void Reset();                 // observed callback0x1406a1230
-    void sub_1406a0ed0(Common::OggyUiPrefix* ui);  // finds the functions of the movie
+    void Quit();                  // 0x1406a1240, asks first when something was changed
+    void Update();                // 0x1406a3250
+    bool sub_1406a0ed0(Common::OggyUiPrefix* ui);  // finds the functions of the movie
     void sub_1406a18f0(bool is_changed);
     void sub_1406a1920(int first, int second);
     void sub_1406a1dd0();         // shows the page of the controller
     void sub_1406a2eb0(int first, int second, int third, int fourth, int fifth);
     void sub_1406a3090(int first, int second, int third, int fourth);
-    unsigned char m_data[0x08];
+    OptionKeyConfig* m_config;
 };
 
 // The option values as the pages use them; MenuOptionValues of MenuOption is
@@ -124,6 +130,9 @@ void OptionFunc2EE140(int arg);  // sub_1402ee140
 class MenuOption;
 
 class MenuOptionHud : public OggyBaseSe {
+    friend struct OptionKeyConfig;
+    friend struct OptionHudSub458;
+
 public:
     // Inferred constructor ABI from MenuOption allocation; source spelling unknown.
     explicit MenuOptionHud(MenuOption* owner);  // 0x14066e630
@@ -235,7 +244,7 @@ private:
     int m_current700;               // +0x700, with the rows an OptionListContents
     OptionHudSub708 m_rows708;      // +0x708
     OggyBase* m_obj720;             // +0x720, drawn with the page
-    OggyBase* m_obj728;             // +0x728
+    CmnDialog* m_obj728;            // +0x728, of the page of the controller and others
     MenuOption* m_owner730;         // +0x730, constructor stores its second argument
     int m_unknown738;              // +0x738, initialized to -1
     int m_unknown73c;              // +0x73c, initialized to 0
