@@ -2393,6 +2393,7 @@ inline_level = 2
 functions = [
   "0x1407bd3c0", "0x1407bd5d0", "0x1407bd630", "0x1407bd680",
   "0x1407bdc90",
+  "0x1407be1e0", "0x1407be210", "0x1407be360",
 ]
 
 [[unit]]

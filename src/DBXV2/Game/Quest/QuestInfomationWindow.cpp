@@ -1,8 +1,12 @@
 #include "XG/Heap.h"
 #include "Game/Quest/QuestInfomationWindow.h"
 #include "Game/Battle/HudOverLimit.h"
+#include "Game/Common/Message/File.h"
 #include "Game/Common/StringUtil.h"
+#include "Game/Menu/Infomation.h"
 #include "Game/Quest/QuestPlayerInfomation.h"
+#include "Game/Quest/QuestTalkFile.h"
+#include "Game/Quest/QuestTalkManager.h"
 #include <cwchar>
 
 // Out of line in retail.
@@ -12,6 +16,10 @@ extern template size_t basic_string<wchar_t>::find(const wchar_t*, size_t, size_
 
 namespace XG {
 namespace Game {
+int CharCodeToId(const char* code);  // 0x140290000
+int IsAvatar(int chara);             // 0x1402900c0
+void sub_140183ff0(const char* format, ...);  // debug print
+
 namespace Quest {
 
 // Views of other quest and battle types, only what this file uses.
@@ -35,8 +43,11 @@ public:
 
 class InfoWindowHud {
 public:
+    Menu::Infomation* GetInfomation() {
+        return reinterpret_cast<Menu::Infomation*>(reinterpret_cast<unsigned char*>(this) + 0x1f220);
+    }
     Battle::HudOverLimit* GetOverLimit() {
-        return reinterpret_cast<Battle::HudOverLimit*>(reinterpret_cast<unsigned char*>(this) + 0x1f220);
+        return reinterpret_cast<Battle::HudOverLimit*>(reinterpret_cast<unsigned char*>(this) + 0x1f6e0);
     }
 };
 
@@ -61,8 +72,39 @@ public:
     virtual int GetLastHit(int player);  // [23] +0xb8
 };
 
+class InfoWindowFiles {
+public:
+    const Common::Message::MsgData* GetMessages(int slot);  // 0x140800870
+    const QuestTalkFile* GetTalkFile();                     // 0x1407fd620
+};
+
+class InfoWindowCastSpec {
+public:
+    const char* GetCode();  // 0x14004b9b0 (folded)
+    int GetCostume();       // 0x1400433d0 (folded)
+};
+
+struct InfoWindowCast {
+    unsigned char m_unknown000[0x40];
+    InfoWindowCastSpec m_spec40;
+    unsigned char m_unknown041[0x34c - 0x41];
+    int m_player34c;
+};
+
+class InfoWindowCasts {
+public:
+    InfoWindowCast* GetCast(int index);  // 0x1407e2e30
+    int GetCount();                      // 0x1407e2eb0
+};
+
 struct InfoWindowQuest {
-    unsigned char m_unknown000[0xa08];
+    unsigned char m_unknown000[0x900];
+    InfoWindowFiles* m_files900;
+    unsigned char m_unknown908[0x940 - 0x908];
+    QuestTalkManager* m_talks940;
+    unsigned char m_unknown948[0x960 - 0x948];
+    InfoWindowCasts* m_casts960;
+    unsigned char m_unknown968[0xa08 - 0x968];
     InfoWindowWatcher* m_watchera08;
     int GetLastHit(int player) { return m_watchera08 ? m_watchera08->GetLastHit(player) : -1; }
 };
@@ -72,6 +114,7 @@ extern InfoWindowBattle* g_1415681c0;
 // "[CHARA_NAME]", "[TARGET_NAME]", "[HYPNO_LAST_HIT]"
 extern const wchar_t* g_1414c19b0[QuestInfomationWindow::kMarkCount];
 const wchar_t* sub_140814c20(InfoWindowMob* mob, std::wstring* name, int flag);
+void sub_140819880(int sound);  // GUESS: a sound of the battle display
 
 QuestInfomationWindow::QuestInfomationWindow() : m_entries08(kEntryCount) {
     m_entries08.Clear();
@@ -79,12 +122,17 @@ QuestInfomationWindow::QuestInfomationWindow() : m_entries08(kEntryCount) {
 
 QuestInfomationWindow::~QuestInfomationWindow() {}
 
-int QuestInfomationWindow::IsReady() {
+Menu::Infomation* QuestInfomationWindow::GetWindow() {
     if (g_1415681c0 && g_1415681c0->m_hud4a58) {
-        Battle::HudOverLimit* overLimit = g_1415681c0->m_hud4a58->GetOverLimit();
-        if (overLimit && !overLimit->IsActive()) {
-            return m_entries08.GetCount() == 0;
-        }
+        return g_1415681c0->m_hud4a58->GetInfomation();
+    }
+    return nullptr;
+}
+
+int QuestInfomationWindow::IsReady() {
+    Menu::Infomation* window = GetWindow();
+    if (window && !window->IsActive()) {
+        return m_entries08.GetCount() == 0;
     }
     return 0;
 }
@@ -167,6 +215,104 @@ const wchar_t* QuestInfomationWindow::ReplaceNames(std::wstring& out, const wcha
         }
     }
     return out.c_str();
+}
+
+void QuestInfomationWindow::Close() {
+    Menu::Infomation* window = GetWindow();
+    if (window) {
+        window->Close();
+    }
+}
+
+void QuestInfomationWindow::Add(int type, int message, int cast) {
+    if (GetWindow()) {
+        Entry entry;
+        entry.type = type;
+        entry.message = message;
+        entry.cast = cast;
+        m_entries08.Add(entry);
+    } else {
+        sub_140183ff0("Not Infomation Hud! [MSG_ID: %d][CAST_ID: %d]", message, cast);
+    }
+}
+
+static inline int IsOverLimitClosed() {
+    if (g_1415681c0 && g_1415681c0->m_hud4a58) {
+        return !g_1415681c0->m_hud4a58->GetOverLimit()->IsActive();
+    }
+    return 0;
+}
+
+void QuestInfomationWindow::Update() {
+    Menu::Infomation* window = GetWindow();
+    if (!window) {
+        return;
+    }
+    InfoWindowQuest* quest = g_1415681b8;
+    if (window->IsActive()) {
+        return;
+    }
+    if (quest->m_talks940 && !quest->m_talks940->IsFree()) {
+        return;
+    }
+    if (m_entries08.GetCount() == 0) {
+        return;
+    }
+    Entry entry = m_entries08.Pop();
+    if (entry.message < 0) {
+        return;
+    }
+    std::string name("");
+    InfoWindowFiles* files = quest->m_files900;
+    if (!files) {
+        return;
+    }
+    const Common::Message::MsgData* messages = files->GetMessages(0xc);
+    const QuestTalkFile* file = files->GetTalkFile();
+    if (file) {
+        name = file->GetTextName(file->GetAutoTalkEntry(entry.message));
+    }
+    if (!messages) {
+        return;
+    }
+    int type = Menu::Infomation::WITHOUT_SPEAKER;  // stays when nobody is found
+    int has_cast = 0;
+    int is_avatar = 0;
+    int avatar = -1;
+    int player = -1;
+    int chara = -1;
+    int costume = -1;
+    if (entry.cast >= 0 && quest->m_casts960 && entry.cast < quest->m_casts960->GetCount()) {
+        InfoWindowCast* cast = quest->m_casts960->GetCast(entry.cast);
+        if (cast) {
+            chara = CharCodeToId(cast->m_spec40.GetCode());
+            costume = cast->m_spec40.GetCostume();
+            if (IsAvatar(chara)) {
+                is_avatar = 1;
+                avatar = cast->m_player34c;
+                player = avatar;
+            } else {
+                player = cast->m_player34c;
+            }
+            has_cast = 1;
+            type = entry.type;
+        }
+    }
+    std::wstring buffer(L"");
+    const wchar_t* text = ReplaceNames(
+        buffer, reinterpret_cast<const wchar_t*>(Common::Message::MsgData::ResolveTextA(messages, name.c_str(), 0)), player);
+    if (text && IsOverLimitClosed()) {
+        sub_140819880(2);
+        if (has_cast) {
+            if (is_avatar) {
+                GetWindow()->OpenForPlayer(type, text, avatar);
+            } else {
+                GetWindow()->OpenForCharacter(type, text, chara, costume);
+            }
+        } else {
+            GetWindow()->Open(type, text);
+        }
+    }
 }
 
 }  // namespace Quest
