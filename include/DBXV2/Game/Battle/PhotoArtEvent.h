@@ -1,6 +1,7 @@
 #pragma once
 #include "Job/Helper.h"
 #include "Game/Battle/CharacterFileTable.h"
+#include "Game/PhotoData.h"
 #include "XG/Monitor.h"
 #include "XG/Timer.h"
 #include "render_pass_x64/XG/SingletonObj.h"
@@ -8,15 +9,6 @@
 
 namespace XG {
 namespace Game {
-// The photo-data singleton the event registers (ctor sub_1407b1e60, 0xb8 bytes).
-class PhotoData {
-public:
-    PhotoData();
-    ~PhotoData();
-private:
-    unsigned char m_opaque[0xb8];
-};
-
 namespace Battle {
 // The owned entries are SingletonObj holders (RTTI of the constructor's
 // SingletonObj<PhotoData> at vtable 0x140f83140); deletion is virtual.

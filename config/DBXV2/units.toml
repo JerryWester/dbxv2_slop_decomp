@@ -2647,6 +2647,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/PhotoData"
+complete = false
+functions = [
+  "0x1407b1e60", "0x1407b1fa0", "0x1407b2060", "0x1407b20b0",
+  "0x1407b2100", "0x1407b2150", "0x1407b21a0", "0x1407b21f0",
+  "0x1407b2250", "0x1407b2260", "0x1407b2760", "0x1407b27f0",
+  "0x1407b2970", "0x1407b2d80", "0x1407b3050",
+]
+
+[[unit]]
 name = "Game/SystemProgressData"
 complete = true
 functions = [

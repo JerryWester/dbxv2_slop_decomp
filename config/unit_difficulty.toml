@@ -8048,6 +8048,23 @@ discoveries = ["The deleting destructor contains the plain destructor inline, wh
 
 [[unit]]
 module = "DBXV2"
+name = "Game/PhotoData"
+band = 3
+reason = "Issue #2546: the files and textures of the photo mode. 14/15 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Files, tables and textures only. Left out: 0x1407b2270, 0x1407b2670 and 0x1407b32f0 (save data), 0x1407b3290 and 0x1407b32c0 (whether everything is unlocked), 0x1407b35b0, and the record getters 0x1407b3220, 0x1407b3240 and 0x1407b3270. 0x1407b1cb0 and 0x1407b1cf0 are helpers of std::map."
+scope_functions = ["0x1407b1e60", "0x1407b1fa0", "0x1407b2060", "0x1407b20b0", "0x1407b2100", "0x1407b2150", "0x1407b21a0", "0x1407b21f0", "0x1407b2250", "0x1407b2260", "0x1407b2760", "0x1407b27f0", "0x1407b2970", "0x1407b2d80", "0x1407b3050"]
+class_recovery = "partial"
+recovery_notes = "The three lists at the start are opaque. The class was declared without its virtual destructor in PhotoArtEvent.h, which now uses this header. Menu/FrameList, Menu/PhotoDecoMenu, Menu/PhotoFilter and Menu/StampList still have views of their own."
+behavior = "Requests the nine files of the photo mode, two of them by language, and tells when they are loaded. For the frames it keeps the shown one and some on both sides of it, around the ends of the list: it drops the files and textures outside of that window, requests the missing files and makes the textures when they are there."
+elapsed_hours = 0.4
+iterations = 7
+deferred_reason = "0x1407b2970 (72.64%, 6 bytes short): in the last two map searches retail keeps one more copy of the end node; a named iterator, swapped operands, continue, a result variable and const helpers were tried."
+discoveries = ["0x1407b2d80 was cut into five pieces in the symbol map; its size is 0x2cd."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/SystemProgressData"
 band = 2
 reason = "Issue #327: prospective exploration candidate DBXV2/Game/SystemProgressData (originally only the 49-byte deleting destructor was grouped). Full TU boundary review recovered all 11 contiguous methods (0x14084fc10..0x14084fd00, 181 bytes); all 11/11 match 100% exact with MSVC v141 on attempt 2."
