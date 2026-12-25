@@ -637,27 +637,23 @@ void Stage::QueueUpdateWorld(int section) {
 
 void Stage::QueueAreaJobs(int section) {
     Area& area = GetCurrentArea();
-    std::vector<void*>& objects80 = area.m_objects80;
-    std::vector<void*>& objects50 = area.m_objects50;
-    std::vector<void*>& objects68 = area.m_objects68;
-    std::vector<void*>& objects38 = area.m_objects38;
-    for (int i = 0; i < static_cast<int>(objects38.size()); ++i) {
-        void* object = objects38.at(i);
+    for (int i = 0; i < static_cast<int>(area.m_objects38.size()); ++i) {
+        void* object = area.m_objects38.at(i);
         MonitorLock lock(m_monitor);
         RegisterJobImpl(GetSection(section), this, &Stage::RunArea, object);
     }
-    for (int i = 0; i < static_cast<int>(objects68.size()); ++i) {
-        void* object = objects68.at(i);
+    for (int i = 0; i < static_cast<int>(area.m_objects68.size()); ++i) {
+        void* object = area.m_objects68.at(i);
         MonitorLock lock(m_monitor);
         RegisterJobImpl(GetSection(section), this, &Stage::RunArea, object);
     }
-    for (int i = 0; i < static_cast<int>(objects50.size()); ++i) {
-        void* object = objects50.at(i);
+    for (int i = 0; i < static_cast<int>(area.m_objects50.size()); ++i) {
+        void* object = area.m_objects50.at(i);
         MonitorLock lock(m_monitor);
         RegisterJobImpl(GetSection(section), this, &Stage::RunArea, object);
     }
-    for (int i = 0; i < static_cast<int>(objects80.size()); ++i) {
-        void* object = objects80.at(i);
+    for (int i = 0; i < static_cast<int>(area.m_objects80.size()); ++i) {
+        void* object = area.m_objects80.at(i);
         MonitorLock lock(m_monitor);
         RegisterJobImpl(GetSection(section), this, &Stage::RunArea, object);
     }
@@ -665,14 +661,10 @@ void Stage::QueueAreaJobs(int section) {
 
 void Stage::UpdateAreaObjects() {
     Area& area = GetCurrentArea();
-    std::vector<void*>& objects80 = area.m_objects80;
-    std::vector<void*>& objects50 = area.m_objects50;
-    std::vector<void*>& objects68 = area.m_objects68;
-    std::vector<void*>& objects38 = area.m_objects38;
-    for (int i = 0; i < static_cast<int>(objects38.size()); ++i) AnimateObject(static_cast<MapObject*>(objects38.at(i)));
-    for (int i = 0; i < static_cast<int>(objects68.size()); ++i) AnimateObject(static_cast<MapObject*>(objects68.at(i)));
-    for (int i = 0; i < static_cast<int>(objects50.size()); ++i) AnimateObject(static_cast<MapObject*>(objects50.at(i)));
-    for (int i = 0; i < static_cast<int>(objects80.size()); ++i) AnimateObject(static_cast<MapObject*>(objects80.at(i)));
+    for (int i = 0; i < static_cast<int>(area.m_objects38.size()); ++i) AnimateObject(static_cast<MapObject*>(area.m_objects38.at(i)));
+    for (int i = 0; i < static_cast<int>(area.m_objects68.size()); ++i) AnimateObject(static_cast<MapObject*>(area.m_objects68.at(i)));
+    for (int i = 0; i < static_cast<int>(area.m_objects50.size()); ++i) AnimateObject(static_cast<MapObject*>(area.m_objects50.at(i)));
+    for (int i = 0; i < static_cast<int>(area.m_objects80.size()); ++i) AnimateObject(static_cast<MapObject*>(area.m_objects80.at(i)));
 }
 
 void Stage::AnimateObject(MapObject* object) {
@@ -759,13 +751,13 @@ void Stage::QueueDraw() {
             }
         }
     }
-    std::vector<void*>& objects = GetCurrentArea().m_objects38;
-    for (int i = 0; i < static_cast<int>(objects.size()); ++i) {
+    Area& area = GetCurrentArea();
+    for (int i = 0; i < static_cast<int>(area.m_objects38.size()); ++i) {
         if (!m_unknown24) {
-            std::string name(static_cast<MapObject*>(objects.at(i))->m_name.c_str());
+            std::string name(static_cast<MapObject*>(area.m_objects38.at(i))->m_name.c_str());
             if (name.find("_meteo") != std::string::npos) continue;
         }
-        MapObject* object = static_cast<MapObject*>(objects.at(i));
+        MapObject* object = static_cast<MapObject*>(area.m_objects38.at(i));
         if (!object || object->m_world != world || !object->m_unknown020) continue;
         MapObjectModel* model = object->GetShownModel(object->m_shown_model);
         if (model && model->IsUnknownB9a0()) continue;
@@ -785,19 +777,19 @@ void Stage::QueueDrawModels() {
             queue->Submit(new (nullptr, -1, nullptr) Job::Functor<Stage>(this, &Stage::DrawModelListJob), &it->second);
         }
     }
-    std::vector<void*>& objects = GetCurrentArea().m_objects38;
-    for (int i = 0; i < static_cast<int>(objects.size()); ++i) {
+    Area& area = GetCurrentArea();
+    for (int i = 0; i < static_cast<int>(area.m_objects38.size()); ++i) {
         if (!m_unknown24) {
-            std::string name(static_cast<MapObject*>(objects.at(i))->m_name.c_str());
+            std::string name(static_cast<MapObject*>(area.m_objects38.at(i))->m_name.c_str());
             if (name.find("_meteo") != std::string::npos) continue;
         }
-        MapObject* object = static_cast<MapObject*>(objects.at(i));
+        MapObject* object = static_cast<MapObject*>(area.m_objects38.at(i));
         if (!object || object->m_world != world || !object->m_unknown020) continue;
         MapObjectModel* model = object->GetShownModel(object->m_shown_model);
         if (model && model->IsUnknownB9b0()) continue;
         if (object->m_in_draw_list390) continue;
-        const unsigned int flags = object->m_flags;
-        if ((flags & 0x48) || !(flags & 2)) continue;
+        if (object->m_flags & 0x48) continue;
+        if (!(object->m_flags & 2)) continue;
         SubmitJob(queue, this, &Stage::DrawModelJob, object);
     }
 }
