@@ -1,61 +1,14 @@
 #include "XG/Heap.h"
+#include "Game/Battle/MobVfxParam.h"
 #include "Game/Common/Chara.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Lobby/CharaShareStates.h"
 #include "Game/Lobby/CharaStateUtil.h"
+#include "Game/Vfx/Manager.h"
 
 namespace XG {
 namespace Game {
 namespace Lobby {
-
-// What an effect is started with; the same block as in the battle states.
-struct RideCrashVfxParam {
-    RideCrashVfxParam() {
-        m_effectId00 = 0;
-        m_owner08 = nullptr;
-        m_pos10 = Eva::EmMathConst::vW;
-        m_dir20 = Eva::EmMathConst::vY;
-        m_rot30 = Eva::EmMathConst::vW;
-        m_scale40 = Eva::EmMathConst::vOne;
-        m_value54 = 0.0f;
-        m_value50 = 0;
-        m_value58 = 0;
-        m_value5c = 0;
-        m_value60 = 0;
-        m_value64 = -1;
-        m_value68 = 0;
-        Eva::EmVector zero;
-        zero.x = 0.0f;
-        zero.y = 0.0f;
-        zero.z = 0.0f;
-        zero.w = 0.0f;
-        m_value70 = zero;
-    }
-
-    int m_effectId00;
-    int m_pad04;
-    void* m_owner08;
-    Eva::EmVector m_pos10;
-    Eva::EmVector m_dir20;
-    Eva::EmVector m_rot30;
-    Eva::EmVector m_scale40;
-    int m_value50;
-    float m_value54;
-    unsigned short m_value58;
-    unsigned short m_pad5a;
-    int m_value5c;
-    int m_value60;
-    int m_value64;
-    int m_value68;
-    int m_pad6c;
-    Eva::EmVector m_value70;
-};
-static_assert(sizeof(RideCrashVfxParam) == 0x80, "RideCrashVfxParam size");
-
-struct RideCrashVfxManager {
-    void Play(const RideCrashVfxParam* param, int arg3, int arg4, int stop, int arg6, int arg7);  // 0x140965080
-};
-extern RideCrashVfxManager* dat_141568368;
 
 namespace {
 
@@ -97,11 +50,11 @@ void CharaShareStateRideCrash::vf01() {
             Eva::EmVector base = m_chara->GetPosition();
             position = Add(base, Scale(1.0f, m_chara->m_forward930));
         }
-        RideCrashVfxParam param;
+        MobVfxParam param;
         param.m_effectId00 = EFFECT_CRASH;
         param.m_pos10 = position;
-        param.m_owner08 = m_chara->m_vfxOwner5e0;
-        dat_141568368->Play(&param, 0, 3, 0, -1, -1);
+        param.m_owner08 = reinterpret_cast<Vfx::IVfxOwner*>(m_chara->m_vfxOwner5e0);
+        Vfx::Manager::GetInstancePtr()->Play(&param, 0, 3, 0, -1, -1);
     }
     MarkRideMoving(m_chara);
 }

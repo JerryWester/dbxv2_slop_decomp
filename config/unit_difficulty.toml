@@ -9290,10 +9290,10 @@ scope_reviewed = true
 layout_known = true
 scope_notes = "The own slots of the vtable. The deleting destructor is emitted by the factory in Game/Lobby/CharaStateShareBase (#1611). "
 class_recovery = "partial"
-recovery_notes = "Size 0x98. The vector +0x40 and the update +0x58 are only constructed and destroyed. The effect parameter block has the layout used by the battle states; its member names are guesses."
+recovery_notes = "Size 0x98. The vector +0x40 and the update +0x58 are only constructed and destroyed. The effect request is the shared MobVfxParam; its member names are guesses."
 behavior = "Crash of a ride. Stops character and ride effects, plays the crash action and shows effect 0x138, at the place of the ride for the own character and one unit in front of the character for others. Returns to the standing ride state when the action has ended."
 elapsed_hours = 0.2
-discoveries = ["Retail copies the position onto itself for the own character. Assigning it through a const reference reproduces that block; an empty arm or a plain self-assignment gives the other branch order."]
+discoveries = ["Retail copies the position onto itself for the own character. Assigning it through a const reference reproduces that block; an empty arm or a plain self-assignment gives the other branch order.", "#2850 (1 compile): the effect request is the shared MobVfxParam, the local copy of it is gone; both functions stay exact. The order in which the constructor sets +0x50 and +0x54 makes no difference here."]
 scope_functions = ["0x1404b8b60", "0x1404b8dd0"]
 
 [[unit]]
