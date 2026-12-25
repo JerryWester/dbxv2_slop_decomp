@@ -107,7 +107,8 @@ Vfx::EffectSfix32 VfxOwner::GetMotionStep() {
 }
 
 void* VfxOwner::vf17() {
-    return m_chara08 != nullptr ? m_chara08->vf112() : nullptr;
+    if (m_chara08 == nullptr) return nullptr;
+    return m_chara08->vf112();
 }
 
 } } }  // namespace XG::Game::Demo
