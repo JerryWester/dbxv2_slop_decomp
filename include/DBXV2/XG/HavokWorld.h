@@ -60,9 +60,16 @@ public:
     HavokMaterialId AddMaterial(const void* material);               // 0x140303590
     HavokMotionPropertiesId AddMotionProperties(const void* properties);  // 0x140303610
 
+    // The ids that belong to a name, 0xffff if there is none.
+    HavokMaterialId FindMaterial(const char* name) const;                  // 0x140305100
+    HavokMotionPropertiesId FindMotionProperties(const char* name) const;  // 0x1403051f0
+    HavokMaterialId FindTriggerMaterial(int kind) const;                   // 0x140305320, one of three
+
     HavokMotionPropertiesId GetMotionPropertiesId(MapBodyId body) const;  // 0x1403052c0
     void* GetMotionProperties(HavokMotionPropertiesId id) const;          // 0x1403051d0
 
+    void DestroyBody(MapBodyId body);               // 0x140303920, its joints go with it
+    void RemoveJoints(MapBodyId body);              // 0x140303ac0
     void RemoveBody(MapBodyId body);                // 0x140307ef0, its joints go with it
     void RemoveMaterial(const char* name);          // 0x140308070
     void RemoveMotionProperties(const char* name);  // 0x140308180
@@ -105,7 +112,8 @@ private:
     template <class T>
     void Queue(unsigned int kind, const T& body);
 
-    unsigned char m_unknown008[0x18];
+    unsigned char m_unknown008[8];
+    unsigned char m_unknown010[0x10];  // the bodies as the library sees them
     MapPhysicsBody* m_bodies;  // +0x020
     unsigned int m_body_num;   // +0x028
     unsigned char m_unknown02c[0xec];
@@ -131,5 +139,13 @@ private:
 };
 
 static_assert(sizeof(HavokWorld) == 0xb90, "HavokWorld");
+
+// The filter of the world. Its base belongs to the library.
+struct HavokGroupFilter {
+    void Enable(unsigned long long groups_a, unsigned long long groups_b);  // 0x140303be0
+
+    unsigned char m_unknown00[0x28];
+    unsigned long long m_masks[64];  // +0x28
+};
 
 }  // namespace XG

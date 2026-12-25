@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "XG/Heap.h"
+#include "XG/MapBodyInfo.h"
 
 __declspec(dllimport) void* operator new[](size_t size, const char* name, int line, const char* file);
 #define HAVOK_NEW new (nullptr, -1, nullptr)
@@ -26,9 +27,13 @@ struct HavokLibraryWorld {
     MapBodyId CreateBody(const MapBodyInfo& info, int arg2, int arg3);      // 0x140c808d0
     MapConstraintId CreateConstraint(const MapConstraintInfo& info, int arg2);  // 0x140c82e80
     void RemoveBodies(const MapBodyId* bodies, int num, int arg3);              // 0x140c815a0
+    void DestroyBodies(const MapBodyId* bodies, int num, int arg3);             // 0x140c819c0
     void RemoveConstraints(const unsigned int* ids, int num, int arg3);         // 0x140c830e0
 };
 void sub_140ca9570(void* object);
+struct HavokLibraryBodies {
+    void GetInfo(MapBodyId body, MapBodyInfo* info) const;  // 0x140c9ae10
+};
 void sub_140303690(void* object, int arg2, int arg3, int arg4, int arg5);
 void sub_140c80680(HavokWorld* world, void* tasks);
 int sub_140ad0440(const MapVector4& quaternion, float limit);  // whether it is a rotation
@@ -69,7 +74,7 @@ struct HavokObjectList {
     void Add(int arg1, HavokOwnedObject* object, int arg3);  // 0x140caa880
 };
 struct HavokJointCommand {
-    HavokJointCommand(unsigned int id) : size(0x10), unknown02(0), unknown03(4), kind(0x14), id(id) {}
+    HavokJointCommand(unsigned short kind, unsigned int id) : size(0x10), unknown02(0), unknown03(4), kind(kind), id(id) {}
 
     unsigned short size;
     unsigned char unknown02;
@@ -78,12 +83,13 @@ struct HavokJointCommand {
     unsigned int id;  // +0x08
 };
 // What the listener gets beside the command. Only the world is set here.
-// GUESS: the size, from the stack frame of RemoveBody.
+// GUESS: the size, from the stack frame of DestroyBody.
 struct HavokListenerInput {
     HavokWorld* world;
     void* m_unknown08;
     void* m_unknown10;
     void* m_unknown18;
+    void* m_unknown20;
 };
 class HavokCommandListener {
 public:
@@ -334,6 +340,91 @@ static inline bool IsBodyOf(const MapPhysicsBody* bodies, unsigned int num, MapB
     return (entry.m_flags & 3) && entry.m_id == body.value;
 }
 
+// The description of the body holds its shape and its mass properties until the joints are gone.
+void HavokWorld::DestroyBody(MapBodyId body) {
+    if (!IsBodyOf(m_bodies, m_body_num, body)) return;
+    MonitorLock lock(m_monitor);
+    MapBodyInfo info;
+    reinterpret_cast<const HavokLibraryBodies*>(m_unknown010)->GetInfo(body, &info);
+    reinterpret_cast<HavokLibraryWorld*>(this)->DestroyBodies(&body, 1, 0);
+    for (;;) {
+        const unsigned int id = m_body_joints->GetFirst(body);
+        if (id == 0x7fffffff) break;
+        const HavokJointCommand command(0x15, id);
+        HavokListenerInput input;
+        input.world = this;
+        if (m_listener) {
+            m_listener->OnCommand(input, command);
+        } else {
+            reinterpret_cast<HavokLibraryWorld*>(this)->RemoveConstraints(&command.id, 1, 0);
+        }
+    }
+}
+
+void HavokWorld::RemoveJoints(MapBodyId body) {
+    if (!IsBodyOf(m_bodies, m_body_num, body)) return;
+    MonitorLock lock(m_monitor);
+    for (;;) {
+        const unsigned int id = m_body_joints->GetFirst(body);
+        if (id == 0x7fffffff) break;
+        const HavokJointCommand command(0x15, id);
+        HavokListenerInput input;
+        input.world = this;
+        if (m_listener) {
+            m_listener->OnCommand(input, command);
+        } else {
+            reinterpret_cast<HavokLibraryWorld*>(this)->RemoveConstraints(&command.id, 1, 0);
+        }
+    }
+}
+
+// Which of 64 groups collide with which, both ways.
+void HavokGroupFilter::Enable(unsigned long long groups_a, unsigned long long groups_b) {
+    for (int i = 0; i < 64; ++i) {
+        const unsigned long long bit = 1ull << i;
+        if (groups_a & bit) m_masks[i] |= groups_b;
+        if (groups_b & bit) m_masks[i] |= groups_a;
+    }
+}
+
+HavokMaterialId HavokWorld::FindMaterial(const char* name) const {
+    HavokMaterialId result;
+    std::unordered_map<std::string, unsigned short>::const_iterator it;
+    it = m_material_names.find(name);
+    result.value = it == m_material_names.end() ? 0xffff : it->second;
+    return result;
+}
+
+HavokMotionPropertiesId HavokWorld::FindMotionProperties(const char* name) const {
+    HavokMotionPropertiesId result;
+    std::unordered_map<std::string, unsigned short>::const_iterator it;
+    it = m_motion_properties_names.find(name);
+    result.value = it == m_motion_properties_names.end() ? 0xffff : it->second;
+    return result;
+}
+
+static const char* const g_trigger_materials[] = {  // 0x141494f20
+    "TRIGGER_BROAD_PHASE",
+    "TRIGGER_NARROW_PHASE",
+    "TRIGGER_CONTACT_SOLVER",
+};
+
+HavokMaterialId HavokWorld::FindTriggerMaterial(int kind) const {
+    HavokMaterialId result;
+    if (kind >= 0 && kind <= 2) {
+        std::unordered_map<std::string, unsigned short>::const_iterator it;
+        it = m_material_names.find(g_trigger_materials[kind]);
+        if (it == m_material_names.end()) {
+            result.value = 0xffff;
+        } else {
+            result.value = it->second;
+        }
+    } else {
+        result.value = 0xffff;
+    }
+    return result;
+}
+
 void HavokWorld::RemoveBody(MapBodyId body) {
     if (!IsBodyOf(m_bodies, m_body_num, body)) return;
     MonitorLock lock(m_monitor);
@@ -343,7 +434,7 @@ void HavokWorld::RemoveBody(MapBodyId body) {
     for (;;) {
         const unsigned int id = m_body_joints->GetFirst(body);
         if (id == 0x7fffffff) break;
-        const HavokJointCommand command(id);
+        const HavokJointCommand command(0x14, id);
         HavokListenerInput input;
         input.world = this;
         if (m_listener) {
