@@ -7,6 +7,15 @@ XGCORE_API void* HeapAlloc(unsigned __int64 size);
 XGCORE_API void* HeapAlloc(const char* name, int line, const char* file, unsigned __int64 size,
                            unsigned __int64 align);
 XGCORE_API void HeapFree(void* p);
+XGCORE_API void* HeapRealloc(void* p, unsigned __int64 size);
+// GUESS: the first three arguments as in HeapAlloc.
+XGCORE_API void* HeapRealloc(const char* name, int line, const char* file, void* p, unsigned __int64 size,
+                             unsigned __int64 align);
+// Usable size of a block, 0 for a null pointer.
+XGCORE_API unsigned __int64 HeapSize(const void* p);
+// Hold and release every pool of the heap at once.
+XGCORE_API void HeapLock();
+XGCORE_API void HeapUnlock();
 }  // namespace XG
 
 #include "XG/HeapManager.h"
