@@ -11137,6 +11137,23 @@ discoveries = ["Slot 4 of the module interface returns the ModuleType (1 for the
 
 [[unit]]
 module = "xgcore"
+name = "Drv/Pad/PadModuleWin"
+band = 4
+reason = "Issue #2673: the pad module of Windows, 18/32 exact; the largest function has 0x792 bytes. Assigned by the coordinator (survey 3, number 7)."
+deferred_reason = "Retail does not set rcx before it calls updateXInputCapabilities, updateDirectInputCapabilities, readXInput, readDirectInput, remapCapabilities and addStickButtons, although they take their argument in rdx: link-time code generation dropped a `this` that they do not use. That keeps vf03, SetRemap, updateXInputCapabilities, updateDirectInputCapabilities, readXInput and readDirectInput from matching. Retail also inlines the std::string destructor and std::vector::push_back and calls other parts of the containers (vf01, onDevice, removeDirectInputDevices, ~Device, the move assignment). Device constructor: cl expands the array constructor of the two motions, retail calls the helper 0x18001bea0. SetVibration (45.71%): retail keeps the clamped value in a register; four spellings give maxss, an immediate store or a pointer. isXInputDevice (12.17%, size 0x40e against 0x434): retail keeps the result as a constant on the error paths."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1800dfc40", "0x1800e0380", "0x1800e0650", "0x1800e0710", "0x1800e0760", "0x1800e0f00", "0x1800e0f60", "0x1800e0fc0", "0x1800e1030", "0x1800e1120", "0x1800e1180", "0x1800e11d0", "0x1800e1230", "0x1800e12e0", "0x1800e1330", "0x1800e1390", "0x1800e13f0", "0x1800e1580", "0x1800e15f0", "0x1800e16f0", "0x1800e18f0", "0x1800e1b80", "0x1800e1c90", "0x1800e1f50", "0x1800e2200", "0x1800e2520", "0x1800e25e0", "0x1800e2670", "0x1800e27b0", "0x1800e2890", "0x1800e30c0", "0x1800e36e0"]
+scope_notes = "Table 0x180356388. Left out: the deleting destructor 0x1800e0320 (heap receiver, #267), the std::vector, std::map and std::string instances 0x1800e2cd0-0x1800e2ff0, 0x1800e3a50-0x1800e42c0 and the CRT's swscanf 0x1800e4600."
+class_recovery = "partial"
+recovery_notes = "All 0x328 bytes of the module and 0x928 of a device are laid out; all slots but the destructor are written. The names are guesses. Capabilities::instance holds the product GUID and ::product the instance GUID; the names are used by the game's InputMgr and were not swapped here."
+behavior = "Keeps four XInput pads and what DirectInput finds besides them (WMI tells which devices are XInput ones), looks again when a device is plugged in or taken out, and per frame reads each pad, moves its buttons and axes by the remap table, applies the round or square dead zone, adds the stick buttons and updates pressed, released and repeated ones. Sends changed vibration to XInput or as a constant force effect."
+elapsed_hours = 0.18
+iterations = 7
+discoveries = ["`1u << n` or-ed into a variable gives bts, `1 << n` a shift and an or.", "The index of a device is copied twice by the copy constructor: an anonymous union of two members.", "A loop over the axes that sets index and scale keeps the store that the next statements overwrite.", "Clearing an array by a loop in an inlined constructor gives rep stosd, memset a call.", "`effect.dwStartDelay = 0` after an aggregate initializer merges with the padding into one 8-byte store."]
+
+[[unit]]
+module = "xgcore"
 name = "Drv/Pad/PadModule"
 band = 2
 reason = "Issue #1723: the common part of the pad module, 18/20 exact. Exploration: unnamed functions between parts of Drv/Drv. The names are guesses."
