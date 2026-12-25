@@ -11788,17 +11788,17 @@ discoveries = ["Equivalent source: vf14 at 85% (record pointer offset as in Ques
 module = "DBXV2"
 name = "Game/Quest/Cate/QuestStoryCategory"
 band = 3
-reason = "Claim #1070: quest category QuestStoryCategory (RTTI, vtable dat_14110b258, base QuestCateInterface; base of Friendship, OnScenario, TtlNora and TtlStory). 6/7 exact with MSVC v141 (ScaleEnemiesToLevel matched in #1084)."
+reason = "Claim #1070: quest category QuestStoryCategory (RTTI, vtable dat_14110b258, base QuestCateInterface; base of Friendship, OnScenario, TtlNora and TtlStory). 7/7 exact with MSVC v141, the last one (vf06) under #2430 (ScaleEnemiesToLevel matched in #1084)."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Constructor, out-of-line destructor (the subclasses' deleting destructors call it), slots 5, 6 and 17, the level-scaling helper 0x1407c7fc0 and the subjugation-raid helper 0x1407c8220 (the TU's last function; it ignores this). Chained fragments are folded into vf06 (0x16f) and the scaling helper (0x25d); sub_1408378d0 was split at 0x1408378f0."
 scope_functions = ["0x1407c7db0", "0x1407c7dd0", "0x1407c7de0", "0x1407c7e20", "0x1407c7e50", "0x1407c7fc0", "0x1407c8220"]
 class_recovery = "partial"
-recovery_notes = "6/7 exact (838 of 1205 bytes). The quest system's flags at +0xc8 are a 64-bit word (the narrowed dword loads and 64-bit shifts/tests show it); battle character, quest character, map and stats types are GUESS views."
+recovery_notes = "7/7 exact (1205 of 1205 bytes). The quest system's flags at +0xc8 are a 64-bit word (the narrowed dword loads and 64-bit shifts/tests show it); battle character, quest character, map and stats types are GUESS views."
 behavior = "Slot 6 shows each player's quest HUD unless the quest hides it (fade, menu, talk, dead or hidden player). Slot 5, for the level-scaled quests, scales every enemy's offense down and defense up by 5% per level the player is above it (at most 10 levels). Slot 17 starts the subjugation raid for sub-types 0x60/0x61."
 elapsed_hours = 0.2
 iterations = 2
-discoveries = ["#1070: equivalent source for 2 functions; vf06 differs only in register allocation, and the scaling helper merged its grouped rate guards (tried std::min/max, intrinsics, split guard helpers).", "#1084: the scaling helper matches with one non-negative guard written directly before each of the eight setter calls (the form found in QuestPlayerRaidCategory, #1081); vf06 is still equivalent source."]
+discoveries = ["#1070: equivalent source for 2 functions; vf06 differs only in register allocation, and the scaling helper merged its grouped rate guards (tried std::min/max, intrinsics, split guard helpers).", "#1084: the scaling helper matches with one non-negative guard written directly before each of the eight setter calls (the form found in QuestPlayerRaidCategory, #1081); vf06 is still equivalent source.", "#2430: vf06 is exact when each branch calls SetHudVisible itself; the compiler merges the two calls."]
 
 [[unit]]
 module = "DBXV2"

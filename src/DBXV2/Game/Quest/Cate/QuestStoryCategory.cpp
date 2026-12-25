@@ -250,10 +250,9 @@ void QuestStoryCategory::vf06(float delta) {
         if (quest_chara == nullptr) {
             continue;
         }
-        int visible;
         if (quest->IsHudHidden() || fade->IsDrawable() || menu->IsOpen() ||
             quest->IsBusy()) {
-            visible = 0;
+            quest_chara->SetHudVisible(0);
         } else {
             if (quest->m_events940 != nullptr) {
                 StoryTalk* talk = quest->m_events940->GetTalk();
@@ -264,9 +263,8 @@ void QuestStoryCategory::vf06(float delta) {
             if (chara->IsDead() || chara->IsHidden()) {
                 continue;
             }
-            visible = 1;
+            quest_chara->SetHudVisible(1);
         }
-        quest_chara->SetHudVisible(visible);
     }
 }
 
