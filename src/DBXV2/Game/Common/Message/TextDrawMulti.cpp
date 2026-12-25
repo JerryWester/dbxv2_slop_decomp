@@ -1295,11 +1295,10 @@ void TextDrawMulti::ClearEntries() {
 
 void TextDrawMulti::Initialize(unsigned int count) {
     Reset();
-    CTextDrawResource* resource = g_141582dc0;
-    if (!resource) {
-        resource = XG_NEW CTextDrawResource("data/system/iggy/systext.iggy");
-        g_141582dc0 = resource;
+    if (!g_141582dc0) {
+        g_141582dc0 = XG_NEW CTextDrawResource("data/system/iggy/systext.iggy");
     }
+    CTextDrawResource* resource = g_141582dc0;
     OggyManager* manager = sub_140790710();
     m_count = count;
     for (unsigned int group = 0; group < 6; ++group) {
