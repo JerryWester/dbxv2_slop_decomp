@@ -2,6 +2,17 @@
 #include "Game/Lobby/Command.h"
 #include "Game/Lobby/ILobbyChara.h"
 
+// The game has a copy of its own at 0x140482360, which the constructor calls at 0x1404824fb.
+extern template std::function<XG::Game::Lobby::AiConst::BehaviorResultType(
+    float, const XG::Game::Lobby::AiOrderParam&, XG::Game::Lobby::ILobbyChara*, XG::Game::Lobby::Command*)>&
+std::function<XG::Game::Lobby::AiConst::BehaviorResultType(
+    float, const XG::Game::Lobby::AiOrderParam&, XG::Game::Lobby::ILobbyChara*, XG::Game::Lobby::Command*)>::operator=(
+    decltype(std::bind(static_cast<XG::Game::Lobby::AiConst::BehaviorResultType (XG::Game::Lobby::AIBehaviorNpcMove::*)(
+                           float, const XG::Game::Lobby::AiOrderParam&, XG::Game::Lobby::ILobbyChara*,
+                           XG::Game::Lobby::Command*)>(nullptr),
+                       static_cast<XG::Game::Lobby::AIBehaviorNpcMove*>(nullptr), std::placeholders::_1,
+                       std::placeholders::_2, std::placeholders::_3, std::placeholders::_4))&&);
+
 namespace XG {
 namespace Game {
 namespace Lobby {

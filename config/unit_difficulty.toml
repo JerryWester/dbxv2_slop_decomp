@@ -9140,16 +9140,16 @@ scope_functions = ["0x140481150", "0x1404811e0", "0x140481250", "0x1404813e0", "
 module = "DBXV2"
 name = "Game/Lobby/AIBehaviorNpcMove"
 band = 2
-reason = "Issue #1773: the lobby AI behaviour that moves an NPC. 2/3 exact."
+reason = "Issue #1773: the lobby AI behaviour that moves an NPC. 3/3 exact since #2865."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Constructor, deleting destructor and slot 1 of vtable 0x14109ccf8. Slot 2 is the folded 0x14001fa10; the std::function assignment 0x140482360 is an STL instance. The step 0x140482650 is only declared and not listed: it follows the player and creates the CLobbyPlayer singleton, which is out of scope."
 class_recovery = "partial"
-recovery_notes = "Layout complete up to 0x68; +0x08 is only cleared. Names of members and methods are guesses. Constructor: all statements agree, but retail calls the assignment of std::function (0x140482360, this constructor is its only caller) while cl has it inline when the unit uses it once, with /Ob1 and /Ob2. The original source must have had a second user that the linker dropped; none was invented."
+recovery_notes = "Layout complete up to 0x68; +0x08 is only cleared. Names of members and methods are guesses. The constructor is the only caller of the assignment of std::function (0x140482360)."
 behavior = "Runs the step that moves an NPC of the lobby to its place; stops the input when the NPC has no Command or is in the states 0x13 to 0x15."
 elapsed_hours = 0.2
 iterations = 4
-discoveries = ["Stop is the same body as AIBehaviorMove::Stop (0x140481500, folded): both classes have the two times at +0x14 and +0x18."]
+discoveries = ["Stop is the same body as AIBehaviorMove::Stop (0x140481500, folded): both classes have the two times at +0x14 and +0x18.", "Claim #2865 (1 compile): the constructor is exact with an extern template line for std::function::operator=(Binder), which cl otherwise expands when the unit uses it once. Our object had a security cookie the game does not have; it came from the expanded assignment."]
 scope_functions = ["0x140482490", "0x140482510", "0x140482580"]
 
 [[unit]]

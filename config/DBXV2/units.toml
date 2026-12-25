@@ -4693,6 +4693,7 @@ functions = [
     "0x140482510",
     "0x140482580",
 ]
+complete = true
 
 [[unit]]
 name = "Game/Lobby/AIBehaviorRun"
