@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include "Eva/EmMath.h"
 #include "XG/Heap.h"
 
@@ -37,15 +38,37 @@ public:
     virtual void vf01();
     virtual void vf02();
     virtual int IsHeld();
+    virtual int vf04();
+    virtual int vf05();   // +0x28
+    virtual int vf06();   // +0x30
+    virtual int vf07();
+    virtual bool vf08();  // +0x40
 };
 
-// GUESS: name. The pad a Command samples (+0x4d8).
+// The masks of LobbyCommandPad.
+struct LobbyPadMasks {
+    unsigned int m_masks[15];
+};
+
+// GUESS: name. The pad a Command samples (+0x4d8). The std::function in it is
+// bound to a method of XG::Game::Lobby::KeyInput, so that is its real name.
 struct LobbyCommandPad {
     enum { BUTTON_COUNT = 20 };
 
     ~LobbyCommandPad();  // 0x1403c1ac0
 
-    // Questions of CLobbyPlayer, not reviewed.
+    void Init();         // 0x1403c2530
+    void ClearSticks();  // 0x1403c2440
+    void KeepStick();    // 0x1403c2410
+    void Update();       // 0x1403c24d0
+    void sub_1403c24a0(unsigned int kind, int arg2);  // 0x1403c24a0
+    // Declared by address only.
+    void sub_1403c1b50(int index, int arg2, int arg3, void* arg4);
+    void sub_1403c2760();
+
+    // Questions about single buttons, each to the pad or the keyboard and to
+    // one entry of m_buttons.
+    int sub_1403c2110();  // 0x1403c2110
     int sub_1403c2120();  // 0x1403c2120
     int sub_1403c2140();  // 0x1403c2140
     int sub_1403c2180();  // 0x1403c2180
@@ -54,14 +77,30 @@ struct LobbyCommandPad {
     int sub_1403c2240();  // 0x1403c2240
     int sub_1403c2270();  // 0x1403c2270
     int sub_1403c22a0();  // 0x1403c22a0
+    int sub_1403c22d0();  // 0x1403c22d0
+    int sub_1403c2320();  // 0x1403c2320
     int sub_1403c2370();  // 0x1403c2370
     int sub_1403c23c0();  // 0x1403c23c0
 
+    void Release();  // expanded; gives the action map and the bit back
+
     LobbyPadButton* m_buttons[BUTTON_COUNT];  // +0x00
-    unsigned char m_pada0[0x30];              // +0xa0
+    void* m_unka0[6];                         // +0xa0
     Eva::EmVector m_move_stick;               // +0xd0
     Eva::EmVector m_camera_stick;             // +0xe0
+    char m_action_map[8];                     // +0xf0, name in Drv, empty: none
+    int m_index;                              // +0xf8, its bit in dat_141588284, -1: none
+    LobbyPadMasks m_masks;                    // +0xfc
+    int m_paused;                             // +0x138, not 0: Update does nothing
+    unsigned int m_kind13c;                   // +0x13c
+    Eva::EmVector m_kept_stick;               // +0x140
+    int m_unk150;                             // +0x150
+    int m_unk154;                             // +0x154
+    unsigned char m_pad158[0x08];             // +0x158
+    std::function<void()> m_update;           // +0x160
 };
+
+static_assert(sizeof(LobbyCommandPad) == 0x1a0, "LobbyCommandPad size");
 
 class CommandLayoutFixer {
 public:

@@ -945,6 +945,30 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/LobbyCommandPad"
+functions = [
+    "0x1403c1ac0",
+    "0x1403c2110",
+    "0x1403c2120",
+    "0x1403c2140",
+    "0x1403c2180",
+    "0x1403c21c0",
+    "0x1403c2200",
+    "0x1403c2240",
+    "0x1403c2270",
+    "0x1403c22a0",
+    "0x1403c22d0",
+    "0x1403c2320",
+    "0x1403c2370",
+    "0x1403c23c0",
+    "0x1403c2410",
+    "0x1403c2440",
+    "0x1403c24a0",
+    "0x1403c24d0",
+    "0x1403c2530",
+]
+
+[[unit]]
 name = "Game/Lobby/LobbyWater"
 complete = false
 functions = ["0x1404a6160", "0x1404a6170", "0x1404a6180", "0x1404a6190", "0x1404a6330", "0x1404a6570"]
