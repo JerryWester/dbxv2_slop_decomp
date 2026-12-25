@@ -2387,6 +2387,15 @@ functions = ["0x1407bf710", "0x1407bf7f0", "0x1407bf8a0", "0x1407bf8f0", "0x1407
 complete = true
 
 [[unit]]
+name = "Game/Quest/QuestInfomationWindow"
+complete = false
+inline_level = 2
+functions = [
+  "0x1407bd3c0", "0x1407bd5d0", "0x1407bd630", "0x1407bd680",
+  "0x1407bdc90",
+]
+
+[[unit]]
 name = "Game/Quest/QuestMsgWin"
 complete = false
 inline_level = 2

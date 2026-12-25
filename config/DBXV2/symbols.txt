@@ -36303,11 +36303,11 @@
 0x1407bd136 0x205 frag_1407bd136 kind=frag
 0x1407bd33b 0x2d frag_1407bd33b kind=frag
 0x1407bd370 0x46 sub_1407bd370 kind=func
-0x1407bd3c0 0x20a XG::Game::Quest::QuestInfomationWindow::QuestInfomationWindow_ctor_or_dtor_1 kind=func  # guess
+0x1407bd3c0 0x20a ??0QuestInfomationWindow@Quest@Game@XG@@QEAA@XZ kind=func
 0x1407bd5d0 0x58 ??_GQuestInfomationWindow@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1407bd630 0x4a sub_1407bd630 kind=func
-0x1407bd680 0x602 sub_1407bd680 kind=func
-0x1407bdc90 0x54a sub_1407bdc90 kind=func
+0x1407bd630 0x4a ?IsReady@QuestInfomationWindow@Quest@Game@XG@@QEAAHXZ kind=func
+0x1407bd680 0x602 ?ReplaceMark@QuestInfomationWindow@Quest@Game@XG@@QEAAXAEAV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@HPEB_W1@Z kind=func
+0x1407bdc90 0x54a ?ReplaceNames@QuestInfomationWindow@Quest@Game@XG@@QEAAPEB_WAEAV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@PEB_WH@Z kind=func
 0x1407be210 0x149 sub_1407be210 kind=func
 0x1407be360 0x477 sub_1407be360 kind=func
 0x1407be7e0 0x38 sub_1407be7e0 kind=func

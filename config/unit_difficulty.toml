@@ -13505,6 +13505,23 @@ discoveries = ["4/4 exact (#2345). The local player must be read in nested condi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestInfomationWindow"
+band = 3
+reason = "Claim #2393: RTTI class QuestInfomationWindow and its three unnamed methods, for a request of Jerry (messages in the middle of a mission). 4/5 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1407bd3c0 to 0x1407be1da: constructor, deleting destructor (the only slot of the vtable 0x141109988), a test whether a message may open, and the two functions that put names into a text. 0x18 bytes: vtable, then a list of thirty entries of 12 bytes (pointer, capacity, count)."
+scope_functions = ["0x1407bd3c0", "0x1407bd5d0", "0x1407bd630", "0x1407bd680", "0x1407bdc90"]
+class_recovery = "partial"
+recovery_notes = "4/5 exact. The three fields of an entry are only known by their first values (0, -1, -1). 0x1407be360, which calls ReplaceNames, was not read. Partial: ReplaceNames 15.52% (0x54a against 0x56a bytes), because retail expands wmemchr and wmemcmp inside wstring::find and ours calls them; the registers and stack slots follow from that. The rest of the body agrees apart from the placement of the null results of GetMob and GetTarget."
+behavior = "Puts the names of fighters into a quest message: [CHARA_NAME] is the player, [TARGET_NAME] the one the player aims at, [HYPNO_LAST_HIT] the player that the object at quest +0xa08 names. It gives up without a text when a name is missing. Each replacement starts again from the unchanged text, so with two kinds of marks in one message only the last kind is replaced, and of one kind only the first mark."
+iterations = 9
+discoveries = ["The list is a member class of its own: as plain members the constructor used another register for the zero, and the second store of the count (cleared in the body of the owner's constructor) disappeared.", "Entry has default member initializers; with a written constructor cl keeps a cleanup for the allocation.", "extern template of wstring::find(ptr, offset, count) needs noexcept to be accepted; it gives the call of 0x1407be7e0 in ReplaceMark."]
+deferred_reason = "ReplaceNames needs the source form or SDK headers with which retail expands wmemchr and wmemcmp, the same open question as in Menu/Talk Start."
+blockers = ["Inline expansion of wmemchr/wmemcmp in wstring::find is not reproduced"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestManager"
 band = 3
 reason = "Issue #419: DBXV2 prospective exploration rank 1187 (band 3, effort 14.89, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). 1/2 functions (??_GQuestManager 60/607 bytes) matches 100% exact with MSVC v141; ~QuestManager (68.79%, 0x223 vs 0x226 bytes) emits the exact instruction sequence and all 25 relocations, differing only by a 3-register coloring permutation (r14/rsi/rbp)."
