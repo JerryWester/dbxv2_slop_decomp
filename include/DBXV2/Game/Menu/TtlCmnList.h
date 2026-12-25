@@ -6,11 +6,20 @@
 namespace XG { namespace Game { namespace Menu {
 // Seven-row text/value list of the TTL menus (COMMON_TTL_MENU.iggy). RTTI
 // names Menu::OggyBaseSe as the only parent. Own virtuals: ??_G and vf17;
-// slot 9 is the shared ICF body shared_vfunc_14055CE00. GUESS: method names.
+// vf09 is folded with LevelUp::vf09 (0x14055ce00). GUESS: method names.
 class TtlCmnList : public OggyBaseSe {
 public:
     explicit TtlCmnList(int capacity);  // 0x1408cbee0
     ~TtlCmnList() override {}           // inlined in ??_G 0x1408cc020
+    void vf09(float elapsed) override {
+        if (m_ui40 == nullptr) {
+            if (OggyBase::vf07()) {
+                OggyBase::vf08(1, -1, -1);
+            }
+        } else {
+            OggyBase::vf09(elapsed);
+        }
+    }
     void vf17(const OggyEventPrefix* event) override;  // 0x1408cc120
 
     void AddItem(const std::wstring& text, int value);  // 0x1408cc090
