@@ -48,13 +48,34 @@ int GetRisanStage() {
     return -1;
 }
 
-// Whether the boss is up again after it was down once.
-int IsBossUpAgain() {
+// Whether the large shot of the boss is over and was not broken
+// (QuestCateInterface::BossState).
+int IsBossShotUnbroken() {
     CommandQuest* quest = g_1415681b8;
     if (IsBossKind(quest->GetKind())) {
         CommandCate* cate = quest->m_cate968;
         if (cate != nullptr && cate->m_wasDown08) {
             return cate->m_hasHealth08;
+        }
+    }
+    return 0;
+}
+
+// The same, whether that became true (set) or false.
+int IsBossShotUnbrokenChanged(int set) {
+    CommandQuest* quest = g_1415681b8;
+    if (IsBossKind(quest->GetKind())) {
+        CommandCate* cate = quest->m_cate968;
+        if (cate != nullptr && cate->m_wasDown08) {
+            if (set) {
+                if (!cate->m_hadHealth0c && cate->m_hasHealth08) {
+                    return 1;
+                }
+            } else {
+                if (cate->m_hadHealth0c && !cate->m_hasHealth08) {
+                    return 1;
+                }
+            }
         }
     }
     return 0;

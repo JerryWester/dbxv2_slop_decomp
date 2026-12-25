@@ -24,15 +24,15 @@ public:
     virtual int IsBoss(int id);                        // [18] 0x1407c5120
     virtual int GetFirstBoss();                        // [19] 0x1407c5100
     virtual int vf20() { return 0; }                   // [20] 0x140411670 (shared)
-    virtual int IsFightingBoss();                      // [21] 0x1407c51d0
-    virtual void FocusBoss();                          // [22] 0x1407c5270
+    virtual int IsBossShooting();                      // [21] 0x1407c51d0: its large shot is out and has not hit it
+    virtual void FocusBoss();                          // [22] 0x1407c5270: when the shot comes out
     virtual void UpdateTarget();                       // [23] 0x1407c4f70
 
 protected:
     void ScaleCastsToBosses();  // 0x1407c54a0
-    int IsBossDown() const { return m_state08.m_isDown; }
+    int IsShotOut() const { return m_state08.m_isShotOut; }
 
-    // The state of the boss is in m_state08 of the interface.
+    // The state of the large shot of the boss is in m_state08 of the interface.
     std::vector<int> m_bosses18;  // +0x18: the bosses' cast indices
     int m_target30;               // +0x30: the targeted boss's id, or -1
 };

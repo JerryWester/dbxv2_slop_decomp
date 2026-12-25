@@ -38,19 +38,20 @@ public:
     virtual void vf17() {}
 
 protected:
-    // GUESS: names of the bits. The quests with a raid boss keep them
-    // (QuestHighLevelCategory::UpdateTarget).
+    // The large shot of a raid boss (its skills "ORD" and "CKD"), kept by
+    // QuestHighLevelCategory::UpdateTarget. The shot is the Shot::Actor that
+    // the battle keeps for the fighter (+0xd140). GUESS: names.
     struct BossState {
-        unsigned int m_isDown : 1;         // the boss is down
-        unsigned int m_isTransformed : 1;
-        unsigned int m_wasDown : 1;        // the boss is up again after it was down
-        unsigned int m_hasHealth : 1;
+        unsigned int m_isShotOut : 1;     // the shot is or was active in this skill
+        unsigned int m_isHitByShot : 1;   // the boss falls with the action 0x126
+        unsigned int m_isShotOver : 1;    // the shot is no longer active
+        unsigned int m_isShotUnbroken : 1;  // and its HP are not below 0
     };
     union {
         int m_unknown08;  // +0x08
         BossState m_state08;
     };
-    int m_unknown0c;    // +0x0c
+    int m_unknown0c;    // +0x0c: the bits of +0x08 before (seen in the readers)
     int m_type10;       // +0x10: the quest's sub-type
 };
 

@@ -7869,16 +7869,16 @@ discoveries = ["3/6 exact. Release, its inlined copy in the deleting destructor 
 module = "DBXV2"
 name = "Game/Quest/QuestTalkConditions"
 band = 1
-reason = "Claim #2417: the two functions that the kinds 10 to 12 of the automatic talks of a mission ask. 2/2 exact with MSVC v141."
+reason = "Claims #2417 and #2429: what the kinds 10 to 12 of the automatic talks of a mission ask. 3/3 exact with MSVC v141."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Free functions on the quest system (0x1415681b8) that QuestAutoTalk calls; they use only the category (+0x968) and the style (+0xa00) of the quest."
-scope_functions = ["0x140814740", "0x140817be0"]
+scope_functions = ["0x140814740", "0x140817be0", "0x140817c60"]
 class_recovery = "partial"
-recovery_notes = "2/2 exact. The names are guesses. The quest types are the views of QuestCommandViews.h."
-behavior = "GetRisanStage gives the stage of the boss in the battles on several stages (styles 4 and 5) and -1 in all others; IsBossUpAgain says whether the boss of a raid is up again after it was down once."
+recovery_notes = "3/3 exact. The names are guesses. The quest types are the views of QuestCommandViews.h."
+behavior = "GetRisanStage gives the stage of the boss in the battles on several stages (styles 4 and 5) and -1 in all others; IsBossShotUnbroken says whether the large shot of a raid boss is over and was not broken, and the other one whether that changed."
 iterations = 1
-discoveries = ["The bits that IsBossUpAgain tests are written by QuestHighLevelCategory::UpdateTarget: bit 2 when the boss is not down but was, bit 3 when its health is not negative."]
+discoveries = ["The bits are written by QuestHighLevelCategory::UpdateTarget, see there. The word at +0x0c of the category holds the same bits from before."]
 
 [[unit]]
 module = "DBXV2"
@@ -11665,10 +11665,10 @@ scope_notes = "Constructor, destructor and deleting destructor, slots 3, 5 (thun
 scope_functions = ["0x1407c4ea0", "0x1407c4ed0", "0x1407c4f10", "0x1407c4f70", "0x1407c5100", "0x1407c5120", "0x1407c51d0", "0x1407c5270", "0x1407c5320", "0x1407c53e0", "0x1407c53f0", "0x1407c54a0"]
 class_recovery = "partial"
 recovery_notes = "11/12 exact (1881 of 2047 bytes). Adds six virtuals (slots 18-23), a vector of boss cast indices at +0x18 (std::vector<int>) and the targeted boss id at +0x30. The interface word at +0x08 holds the boss state bits (QuestCateInterface::BossState). Cast, map, battle, boss and member types are GUESS views."
-behavior = "Slot 3 collects the boss casts (reset for categories 4 and 5); slot 23 finds the boss the local team fights and records whether it is down, transformed or has health left; slot 6 runs that, focuses the camera on a downed boss, mirrors the down bit into quest flag 2 and sends two user-log events; slot 5 scales the other casts' damage and defense by their level gap to each boss, as the player raids do."
+behavior = "Slot 3 collects the boss casts (reset for categories 4 and 5); slot 23 finds the boss the local team fights and records what became of its large shot; slot 6 runs that, puts the boss on the list of targets when the shot comes out, mirrors that bit into flag 2 of the music and sends two user-log events; slot 5 scales the other casts' damage and defense by their level gap to each boss, as the player raids do."
 elapsed_hours = 0.2
 iterations = 2
-discoveries = ["Equivalent source: UpdateTarget hoists the state-word load over the boss-down branch and stores the target reset after loading the list (retail does neither); FocusBoss saves rdi without using it, as in QuestPlayerRaidCategory; vf03 reloads the list end (std::vector<int> matched it exactly but then loses the destructor's EH state).", "Loading the team id into a local before the virtual GetTeam call matched IsFightingBoss and most of UpdateTarget.", "#2421: the list is a std::vector<int>; an extern template of its _Tidy keeps the EH state of the destructor, and the loops are range loops. UpdateTarget became exact when it reads the down bit through an inline getter and writes it directly: the compiler then no longer moves the load above the branch. FocusBoss is still open after six more forms (getters like MobTarget::GetTarget, early return, one result variable): retail saves rdi around the block and does not use it."]
+discoveries = ["Equivalent source: UpdateTarget hoists the state-word load over the boss-down branch and stores the target reset after loading the list (retail does neither); FocusBoss saves rdi without using it, as in QuestPlayerRaidCategory; vf03 reloads the list end (std::vector<int> matched it exactly but then loses the destructor's EH state).", "Loading the team id into a local before the virtual GetTeam call matched IsBossShooting and most of UpdateTarget.", "#2421: the list is a std::vector<int>; an extern template of its _Tidy keeps the EH state of the destructor, and the loops are range loops. UpdateTarget became exact when it reads bit 0 through an inline getter and writes it directly: the compiler then no longer moves the load above the branch. FocusBoss is still open after six more forms (getters like MobTarget::GetTarget, early return, one result variable): retail saves rdi around the block and does not use it.", "#2421: what the state bits mean. The boss is in state 0x12 (MOB_STATE_SKILL) with the skill ORD or CKD (Mob::IsOrdOrCkdSkill); the object of the battle at +0xd140 is the Shot::Actor that MobAction stores there for a shot with spawn flag 4; slot 14 of it is IsActive and slot 28 its HP. So bit 0 is the shot, bit 2 the shot after it was active, bit 3 HP not below 0. Bit 1 is state 0x1f (MOB_STATE_FLOAT_DOWN) with the action 0x126, the one of MobShareStateLargeShotDamage. Earlier names (down, transformed, has health) were wrong."]
 
 [[unit]]
 module = "DBXV2"

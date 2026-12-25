@@ -447,6 +447,9 @@ struct CommandCate {
     unsigned int m_isTransformed08 : 1;
     unsigned int m_wasDown08 : 1;
     unsigned int m_hasHealth08 : 1;
+    int : 0;
+    unsigned int m_unknown0c : 3;       // the same bits before
+    unsigned int m_hadHealth0c : 1;
 };
 // The same place in the style (QuestStyleInterface). Seen in StyleRisanBattle,
 // styles 4 and 5. GUESS: what the bits mean.
