@@ -10525,6 +10525,17 @@ complete = true
 functions = ["0x14054a930", "0x14054aca0", "0x14054b0c0", "0x14054b900", "0x14054b950", "0x14054b9f0", "0x14054be80", "0x14054bf10", "0x14054c320"]
 
 [[unit]]
+name = "Game/Menu/Tutorial"
+complete = false
+inline_level = 2
+functions = [
+  "0x140610fa0", "0x140611220", "0x140611260", "0x1406112e0",
+  "0x140611520", "0x140611560", "0x1406115a0", "0x140612db0",
+  "0x140612e20", "0x140613c10", "0x1406141b0", "0x1406141d0",
+  "0x1406142c0", "0x140614350", "0x140614390",
+]
+
+[[unit]]
 name = "Game/Menu/TvHud"
 complete = true
 inline_level = 2

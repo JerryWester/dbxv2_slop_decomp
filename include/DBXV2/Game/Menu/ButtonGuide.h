@@ -16,6 +16,7 @@ public:
     // The guides are numbered from 1 to 232; extra is a second guide in front.
     void SetGuide(int guide, int is_forced, int extra);                  // 0x140656490
     void SetGuide(int is_shown, int guide, int is_forced, int extra);    // 0x1406564c0
+    using Common::OggyBase::sub_1402c75d0;  // submits the update job, the tutorial does it from outside
     using Common::OggyBase::ClearJob1;  // the slide show of the art book calls it from outside
 
 private:

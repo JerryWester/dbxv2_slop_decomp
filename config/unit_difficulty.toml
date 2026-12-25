@@ -19887,6 +19887,22 @@ discoveries = ["Claim #492 (1 compile): 2/2 exact on attempt 1 (1110/1110 bytes,
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/Tutorial"
+band = 3
+reason = "Claim #2522, from the member survey of 2026-12-25. 15 functions; the largest is the picture table (0xdee bytes, 70 strings), all others are below 0x280 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The members of 0x140610fa0..0x1406144ee that do not use the save data. Not read: 0x140611430 (vf17), 0x1406115d0, 0x140611bd0 and 0x140613e00 (vf18)."
+scope_functions = ["0x140610fa0", "0x140611220", "0x140611260", "0x1406112e0", "0x140611520", "0x140611560", "0x1406115a0", "0x140612db0", "0x140612e20", "0x140613c10", "0x1406141b0", "0x1406141d0", "0x1406142c0", "0x140614350", "0x140614390"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI, all other names are guesses. Open: +0x1f8, +0x4a0, +0x4a4, +0x4b8, +0x4c0, +0x4c8, the texts at +0x2a0/+0x2e0/+0x4e0 except the picture, the signature of vf18, and the 12 bytes after the page count of a record."
+behavior = "Start and end of the tutorial window, its table file (one for the battles, one for the figure battle), the search for a record and a page, the choice between pictures for keyboard, pad and PS4 pad, the texts with a variant for the PC (_PC), and the glyphs of the buttons."
+iterations = 9
+deferred_reason = "SelectPicture (0xdee against 0xe05 bytes) needs two things. Retail expands wmemcmp, which the wchar.h of the SDK 10.0.26100 does not give (as in other units). And retail calls TutorialControl::GetPicture, which cl expands at inline_level 2; at level 1 the other listed functions would lose FindRecord, SetTableFile and the glyph helpers as expanded code. In a scratch compile with level 1 and the headers of SDK 10.0.10240 the same source has 0xdee bytes and 98.89%; the rest is a register in the access to the thread data and the order of an address. Next: write the other callers of the helpers, then make them inline and use level 1."
+discoveries = ["Claim #2522: the empty object at 0x14158c89c is passed to 0x140611260; as a lambda or at inline_level 2 cl expands that function, as a member function of a class without members at level 1 it is called as in retail.", "0x140043140 is here the folded MsgData::GetCount."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TvHud"
 band = 2
 reason = "#1717: six functions of one class, five below 0x100 bytes; the update builds one text."
