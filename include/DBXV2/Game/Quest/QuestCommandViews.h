@@ -449,7 +449,9 @@ struct CommandCate {
     unsigned int m_isShotOver08 : 1;      // the shot is no longer active
     unsigned int m_isShotUnbroken08 : 1;  // and its HP are not below 0
     int : 0;
-    unsigned int m_unknown0c : 3;         // the same bits before
+    unsigned int m_wasShotOut0c : 1;      // the same bits before
+    unsigned int m_wasHitByShot0c : 1;
+    unsigned int m_wasShotOver0c : 1;
     unsigned int m_wasShotUnbroken0c : 1;
 };
 // The same place in the style (QuestStyleInterface). Seen in StyleRisanBattle,
@@ -460,6 +462,9 @@ struct CommandStyleFlags {
     unsigned int m_isRunning08 : 1;  // an action of the script waits until this is off
     unsigned int m_unknown08 : 1;
     unsigned int m_hasGuards08 : 1;  // without it the boss is as weak as with all fighters on its stage
+    int : 0;
+    unsigned int m_unknown0c : 3;    // the same bits before
+    unsigned int m_hadGuards0c : 1;
 };
 // Style::StyleShenronBattle with its private members.
 struct CommandShenron {

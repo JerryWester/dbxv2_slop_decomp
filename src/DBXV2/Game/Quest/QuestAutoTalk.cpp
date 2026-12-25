@@ -55,16 +55,16 @@ void sub_140819930(int table, int line, int priority, int speaker, int state, in
 // Questions about the quest; those with a name are in QuestCommandConditions.cpp and
 // QuestTalkConditions.cpp.
 int IsBossShotOut();
-int sub_140817ad0(int changed);
+int IsBossShotOutChanged(int changed);
 int IsBossHitByShot();
 int IsBossShotUnbroken();
 int IsBossShotUnbrokenChanged(int changed);
-int sub_140817d00(int changed);
+int IsBossHitByShotChanged(int changed);
 int HasStyleGuards();
-int sub_1408197e0(int changed);
+int HasStyleGuardsChanged(int changed);
 int GetRisanStage();
 int IsGuardActive(int stage);
-int sub_140818fc0(int stage, int changed);
+int IsGuardActiveChanged(int stage, int changed);
 
 // Conditions that do not depend on a member: they are tested once, on the player.
 extern const int g_isGlobalAutoTalk[QuestAutoTalk::kConditionNum] = {0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0};
@@ -248,9 +248,9 @@ int QuestAutoTalk::HasChanged(const Condition& condition, EventCast* cast, int s
         }
         break;
     case kBossShotOut:
-        return sub_140817ad0(set);
+        return IsBossShotOutChanged(set);
     case kBossHitByShot:
-        return sub_140817d00(set);
+        return IsBossHitByShotChanged(set);
     case kBossShotUnbroken:
         return IsBossShotUnbrokenChanged(set);
     case kFlag16:
@@ -261,21 +261,21 @@ int QuestAutoTalk::HasChanged(const Condition& condition, EventCast* cast, int s
         }
         break;
     case kBossStage:
-        if (!sub_1408197e0(!set)) return 0;
+        if (!HasStyleGuardsChanged(!set)) return 0;
         {
             const int stage = cast->GetStage();
             result = GetRisanStage() == stage;
         }
         break;
     case kOtherStage:
-        if (!sub_1408197e0(!set)) return 0;
+        if (!HasStyleGuardsChanged(!set)) return 0;
         {
             const int stage = cast->GetStage();
             result = GetRisanStage() != stage;
         }
         break;
     case kStageState:
-        return sub_140818fc0(cast->GetStage(), set);
+        return IsGuardActiveChanged(cast->GetStage(), set);
     case kNotFlag19:
         return IsFlagChanged2f8(cast, 1 << 19, !set);
     case kFlag17:

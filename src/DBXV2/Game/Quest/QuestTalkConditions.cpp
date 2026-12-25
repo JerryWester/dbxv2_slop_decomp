@@ -1,5 +1,5 @@
 // What the automatic talks of a mission (QuestAutoTalk) ask about the quest;
-// the kinds 10 to 12 of their conditions.
+// the kinds 5, 7 and 10 to 13 of their conditions.
 #include "Game/Quest/QuestCommandViews.h"
 
 namespace XG {
@@ -18,6 +18,27 @@ int GetRisanStage() {
         }
     }
     return -1;
+}
+
+// Whether the large shot of the boss has just come out (set) or just gone
+// (QuestCateInterface::BossState).
+int IsBossShotOutChanged(int set) {
+    CommandQuest* quest = g_1415681b8;
+    if (IsBossKind(quest->GetKind())) {
+        CommandCate* cate = quest->m_cate968;
+        if (cate != nullptr) {
+            if (set) {
+                if (!cate->m_wasShotOut0c && cate->m_isShotOut08) {
+                    return 1;
+                }
+            } else {
+                if (cate->m_wasShotOut0c && !cate->m_isShotOut08) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 // Whether the large shot of the boss is over and was not broken
@@ -45,6 +66,61 @@ int IsBossShotUnbrokenChanged(int set) {
                 }
             } else {
                 if (cate->m_wasShotUnbroken0c && !cate->m_isShotUnbroken08) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// Whether a large shot has just hit the boss (set), or that has just ended.
+int IsBossHitByShotChanged(int set) {
+    CommandQuest* quest = g_1415681b8;
+    if (IsBossKind(quest->GetKind())) {
+        CommandCate* cate = quest->m_cate968;
+        if (cate != nullptr) {
+            if (set) {
+                if (!cate->m_wasHitByShot0c && cate->m_isHitByShot08) {
+                    return 1;
+                }
+            } else {
+                if (cate->m_wasHitByShot0c && !cate->m_isHitByShot08) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// Whether the guard of this stage has just come into the battle (set) or has just
+// been beaten; styles 4 and 5.
+int IsGuardActiveChanged(int stage, int set) {
+    if (g_1415681b8 != nullptr && g_1415681b8->m_stylea10 != nullptr) {
+        EventCast* guard = g_1415681b8->m_stylea10->FindGuard(stage);
+        if (guard != nullptr) {
+            if (set) {
+                return !(guard->m_snapFlags468 & 0x2000) && (guard->m_flagWord2f8 & 0x2000);
+            }
+            return (guard->m_flagWord2f8 & 0x2000) && !(guard->m_snapFlags468 & 2) && (guard->m_flagWord2f8 & 2);
+        }
+    }
+    return 0;
+}
+
+// Whether HasStyleGuards has just become true (set) or false.
+int HasStyleGuardsChanged(int set) {
+    CommandQuest* quest = g_1415681b8;
+    if (IsBossKind(quest->GetKind())) {
+        CommandStyleFlags* style = reinterpret_cast<CommandStyleFlags*>(quest->m_stylea00);
+        if (style != nullptr && !style->m_isRunning08) {
+            if (set) {
+                if (!style->m_hadGuards0c && style->m_hasGuards08) {
+                    return 1;
+                }
+            } else {
+                if (style->m_hadGuards0c && !style->m_hasGuards08) {
                     return 1;
                 }
             }
