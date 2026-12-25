@@ -132,6 +132,8 @@ const CameraSkillData* GetSkillCamera(int chara, CameraSkillTable* table) {
     return nullptr;
 }
 
+static inline Vector4& AsVector4(float* v) { return *reinterpret_cast<Vector4*>(v); }
+
 void SetDefaultSkillCamera() {
     if (s_defaultCamera.m_id000 == 0xfffe) return;
     s_defaultCamera.m_id000 = 0xfffe;
@@ -170,17 +172,23 @@ void SetDefaultSkillCamera() {
         farSet.kinds2c[i].height08 = -0.25f;
     }
 
+    Eva::EmVector position;
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    position.w = 0.0f;
+    Eva::EmVector interest;
+    interest.x = 0.0f;
+    interest.y = 0.0f;
+    interest.z = 0.0f;
+    interest.w = 0.0f;
     s_defaultCamera.m_common104.bone00 = -1;
-    for (int i = 0; i < 4; ++i) {
-        s_defaultCamera.m_common104.position04[i] = 0.0f;
-        s_defaultCamera.m_common104.interest14[i] = 0.0f;
-    }
+    AsVector4(s_defaultCamera.m_common104.position04) = reinterpret_cast<const Vector4&>(position);
+    AsVector4(s_defaultCamera.m_common104.interest14) = reinterpret_cast<const Vector4&>(interest);
     for (int j = 0; j < 3; ++j) {
         s_defaultCamera.m_steps128[j].bone00 = -1;
-        for (int i = 0; i < 4; ++i) {
-            s_defaultCamera.m_steps128[j].position04[i] = 0.0f;
-            s_defaultCamera.m_steps128[j].interest14[i] = 0.0f;
-        }
+        AsVector4(s_defaultCamera.m_steps128[j].position04) = reinterpret_cast<const Vector4&>(position);
+        AsVector4(s_defaultCamera.m_steps128[j].interest14) = reinterpret_cast<const Vector4&>(interest);
     }
 }
 
