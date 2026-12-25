@@ -3,6 +3,8 @@
 #include "XG/Heap.h"
 #include <algorithm>
 
+extern template void std::vector<int>::_Tidy();  // 0x1400577f0
+
 namespace XG {
 namespace Game {
 namespace Quest {
@@ -207,22 +209,25 @@ void QuestHighLevelCategory::UpdateTarget() {
     }
     HighLevelBattle* battle = g_1415681c0;
     m_target30 = -1;
-    for (int* it = m_bosses18.begin(), *end = m_bosses18.end(); it != end; ++it) {
-        int id = *it;
+    for (int id : m_bosses18) {
         HighLevelEventCast* cast = QmlIdToEventCast(id);
         if (cast == nullptr) {
             continue;
         }
         int team = battle->m_team6f20;
         if (team != cast->GetTeam()) {
-            m_unknown08 &= ~0xf;
+            m_state08.m_isDown = 0;
+            m_state08.m_isTransformed = 0;
+            m_state08.m_wasDown = 0;
+            m_state08.m_hasHealth = 0;
             continue;
         }
         HighLevelChara* chara = cast->GetChara();
         if (chara == nullptr) {
             continue;
         }
-        m_unknown08 &= ~0xa;
+        m_state08.m_isTransformed = 0;
+        m_state08.m_hasHealth = 0;
         if (chara->m_kind15c0 == 0x12) {
             if (chara->IsBossForm()) {
                 unsigned int slot = cast->GetSlot();
@@ -230,14 +235,14 @@ void QuestHighLevelCategory::UpdateTarget() {
                     HighLevelBoss* boss = battle->m_bosses0d140[static_cast<int>(slot)];
                     if (boss != nullptr) {
                         if (boss->IsDown()) {
-                            m_unknown08 |= 1;
+                            m_state08.m_isDown = 1;
                             m_target30 = id;
                         } else {
-                            if (m_unknown08 & 1) {
-                                m_unknown08 |= 4;
+                            if (IsBossDown()) {
+                                m_state08.m_wasDown = 1;
                             }
                             if (boss->GetHealth() >= 0.0f) {
-                                m_unknown08 |= 8;
+                                m_state08.m_hasHealth = 1;
                             }
                             m_target30 = id;
                         }
@@ -245,10 +250,11 @@ void QuestHighLevelCategory::UpdateTarget() {
                 }
             }
         } else {
-            m_unknown08 &= ~5;
+            m_state08.m_isDown = 0;
+            m_state08.m_wasDown = 0;
         }
         if (chara->m_kind15c0 == 0x1f && chara->m_skill1288 == 0x126) {
-            m_unknown08 |= 2;
+            m_state08.m_isTransformed = 1;
             m_target30 = id;
         }
         if (m_target30 > 0) {
@@ -258,19 +264,18 @@ void QuestHighLevelCategory::UpdateTarget() {
 }
 
 int QuestHighLevelCategory::GetFirstBoss() {
-    if (m_bosses18.m_begin == m_bosses18.m_end) {
+    if (m_bosses18.empty()) {
         return -1;
     }
-    return *m_bosses18.m_begin;
+    return m_bosses18[0];
 }
 
 int QuestHighLevelCategory::IsBoss(int id) {
     HighLevelQuestSystem* quest = g_1415681b8;
-    for (int* it = m_bosses18.m_begin, *end = m_bosses18.m_end; it != end; ++it) {
+    for (int index : m_bosses18) {
         if (quest->m_map960 == nullptr) {
             continue;
         }
-        int index = *it;
         if (index < 0 || index >= quest->m_map960->GetPlayerCount()) {
             continue;
         }
@@ -303,10 +308,10 @@ int QuestHighLevelCategory::IsFightingBoss() {
     if (boss->GetTeam() != team) {
         return 0;
     }
-    if (!(m_unknown08 & 1)) {
+    if (!IsBossDown()) {
         return 0;
     }
-    if (m_unknown08 & 2) {
+    if (m_state08.m_isTransformed) {
         return 0;
     }
     return 1;
@@ -347,7 +352,7 @@ void QuestHighLevelCategory::vf03(void* owner, QuestCast* cast) {
         break;
     }
     int index = cast->GetIndex();
-    if (std::count<int*, int>(m_bosses18.begin(), m_bosses18.end(), index) == 0) {
+    if (std::count(m_bosses18.begin(), m_bosses18.end(), index) == 0) {
         m_bosses18.push_back(index);
     }
 }
@@ -358,12 +363,12 @@ void QuestHighLevelCategory::vf05() {
 
 void QuestHighLevelCategory::vf06(float delta) {
     UpdateTarget();
-    if (QmlIdToEventCast(m_target30) != nullptr && !(m_unknown0c & 1) && (m_unknown08 & 1)) {
+    if (QmlIdToEventCast(m_target30) != nullptr && !(m_unknown0c & 1) && IsBossDown()) {
         FocusBoss();
     }
     HighLevelQuestSystem* quest = g_1415681b8;
     if (quest != nullptr && quest->m_flags950 != nullptr) {
-        quest->m_flags950->Set(2, m_unknown08 & 1);
+        quest->m_flags950->Set(2, IsBossDown());
     }
     if (IsCategoryLogged(1)) {
         System::UserLog::Send(12, 34, 0, 1);
@@ -382,11 +387,10 @@ void QuestHighLevelCategory::vf14() {
 
 void QuestHighLevelCategory::ScaleCastsToBosses() {
     HighLevelQuestSystem* quest = g_1415681b8;
-    for (int* it = m_bosses18.m_begin, *end = m_bosses18.m_end; it != end; ++it) {
+    for (int index : m_bosses18) {
         if (quest->m_map960 == nullptr) {
             return;
         }
-        int index = *it;
         if (index < 0 || index >= quest->m_map960->GetPlayerCount()) {
             return;
         }
