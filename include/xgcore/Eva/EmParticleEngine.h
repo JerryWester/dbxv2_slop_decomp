@@ -196,6 +196,7 @@ struct EMP_NODE {
         NODE_FLAG_POSITION_ONLY = 8,       // emitters: the nodes get only vf04
         NODE_FLAG_ALONG_VELOCITY = 0x10,   // y points where the node moves
         NODE_FLAG_HIDDEN = 0x800,
+        NODE_FLAG_NO_PLACE = 0x1000,       // type 0: new nodes start at the position with its velocity
         // For the nodes with a texture.
         NODE_FLAG_SIZES = 0x1000,          // y and z have a size of their own
         NODE_FLAG_SIZE_RANGES = 0x2000,    // and a random part of their own
@@ -1241,7 +1242,15 @@ public:
     virtual int GetElementCount();  // [8]
     virtual unsigned int GetPrimitiveType();  // [9] a list or a strip of triangles
     virtual int IsApart();          // [10] nonzero: not in one batch with others
-    virtual void vf11();
+    virtual void vf11(EmParticleDrawContext* context);  // also a part of DebugDraw
+
+    int CreateNode(EmParticleCreateContext* context, EmParticleNode* source) override;
+    void Update(const EmParticleUpdateContext* context) override;
+    void DebugDraw(EmParticleDrawContext* context, const ParticleDebugConfig* config) override;
+    // The nodes of the emitters below, which start when a node has finished. sub_18004bf40
+    void EmitLast(EmParticleNode* node, const EmParticleUpdateContext* context);
+    // Tells whether the configuration shows this type of node. sub_18004c620
+    unsigned int IsDebugShown(const EmParticleDrawContext* context, const ParticleDebugConfig* config) const;
 
     // Begins the material of the elements, returns 0 if they are not drawn. With
     // keep, a material that has begun already goes on.
@@ -1292,6 +1301,24 @@ public:
     virtual int Emit(EmParticleNode* node, const EmParticleUpdateContext* context);  // [8]
     // The nodes that start when a node has finished before their time.
     virtual void EmitLast(EmParticleNode* node, const EmParticleUpdateContext* context);  // [9]
+};
+
+// Emitter of type 0. Its nodes have no shape: each one starts one node of every
+// emitter below it, at the start time of that emitter.
+class EmParticleNullEmitter : public EmParticleEmitter {
+public:
+    int CreateNode(EmParticleCreateContext* context, EmParticleNode* source) override;
+    void Update(const EmParticleUpdateContext* context) override;
+    void DebugDraw(EmParticleDrawContext* context, const ParticleDebugConfig* config) override;
+    // The nodes whose start time has come since the last update. Returns 0 if one of
+    // them cannot be made. sub_18004a7e0
+    int Emit(EmParticleNode* node, const EmParticleUpdateContext* context);
+    // The nodes that start after the end of this one. sub_18004a960
+    void EmitLast(EmParticleNode* node, const EmParticleUpdateContext* context);
+};
+template <> class EmParticleEmitterOf<0x000> : public EmParticleNullEmitter {
+public:
+    int Initialize(EmParticleEmitterContext* context, unsigned int* samplers_index) override;
 };
 template <> class EmParticleEmitterOf<0x100> : public EmParticleNodeEmitter {};
 template <> class EmParticleEmitterOf<0x101> : public EmParticleNodeEmitter {};

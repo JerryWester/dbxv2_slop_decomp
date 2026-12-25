@@ -11310,6 +11310,23 @@ discoveries = ["#2614: the mesh of type 0x204 has the layout of an EMG file (EMG
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmParticleEmitter"
+band = 3
+reason = "Lists of nodes and emitters, creation contexts on the stack. Claim #2680."
+deferred_reason = "#2680: 8 of 11 exact. The other three have the size of the game and differ in registers only: CreateNode of EmParticleNullEmitter (92 percent, the node stays in rdi for PushBack while cl still uses rax; the same source is exact in the emitter of the elements, a second name for the node changes nothing), its EmitLast (92 percent, ecx against edx for the time of the node; EmParticleFixed instead of the bits turns the comparison around), DebugDraw of EmParticleElementEmitter (85 percent, context and config exchange rsi and rbp; IsDebugShown does not use the context, which LTCG knows). Five builds."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The emitter of the node type 0 (table 0x180341580) and the functions that the emitters of the types 0x200 to 0x205 share (table 0x1803413a0). Not written: Initialize 0x18004b5b0 and the choice of a batch 0x18004bce0. EmParticleEmitterOf<0x200> to <0x205> in the header do not derive from EmParticleElementEmitter yet."
+scope_functions = ["0x18004a370", "0x18004a4f0", "0x18004a660", "0x18004a7e0", "0x18004a960", "0x18004b810", "0x18004b870", "0x18004b9e0", "0x18004bf40", "0x18004c620", "0x180054670"]
+class_recovery = "partial"
+recovery_notes = "All names are guesses."
+behavior = "A node of type 0 has no shape: it starts one node of each emitter below it when the start time of that emitter comes (Emit), at once for a start time of 0 (CreateNode), and the ones still to come when it ends (EmitLast). The new node starts where Place puts it, or at the position and with the velocity of the old one if the flag 0x1000 is set. Emitters of elements start the nodes below them when a node has ended. No emitter makes more nodes than its limit. If an emitter that loops is stopped, its nodes are removed at the next update. The configuration for debugging has a bit for each type."
+elapsed_hours = 0.07
+iterations = 5
+discoveries = ["#2680: the limit of nodes as one conditional expression (max_nodes > 0 ? max_nodes : 0xffff) gives the registers of the game; a variable that is overwritten in an if does not. The data of the emitter is a local variable for both the limit and the context.", "#2680: the time before the update as EmParticleFixed, with -= and the comparison operators, gives the registers of Emit; plain integers exchange rsi and rdi.", "#2680: DebugDraw of type 0 tests the flag of the configuration in a variable of its own (and eax, 2), unlike the emitter of the types 0x100 to 0x104."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmParticleNode1"
 band = 3
 reason = "#1836: 3/6 exact, 482 of 1983 bytes. The base of the particle nodes that start other nodes; the sibling of EmParticleNode2 (#1819). #2640: 17/33 exact with the emitters, the shapes and their debug drawing."
