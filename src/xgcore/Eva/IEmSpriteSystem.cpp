@@ -383,8 +383,9 @@ void EmSpriteWork::SetTransform3D(const EmSpriteTransform3D& transform) {
 }
 
 IEmSpriteAction* EmSpriteWork::GetPooledAction(unsigned int index) {
-    if (index < m_action_pool.m_capacity && m_action_pool.m_used[index]) return &m_action_pool.m_data[index];
-    return nullptr;
+    if (index >= m_action_pool.m_capacity) return nullptr;
+    const unsigned __int64 slot = index;
+    return m_action_pool.m_used[slot] ? &m_action_pool.m_data[slot] : nullptr;
 }
 
 void EmSpriteWork::Begin(EmDrawContext* context) {
@@ -468,12 +469,16 @@ __declspec(noinline) void EmSpriteWork::updateProjection() {
 }
 
 __forceinline void EmSpriteWork::updateOrigins() {
-    m_origins[0].x = -m_layout_rect.x;
-    m_origins[0].y = -m_layout_rect.y;
-    m_origins[1].x = m_screen.width - m_layout_rect.width;
-    m_origins[1].y = m_screen.height - m_layout_rect.height;
-    m_origins[2].x = (m_origins[1].x + m_origins[0].x) * 0.5f;
-    m_origins[2].y = (m_origins[1].y + m_origins[0].y) * 0.5f;
+    const float right = m_screen.width - m_layout_rect.width;
+    const float bottom = m_screen.height - m_layout_rect.height;
+    const float left = -m_layout_rect.x;
+    const float top = -m_layout_rect.y;
+    m_origins[1].x = right;
+    m_origins[1].y = bottom;
+    m_origins[0].x = left;
+    m_origins[0].y = top;
+    m_origins[2].x = (right + left) * 0.5f;
+    m_origins[2].y = (bottom + top) * 0.5f;
 }
 
 // Called by the node and the action to push their accumulated state.
