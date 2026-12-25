@@ -1357,6 +1357,10 @@ functions = [
 ]
 
 [[unit]]
+name = "Afx/ProfilePath"
+functions = ["0x1800cec70", "0x1800ced20", "0x1800cedf0", "0x1800ceec0"]
+
+[[unit]]
 name = "Afx/ProfileStream"
 functions = [
     "0x1800bc1b0", "0x1800bc1d0", "0x1800bc1e0", "0x1800bc200",

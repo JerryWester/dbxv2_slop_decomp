@@ -5768,10 +5768,10 @@
 0x1800ce980 0x1c8 sub_1800ce980 kind=func
 0x1800ceb60 0x3e sub_1800ceb60 kind=func
 0x1800ceba0 0x7c sub_1800ceba0 kind=func
-0x1800cec70 0xa4 sub_1800cec70 kind=func
-0x1800ced20 0xc2 sub_1800ced20 kind=func
-0x1800cedf0 0xc8 sub_1800cedf0 kind=func
-0x1800ceec0 0x1e1 sub_1800ceec0 kind=func
+0x1800cec70 0xa4 ?AnsiToWide@Afx@XG@@YA?AV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@4@@Z kind=func  # guess: path of the settings file (#2687)
+0x1800ced20 0xc2 ?WideToAnsi@Afx@XG@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@4@@Z kind=func  # guess: path of the settings file (#2687)
+0x1800cedf0 0xc8 ?WideToUtf8@Afx@XG@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@4@@Z kind=func  # guess: path of the settings file (#2687)
+0x1800ceec0 0x1e1 ?MakeProfilePath@Afx@XG@@YAXAEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEBD1@Z kind=func  # guess: path of the settings file (#2687)
 0x1800cf0b0 0x77e ?Read@ProfileStream@Afx@XG@@QEAA?AW4ErrorCode@3@PEBD0@Z kind=func  # exact
 0x1800cf830 0x3d8 ?Write@ProfileStream@Afx@XG@@QEAA?AW4ErrorCode@3@PEBD0@Z kind=func  # exact
 0x1800cfc10 0x167 ?GetBootDir@ProfileStream@Afx@XG@@SAXAEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z kind=func  # exact

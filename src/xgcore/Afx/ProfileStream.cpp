@@ -1,5 +1,6 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include "Afx/ProfileStream.h"
+#include "Afx/ProfilePath.h"
 #include "XG/Heap.h"
 #include <windows.h>
 #include <shlobj.h>
@@ -9,8 +10,6 @@
 namespace XG {
 namespace Afx {
 
-extern std::string sub_1800cedf0(const std::wstring& src);
-extern void sub_1800ceec0(std::string& out, const char* root_dir, const char* path);
 extern IProfileKey* sub_1800c6360(Profile::Impl* impl, const char* name);
 
 // NON_MATCHING: large XML/profile serializer/deserializer pending sub-helper recovery.
@@ -35,7 +34,7 @@ void ProfileStream::GetBootDir(std::string& out) {
     _wsplitpath(path, drive, dir, nullptr, nullptr);
     _wmakepath(path, drive, dir, nullptr, nullptr);
     std::wstring wstr(path);
-    out = sub_1800cedf0(wstr);
+    out = WideToUtf8(wstr);
 }
 
 void ProfileStream::GetCurrentDir(std::string& out) {
@@ -43,7 +42,7 @@ void ProfileStream::GetCurrentDir(std::string& out) {
     GetCurrentDirectoryW(MAX_PATH, path);
     wcscat(path, L"\\");
     std::wstring wstr(path);
-    out = sub_1800cedf0(wstr);
+    out = WideToUtf8(wstr);
 }
 
 void ProfileStream::GetAppLocalDir(std::string& out) {
@@ -51,7 +50,7 @@ void ProfileStream::GetAppLocalDir(std::string& out) {
     SHGetFolderPathW(nullptr, CSIDL_LOCAL_APPDATA, nullptr, 0, path);
     wcscat(path, L"\\");
     std::wstring wstr(path);
-    out = sub_1800cedf0(wstr);
+    out = WideToUtf8(wstr);
 }
 
 void GetProfilePath(std::string& out, Profile& profile) {
@@ -59,7 +58,7 @@ void GetProfilePath(std::string& out, Profile& profile) {
     const IProfileKey* root_key = sub_1800c6360(profile.GetImpl(), "System/Profile/RootDir");
     const char* path = path_key->GetString();
     const char* root = root_key->GetString();
-    sub_1800ceec0(out, root, path);
+    MakeProfilePath(out, root, path);
 }
 
 }  // namespace Afx

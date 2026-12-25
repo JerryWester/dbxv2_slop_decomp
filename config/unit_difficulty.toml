@@ -11142,6 +11142,23 @@ deferred_reason = "Every function left frees a string or searches a map. Retail 
 
 [[unit]]
 module = "xgcore"
+name = "Afx/ProfilePath"
+band = 3
+reason = "Issue #2687: helpers of Afx/ProfileStream, 0/4 exact but complete. Number 69 of the third survey, assigned by the coordinator."
+deferred_reason = "All four need calls of the string class that retail does not have in that form: std::string::assign(count, character) and wstring::assign are called without the character (link-time code generation, as in Utf8ToWide, #1718), and the strings are freed through the allocator's deallocate where cl inlines it for char."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1800cec70", "0x1800ced20", "0x1800cedf0", "0x1800ceec0"]
+scope_notes = "Next to Afx/FrameworkWindows. Not written: 0x1800ceba0 (calls IsDebuggerPresent) and its caller 0x1800caa80, both unread; the allocator callers 0x1800c99c0, 0x1800c9a90, 0x1800ceb60 (#267); the string, pair and map instances 0x1800ce070-0x1800ce980; 0x1800cbbe0 stays closed."
+class_recovery = "partial"
+recovery_notes = "Four free functions, no class. All bodies are written; the names are ours."
+behavior = "Converts between wide strings and the code page or UTF-8, and builds the path of the settings file: directory plus file name, or the name of the program with .ini."
+elapsed_hours = 0.05
+iterations = 2
+discoveries = ["ProfileStream had declared two of these by address."]
+
+[[unit]]
+module = "xgcore"
 name = "Afx/ProfileStream"
 band = 4
 reason = "Issue #378: xgcore prospective exploration candidate (band 4, effort 41.15; 9 ProfileStream functions after relabeling 2 misclassified deleting-dtors 0x1800bb930 and 0x1800bc100). 3/9 functions (51/4072 bytes) match 100% exact with v140: ProfileStream(Profile&) (18), ~ProfileStream() (11), and ProfileStream(const ProfileStream&) (22). GetBootDir, GetCurrentDir, and GetAppLocalDir are 100% functionally reconstructed (Win32 GetModuleFileNameW/_wsplitpath/_wmakepath, GetCurrentDirectoryW, SHGetFolderPathW(CSIDL_LOCAL_APPDATA) + sub_1800cedf0 UTF-16->UTF-8) but diverge on LTCG std::string move-assign EH/dead-store elimination; Read/Write are large XML serializers."
