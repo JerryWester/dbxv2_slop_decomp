@@ -17804,6 +17804,21 @@ discoveries = ["Open needs a wstring clear() after the default construction: wit
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/LobbyHud"
+band = 3
+reason = "#2511: 19 functions, the largest with 538 bytes; lists and strings, one function differs in a register."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2511: RTTI names Menu::LobbyHud : OggyBaseSe, vtable 0x1410bde30. Listed are the clean members from 0x1405769a0 to 0x1405780d0. Left out and not read: the constructor 0x1405766d0 and 0x140578660 (use 0x140859950, save data), 0x140578190 (reaches it through 0x140578660), 0x140577a70 (vf09, reaches account data and 0x1402baa00 through 0x14066d170) and 0x140577110 (reaches ao through the cue player). Read but not listed: 0x140576900 (deleting destructor) and 0x1405768d0 (destructor of the list), which cl only emits together with the constructor."
+scope_functions = ["0x1405769a0", "0x140576c00", "0x140576d90", "0x140576f00", "0x140576f10", "0x140576f20", "0x140577310", "0x1405774f0", "0x140577610", "0x140577730", "0x140577830", "0x140577980", "0x140577a00", "0x140577a60", "0x140577c40", "0x140577cb0", "0x140577ed0", "0x140578050", "0x1405780d0"]
+class_recovery = "partial"
+recovery_notes = "#2511: 18/19 functions exact. All names except the class are guesses. The members up to +0x2f4 come from the listed functions; +0x24c, +0x254 and +0x2e0 are not used by them, and the size is not known, because the constructor and the allocation were not read."
+behavior = "Keeps up to three entries with a text for the lobby and sends the changes to the movie as a queue of commands. For the map it collects texts in one of two buffers: areas and events with their places, page changes, start and end. It shows the place, the direction and the area of the player."
+discoveries = ["#2511: the unit is built with the usual /Ob1. With inline_level 2 cl expands GetEventIcon in AddEvent, which retail calls.", "#2511: retail expands RemoveEntry (0x140576d90, called from 0x1403d31d0) in RemoveMarkedEntry (0x140576c00). A shared __forceinline helper gives both; as plain inline it is called.", "#2511: PageLeft, PageRight and OpenMap only match in a file without <string>, so Common/StringUtil.h is not included and its two functions are declared here.", "#2511: positions are Eva::EmVector. A struct of four floats gives other copy instructions.", "#2511: AddArea: cases 2 to 6 need a statement each; with shared cases or a chain of comparisons cl tests a range."]
+deferred_reason = "#2511: AddArea: same size and instructions, but retail computes the address of the area position in rdx and cl in rax. A reference to the element, a copy of the inner __m128, an early return and other forms of the switch do not change it. The deleting destructor and 0x140577a70, 0x140578190 and 0x140577110 wait for a decision on the functions that were left out."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/LobbyHudAnnounce"
 band = 4
 reason = "#2499: 38 functions, the largest with 1030 bytes; three functions wait for the SDK headers, two differ in registers."

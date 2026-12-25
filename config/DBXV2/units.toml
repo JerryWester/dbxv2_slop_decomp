@@ -9832,6 +9832,17 @@ complete = false
 functions = ["0x14055f8c0", "0x14055fac0", "0x14055fcd0", "0x1405600c0", "0x140560d40"]
 
 [[unit]]
+name = "Game/Menu/LobbyHud"
+functions = [
+  "0x1405769a0", "0x140576c00",
+  "0x140576d90", "0x140576f00", "0x140576f10", "0x140576f20",
+  "0x140577310", "0x1405774f0", "0x140577610", "0x140577730",
+  "0x140577830", "0x140577980", "0x140577a00", "0x140577a60",
+  "0x140577c40", "0x140577cb0", "0x140577ed0", "0x140578050",
+  "0x1405780d0",
+]
+
+[[unit]]
 name = "Game/Menu/LobbyHudAnnounce"
 inline_level = 2
 functions = [
