@@ -182,7 +182,10 @@ static_assert(sizeof(CastSetup) == 0x1f0, "CastSetup size");
 // The casts linked to this one (+0x2e8): ForEach visits them instead of
 // the cast itself. GUESS: names.
 struct CastLinks {
-    void* m_unknown00;
+    CastLinks() : m_group00(-1), m_leader04(-1) {}
+
+    int m_group00;
+    int m_leader04;  // the member with the flag 2 at +0x304
     std::vector<EventCast*> m_casts08;
 };
 
@@ -206,7 +209,7 @@ public:
     virtual void vf06(void* target, void* source) {}
     virtual void vf07() {}
     virtual void vf08(int a, int b) {}
-    virtual void vf09() {}
+    virtual void vf09(float delta) {}
     virtual void vf10(float delta);                 // 0x1407df1a0: update
     virtual void vf11(float delta);                 // 0x1407e0dd0: timers
     virtual void vf12(float delta);                 // 0x1407df150
