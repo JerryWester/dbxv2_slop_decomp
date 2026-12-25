@@ -17,6 +17,8 @@
 #include <new>
 #include <cstring>
 
+__declspec(dllimport) void* operator new[](unsigned __int64 size, const char* name, int line, const char* file);
+
 namespace XG {
 namespace Game {
 namespace Common {
@@ -117,6 +119,12 @@ template class Singleton<PostFx::PostFxInterface>;
 namespace PostFx {
 
 static const unsigned int INVALID_CANVAS = 0xffffffffu;
+
+PostFxMemoryAllocator PostFxInterface::s_ypfx_mem_allocator;  // initializer 0x180001010
+
+void* PostFxMemoryAllocator::Alloc(unsigned __int64 size) { return new (nullptr, -1, nullptr) char[size]; }
+
+void PostFxMemoryAllocator::Free(void* p) { operator delete(p); }
 
 void PostFxInterface::InitializeYebisAllocator() {
     if (!s_is_initialized_allocator) {

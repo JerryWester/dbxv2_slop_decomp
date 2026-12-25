@@ -25,6 +25,8 @@ extern "C" void sub_180071930(void* block) {
     }
 }
 
+TaskStatePool dat_1816c8ba0;  // initializer 0x180001180
+
 extern "C" void sub_1800753f0() { resetTaskStates(); }
 
 inline State* GetTaskState(int index) {

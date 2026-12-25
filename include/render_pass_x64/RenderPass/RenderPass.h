@@ -140,6 +140,10 @@ struct DepthStencilDesc {
     DepthStencilDesc()
         : unk00(0), unk04(0), unk08((Eva::EmCmpType)8), unk0c(0xff), unk10(0xff), unk14((Eva::EmStencilOp)1),
           unk18((Eva::EmStencilOp)1), unk1c((Eva::EmStencilOp)1) {}
+    // The pool of task states starts with both masks full (0x180001180).
+    explicit DepthStencilDesc(unsigned int mask)
+        : unk00(0), unk04(0), unk08((Eva::EmCmpType)8), unk0c(mask), unk10(mask), unk14((Eva::EmStencilOp)1),
+          unk18((Eva::EmStencilOp)1), unk1c((Eva::EmStencilOp)1) {}
     int unk00;
     int unk04;                          // reference
     Eva::EmCmpType unk08;               // compare function
@@ -152,6 +156,7 @@ struct DepthStencilDesc {
 
 // The state of State render flag 1. GUESS: names; only zeroes are stored so far.
 struct RasterDesc {
+    RasterDesc() : unk00(0), unk04(0) {}
     int unk00;
     int unk04;
 };
@@ -203,16 +208,20 @@ public:
     void Apply(Eva::EmDrawContext* context);
 };
 
-// The second block of a State; sub_180071930 resets it. GUESS: a StateBlock.
+// The second block of a State. The initializer of the pool (0x180001180) calls
+// the constructor of StateBlock for it.
 struct SecondaryStateBlock {
-    unsigned int m_secondary_flags;     // 0x000
-    unsigned char m_unk160[0x158];      // 0x004
+    StateBlock m_secondary;             // 0x15c in State
 };
 
 // The render states of a task. GUESS: names. The setters are members of an
 // object of their own: the callers' stores keep that order.
 class RenderStateBlock {
 public:
+    RenderStateBlock() : m_raster(), m_depth_stencil(0xffffffff), m_blend(0x1220122), m_unk2e8(2) {
+        m_write_mask.unk00 = 0xf;
+        m_write_mask.unk04 = 0xf;
+    }
     void SetRaster(const RasterDesc& raster) {
         m_render_flags |= 1;
         m_raster = raster;
@@ -250,12 +259,14 @@ public:
 // Per-task render state. Only the fields used so far are named.
 class State : public StateBlock, public SecondaryStateBlock, public RenderStateBlock {
 public:
+    inline State();                     // in TaskStatePool.h, expanded in 0x180001180
+
     // GUESS: names. Apply and restore this state around a task's drawing
     // (BeginRender/EndRender forward to them).
     void Begin(Eva::EmDrawContext* context);
     void End(Eva::EmDrawContext* context);
     // The targets EndRender restores for the tasks that follow. GUESS: name.
-    StateBlock& SecondaryBlock() { return *reinterpret_cast<StateBlock*>(&m_secondary_flags); }
+    StateBlock& SecondaryBlock() { return m_secondary; }
 
     int m_state_index;                  // 0x2f8, assigned by GetNextTaskState
     unsigned int m_unk2fc;

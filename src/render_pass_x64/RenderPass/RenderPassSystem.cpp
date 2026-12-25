@@ -298,7 +298,7 @@ void State::End(EmDrawContext* context) {
         device->SetPriorityUser(m_state_index * 4 + 7);
         device->ApplyPriority();
     }
-    reinterpret_cast<StateBlock*>(&m_secondary_flags)->Apply(context);
+    SecondaryBlock().Apply(context);
     if (m_render_flags) {
         if (m_render_flags & 1) device->SetZBufferState(1, 1);
         if (m_render_flags & 2) {
@@ -473,6 +473,8 @@ SamplerList::~SamplerList() {
         if (m_handles[i] != INVALID_HANDLE && pool) pool->SafeRemove(m_handles[i]);
     }
 }
+
+SamplerList dat_1816e5bb0;  // initializer 0x180001160
 
 unsigned int SamplerList::Add(const GE::SamplerCreationDesc& desc) {
     if (m_num < SAMPLER_DEFAULT && m_handles[m_num] == INVALID_HANDLE) {

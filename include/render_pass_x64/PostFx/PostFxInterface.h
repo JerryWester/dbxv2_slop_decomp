@@ -8,6 +8,16 @@
 #include "PostFx/PostFxState.h"
 
 namespace PPFX {
+// The allocator interface of the middleware, from the RTTI and the vtable of
+// PostFxMemoryAllocator. GUESS: the meaning of the slots.
+class CPfxMemoryAllocator {
+public:
+    CPfxMemoryAllocator();                            // 0x18007a4c0, middleware, not read
+    virtual void vf00();                              // 0x18007a520, middleware, not read
+    virtual void* Alloc(unsigned __int64 size) = 0;   // +0x08
+    virtual void Free(void* p) = 0;                   // +0x10
+};
+
 class IPfxContext_Dx11 {
 public:
     virtual void vf00() = 0;
@@ -24,7 +34,17 @@ struct PostFxColorFilterState_Yebis;
 class IPostFxDataCtrlr_Yebis;
 class PostFxDataCtrlr_Yebis;
 class PostFxNullDataCtrlr_Yebis;
-class PostFxMemoryAllocator;
+
+// Lets the middleware allocate from the heap of the engine. GUESS: names of
+// the two functions.
+class PostFxMemoryAllocator : public PPFX::CPfxMemoryAllocator {
+public:
+    PostFxMemoryAllocator() {}
+    void* Alloc(unsigned __int64 size) override;  // 0x18006b1d0
+    void Free(void* p) override;                  // folded: 0x180021660
+    virtual ~PostFxMemoryAllocator() {}           // in ??_G 0x18006b1f0
+};
+
 template <class State, class ICtrlr, class Ctrlr> class PostFxStateMgr;
 typedef PostFxStateMgr<PostFxState_Yebis, IPostFxDataCtrlr_Yebis, PostFxDataCtrlr_Yebis> PostFxStateMgrYebis;
 typedef PostFxStateMgr<PostFxColorFilterState_Yebis, IPostFxDataCtrlr_Yebis, PostFxNullDataCtrlr_Yebis>
