@@ -13513,6 +13513,20 @@ discoveries = ["4/4 exact (#2345). The local player must be read in nested condi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestInfomation"
+band = 1
+reason = "Claim #2407: three free functions through which the quest code asks for a message, for a request of Jerry (messages in the middle of a mission). 3/3 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Not one stretch: 0x140817d90, 0x1408198e0 and 0x140819910 stand among other small functions of the quest. They jump to methods of QuestInfomationWindow (quest +0xa28), so they come from another file than that class."
+scope_functions = ["0x140817d90", "0x1408198e0", "0x140819910"]
+class_recovery = "unknown"
+behavior = "Asks whether a message may be shown, asks for one, closes the one that is shown."
+iterations = 3
+discoveries = ["0x1408198e0 only asks for a message. QuestAutoTalk and QuestGambitCategory still declare it as UnlockQuestGoal, which does not fit what it does."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestInfomationWindow"
 band = 3
 reason = "Claim #2393: RTTI class QuestInfomationWindow and its six unnamed methods, for a request of Jerry (messages in the middle of a mission). 6/8 exact with MSVC v141."
