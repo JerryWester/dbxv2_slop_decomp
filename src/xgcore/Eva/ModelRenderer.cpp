@@ -125,7 +125,7 @@ inline const EmTexture* getTexture(const EmTextureContainer* container, unsigned
 
 inline void setIndexBuffer(EmIndexBufferMemoryPool* pool, EmDrawContext* context, unsigned int handle) {
     if (!handle) return;
-    EmIndexBuffer* buffer = pool->m_pool.Find(handle);
+    EmIndexBuffer* buffer = pool->m_pool.Lookup(handle);
     setResource(context->m_ge_device_context, CMD_INDEX_BUFFER, buffer->m_buffer);
 }
 
