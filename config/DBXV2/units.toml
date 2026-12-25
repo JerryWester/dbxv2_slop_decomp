@@ -11127,6 +11127,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/TtlMenuDetailWindow"
+functions = [
+  "0x1408ab750", "0x1408ab9e0", "0x1408abac0", "0x1408abce0",
+  "0x1408ac080", "0x1408ac0d0", "0x1408ac230", "0x1408ac260",
+  "0x1408ac440", "0x1408ac550", "0x1408ac710", "0x1408ac730",
+]
+
+[[unit]]
 name = "Game/Menu/TtlMenuFigureSelect"
 complete = true
 functions = ["0x1408b41c0", "0x1408b4620", "0x1408b4660", "0x1408b46d0", "0x1408b5420"]

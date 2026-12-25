@@ -20674,6 +20674,21 @@ deferred_reason = "#2548: UpdateTexts has the exact size; it differs only in the
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlMenuDetailWindow"
+band = 4
+reason = "Issue #2591: 12 functions, 10 exact; the largest has 0x520 bytes and fills 30 slots of a movie."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All members of the class from 0x1408ab750 to 0x1408acc4f; the vtable is 0x141121ad8. 0x1408ac710 was missing from the symbol map and comes from the state table of the constructor. The functions 0x140918ab0, 0x140920580, 0x1409210f0, 0x1409212a0 and 0x140920630 are only declared and not read."
+scope_functions = ["0x1408ab750", "0x1408ab9e0", "0x1408abac0", "0x1408abce0", "0x1408ac080", "0x1408ac0d0", "0x1408ac230", "0x1408ac260", "0x1408ac440", "0x1408ac550", "0x1408ac710", "0x1408ac730"]
+class_recovery = "partial"
+recovery_notes = "Complete layout (0x2f0). RTTI gives the class and its parent, the strings give the names of the movie functions; all other names are guesses. Open: +0x22c, whose low byte goes to 0x140920580, and who sets the flag at +0x23c."
+behavior = "Shows the values of a figure with its three skills, or one skill, or one item, by the mode given to the constructor. It loads the picture of the figure or of the items and gives its name to the movie."
+discoveries = ["Claim #2591: the flag names of the movie are read by walking both arrays with pointers and an int count; an index gives a comparison with the end of the array.", "Claim #2591: for the sum of the four bonus bytes an array of four and a loop give the same code as four members, here and in TtlMenuDetailCompWindow."]
+deferred_reason = "UpdateTexts (99.32%, same size) differs only in the order of the bonus bytes, as the same sum in TtlMenuDetailCompWindow: retail adds 1, 2, 3, 0 here. ProcStart (98.78%, same size, 6 compiles): in the second loop over the movie functions the base and the index of one store have changed places; the same loop in the first branch agrees."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlMenuFigureSelect"
 band = 4
 reason = "Issue #495: DBXV2 prospective exploration rank 1165 (band 4, effort 21.48, low confidence). Both listed destructor functions match 100% exact (2/2, 1169/1169 bytes, 38/38 relocations verified) in 3 compiles."
