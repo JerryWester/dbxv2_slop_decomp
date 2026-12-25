@@ -3105,9 +3105,9 @@
 0x180072dc0 0xe ??_GIEmShaderDriverBase@Eva@XG@@UEAAPEAXI@Z kind=leaf
 0x180072dd0 0x1df ?CalcOrtho@EmShadowUtil@Eva@XG@@SAXAEAUEmMatrix@23@0AEBUParamOrtho@123@@Z kind=func  # exact
 0x180072fb0 0x21d ?CalcLspsm@EmShadowUtil@Eva@XG@@SAXAEAUEmMatrix@23@0AEBUParamLspsm@123@@Z kind=func  # exact
-0x1800731d0 0x296 sub_1800731d0 kind=func
-0x180073470 0x198 sub_180073470 kind=func
-0x180073610 0x807 sub_180073610 kind=func
+0x1800731d0 0x296 ?IntersectPlanes@Eva@XG@@YAHAEAUEmVector@12@AEBU312@11@Z kind=func
+0x180073470 0x198 ?CalcFrustumCorners@Eva@XG@@YAXPEAUEmVector@12@AEBUEmMatrix@12@@Z kind=func
+0x180073610 0x807 ?BuildLspsm@Eva@XG@@YAXAEAUEmMatrix@12@0AEBUEmVector@12@AEBU312@2MMMM@Z kind=func
 0x180073e20 0x1f ?Uninstantiate@EmSpriteAction@Eva@XG@@UEAAXXZ kind=func  # guess
 0x180073e40 0x247 ??0EmSpriteAction@Eva@XG@@QEAA@XZ kind=func
 0x180074090 0x3b ??_GEmSpriteAction@Eva@XG@@UEAAPEAXI@Z kind=func  # medium

@@ -1009,7 +1009,7 @@ functions = ["0x18005fed0", "0x18005ffa0", "0x180060080"]
 
 [[unit]]
 name = "Eva/EmShadowUtil"
-functions = ["0x180072dd0", "0x180072fb0"]
+functions = ["0x180072dd0", "0x180072fb0", "0x1800731d0", "0x180073470", "0x180073610"]
 
 [[unit]]
 name = "XG/TextBuffer"
