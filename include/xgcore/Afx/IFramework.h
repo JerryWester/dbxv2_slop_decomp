@@ -17,6 +17,8 @@ struct WindowMode {
     unsigned int height;
     int refresh_numerator;
     int refresh_denominator;
+
+    WindowMode() : width(0), height(0), refresh_numerator(0), refresh_denominator(0) {}
 };
 
 struct FrameCounter {
@@ -83,6 +85,7 @@ struct DisplayDesc {
     int fullscreen;      // 0x70
     int unk74;
 
+    DisplayDesc();
     void SetRefreshRate(RefreshRate rate);
     // Refreshes per frame, 1 unless the rates divide evenly.
     int GetInterval() const;

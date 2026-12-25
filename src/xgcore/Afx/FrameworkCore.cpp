@@ -27,6 +27,22 @@ __forceinline void DisplayDesc::SetRefreshRate(RefreshRate rate) {
     unk10 = 1;
 }
 
+DisplayDesc::DisplayDesc()
+    : refresh_rate(60.0f),
+      frame_rate(60.0f),
+      drop_frames(0),
+      unk0c(1),
+      unk10(1),
+      window_mode(1),
+      multisample_count(1),
+      multisample_quality(0),
+      has_size(0),
+      scaling(1),
+      gamma(1.0f),
+      vsync_threshold(0),
+      fullscreen(1),
+      unk74(0) {}
+
 int DisplayDesc::GetInterval() const {
     if (refresh_rate >= 0.0f && frame_rate >= 0.0f && refresh_rate >= frame_rate &&
         refresh_rate != 0.0f && frame_rate != 0.0f && refresh_rate != frame_rate &&

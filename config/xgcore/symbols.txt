@@ -5593,7 +5593,7 @@
 0x1800c4dc0 0x76 ?GetInterval@DisplayDesc@Afx@XG@@QEBAHXZ kind=leaf  # #1679: framework core
 0x1800c4e40 0x8 sub_1800c4e40 kind=leaf
 0x1800c4e50 0x5b sub_1800c4e50 kind=func
-0x1800c4eb0 0x68 sub_1800c4eb0 kind=leaf
+0x1800c4eb0 0x68 ??0DisplayDesc@Afx@XG@@QEAA@XZ kind=leaf
 0x1800c4f20 0x33 ??_GActionMap@Drv@XG@@UEAAPEAXI@Z_1800c4f20 kind=func  # medium
 0x1800c4f80 0x27 ??0InputRecorder@Afx@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x1800c4fb0 0x5f ??1InputRecorder@Afx@XG@@UEAA@XZ kind=func  # exact
