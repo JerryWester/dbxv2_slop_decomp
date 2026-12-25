@@ -103,7 +103,7 @@ behavior = "Creates and releases a material container from a loaded EMM header, 
 elapsed_hours = 0.2
 iterations = 8
 class_recovery = "unknown"
-discoveries = ["10/12 exact, with one-to-one relocation targets.", "emCreateMaterialContainer: #267 heap receiver; retail also does not spill the new pointer for exception cleanup. Everything else is the same.", "emWriteFile16: retail rotates the value by a count loaded into cl (the only 16-bit rotate by cl in the DLL); cl 19.00 folds it to rotate-by-8. About 25 forms of the swap tried: shifts, masks, _rotr16, _rotl16, _byteswap_ushort, inline helpers with a count parameter.", "emWriteFile32(float) swaps a local copy of the value; swapping the parameter in place gives bswap or a different prologue."]
+discoveries = ["10/12 exact, with one-to-one relocation targets.", "emCreateMaterialContainer: #267 heap receiver; retail also does not spill the new pointer for exception cleanup. Everything else is the same.", "emWriteFile16: retail rotates the value by a count loaded into cl (the only 16-bit rotate by cl in the DLL); cl 19.00 folds it to rotate-by-8. About 25 forms of the swap tried: shifts, masks, _rotr16, _rotl16, _byteswap_ushort, inline helpers with a count parameter.", "emWriteFile32(float) swaps a local copy of the value; swapping the parameter in place gives bswap or a different prologue.", "#2750: emWriteFile16 (12.5%): the game rotates by cl with 8 loaded into ecx, so the count was a variable when the code was generated. _rotr16(value, 8) and _byteswap_ushort(value) both give the rotate with a constant, 13 instructions against 16. Look for a rotate helper that takes its count as a parameter."]
 
 [[unit]]
 module = "xgcore"
