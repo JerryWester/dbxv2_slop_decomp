@@ -88,7 +88,7 @@ struct HighLevelQuestSystem {
 };
 extern HighLevelQuestSystem* g_1415681b8;
 
-int IsCategoryLogged(int kind);  // sub_140817d00
+int IsBossHitByShotChanged(int set);  // 0x140817d00
 
 // GUESS: names. The battle's member slots, raid bosses and the boss camera.
 struct HighLevelSlots {
@@ -371,7 +371,7 @@ void QuestHighLevelCategory::vf06(float delta) {
     if (quest != nullptr && quest->m_flags950 != nullptr) {
         quest->m_flags950->Set(2, IsShotOut());
     }
-    if (IsCategoryLogged(1)) {
+    if (IsBossHitByShotChanged(1)) {
         System::UserLog::Send(12, 34, 0, 1);
         System::UserLog::Send(13, 19, 0, 0);
     }

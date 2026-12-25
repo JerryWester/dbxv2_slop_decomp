@@ -7855,16 +7855,16 @@ discoveries = ["3/6 exact. Release, its inlined copy in the deleting destructor 
 module = "DBXV2"
 name = "Game/Quest/QuestTalkConditions"
 band = 1
-reason = "Claims #2417 and #2429: what the kinds 10 to 12 of the automatic talks of a mission ask. 3/3 exact with MSVC v141."
+reason = "Claims #2417, #2429 and #2461: what the kinds 5, 7 and 10 to 13 of the automatic talks of a mission ask. 7/7 exact with MSVC v141."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Free functions on the quest system (0x1415681b8) that QuestAutoTalk calls; they use only the category (+0x968) and the style (+0xa00) of the quest."
-scope_functions = ["0x140814740", "0x140817be0", "0x140817c60"]
+scope_functions = ["0x140814740", "0x140817ad0", "0x140817be0", "0x140817c60", "0x140817d00", "0x140818fc0", "0x1408197e0"]
 class_recovery = "partial"
-recovery_notes = "3/3 exact. The names are guesses. The quest types are the views of QuestCommandViews.h."
-behavior = "GetRisanStage gives the stage of the boss in the battles on several stages (styles 4 and 5) and -1 in all others; IsBossShotUnbroken says whether the large shot of a raid boss is over and was not broken, and the other one whether that changed."
+recovery_notes = "7/7 exact. The names are guesses. The quest types are the views of QuestCommandViews.h."
+behavior = "GetRisanStage gives the stage of the boss in the battles on several stages (styles 4 and 5) and -1 in all others; IsBossShotUnbroken says whether the large shot of a raid boss is over and was not broken, and the functions with Changed in the name whether an answer has just become true or false."
 iterations = 1
-discoveries = ["The bits are written by QuestHighLevelCategory::UpdateTarget, see there. The word at +0x0c of the category holds the same bits from before."]
+discoveries = ["The bits are written by QuestHighLevelCategory::UpdateTarget, see there. The word at +0x0c of the category holds the same bits from before; the style has the same pair at +0x08 and +0x0c.", "0x140817d00 was called IsCategoryLogged after its use in QuestHighLevelCategory::vf06, which writes two lines of the user log when a large shot hits the boss."]
 
 [[unit]]
 module = "DBXV2"
