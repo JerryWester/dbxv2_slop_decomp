@@ -6901,7 +6901,12 @@ functions = [
 [[unit]]
 name = "Game/Lobby/CEventControl"
 complete = true
-functions = ["0x1403bb7c0", "0x1403bba74", "0x1403bbb20", "0x1403bc0f0", "0x1403bc140", "0x1403bc4b0", "0x1403bc560", "0x1403bc570"]
+functions = [
+  "0x1403bb7c0", "0x1403bba74", "0x1403bbb20", "0x1403bc050", "0x1403bc0f0", "0x1403bc140",
+  "0x1403bc240", "0x1403bc2c0", "0x1403bc360", "0x1403bc3c0", "0x1403bc420", "0x1403bc450",
+  "0x1403bc490", "0x1403bc4a0", "0x1403bc4b0", "0x1403bc4c0", "0x1403bc4d0", "0x1403bc560",
+  "0x1403bc570",
+]
 
 [[unit]]
 name = "Game/Lobby/CLobbyBGObject"
