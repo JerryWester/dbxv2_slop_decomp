@@ -28,6 +28,7 @@ public:
     void vf02(void* arg) override;
     int IsActive() const override;
     void vf20(void* a, void* b) override;
+    void vf21(const Eva::EmMatrix&, int) override {}
     void Release() override;
     void vf25() override;
 
