@@ -29,6 +29,7 @@ namespace Game {
 namespace Demo {
 
 const char* s_demoFile[] = {"data/demo/", ".dem"};  // 0x141496d80
+inline const char* GetFilePart(int part) { return s_demoFile[part]; }
 
 namespace {
 
@@ -209,9 +210,9 @@ int Player::RequestFile() {
     if (m_givenData40) {
         m_data78 = m_givenData40;
     } else {
-        std::string path(s_demoFile[0]);
+        std::string path(GetFilePart(0));
         path += m_name18;
-        path += s_demoFile[1];
+        path += GetFilePart(1);
         Common::ReleaseFile(m_request70);
         m_request70 = Common::RequestFile(path.c_str(), 1, 0x80);
         if (m_request70 == nullptr) return 0;
