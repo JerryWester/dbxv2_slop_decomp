@@ -53,7 +53,8 @@ template <class T>
 inline void releaseResource(T*& member) {
     T* resource = member;
     if (resource) {
-        if (_InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&resource->m_ref), -1) == 1)
+        long count = _InterlockedDecrement(reinterpret_cast<volatile long*>(&resource->m_ref));
+        if (count == 0)
             GE::ResourceManager::GetInstancePtr()->Release(resource);
         member = nullptr;
     }
