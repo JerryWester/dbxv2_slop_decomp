@@ -7848,7 +7848,7 @@ recovery_notes = "13/14 exact (2397 of 2587 bytes). reviewed the subclass layout
 behavior = "Hypnosis quest style: registers the team-6 cast as the hypnotist and sets up the other casts, sends hit reports to the hypnotist or the player, reports which players are hypnotized or down and their power, and while on the hypno stage periodically makes a random player's ally attack, controls the hypnotist and the stage music flag."
 elapsed_hours = 0.6
 iterations = 22
-discoveries = ["Equivalent: vf19 (0x14081c4c0) swaps rsi/rdi for the two system globals; declaration order, explicit globals and inlining variants did not change it.", "The final local-player lookup in UpdateHypno is a second inline (index >= 14 ? nullptr : ...) with the opposite branch layout from GetPlayer; SetControl is called from an if/else (tail-merged), not with a computed argument; the provocation list is int[13] = {-1}."]
+discoveries = ["Equivalent: vf19 (0x14081c4c0) swaps rsi/rdi for the two system globals; declaration order, explicit globals and inlining variants did not change it.", "#2465: six more forms of vf19 without a gain: early returns, the getter of a cast with early returns or with the list in a local, a getter that takes the character (worse), the range test of the player written out, the mode test inside a getter. Every register is the same but for rsi and rdi.", "The final local-player lookup in UpdateHypno is a second inline (index >= 14 ? nullptr : ...) with the opposite branch layout from GetPlayer; SetControl is called from an if/else (tail-merged), not with a computed argument; the provocation list is int[13] = {-1}."]
 
 [[unit]]
 module = "DBXV2"
