@@ -128,9 +128,9 @@ struct PostFxState_Yebis {
         std::memset(enables, 0, sizeof(enables));
         u00 = 1;
         u0a = 1;
-        _mm_storeu_ps(&u50.x, _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f));
+        _mm_store_ps(&u50.x, _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f));
         ub0.Set(1.0f, 1.0f, 1.0f, 0.0f);
-        _mm_storeu_ps(&light_shaft_source_pos.x, _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f));
+        _mm_store_ps(&light_shaft_source_pos.x, _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f));
         u100.Set(1.0f, 1.0f, 1.0f, 1.0f);
         u130.Set(1.0f, 1.0f, 1.0f, 1.0f);
     }

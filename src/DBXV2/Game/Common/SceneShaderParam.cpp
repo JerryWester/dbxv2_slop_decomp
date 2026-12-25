@@ -449,8 +449,8 @@ void SceneShaderParam::Apply(const SceneShaderParamRecord* record, unsigned int 
         manager->GetCurrentState(state);
         manager->GetCurrentTargetState(target, screen);
     }
-    PostFx::PostFxStateMgrYebis* states = PostFx::PostFxInterface::GetInstancePtr()->GetYebisPostFxStateMgr();
     PostFx::PostFxState_Yebis postfx;
+    PostFx::PostFxStateMgrYebis* states = PostFx::PostFxInterface::GetInstancePtr()->GetYebisPostFxStateMgr();
     if (states != nullptr) {
         if (states->m_states != nullptr && screen < states->m_screen_num) postfx = states->m_states[screen];
         System::RenderSettingDesc desc;
