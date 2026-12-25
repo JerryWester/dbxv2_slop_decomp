@@ -17,7 +17,10 @@ class BgObjVfxOwner : public Vfx::IVfxOwner {
 public:
     explicit BgObjVfxOwner(CLobbyBGObject* object) : m_object(object) {}
     ~BgObjVfxOwner() override {}               // deleting 0x140483970
+    int vf04() const override;                 // 0x14024b8d0 (shared body)
     void vf10(Eva::EmVector& out) override;    // 0x140485640
+    void vf11(Eva::EmVector& out) override;    // 0x14011e090 (shared body)
+    Vfx::EffectSfix32 GetMotionStep() override;  // 0x14019c990 (shared body)
     int vf14() override;                       // 0x140485660
     int IsVisible() override;                  // 0x140485680
 
