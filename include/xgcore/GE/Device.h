@@ -247,8 +247,6 @@ public:
     // GUESS: the GPU time of the last frame; DynamicResolutionMgr compares it
     // with a fraction of the frame time.
     virtual float GetGpuFrameTime() = 0;                                 // [31]
-    virtual ErrorCode Initialize(const EngineDesc& desc) = 0;            // [32]
-    virtual void Finalize() = 0;                                         // [33]
 
     enum { COMMAND_COUNT = 0x4f, USER_COMMAND_COUNT = 0x20, FIRST_FREE_USER_COMMAND = 0x10 };
 

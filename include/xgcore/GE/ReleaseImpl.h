@@ -1,7 +1,7 @@
 #pragma once
 // Expanded by the game in FrameworkCore::vf04 (0x1800c0650), for xgcore only.
 // The DLL still exports them.
-#include "GE/Device.h"
+#include "GE/EngineImpl.h"
 
 namespace XG {
 namespace GE {
@@ -20,7 +20,7 @@ inline void SharedCmdUnit::Release() {
 
 inline void Finalize() {
     if (Engine::s_instance) {
-        Engine::s_instance->Finalize();
+        static_cast<EngineImpl*>(Engine::s_instance)->Finalize();
         delete Engine::s_instance;
         Engine::s_instance = nullptr;
     }

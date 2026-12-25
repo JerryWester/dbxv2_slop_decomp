@@ -86,6 +86,8 @@ public:
     virtual void Lock() override;
     virtual void Unlock() override;
     virtual float GetGpuFrameTime() override;
+    virtual ErrorCode Initialize(const EngineDesc& desc) = 0;            // [32]
+    virtual void Finalize() = 0;                                         // [33]
     virtual ErrorCode vf34() = 0;                   // [34] describes the swap chains
     virtual ErrorCode vf35() = 0;                   // [35] makes the surfaces of the windows
     virtual void vf36() = 0;                        // [36] releases them
