@@ -70,10 +70,10 @@ public:
 };
 template <class T> class PointerDeleteFunctor : public IPointerDeleteFunctor {
 public:
-    typedef void (*Callback)(void* pointer, T* value);
+    typedef void (*Callback)(T* value, void* pointer);
 
     PointerDeleteFunctor(T* value, Callback callback) : m_value(value), m_callback(callback) {}
-    virtual void Invoke(void* pointer) { m_callback(pointer, m_value); }
+    virtual void Invoke(void* pointer) { m_callback(m_value, pointer); }
 
 private:
     T* m_value;           // +0x08
@@ -96,7 +96,7 @@ struct MapPointerSlot {
     IPointerDeleteFunctor* deleter;  // +0x08
 };
 
-static void DeleteConstraint(void*, MapConstraint* constraint) { delete constraint; }  // 0x140316980
+static void DeleteConstraint(MapConstraint*, void* pointer) { delete static_cast<MapConstraint*>(pointer); }  // 0x140316980
 template <class T> static void DeletePointer(void* pointer) { delete static_cast<T*>(pointer); }  // 0x140326100
 
 typedef int (*MapEventHandler)(MapWorld* world, const MapProperties* action, unsigned int event, MapObject* object,
