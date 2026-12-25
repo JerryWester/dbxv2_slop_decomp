@@ -28,8 +28,8 @@ unsigned int EmCanvasPortfolio::CreateAddCanvas(const EmCanvasDesc* desc) {
 }
 
 unsigned int EmCanvasPortfolio::RecreateCanvas(unsigned int handle, const EmCanvasDesc* desc, EmResult& result) {
-    EmCanvas* canvas = canvasPool()->GetData(handle);
-    if (desc->width == canvas->m_width && desc->height == canvas->m_height) return 0;
+    EmCanvas* canvas = &canvasPool()->m_pool.Lookup(handle)->data;
+    if (desc->width == canvas->m_width && canvas->m_height == desc->height) return 0;
     result = canvas->Create(desc);
     if (result) {
         canvas->Release(0);
