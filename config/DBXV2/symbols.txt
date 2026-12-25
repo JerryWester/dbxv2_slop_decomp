@@ -35774,6 +35774,7 @@
 0x14079a7a8 0x9 frag_14079a7a8 kind=frag
 0x14079a7c0 0x6 ?UpdateJob@Actor@Pe@Game@XG@@AEAAXPEAUHandlePrefix@Job@4@@Z kind=leaf  # guess
 0x14079a7d0 0x3b ??0Shape@Pe@Game@XG@@QEAA@XZ kind=leaf  # guess
+0x14079a810 0x14 ?Start@Shape@Pe@Game@XG@@QEAAXPEBUShapeData@234@I@Z kind=leaf  # GUESS name; #2534
 0x14079a830 0x1d ?Draw@Shape@Pe@Game@XG@@QEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # guess
 0x14079a84d 0x37 frag_14079a84d kind=frag
 0x14079a884 0x5f frag_14079a884 kind=frag
@@ -35786,6 +35787,7 @@
 0x14079b6a0 0x1a2 ?InterpolateWave@Shape@Pe@Game@XG@@AEAAXAEBUEffectSfix32@Vfx@34@@Z kind=func  # guess
 0x14079b850 0x1d6 ?InterpolateRing@Shape@Pe@Game@XG@@AEAAXAEBUEffectSfix32@Vfx@34@@Z kind=func  # guess
 0x14079ba30 0x2d ??0Emitter@Pe@Game@XG@@QEAA@XZ kind=func  # guess
+0x14079ba60 0xb ??1Emitter@Pe@Game@XG@@QEAA@XZ kind=leaf  # GUESS name; #2534
 0x14079ba70 0x17 ?Emit@Emitter@Pe@Game@XG@@QEAAXXZ kind=func  # guess
 0x14079ba87 0x184 frag_14079ba87 kind=frag
 0x14079bc0b 0x6 frag_14079bc0b kind=frag

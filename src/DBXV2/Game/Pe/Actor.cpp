@@ -370,6 +370,14 @@ Shape::Shape()
     memset(m_params, 0, sizeof(m_params));
 }
 
+void Shape::Start(const ShapeData* data, unsigned int sampler) {
+    if (data != nullptr) {
+        m_data = data;
+        m_sampler = sampler;
+        m_time = FrameTime(0);
+    }
+}
+
 void Shape::Draw(Eva::EmDrawContext* context) {
     if (m_data != nullptr) {
         Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
@@ -566,6 +574,9 @@ void Shape::InterpolateRing(const FrameTime& time) {
 
 Emitter::Emitter()
     : m_data(nullptr), m_actor(nullptr), m_particles(nullptr), m_capacity(0), m_next(0), m_count(0), m_new_count(0) {}
+
+// Reset frees the particles; the actor calls it through Player::Reset.
+Emitter::~Emitter() {}
 
 void Emitter::Emit() {
     if (m_data == nullptr) {
