@@ -6,6 +6,7 @@
 #include "Game/Event/TtlBattleCommon.h"
 #include "Game/Menu/FesReceptionState.h"
 #include "Game/Menu/TextUtil.h"
+#include "Game/TtlFigureLookup.h"
 #include "XG/OggyDataValues.h"
 
 namespace XG {
@@ -18,30 +19,6 @@ const wchar_t* sub_140668d10(void* service, const wchar_t* key, int flags);
 const wchar_t* sub_140678c80(const TextTables* texts, int skill);
 const wchar_t* sub_140618680(void* texts, int index);
 int sub_1401db030(const FesReceptionState* state);  // loaded
-
-// The records of the figure tables. GUESS: names; only the used members are known.
-struct TtlFigureEntry {
-    short m_id;
-    short m_picture;
-    unsigned char m_unk04;
-    unsigned char m_rank;  // GUESS
-    unsigned char m_unk06[0x22];
-    int m_skill;
-    short m_cost;          // GUESS
-};
-struct TtlPictureEntry {
-    unsigned char m_unk00[8];
-    int m_character;
-    int m_unk0c;
-    int m_costume;
-};
-struct TtlSkillEntry {
-    unsigned char m_unk00[0x0c];
-    int m_type;
-};
-const TtlFigureEntry* sub_1408a6c30(const void* table, unsigned short id);
-const TtlPictureEntry* sub_1408a6cc0(const void* table, unsigned short picture);
-const TtlSkillEntry* sub_1408a6dd0(const void* table, int skill, int unknown);
 
 // The values of a figure on a level. GUESS: names.
 struct TtlFigureStats {
@@ -194,12 +171,12 @@ int TtlMenuDetailCompWindow::ProcMain(float) {
         if (m_second.IsHidden()) {
             RequestPictures();
         } else if (m_second.m_id >= 0) {
-            const void* figures = Event::g_141581440->Func918AB0()->GetTable1();
+            const TtlTable* figures = static_cast<const TtlTable*>(Event::g_141581440->Func918AB0()->GetTable1());
             if (figures != nullptr) {
                 int picture = m_second.m_id + 0x66;
-                const TtlFigureEntry* figure = sub_1408a6c30(figures, static_cast<unsigned short>(m_second.m_id));
-                if (figure != nullptr && 0 < figure->m_picture) {
-                    picture = figure->m_picture;
+                const TtlFigureMasterRow* figure = GetTtlFigureMaster(figures, static_cast<short>(m_second.m_id));
+                if (figure != nullptr && 0 < figure->picture02) {
+                    picture = figure->picture02;
                 }
                 m_pictures->RequestTextures(PICTURES, picture);
             }
@@ -234,11 +211,11 @@ void TtlMenuDetailCompWindow::RequestPictures() {
         return;
     }
     first += 0x66;
-    const void* figures = Event::g_141581440->Func918AB0()->GetTable1();
+    const TtlTable* figures = static_cast<const TtlTable*>(Event::g_141581440->Func918AB0()->GetTable1());
     if (figures != nullptr) {
-        const TtlFigureEntry* figure = sub_1408a6c30(figures, static_cast<unsigned short>(m_first.m_id));
-        if (figure != nullptr && 0 < figure->m_picture) {
-            first = figure->m_picture;
+        const TtlFigureMasterRow* figure = GetTtlFigureMaster(figures, static_cast<short>(m_first.m_id));
+        if (figure != nullptr && 0 < figure->picture02) {
+            first = figure->picture02;
         }
         if (m_pictures != nullptr) {
             delete m_pictures;
@@ -246,9 +223,9 @@ void TtlMenuDetailCompWindow::RequestPictures() {
         }
         m_pictures = new (nullptr, -1, nullptr) FesReceptionState();
         if (m_second.m_id >= 0) {
-            figure = sub_1408a6c30(figures, static_cast<unsigned short>(m_second.m_id));
-            if (figure != nullptr && 0 < figure->m_picture) {
-                m_pictures->RequestTextures(PICTURES, first, figure->m_picture);
+            figure = GetTtlFigureMaster(figures, static_cast<short>(m_second.m_id));
+            if (figure != nullptr && 0 < figure->picture02) {
+                m_pictures->RequestTextures(PICTURES, first, figure->picture02);
             } else {
                 m_pictures->RequestTextures(PICTURES, first, first);
             }
@@ -260,9 +237,9 @@ void TtlMenuDetailCompWindow::RequestPictures() {
 }
 
 void TtlMenuDetailCompWindow::UpdateTexts() {
-    const void* pictures = Event::g_141581440->Func918AB0()->GetTable0();
-    const void* figures = Event::g_141581440->Func918AB0()->GetTable1();
-    const void* skills = Event::g_141581440->Func918AB0()->GetTable2();
+    const TtlTable* pictures = static_cast<const TtlTable*>(Event::g_141581440->Func918AB0()->GetTable0());
+    const TtlTable* figures = static_cast<const TtlTable*>(Event::g_141581440->Func918AB0()->GetTable1());
+    const TtlTable* skills = static_cast<const TtlTable*>(Event::g_141581440->Func918AB0()->GetTable2());
     if (pictures == nullptr || figures == nullptr || skills == nullptr) {
         return;
     }
@@ -283,17 +260,17 @@ void TtlMenuDetailCompWindow::UpdateTexts() {
     SetIntegerSlotValue(0x12, m_first.m_mark != 0);
     SetIntegerSlotValue(0x25, m_second.m_mark != 0);
     if (m_first.m_id >= 0) {
-        const TtlFigureEntry* figure = sub_1408a6c30(figures, static_cast<unsigned short>(m_first.m_id));
+        const TtlFigureMasterRow* figure = GetTtlFigureMaster(figures, static_cast<short>(m_first.m_id));
         if (figure != nullptr) {
             const TextTables* texts = static_cast<const TextTables*>(sub_140668cb0(g_1415681d0));
-            const TtlPictureEntry* picture = sub_1408a6cc0(pictures, figure->m_picture);
+            const TtlFigurePoseRow* picture = FindTtlFigurePose(pictures, figure->picture02);
             SetWideStringSlotValue(0x09, sub_140668d10(g_1415681d0, L"TTL_MNU_FIG_00_000", 0));
             SetIntegerSlotValue(0x0a, 0);
             if (picture != nullptr) {
-                SetWideStringSlotValue(0x0b, texts->GetCharaName(picture->m_character, picture->m_costume));
+                SetWideStringSlotValue(0x0b, texts->GetCharaName(picture->character08, picture->costume10));
             }
-            SetIntegerSlotValue(0x0c, figure->m_rank);
-            if (m_first.m_id == figure->m_id) {
+            SetIntegerSlotValue(0x0c, figure->rank05);
+            if (m_first.m_id == figure->id00) {
                 TtlFigureStats stats(static_cast<unsigned short>(m_first.m_id),
                                      static_cast<unsigned char>(m_first.m_level));
                 stats.sub_1409212a0(m_first.m_bonus);
@@ -304,30 +281,30 @@ void TtlMenuDetailCompWindow::UpdateTexts() {
                 SetIntegerSlotValue(0x14, sub_140920630(stats.m_unk10));
                 SetIntegerSlotValue(0x13, m_first.m_bonus.GetTotal());
             }
-            const TtlSkillEntry* skill = sub_1408a6dd0(skills, figure->m_skill, 0);
-            SetWideStringSlotValue(0x0d, sub_140678c80(texts, figure->m_skill));
+            const TtlSkillRow* skill = FindTtlSkillFirst(skills, figure->skill28, 0);
+            SetWideStringSlotValue(0x0d, sub_140678c80(texts, figure->skill28));
             if (skill != nullptr) {
-                SetWideStringSlotValue(0x0e, sub_140618680(m_texts, skill->m_type + FIRST_SKILL_TEXT));
+                SetWideStringSlotValue(0x0e, sub_140618680(m_texts, skill->type0c + FIRST_SKILL_TEXT));
             }
-            SetIntegerSlotValue(0x0f, figure->m_cost);
+            SetIntegerSlotValue(0x0f, figure->cost2c);
         }
     }
     if (m_second.m_id >= 0) {
-        const TtlFigureEntry* figure = sub_1408a6c30(figures, static_cast<unsigned short>(m_second.m_id));
+        const TtlFigureMasterRow* figure = GetTtlFigureMaster(figures, static_cast<short>(m_second.m_id));
         if (figure != nullptr) {
             const TextTables* texts = static_cast<const TextTables*>(sub_140668cb0(g_1415681d0));
-            const TtlPictureEntry* picture = sub_1408a6cc0(pictures, figure->m_picture);
+            const TtlFigurePoseRow* picture = FindTtlFigurePose(pictures, figure->picture02);
             SetWideStringSlotValue(0x1b, sub_140668d10(g_1415681d0, L"TTL_MNU_FIG_00_000", 0));
             SetIntegerSlotValue(0x1c, 0);
             if (picture != nullptr) {
                 if (!m_second.m_is_hidden) {
-                    SetWideStringSlotValue(0x1d, texts->GetCharaName(picture->m_character, picture->m_costume));
+                    SetWideStringSlotValue(0x1d, texts->GetCharaName(picture->character08, picture->costume10));
                 } else {
                     SetWideStringSlotValue(0x1d, sub_140668d10(g_1415681d0, L"TTL_MNU_FCUS_07_004", 0));
                 }
             }
-            SetIntegerSlotValue(0x1e, figure->m_rank);
-            if (m_second.m_id == figure->m_id) {
+            SetIntegerSlotValue(0x1e, figure->rank05);
+            if (m_second.m_id == figure->id00) {
                 TtlFigureStats stats(static_cast<unsigned short>(m_second.m_id),
                                      static_cast<unsigned char>(m_second.m_level));
                 stats.sub_1409212a0(m_second.m_bonus);
@@ -338,12 +315,12 @@ void TtlMenuDetailCompWindow::UpdateTexts() {
                 SetIntegerSlotValue(0x27, sub_140920630(stats.m_unk10));
                 SetIntegerSlotValue(0x26, m_second.m_bonus.GetTotal());
             }
-            const TtlSkillEntry* skill = sub_1408a6dd0(skills, figure->m_skill, 0);
-            SetWideStringSlotValue(0x1f, sub_140678c80(texts, figure->m_skill));
+            const TtlSkillRow* skill = FindTtlSkillFirst(skills, figure->skill28, 0);
+            SetWideStringSlotValue(0x1f, sub_140678c80(texts, figure->skill28));
             if (skill != nullptr) {
-                SetWideStringSlotValue(0x20, sub_140618680(m_texts, skill->m_type + FIRST_SKILL_TEXT));
+                SetWideStringSlotValue(0x20, sub_140618680(m_texts, skill->type0c + FIRST_SKILL_TEXT));
             }
-            SetIntegerSlotValue(0x21, figure->m_cost);
+            SetIntegerSlotValue(0x21, figure->cost2c);
         }
     }
     SetIntegerSlotValue(0x22, m_second.m_is_hidden != 0);

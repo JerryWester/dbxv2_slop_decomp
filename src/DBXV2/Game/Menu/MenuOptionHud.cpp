@@ -13,6 +13,7 @@
 #include "Game/Sound/Handle.h"
 #include "Game/Sound/System.h"
 #include "Game/SystemResourceManager.h"
+#include "Game/SystemTables.h"
 
 namespace std {
 extern template basic_string<wchar_t>& basic_string<wchar_t>::assign(const wchar_t*);  // 0x140158980
@@ -48,16 +49,6 @@ extern bool dat_14158cf10;                              // help text needs a res
 extern const wchar_t* const g_option_text_keys_1414bfae8[];  // patterns of the message names
 extern const int g_menu_event_cues_1410e0b28[];
 int sub_1402b9ad0();  // GUESS: 0 for the Japanese voices
-
-// Table of the samples, see SystemResourceManager::GetFile26. GUESS: names.
-struct OptionSample {
-    int unknown00;
-    int cue;
-    int lobby_music;
-};
-int sub_14085f280(const void* table, int group);                             // number of samples
-const OptionSample* sub_14085f210(const void* table, int group, int index);
-int sub_14085f1e0(const OptionSample* sample);                               // the bank, -1 = none
 
 const wchar_t* sub_14066d170(OggyBase* self, const wchar_t* key, int first, int second);
 
@@ -407,13 +398,13 @@ int MenuOptionHud::PlaySample(int index) {
         group = 1;
         break;
     }
-    const void* table = g_141568308->GetFile26();
+    const OptionMusicTable* table = static_cast<const OptionMusicTable*>(g_141568308->GetFile26());
     if (table == nullptr) return 0;
-    if (index >= sub_14085f280(table, group)) return 0;
-    const OptionSample* sample = sub_14085f210(table, group, index);
-    const int cue = sample->cue;
-    const int bank = sub_14085f1e0(sample);
-    const int lobby_music = sample->lobby_music;
+    if (index >= table->GetCount(group)) return 0;
+    const OptionMusicRow* sample = table->GetRow(group, index);
+    const int cue = sample->cue04;
+    const int bank = sample->GetBank();
+    const int lobby_music = sample->lobbyMusic08;
     if (cue <= -1 || bank <= -1) return 0;
     switch (m_unk474) {
     case kPlaceLobby:

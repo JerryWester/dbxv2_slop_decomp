@@ -1,5 +1,4 @@
 #pragma once
-#include "Game/Event/TtlBattleCommon.h"
 
 // Lookups in the tables that Game/TtlTdbData hands out. GUESS: all names here;
 // the file names, the strides and the compared fields are observed.
@@ -29,7 +28,9 @@ static_assert(sizeof(TtlTable) == 0x20, "smallest offset");
 struct TtlSkillRow {
     int id00;
     int level04;  // GUESS
-    unsigned char unk08[0x90];
+    int unk08;
+    int type0c;   // selects the text
+    unsigned char unk10[0x88];
     int unk98;
 };
 static_assert(sizeof(TtlSkillRow) == 0x9c, "record stride");
@@ -46,8 +47,14 @@ struct TtlEnemyGroupRow {
 
 // TtlFigureDataList.tdb, the first and the second list
 struct TtlFigureMasterRow {
-    Event::TtlFigureMaster master00;
-    unsigned char unk04[0x48];
+    short id00;
+    short picture02;      // number of its pictures
+    unsigned char unk04;
+    unsigned char rank05;  // GUESS
+    unsigned char unk06[0x22];
+    int skill28;
+    short cost2c;         // GUESS
+    unsigned char unk2e[0x1e];
 };
 static_assert(sizeof(TtlFigureMasterRow) == 0x4c, "record stride");
 struct TtlFigureGrowthRow {
@@ -58,7 +65,11 @@ struct TtlFigureGrowthRow {
 // TtlFigurePoseList.tdb
 struct TtlFigurePoseRow {
     int id00;
-    unsigned char unk04[0x34];
+    int unk04;
+    int character08;
+    int unk0c;
+    int costume10;
+    unsigned char unk14[0x24];
 };
 
 // TtlMasterLevelTable.tdb
@@ -70,7 +81,7 @@ struct TtlMasterLevelRow {
 const TtlSkillRow* FindTtlSkillSecond(const TtlTable* table, int id, int level);        // 0x1408a6b30
 const TtlEnemyGroupRow* FindTtlEnemyGroup(const TtlTable* table, int id);               // 0x1408a6b90
 const TtlEnemyRow* FindTtlEnemy(const TtlTable* table, int id);                         // 0x1408a6be0
-const Event::TtlFigureMaster* GetTtlFigureMaster(const TtlTable* table, short index);   // 0x1408a6c30
+const TtlFigureMasterRow* GetTtlFigureMaster(const TtlTable* table, short index);       // 0x1408a6c30
 const TtlFigureGrowthRow* FindTtlFigureGrowth(const TtlTable* table, int id);           // 0x1408a6c60
 const TtlFigurePoseRow* FindTtlFigurePose(const TtlTable* table, short id);             // 0x1408a6cc0
 const TtlMasterLevelRow* FindTtlMasterLevel(const TtlTable* table, int level);          // 0x1408a6d80

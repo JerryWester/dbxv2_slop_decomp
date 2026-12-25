@@ -82,11 +82,14 @@ struct CustomCharaTable : SystemTableHeader {
 const CustomCharaVariant* FindCustomCharaVariant(const CustomCharaTable* table, int id, int index);  // 0x14085c8f0
 const CustomCharaRow* FindCustomChara(const CustomCharaTable* table, int id);  // 0x14085c970
 
-// chara_sound.cso: names of the sound bank and of the sound events.
+// chara_sound.cso: offsets of the names of the files with the sounds.
 struct CharaSoundTableRow {
     int chara00;
     int costume04;
-    unsigned int offsets08[6];
+    unsigned int bank08;  // the sound bank
+    unsigned int unk0c;
+    unsigned int amk10;   // the .amk
+    unsigned int unk14[3];
 };
 struct CharaSoundTable : SystemTableHeader {
     int num08;
@@ -164,8 +167,10 @@ public:
 
 // OptionBGMList.obl: the music of the option menu, in four groups.
 struct OptionMusicRow {
-    int unk00;  // selects the sound bank
-    int unk04[4];
+    int unk00;         // selects the sound bank
+    int cue04;
+    int lobbyMusic08;
+    int unk0c[2];
 
     int GetBank() const;  // 0x14085f1e0, -1 = none
 };

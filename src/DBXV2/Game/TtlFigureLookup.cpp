@@ -32,11 +32,11 @@ const TtlEnemyRow* FindTtlEnemy(const TtlTable* table, int id) {
     return nullptr;
 }
 
-const Event::TtlFigureMaster* GetTtlFigureMaster(const TtlTable* table, short index) {
+const TtlFigureMasterRow* GetTtlFigureMaster(const TtlTable* table, short index) {
     if (table == nullptr) return nullptr;
     const TtlFigureMasterRow* rows = table->GetFirst<TtlFigureMasterRow>();
     if (rows == nullptr || index < 0) return nullptr;
-    return &rows[index].master00;
+    return &rows[index];
 }
 
 const TtlFigureGrowthRow* FindTtlFigureGrowth(const TtlTable* table, int id) {

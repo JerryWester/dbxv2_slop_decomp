@@ -11,22 +11,14 @@
 #include "Game/Common/ModelResourceBase.h"
 #include "Game/Sound/System.h"
 #include "Game/SystemResourceManager.h"
+#include "Game/SystemTables.h"
 #include "XG/Heap.h"
 
 // The files a character is built from: the .bcs with its part sets, the models
 // of the part sets, the skeletons, motions and sound banks. GUESS: all names;
 // the class is CharaResourceBase in the RTTI.
 
-// A row of the table of the sounds of the costumes.
-struct CharaSoundRow {
-    int m_unk00[2];
-    unsigned int m_sound08;  // offset of the name of the sound bank
-    unsigned int m_unk0c;
-    unsigned int m_amk10;    // offset of the name of the .amk
-};
-
 int sub_1402900c0(int chara);  // nonzero for created characters
-const CharaSoundRow* sub_14085ca20(const void* table, int chara, int costume);
 
 namespace XG {
 namespace Game {
@@ -643,9 +635,10 @@ void CharaResourceBase::LoadLipAnimation(int chara) {
 
 void CharaResourceBase::LoadAmkFile() {
     std::string name = "";
-    if (const void* table = SystemResourceManager::GetInstancePtr()->GetFile5()) {
-        if (const CharaSoundRow* row = sub_14085ca20(table, m_param.m_chara00, m_param.m_costume04)) {
-            if (const char* text = GetText(table, row->m_amk10)) name = text;
+    if (const CharaSoundTable* table =
+            static_cast<const CharaSoundTable*>(SystemResourceManager::GetInstancePtr()->GetFile5())) {
+        if (const CharaSoundTableRow* row = FindCharaSound(table, m_param.m_chara00, m_param.m_costume04)) {
+            if (const char* text = GetText(table, row->amk10)) name = text;
         }
     }
     if (name.empty()) return;
@@ -663,9 +656,10 @@ void CharaResourceBase::LoadSoundBank(int bank) {
     if (bank < 0 || sound->IsBankLoaded(bank)) return;
 
     std::string name = "";
-    if (const void* table = SystemResourceManager::GetInstancePtr()->GetFile5()) {
-        if (const CharaSoundRow* row = sub_14085ca20(table, m_param.m_chara00, m_param.m_costume04)) {
-            if (const char* text = GetText(table, row->m_sound08)) name = text;
+    if (const CharaSoundTable* table =
+            static_cast<const CharaSoundTable*>(SystemResourceManager::GetInstancePtr()->GetFile5())) {
+        if (const CharaSoundTableRow* row = FindCharaSound(table, m_param.m_chara00, m_param.m_costume04)) {
+            if (const char* text = GetText(table, row->bank08)) name = text;
         }
     }
     if (name.empty()) return;
