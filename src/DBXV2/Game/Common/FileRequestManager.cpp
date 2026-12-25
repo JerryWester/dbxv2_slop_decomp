@@ -379,7 +379,8 @@ void FileRequestManager::Cleanup() {
     list120.size = 0;
     list120.tail = nullptr;
     list120.head = nullptr;
-    std::list<FileRequest*>().swap(pending);
+    std::list<FileRequest*>& waiting = pending;
+    std::list<FileRequest*>().swap(waiting);
     unknown08 = 0;
     unknown18 = 0;
 }
