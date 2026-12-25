@@ -6404,19 +6404,19 @@ deferred_reason = "Release (0x1402b4bf0) is 3 bytes shorter: the target loads m_
 module = "DBXV2"
 name = "Game/Common/EgcConverter"
 band = 2
-blockers = ["Only local register/scheduling/block-order differences remain after the documented hypotheses; needs new evidence (a matched sibling with the same pattern, or the call-boundary evidence named in deferred_reason) before another attempt."]
+blockers = ["GetGroupRowCount, GetTotalRowCount and GetDataFlat need a form of the header test that leaves GetData3D and GetData2D exact."]
 reason = "Claim #846: recovered full XG::Game::Common::EgcConverter TU (0x1402da620..0x1402daae5, 13 functions including previously unlisted virtual slot [2] GetTableEntryCount at 0x1402da990, zero gaps). 8/13 match 100.00% exact (5/5 relocations audited 1-to-1); remaining 5 differ only in 32-bit/64-bit table-header address reassociation."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x1402da620", "0x1402da640", "0x1402da660", "0x1402da6a0", "0x1402da710", "0x1402da760", "0x1402da7b0", "0x1402da8e0", "0x1402da990", "0x1402da9c0", "0x1402da9d0", "0x1402da9f0", "0x1402daa80"]
 scope_notes = "All 13 functions from 0x1402da620 to 0x1402daae5 (zero gaps): ctor, dtor, ??_G, GetData3D, GetGroupRowCount, GetData2D, GetDataFlat, GetTotalRowCount, GetTableEntryCount (vtable slot [2] at 0x1402da990, added to symbols.txt), GetTableCount, GetRawOffset, SearchTableById, SetData. Vtable slot [1] (Release, 0x1402c9b80) is ICF-folded outside this TU. Excluded 0x1402da550 (ResetManager::Update, #845)."
 class_recovery = "reviewed"
-recovery_notes = "8/13 exact (5/5 relocations audited 1-to-1). Full EgcHeader/EgcTableHeader binary layout and 3-slot vtable recovered, enabling derived table classes (CharaCustomDefault, CharaCustomSpec, SkillCustomSpec)."
+recovery_notes = "10/13 exact. Full EgcHeader/EgcTableHeader binary layout and 3-slot vtable recovered, enabling derived table classes (CharaCustomDefault, CharaCustomSpec, SkillCustomSpec)."
 behavior = "Base reader for binary #EGC/#TAB table files: fixes endian-marker byte 0 to '!' in SetData and indexes 2D/3D/flattened table entries and table IDs."
 elapsed_hours = 0.1
 iterations = 4
-deferred_reason = "GetGroupRowCount (0x4a vs 0x47), GetTableEntryCount (0x2c vs 0x2a), SearchTableById (0x87 vs 0x87), GetTotalRowCount (0xa7 vs 0xab), and GetDataFlat (0x126 vs 0x101) are semantically identical and differ only in MSVC's 32-bit/64-bit base_offset + table*16 address reassociation."
-discoveries = ["Discovered unlisted vtable slot [2] GetTableEntryCount at 0x1402da990 (0x2c bytes) from vtable 0x140fa8b28.", "Putting table_count <= table and 0xfffe == endian on the left matched GetData3D (0x61B), GetData2D (0x44B), and SetData (0x66B) 100.00% exact."]
+deferred_reason = "GetGroupRowCount (0x4a vs 0x47): the game folds the 0x10 of the offset into the row number. GetTotalRowCount (0xa7 vs 0xab) and GetDataFlat (0x126 vs 0x100): the game tests the header again inside the loop, and GetDataFlat selects header or null twice at the end. All complete in behaviour."
+discoveries = ["Discovered unlisted vtable slot [2] GetTableEntryCount at 0x1402da990 (0x2c bytes) from vtable 0x140fa8b28.", "Putting table_count <= table and 0xfffe == endian on the left matched GetData3D (0x61B), GetData2D (0x44B), and SetData (0x66B) 100.00% exact.", "#2770 (2 compiles): GetTableEntryCount and SearchTableById are exact (10/13). GetTableHeader takes the base offset into a local before it computes the address of the entry. The exact GetData3D showed that the game keeps offset and base apart (survey 6). An accessor that returns the header or null, under GetBaseOffset, brings GetGroupRowCount from 11 to 74 percent, but GetData3D and GetData2D lose their match, so it was not kept."]
 
 [[unit]]
 module = "DBXV2"

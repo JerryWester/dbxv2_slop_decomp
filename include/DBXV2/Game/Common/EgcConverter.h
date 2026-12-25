@@ -44,9 +44,9 @@ public:
         if (m_header == nullptr || m_header->table_count <= table) {
             return nullptr;
         }
-        const unsigned char* base = reinterpret_cast<const unsigned char*>(m_header);
-        return reinterpret_cast<const EgcTableHeader*>(
-            (base + static_cast<unsigned long long>(table) * sizeof(EgcTableHeader)) + GetBaseOffset());
+        unsigned int offset = GetBaseOffset();
+        const EgcTableHeader* entry = &reinterpret_cast<const EgcTableHeader*>(m_header)[table];
+        return reinterpret_cast<const EgcTableHeader*>(reinterpret_cast<const unsigned char*>(entry) + offset);
     }
 
     inline const EgcTableHeader* GetSubTableHeader(unsigned int table, unsigned int group) const {
