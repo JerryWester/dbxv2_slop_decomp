@@ -6,6 +6,7 @@
 #include "Game/Lobby/CConfig.h"
 #include "Game/Lobby/CLobbyFrame.h"
 #include "Game/Lobby/CLobbyScript.h"
+#include "Game/Lobby/CLobbySound.h"
 #include "Game/Lobby/CharaStateUtil.h"
 #include "Game/Lobby/ILobbyChara.h"
 #include "Eva/EmDrawContext.h"
@@ -14,7 +15,9 @@
 // Out of line in retail: the destructor of the wide strings (0x140049330).
 namespace std {
 extern template basic_string<wchar_t>::~basic_string();
-extern template void list<pair<const string, int>>::clear() noexcept;  // sub_1402472c0
+extern template vector<XG::Game::Lobby::LobbyScriptLine>::~vector();              // 0x1403bc580
+extern template void vector<XG::Game::Lobby::LobbyScriptLine>::_Assign_range<XG::Game::Lobby::LobbyScriptLine*>(
+    XG::Game::Lobby::LobbyScriptLine*, XG::Game::Lobby::LobbyScriptLine*, forward_iterator_tag);  // 0x140418e00
 }
 
 namespace XG {
@@ -157,14 +160,17 @@ inline void PlayRun(ILobbyChara* chara) {
 }  // namespace
 
 CLobbyScript::CLobbyScript() {
-    m_unk130 = nullptr;
+    m_camera130 = nullptr;
     m_menu_d0 = nullptr;
     m_talk_window_d8 = nullptr;
     m_data_mgr = nullptr;
     m_unk1c0 = nullptr;
-    for (int i = 0; i < 6; ++i) {
-        m_unk770[i] = nullptr;
-    }
+    m_unk770 = nullptr;
+    m_lists778 = nullptr;
+    m_unk780 = nullptr;
+    m_unk788 = nullptr;
+    m_unk790 = nullptr;
+    m_unk798 = nullptr;
     m_unk7e0 = nullptr;
     Finalize();
 }
@@ -204,6 +210,87 @@ void CLobbyScript::vf01(Eva::EmDrawContext* ctx) {
     }
 }
 
+// Not exact: retail does not clear the first pointer of m_commands10 a second time and does not keep the
+// new task on the stack.
+void CLobbyScript::CreateTask(unsigned char index, int id) {
+    DeleteTask(index);
+    LobbyScriptTask* task = new (nullptr, -1, nullptr) LobbyScriptTask();
+    task->m_id00 = id;
+    m_tasksa0[index] = task;
+    task->m_commands10.clear();
+    task->m_places60.clear();
+    task->m_is_joining78 = 0;
+    task->m_joint80.v = _mm_setzero_ps();
+    task->m_unk90.v = _mm_setzero_ps();
+    task->m_controla0.v = _mm_setzero_ps();
+    task->m_ratiob0 = 0.0f;
+    ILobbyChara* chara = FindChara(m_tasksa0[index]->m_id00);
+    task->m_position40.v = chara->m_position7f0.v;
+    task->m_last_position50.v = chara->m_position7f0.v;
+}
+
+// Not exact: DeleteTask, which is expanded here, has one register less.
+void CLobbyScript::Finalize() {
+    m_unk88 = 0;
+    m_unk94 = 0;
+    m_line98 = 0;
+    m_unk138 = 0;
+    m_str140.clear();
+    m_unk9c = -1;
+    m_str7f0.clear();
+    if (m_camera130 != nullptr) {
+        m_camera130->Uninstantiate();
+        m_camera130 = nullptr;
+    }
+    ClearCommands();
+    for (int i = 0; i < sizeof(m_variables1c8) / sizeof(m_variables1c8[0]); ++i) {
+        m_variables1c8[i].m_kind08 = -1;
+        m_variables1c8[i].m_int0c = 0;
+        m_variables1c8[i].m_str.clear();
+    }
+    m_map7a0.clear();
+    for (unsigned int i = 0; i < m_tasksa0.size(); ++i) {
+        DeleteTask(static_cast<unsigned char>(i));
+    }
+    m_tasksa0.clear();
+    delete m_lists778;
+    m_camera130 = nullptr;
+    m_menu_d0 = nullptr;
+    m_talk_window_d8 = nullptr;
+    m_data_mgr = nullptr;
+    m_unk1c0 = nullptr;
+    m_unk770 = nullptr;
+    m_lists778 = nullptr;
+    m_unk780 = nullptr;
+    m_unk788 = nullptr;
+    m_unk790 = nullptr;
+    m_unk798 = nullptr;
+    m_unk7e0 = nullptr;
+    m_script_id = -1;
+    m_unk7ec = -1;
+}
+
+// Drops the commands of a task and its way.
+void CLobbyScript::ClearTask(unsigned char index) {
+    LobbyScriptTask* task = m_tasksa0[index];
+    if (task != nullptr) {
+        for (unsigned int i = 0; i < task->m_commands10.size();) {
+            std::vector<LobbyScriptCommand*>::iterator it = task->m_commands10.begin() + i;
+            delete *it;
+            task->m_commands10.erase(it);
+        }
+        for (std::vector<LobbyScriptPlace*>::iterator it = task->m_places60.begin(); it != task->m_places60.end();) {
+            if (*it != nullptr) {
+                delete *it;
+                *it = nullptr;
+            }
+            it = task->m_places60.erase(it);
+        }
+        std::vector<LobbyScriptPlace*>().swap(task->m_places60);
+        std::vector<LobbyScriptCommand*>().swap(task->m_commands10);
+    }
+}
+
 int CLobbyScript::GetVariableKind(unsigned char index) const {
     if (index < kVariableCount) {
         return m_variables1c8[index].m_kind08;
@@ -240,16 +327,32 @@ const char* CLobbyScript::GetStringVariable(unsigned char index) const {
     return nullptr;
 }
 
-void CLobbyScript::SetUnk790(void* owner, void* unk790, void* unk798) {
-    m_unk7e0 = owner;
-    m_unk770[4] = unk790;
-    m_unk770[5] = unk798;
+void CLobbyScript::SetData(const LobbyScriptData08& data, unsigned char task_count) {
+    m_camera130 = Eva::EmCamera::Instantiate(nullptr, -1, nullptr, nullptr);
+    m_data08 = data;
+    m_tasksa0.resize(task_count);
 }
 
-void CLobbyScript::SetUnk780(void* owner, void* unk780, void* unk788) {
+// Not exact: retail keeps the index, the task and the script in three registers, ours reuses that of the index.
+inline void CLobbyScript::DeleteTask(unsigned char index) {
+    ClearTask(index);
+    LobbyScriptTask* task = m_tasksa0[index];
+    if (task != nullptr) {
+        delete task;
+        m_tasksa0[index] = nullptr;
+    }
+}
+
+void CLobbyScript::SetUnk790(void* owner, void* unk790, void* unk798) {
     m_unk7e0 = owner;
-    m_unk770[2] = unk780;
-    m_unk770[3] = unk788;
+    m_unk790 = unk790;
+    m_unk798 = unk798;
+}
+
+void CLobbyScript::SetUnk780(void* owner, void* unk780, Callback unk788) {
+    m_unk7e0 = owner;
+    m_unk780 = unk780;
+    m_unk788 = unk788;
 }
 
 void CLobbyScript::SetUnk9c(const int& value) {
@@ -338,13 +441,52 @@ unsigned char CLobbyScript::GetTaskCount() const {
     return static_cast<unsigned char>(m_tasksa0.size());
 }
 
+// The kind of a quest from the letters its name starts with. GUESS: name.
+int CLobbyScript::GetQuestKind(std::string name) {
+    int kind = 0;
+    if (name.compare("TMQ") == 0) {
+        kind = 1;
+    } else if (name.compare("BAQ") == 0) {
+        kind = 2;
+    } else if (name.compare("TCQ") == 0) {
+        kind = 3;
+    } else if (name.compare("HLQ") == 0) {
+        kind = 4;
+    } else if (name.compare("RBQ") == 0) {
+        kind = 5;
+    } else if (name.compare("CHQ") == 0) {
+        kind = 6;
+    } else if (name.compare("MOQ") == 0) {
+        kind = 3;
+    } else if (name.compare("LEQ") == 0) {
+        kind = 7;
+    } else if (name.compare("OSQ") == 0) {
+        kind = 11;
+    } else if (name.compare("PRB") == 0) {
+        kind = 12;
+    } else if (name.compare("PRD") == 0) {
+        kind = 13;
+    } else if (name.compare("RBD") == 0) {
+        kind = 14;
+    } else if (name.compare("RBS") == 0) {
+        kind = 15;
+    } else if (name.compare("GBB") == 0) {
+        kind = 16;
+    } else if (name.compare("EVT") == 0) {
+        kind = 17;
+    } else if (name.compare("CBF") == 0) {
+        kind = 18;
+    }
+    return kind;
+}
+
 int CLobbyScript::IsAtLastLine() const {
-    return m_line98 >= m_data08.m_values.GetSize() ? 1 : 0;
+    return m_line98 >= m_data08.m_lines.size() ? 1 : 0;
 }
 
 // The script has no lines left and no task does anything but play an action.
 int CLobbyScript::IsIdle() const {
-    if (m_line98 < m_data08.m_values.GetSize() || m_unkb8.size() != 0) {
+    if (m_line98 < m_data08.m_lines.size() || m_unkb8.size() != 0) {
         return 0;
     }
     for (unsigned char i = 0; i < m_tasksa0.size(); ++i) {
@@ -358,6 +500,68 @@ int CLobbyScript::IsIdle() const {
         }
     }
     return 1;
+}
+
+void CLobbyScript::CreateLists() {
+    if (m_lists778 != nullptr) {
+        delete m_lists778;
+        m_lists778 = nullptr;
+    }
+    m_lists778 = new (nullptr, -1, nullptr) std::unordered_map<std::string, LobbyScriptNameLists>;
+}
+
+// Drops the commands whose sound has ended.
+void CLobbyScript::UpdateSounds() {
+    for (std::vector<LobbyScriptCommand*>::iterator it = m_sounds100.begin(); it != m_sounds100.end();) {
+        LobbyScriptCommand* command = *it;
+        if (!CLobbySound::GetInstance()->IsPlaying(command->m_sound_name14c) &&
+            !CLobbySound::GetInstance()->IsRequested(command->m_sound_name14c)) {
+            if (command->m_is_waited04 != 0) {
+                for (std::vector<LobbyScriptWait*>::iterator wait_it = m_waits118.begin(); wait_it != m_waits118.end(); ++wait_it) {
+                    LobbyScriptWait* wait = *wait_it;
+                    if (wait->m_command08 == command) {
+                        m_waits118.erase(wait_it);
+                        delete wait;
+                        break;
+                    }
+                }
+            }
+            if (*it != nullptr) {
+                delete *it;
+                *it = nullptr;
+            }
+            it = m_sounds100.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+void CLobbyScript::AddDataRef(int id, int kind) {
+    LobbyScriptDataMgrRef* mgr = m_data_mgr;
+    if (mgr != nullptr) {
+        std::unordered_map<int, LobbyScriptRefEntry>& ref_map = mgr->GetRefMap();
+        MonitorLock lock(mgr->m_monitor);
+        const int key = id;
+        std::unordered_map<int, LobbyScriptRefEntry>::iterator it = ref_map.find(key);
+        if (it == ref_map.end()) {
+            LobbyScriptRefEntry entry;
+            entry.kind = kind;
+            entry.ref_count = 0;
+            entry.is_loaded = 0;
+            it = ref_map.insert(std::unordered_map<int, LobbyScriptRefEntry>::value_type(key, entry)).first;
+        }
+        ++it->second.ref_count;
+    }
+}
+
+void CLobbyScript::AddWait(LobbyScriptCommand* command, unsigned short id) {
+    if (command->m_is_waited04 != 0) {
+        LobbyScriptWait* wait = new (nullptr, -1, nullptr) LobbyScriptWait;
+        wait->m_command08 = command;
+        wait->m_id00 = id;
+        m_waits118.push_back(wait);
+    }
 }
 
 inline int CLobbyScript::FaceTask(const int& task_index, LobbyScriptCommandData* data) {
@@ -933,8 +1137,93 @@ void CLobbyScript::SetUnk1c0(void* value) {
     m_unk1c0 = value;
 }
 
+void CLobbyScript::RemoveWait(LobbyScriptCommand* command) {
+    for (std::vector<LobbyScriptWait*>::iterator it = m_waits118.begin(); it != m_waits118.end(); ++it) {
+        LobbyScriptWait* wait = *it;
+        if (wait->m_command08 == command) {
+            m_waits118.erase(it);
+            delete wait;
+            break;
+        }
+    }
+}
+
+// Drops every command of the script and what they show.
+void CLobbyScript::ClearCommands() {
+    for (unsigned int i = 0; i < m_tasksa0.size(); ++i) {
+        ClearTask(static_cast<unsigned char>(i));
+    }
+    for (unsigned int i = 0; i < m_waits118.size();) {
+        std::vector<LobbyScriptWait*>::iterator it = m_waits118.begin() + i;
+        if (*it != nullptr) {
+            delete *it;
+        }
+        m_waits118.erase(it);
+    }
+    std::vector<LobbyScriptWait*>().swap(m_waits118);
+    for (unsigned int i = 0; i < m_unkb8.size();) {
+        std::vector<LobbyScriptCommand*>::iterator it = m_unkb8.begin() + i;
+        if (*it != nullptr) {
+            delete *it;
+        }
+        m_unkb8.erase(it);
+    }
+    if (m_menu_d0 != nullptr) {
+        delete m_menu_d0;
+        m_menu_d0 = nullptr;
+    }
+    if (m_talk_window_d8 != nullptr) {
+        delete m_talk_window_d8;
+        m_talk_window_d8 = nullptr;
+    }
+    m_unke0 = 0;
+    for (unsigned int i = 0; i < m_unke8.size();) {
+        std::vector<LobbyScriptCommand*>::iterator it = m_unke8.begin() + i;
+        if (*it != nullptr) {
+            delete *it;
+        }
+        m_unke8.erase(it);
+    }
+    m_map7a0.clear();
+    m_sounds100.clear();
+}
+
 void CLobbyScript::Rewind() {
     m_line98 = 0;
+}
+
+// Goes to the line of a label; "-1" is the next line.
+void CLobbyScript::GoToLabel(const std::string& label) {
+    if (label.compare("-1") == 0) {
+        ++m_line98;
+        return;
+    }
+    std::unordered_map<std::string, unsigned short>::iterator it = m_data08.m_labels.find(label);
+    if (it != m_data08.m_labels.end()) {
+        m_line98 = it->second;
+    }
+}
+
+int CLobbyScript::IsWaitOver() {
+    int result = 1;
+    for (LobbyScriptWait* wait : m_waits118) {
+        if (wait->m_id00 == m_wait_id90) {
+            result = 0;
+            break;
+        }
+    }
+    return result;
+}
+
+int CLobbyScript::IsUnk14041f6a0(LobbyScriptCamera* camera) {
+    if (camera != nullptr && camera->sub_1403b5db0() == 0) {
+        return 0;
+    }
+    return 1;
+}
+
+int CLobbyScript::CallUnk788() {
+    return m_unk788(m_unk7e0);
 }
 
 // Gives the data of the script back; returns 0 without a manager or as long as the data is not loaded.

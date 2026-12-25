@@ -3,6 +3,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "Eva/EmCamera.h"
 #include "Eva/EmMath.h"
 #include "Game/Lobby/CUniValue.h"
 #include "XG/Heap.h"
@@ -19,9 +20,9 @@ namespace Lobby {
 
 // GUESS: names. How many scripts use the data with this id.
 struct LobbyScriptRefEntry {
+    int kind;
     int ref_count;
     int is_loaded;  // the data cannot be given back before this is set
-    void* data;
 };
 
 struct LobbyScriptDataMgrRef {
@@ -32,7 +33,17 @@ struct LobbyScriptDataMgrRef {
 
 // 0x20 bytes, not reviewed: one line of a script.
 struct LobbyScriptLine {
+    LobbyScriptLine(const LobbyScriptLine& other);
+    ~LobbyScriptLine();
     long long m_unk00[4];
+};
+
+// GUESS: names. The nodes give the sizes; the data manager has the same type.
+struct LobbyScriptNameLists {
+    std::vector<std::string> m_names00;
+    std::vector<std::string> m_names18;
+    std::vector<int> m_numbers30;
+    std::vector<void*> m_unk48;
 };
 
 // What a command does, as far as 0x14041c790 knows it. The commands in a row do the same.
@@ -95,10 +106,23 @@ struct LobbyScriptCommandData {
 
 // GUESS: names. A command that runs.
 struct LobbyScriptCommand {
-    long long m_unk00;
+    int m_unk00;
+    int m_is_waited04;  // the script can wait for the end of this command
     int m_unk08;
     int m_is_started0c;  // 0 in the first frame
     LobbyScriptCommandData m_data10;
+    unsigned char m_pad40[0x28];
+    std::string m_str68;
+    unsigned char m_pad88[0xc4];
+    char m_sound_name14c[0x20];  // GUESS: length
+};
+static_assert(offsetof(LobbyScriptCommand, m_str68) == 0x68, "LobbyScriptCommand::m_str68");
+static_assert(offsetof(LobbyScriptCommand, m_sound_name14c) == 0x14c, "LobbyScriptCommand::m_sound_name14c");
+
+// GUESS: name. A command that runs and the number under which the script waits for it.
+struct LobbyScriptWait {
+    unsigned short m_id00;
+    LobbyScriptCommand* m_command08;
 };
 
 // GUESS: names. A place on the way of a character and the command that leads there.
@@ -137,32 +161,18 @@ struct LobbyScriptTask {
 };
 static_assert(offsetof(LobbyScriptTask, m_pointsb4) == 0xb4, "LobbyScriptTask::m_pointsb4");
 
-struct LobbyScriptSub3BC580 {
-    LobbyScriptSub3BC580() : m_begin(nullptr), m_end(nullptr), m_cap(nullptr) {}
-    ~LobbyScriptSub3BC580();  // sub_1403bc580
-    // GUESS: name
-    unsigned __int64 GetSize() const { return m_end - m_begin; }
-    LobbyScriptLine* m_begin;
-    LobbyScriptLine* m_end;
-    void* m_cap;
-};
-
-struct LobbyScriptSub3E8B0 {
-    LobbyScriptSub3E8B0() : m_begin(nullptr), m_end(nullptr), m_cap(nullptr) {}
-    ~LobbyScriptSub3E8B0();  // sub_14003e8b0
-    void* m_begin;
-    void* m_end;
-    void* m_cap;
-};
-
 // GUESS: grouping. The constructor keeps this sub-object's address live while
 // it builds the members, so +0x08..+0x87 is one embedded object.
 struct LobbyScriptData08 {
     std::string m_name;                           // +0x00
     int m_unk20;                                  // +0x20
-    int m_unk24;                                  // +0x24
-    LobbyScriptSub3BC580 m_values;                // +0x28
-    std::unordered_map<std::string, int> m_map;   // +0x40..+0x7f
+    std::vector<LobbyScriptLine> m_lines;         // +0x28
+    std::unordered_map<std::string, unsigned short> m_labels;  // +0x40..+0x7f, the line of each label
+};
+
+// Not reviewed. 0x1403b5db0 asks a virtual function of it.
+struct LobbyScriptCamera {
+    int sub_1403b5db0();
 };
 
 class CLobbyScript {
@@ -181,7 +191,21 @@ public:
     int GetIntVariable(unsigned char index) const;             // 0x14041a530
     const char* GetStringVariable(unsigned char index) const;  // 0x14041a550
     void SetUnk790(void* owner, void* unk790, void* unk798);   // 0x14041a7a0
-    void SetUnk780(void* owner, void* unk780, void* unk788);   // 0x14041a7c0
+    typedef int (*Callback)(void* owner);
+    void SetUnk780(void* owner, void* unk780, Callback unk788);  // 0x14041a7c0
+    void CreateTask(unsigned char index, int id);              // 0x140419ca0
+    void SetData(const LobbyScriptData08& data, unsigned char task_count);  // 0x14041a580
+    void DeleteTask(unsigned char index);                      // 0x14041a710
+    void CreateLists();                                        // 0x14041a9e0
+    void UpdateSounds();                                       // 0x14041c180
+    void AddDataRef(int id, int kind);                         // 0x14041c590
+    void AddWait(LobbyScriptCommand* command, unsigned short id);  // 0x14041c710
+    int GetQuestKind(std::string name);                        // 0x14041cd10, 0: not known
+    void ClearCommands();                                      // 0x14041d190
+    void GoToLabel(const std::string& label);                  // 0x14041d430
+    int IsWaitOver();                                          // 0x14041f660
+    int IsUnk14041f6a0(LobbyScriptCamera* camera);             // 0x14041f6a0
+    int CallUnk788();                                          // 0x14041f6d0
     void SetUnk9c(const int& value);                           // 0x14041a7e0
     void SetDataManager(LobbyScriptDataMgrRef* manager);       // 0x14041a7f0
     void SetFloatVariable(unsigned char index, float value);   // 0x14041a800
@@ -202,7 +226,9 @@ public:
     void Rewind();                                             // 0x14041d400
 
 private:
-    void Finalize();  // sub_140419da0
+    void Finalize();                              // 0x140419da0
+    void ClearTask(unsigned char index);          // 0x14041a210
+    void RemoveWait(LobbyScriptCommand* command);  // 0x14041d110
 
     // GUESS: all names. Run one command of a task for one frame; 0 when it is done. Nothing uses unk.
     int RunMoveCommand(int unk1, const int& task_index, LobbyScriptCommand* command, void* unk);  // 0x14041c790
@@ -220,25 +246,32 @@ private:
 
     LobbyScriptData08 m_data08;                    // +0x08..+0x87
     int m_unk88;                                   // +0x88
-    unsigned char m_pad8c[0x0c];                   // +0x8c..+0x97
+    int m_unk8c;                                   // +0x8c
+    unsigned short m_wait_id90;                    // +0x90. GUESS: name
+    int m_unk94;                                   // +0x94
     unsigned int m_line98;                         // +0x98, the next line. GUESS: name
     int m_unk9c;                                   // +0x9c
     std::vector<LobbyScriptTask*> m_tasksa0;       // +0xa0..+0xb7
-    std::vector<void*> m_unkb8;                    // +0xb8..+0xcf
+    std::vector<LobbyScriptCommand*> m_unkb8;      // +0xb8..+0xcf
     Menu::OggyBase* m_menu_d0;                     // +0xd0
     Menu::TalkWin* m_talk_window_d8;               // +0xd8
-    unsigned char m_pade0[0x08];                   // +0xe0..+0xe7
-    LobbyScriptSub3E8B0 m_sube8;                   // +0xe8..+0xff
-    LobbyScriptSub3E8B0 m_sub100;                  // +0x100..+0x117
-    LobbyScriptSub3E8B0 m_sub118;                  // +0x118..+0x12f
-    void* m_unk130;                                // +0x130
-    unsigned char m_pad138[0x08];                  // +0x138..+0x13f
+    int m_unke0;                                   // +0xe0
+    std::vector<LobbyScriptCommand*> m_unke8;      // +0xe8..+0xff
+    std::vector<LobbyScriptCommand*> m_sounds100;  // +0x100..+0x117, commands with a sound that plays
+    std::vector<LobbyScriptWait*> m_waits118;      // +0x118..+0x12f
+    Eva::EmCamera* m_camera130;                    // +0x130
+    int m_unk138;                                  // +0x138
     std::string m_str140;                          // +0x140..+0x15f
     std::wstring m_wstrs160[3];                    // +0x160..+0x1bf
     void* m_unk1c0;                                // +0x1c0
     CUniValue m_variables1c8[kVariableCount];      // +0x1c8..+0x767
     LobbyScriptDataMgrRef* m_data_mgr;             // +0x768
-    void* m_unk770[6];                             // +0x770..+0x79f
+    void* m_unk770;                                // +0x770
+    std::unordered_map<std::string, LobbyScriptNameLists>* m_lists778;  // +0x778
+    void* m_unk780;                                // +0x780
+    Callback m_unk788;                             // +0x788
+    void* m_unk790;                                // +0x790
+    void* m_unk798;                                // +0x798
     std::unordered_map<int, int> m_map7a0;         // +0x7a0..+0x7df
     void* m_unk7e0;                                // +0x7e0
     int m_script_id;                               // +0x7e8, -1: none
