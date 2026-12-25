@@ -10731,6 +10731,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/TtlTeam"
+complete = true
+inline_level = 2
+functions = [
+  "0x14090cdc0", "0x14090ce20", "0x14090ce60", "0x14090cf00",
+  "0x14090cf70", "0x14090cf80", "0x14090cf90", "0x14090cfe0",
+  "0x14090d000", "0x14090d010", "0x14090d020", "0x14090d040",
+  "0x14090d050", "0x14090d060", "0x14090d070", "0x14090d120",
+  "0x14090d130", "0x14090d250",
+]
+
+[[unit]]
 name = "Game/TtlTdbData"
 complete = true
 functions = [

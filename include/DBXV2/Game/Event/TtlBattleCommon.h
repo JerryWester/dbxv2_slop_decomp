@@ -577,23 +577,54 @@ struct TtlSkillRange {
     int Contains(int offset);  // 0x140907530
 };
 
+struct TtlFigure;
+struct TtlBoard;
+
+// The state of one team in a running figure battle.
 struct TtlTeam {
+    TtlTeam();                             // 0x14090cdc0
     int GetPlace();                        // folded: 0x1400431a0
     void SetPlace(int place);              // folded: 0x140684770
     int Func1131A0();                      // folded: 0x1401131a0
     float GetTime();                       // folded: 0x14017c470
-    void Func90CE20(float unk0);           // 0x14090ce20
-    int GetFormation();                    // 0x14090cf80
+    float Func90CE20(float size);          // 0x14090ce20, adds to the ball and returns what fitted
+    int Func90CE60(int percent, int hold); // 0x14090ce60, adds to the gauge and returns what fitted
+    void CopyTo(TtlTeam* other);           // 0x14090cf00, without who starts and the cursor
+    int GetTargetCount();                  // 0x14090cf70
+    int GetFormation();                    // 0x14090cf80, the number of figures on the field
     const std::vector<int>& GetMobs();     // folded: 0x1403d0ed0
     const std::vector<int>& GetTargets();  // folded: 0x14034e670
     float GetStartSize();                  // folded: 0x1402a6b50
     float GetSize();                       // folded: 0x14017c470
     int IsFirst();                         // folded: 0x14007ce70
-    void Func90CE60(int unk0, int unk1);   // 0x14090ce60
-    int Func90CFE0();                      // 0x14090cfe0
-    int Func90D000();                      // 0x14090d000
-    void Func90D020();                     // 0x14090d020
+    void Init(int team);                   // 0x14090cf90
+    int Func90CFE0();                      // 0x14090cfe0, whether the ball has its full size
+    int Func90D000();                      // 0x14090d000, whether the gauge is full
+    void Func90D020();                     // 0x14090d020, uses the ball up
+    void SetFirst(int first, int unk08);   // 0x14090d040
+    void SetSize(float size);              // 0x14090d050
+    void ShowGauge();                      // 0x14090d060
+    void UpdateTargets(TtlFigure (&figures)[14]);   // 0x14090d070
+    void KeepTargetCount();                         // 0x14090d120
+    void UpdateFigures(TtlFigure (&figures)[14]);   // 0x14090d130
+    void UpdateMobs(TtlBoard* board);               // 0x14090d250
+
+private:
+    int m_team;                  // +0x00
+    int m_first;                 // +0x04 GUESS: whether it starts
+    int m_unk08;
+    int m_place;                 // +0x0c the cursor
+    int m_target_count;          // +0x10 kept by KeepTargetCount
+    int m_shown_gauge;           // +0x14 in percent
+    int m_gauge;                 // +0x18 in percent
+    int m_ball_used;             // +0x1c
+    float m_size;                // +0x20 of the energy ball, up to 0.99
+    float m_start_size;          // +0x24 before the last change
+    std::vector<int> m_figures;  // +0x28 GUESS: all that are still in the battle
+    std::vector<int> m_targets;  // +0x40 those of them that can be attacked
+    std::vector<int> m_mobs;     // +0x58 those on the field
 };
+static_assert(sizeof(TtlTeam) == 0x70, "last member");
 
 // An entry of the table of all figures (TtlTdbData::GetTable1).
 struct TtlFigureMaster {
@@ -641,6 +672,7 @@ static_assert(sizeof(TtlFigure) == 0x1d8, "element size");
 
 // The places of both teams.
 struct TtlBoard {
+    int GetFigure(int team, int position);    // 0x14090b5d0, -1 for none
     int CountPlaced(int team);                // 0x14090b600
     int Func90B990(int team, int position);   // 0x14090b990
     int IsRowComplete(int team, int position);     // 0x14090ba00

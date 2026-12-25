@@ -20478,6 +20478,21 @@ discoveries = ["#1859: one checked getter in the header explains all others. It 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/TtlTeam"
+band = 2
+reason = "Claim #2519, from the member survey of 2026-12-25. 18 small functions of 7 to 285 bytes, two of them with vector insertions."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14090cdc0..0x14090d2d3, the state of one team in a figure battle. After it come containers (0x14090d2e0, 0x14090d3e0), instances of std::sort (0x14090d620..0x140911a7a, by their call lists) and the start of the figures (0x140911b90); none of these were read. 0x140911d90 was in the first list of the claim; it is the constructor of an empty std::deque, library code, and was released."
+scope_functions = ["0x14090cdc0", "0x14090ce20", "0x14090ce60", "0x14090cf00", "0x14090cf70", "0x14090cf80", "0x14090cf90", "0x14090cfe0", "0x14090d000", "0x14090d010", "0x14090d020", "0x14090d040", "0x14090d050", "0x14090d060", "0x14090d070", "0x14090d120", "0x14090d130", "0x14090d250"]
+class_recovery = "partial"
+recovery_notes = "No RTTI, so the class name TtlTeam and all member names are guesses. The offsets of the folded getters come from the classes on main that share them (+0x0c cursor, +0x1c, +0x20, +0x24, +0x40, +0x58). Open: what m_unk08 is, which gauge +0x14/+0x18 is, and what the checks 0x14090a1f0 and 0x14090a410 of a figure ask."
+behavior = "Start values of a team, its gauge in percent (skill 44 of the first figure stops additions), the energy ball that grows up to 0.99 and can be used once, and the lists of the figures that take part, that can be targets and that stand on the field."
+iterations = 6
+discoveries = ["Claim #2519: GetFormation returns the number of figures on the field; the name in the header is kept because TtlBattleSetFigure uses it.", "UpdateMobs needs a local reference to the vector; with the member itself cl gives the counter another register.", "sub_14090d010 is a free function that two other units declare under names of their own (Func90D010, sub_14090d010)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/TtlTdbData"
 band = 1
 reason = "Claim #1903: nine small functions, one vtable (0x14112ac50)."
