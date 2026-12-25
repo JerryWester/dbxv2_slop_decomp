@@ -232,8 +232,8 @@ void MenuDArtSound::PlayNext() {
 // Tries up to ten times not to start with the track that was played before.
 void MenuDArtSound::Shuffle() {
     if (m_playlist.size() > 1) {
-        const auto random = [this](std::size_t count) {
-            return static_cast<unsigned int>(m_random.GetFlt() * static_cast<unsigned int>(count));
+        const auto random = [random_source = &m_random](std::size_t count) {
+            return static_cast<unsigned int>(random_source->GetFlt() * static_cast<unsigned int>(count));
         };
         int tries = 0;
         bool is_repeated;
