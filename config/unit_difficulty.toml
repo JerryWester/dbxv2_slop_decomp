@@ -21491,7 +21491,7 @@ recovery_notes = "#1864: 8/9 listed functions exact. The members before +0x30 an
 behavior = "Loads the tables of the art book, sorts illustrations and movies by number, keeps the search groups by group number and finds a record by its number."
 elapsed_hours = 0.11
 iterations = 8
-discoveries = ["#1864: FindIllust needs the end iterator in a variable; asking twice changes the registers.", "#1864: with extern template destructors of the three vectors the last call of the destructor becomes a tail jump as in retail; an extern _Tidy does not give that."]
+discoveries = ["#2809: FindMovie (0x1404c5510): a local for begin() changes nothing.", "#1864: FindIllust needs the end iterator in a variable; asking twice changes the registers.", "#1864: with extern template destructors of the three vectors the last call of the destructor becomes a tail jump as in retail; an extern _Tidy does not give that."]
 
 [[unit]]
 module = "DBXV2"
