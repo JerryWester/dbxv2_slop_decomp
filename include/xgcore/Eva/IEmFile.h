@@ -8,18 +8,21 @@ class XGCORE_API IEmFileHandle {
 public:
     enum Mode {
         kMode_Read = 0,
+        kMode_Write = 1,
     };
 
     IEmFileHandle();
     virtual ~IEmFileHandle();
-    virtual void Close() = 0;       // [1] +0x08
-    // GUESS: name. size is the wanted size, and the read one afterwards.
-    virtual void Read(void* buffer, unsigned int* size) = 0;  // [2] +0x10
-    virtual void vf18() = 0;        // [3] +0x18
-    virtual void vf20() = 0;        // [4] +0x20
-    virtual void vf28() = 0;        // [5] +0x28
-    virtual void vf30() = 0;        // [6] +0x30
-    virtual int GetError() const = 0;  // [7] +0x38
+    // GUESS: every name below. Read and Write take the wanted size and give back
+    // the real one.
+    virtual int Close() = 0;                                       // [1] +0x08
+    virtual int Read(void* buffer, unsigned int* size) = 0;        // [2] +0x10
+    virtual int Write(const void* data, unsigned int* size) = 0;   // [3] +0x18
+    virtual int Seek(__int64 position) = 0;                        // [4] +0x20
+    virtual __int64 GetSize() const = 0;                           // [5] +0x28
+    virtual __int64 GetTime() const = 0;                           // [6] +0x30
+    virtual int IsError() const = 0;                               // [7] +0x38
+    virtual int GetError() const = 0;                              // [8] +0x40
 
     static IEmFileHandle* Open(const char* path, Mode mode, unsigned int flags, char* out_path);
 };
@@ -28,13 +31,14 @@ class XGCORE_API IEmFile {
 public:
     IEmFile();
     virtual void Uninstantiate();      // [0] +0x00
-    virtual void vf08() = 0;           // [1] +0x08
-    virtual void vf10() = 0;           // [2] +0x10
-    virtual void vf18() = 0;           // [3] +0x18
-    virtual void vf20() = 0;           // [4] +0x20
-    virtual void vf28() = 0;           // [5] +0x28
-    virtual int vf30() = 0;            // [6] +0x30
-    virtual const char* vf38() = 0;    // [7] +0x38
+    // GUESS: the names of the slots 1 to 7.
+    virtual int Load(const char* name, unsigned int flags, void* buffer, __int64 size) = 0;  // [1] +0x08
+    virtual int Close() = 0;                                                                 // [2] +0x10
+    virtual int Save(const char* name, const void* data, __int64 size) = 0;                  // [3] +0x18
+    virtual void* GetData() = 0;                                                             // [5] +0x28
+    virtual const void* GetData() const = 0;                                                 // [4] +0x20
+    virtual __int64 GetSize() const = 0;                                                     // [6] +0x30
+    virtual const char* GetName() const = 0;                                                 // [7] +0x38
     virtual int GetStatus() const = 0; // [8] +0x40
     virtual int GetError() const = 0;  // [9] +0x48
     virtual ~IEmFile();                // [10] +0x50

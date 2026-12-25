@@ -36,11 +36,11 @@ public:
     virtual const void* vf05() override;  // 0x14019b350
     virtual int vf06() override {
         if (!m_file) return 0;
-        return m_file->vf30();
+        return m_file->GetSize();
     }
     virtual const char* vf07() override {
         if (!m_file) return m_path.c_str();
-        return m_file->vf38();
+        return m_file->GetName();
     }
     virtual int vf08() override {
         if (!m_file) return 0;

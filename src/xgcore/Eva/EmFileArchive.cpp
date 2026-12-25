@@ -172,17 +172,17 @@ static_assert(sizeof(EmFileArchiveHeader) == 0x80, "EmFileArchiveHeader size");
 
 int EmFileArchive::Open(const char* path, const char* directory) {
     EmScopedLock lock(m_cs);
-    if (m_handle && m_handle->GetError() == 0) return 1;
+    if (m_handle && m_handle->IsError() == 0) return 1;
     m_handle.reset();
 
     std::unique_ptr<IEmFileHandle, void (*)(IEmFileHandle*)> handle(
         IEmFileHandle::Open(path, IEmFileHandle::kMode_Read, 0x4800, m_directory), closeHandle);
-    if (!handle || handle->GetError() != 0) return 0;
+    if (!handle || handle->IsError() != 0) return 0;
 
     EmFileArchiveHeader header;
     unsigned int size = sizeof(header);
     handle->Read(&header, &size);
-    if (handle->GetError() != 0) return 0;
+    if (handle->IsError() != 0) return 0;
     if (memcmp(header.magic, "#EAF", sizeof(header.magic)) != 0 || header.version != 1) return 0;
 
     if (m_entries) {
@@ -197,7 +197,7 @@ int EmFileArchive::Open(const char* path, const char* directory) {
     std::unique_ptr<char[]> buffer(XG_NEW_ALIGNED(16) char[size]);
     if (!buffer) return 0;
     handle->Read(buffer.get(), &size);
-    if (handle->GetError() != 0) return 0;
+    if (handle->IsError() != 0) return 0;
 
     for (unsigned int i = 0; i < header.count; ++i) {
         const EmFileArchiveEntry& source = reinterpret_cast<const EmFileArchiveEntry*>(buffer.get())[i];

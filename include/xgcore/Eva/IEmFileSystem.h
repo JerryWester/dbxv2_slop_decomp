@@ -87,7 +87,7 @@ public:
 
     // The 29-slot interface (??_7 0x180340db0, no RTTI): slot 0 is an empty
     // default, slots 1-27 are pure and the protected destructor comes last.
-    // GUESS: every name except LoadFile.
+    // GUESS: every name.
     virtual void vf00() {}
     virtual void vf01() = 0;
     virtual void vf02() = 0;
@@ -110,7 +110,7 @@ public:
     virtual void vf18() = 0;
     virtual void vf19() = 0;
     virtual void vf20() = 0;
-    virtual void vf21() = 0;
+    virtual int GetLastError() const = 0;  // slot 21
     virtual void vf22() = 0;
     virtual void vf23() = 0;
     virtual void vf24() = 0;
