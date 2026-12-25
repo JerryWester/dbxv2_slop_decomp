@@ -923,3 +923,13 @@ Five functions became exact (#2062) when the source was written plainly:
   for a member, a static function and a class in an unnamed namespace alike. So keep the member and
   leave the callers partial. To check, look at bodies that are already exact: `remapCapabilities`
   (0x1800e15f0) and `addStickButtons` (0x1800daf20) read `rdx` and never `rcx`.
+- **A member that is raised or stored before the next member is read, behind a helper (xgcore).** In
+  `m_cursor += 4; ++m_count; m_size = m_cursor - m_buffer;` cl reads the cursor again before it
+  raises the count, as retail does, if the lines before stand in the function itself. When a
+  `__forceinline` helper with a reference parameter does the write and moves the cursor, the count
+  comes first. All three `Capture` functions of `Afx/InputCodecExtended` are exact without the
+  helper (#2768). The same goes for an old value that retail reads before the new one: an inline
+  setter reads its argument first (`Eva/EmMaterial::copyMaterialParam`, #2774).
+- **A 64-bit position split into two halves (xgcore).** `LARGE_INTEGER position; position.QuadPart =
+  m_position;` with `LowPart` and `HighPart` gives other registers in the whole function than a cast
+  and a shift (`EmFileHandleWin::Read`, #2777, exact).

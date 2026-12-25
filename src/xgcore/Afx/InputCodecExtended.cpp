@@ -20,6 +20,8 @@ __forceinline unsigned int Read32(const unsigned char* entry) {
 
 // Snapshot the first write position; later stores reread the member cursor
 // because byte-buffer stores can alias the codec object.
+// The last record of Capture is written without these helpers: behind them the
+// cursor is read after the count was raised, in the original before.
 __forceinline void Write24(unsigned char* entry, unsigned char*& cursor, unsigned int value) {
     entry[0] = static_cast<unsigned char>(value);
     cursor[1] = static_cast<unsigned char>(value >> 8);
@@ -79,7 +81,12 @@ void ExtendedInputCodec<2>::Capture(unsigned int input) {
         entry = m_cursor;
         m_repeats = 0;
         m_last_input = input;
-        Write32(entry, m_cursor, input << 2);
+        const unsigned int value = input << 2;
+        entry[0] = static_cast<unsigned char>(value);
+        m_cursor[1] = static_cast<unsigned char>(value >> 8);
+        m_cursor[2] = static_cast<unsigned char>(value >> 16);
+        m_cursor[3] = static_cast<unsigned char>(value >> 24);
+        m_cursor += 4;
     }
     ++m_count;
     m_size = m_cursor - m_buffer;
@@ -152,7 +159,12 @@ void ExtendedInputCodec<3>::Capture(unsigned int input) {
 
     if (m_last_input == input) {
         if (++m_run_length == 0xff) {
-            WriteRun(entry, m_cursor, 0xff, m_last_input);
+            const unsigned int last = m_last_input;
+            entry[0] = 0xff;
+            m_cursor[1] = static_cast<unsigned char>(last);
+            m_cursor[2] = static_cast<unsigned char>(last >> 8);
+            m_cursor[3] = static_cast<unsigned char>(last >> 16);
+            m_cursor += 4;
             ++m_count;
             m_size = m_cursor - m_buffer;
             m_run_length = 0;
@@ -219,7 +231,11 @@ void ExtendedInputCodec<4>::Capture(unsigned int input) {
         entry = m_cursor;
         m_last_input = input;
         m_repeats = 0;
-        Write24(entry, m_cursor, input & kInputMask);
+        input &= kInputMask;
+        entry[0] = static_cast<unsigned char>(input);
+        m_cursor[1] = static_cast<unsigned char>(input >> 8);
+        m_cursor[2] = static_cast<unsigned char>(input >> 16);
+        m_cursor += 3;
     }
     ++m_count;
     m_size = m_cursor - m_buffer;
