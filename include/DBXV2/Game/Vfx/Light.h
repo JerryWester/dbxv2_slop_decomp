@@ -14,6 +14,7 @@ namespace Vfx {
 class Light : public Effect {
 public:
     Light();
+    virtual void vf00() { Destroy(); }
     virtual void Update();
     virtual void DebugDraw(Eva::EmDrawContext* context);
     virtual int IsActive() const;
