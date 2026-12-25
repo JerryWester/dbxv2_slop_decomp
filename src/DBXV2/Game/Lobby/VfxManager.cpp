@@ -250,8 +250,9 @@ int VfxManager::IsReady() {
 }
 
 void VfxManager::SetVisible(int visible) {
-    const auto end = m_owners.end();
-    for (auto it = m_owners.begin(); it != end; ++it) (*it)->m_visible = visible;
+    for (std::vector<CLobbyVfxOwner*>::iterator it = m_owners.begin(), end = m_owners.end(); it != end; ++it) {
+        (*it)->m_visible = visible;
+    }
 }
 
 void VfxManager::Init() {
