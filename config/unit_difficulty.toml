@@ -17981,6 +17981,21 @@ behavior = "Colour palette of the avatar edit menus (AVATAR_PALLET.iggy): 25 ent
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CSSkillSelect"
+band = 2
+reason = "Issue #2535: popup with three choices for the character editor and the lobby. All 11 listed functions exact."
+scope_reviewed = false
+layout_known = true
+scope_notes = "0x140509990 belongs to the class but is not listed and not read: it uses the save data. 0x1406590d0 is only called. 0x14050a060 is a vector helper of the caller of EditSlot."
+class_recovery = "partial"
+recovery_notes = "Names are guesses. What sets the state to 4 (close) and changes the choice is not in the listed functions; the slots of the movie events are not overridden."
+behavior = "Loads POPUP_SKILLSEL.iggy, shows a title, three buttons and the help text of the choice, waits for Open if it does not open at once, and closes in one of two ways. In the character editor it also sets the menu title and the motion of the figure."
+iterations = 4
+discoveries = ["The comparison of the message key is an inline function that returns bool: a direct wcscmp()==0 takes other registers for the characters."]
+scope_functions = ["0x140509360", "0x1405095d0", "0x1405096a0", "0x140509860", "0x1405098b0", "0x1405098d0", "0x140509930", "0x140509940", "0x140509950", "0x140509dd0", "0x140509de0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/EmotionList"
 band = 2
 reason = "Issue #2530: list of the emotes beside the lobby. 6/8 listed functions exact."
