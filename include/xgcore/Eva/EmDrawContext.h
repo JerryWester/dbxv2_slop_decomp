@@ -246,6 +246,43 @@ inline void EmGeDeviceContext::CopyContext(const EmGeDeviceContext& src) {
     memcpy(this, &src, 0x1b8);
 }
 
+inline unsigned int packPriority(const unsigned int* priority) {
+    return ((((priority[0] << 6) | (priority[1] & 0x3f)) << 4 | (priority[2] & 0xf)) << 20) |
+           (priority[3] & 0xfffff);
+}
+
+inline void unpackPriority(unsigned int* priority, unsigned int value) {
+    priority[0] = value >> 30;
+    priority[1] = (value >> 24) & 0x3f;
+    priority[2] = (value >> 20) & 0xf;
+    priority[3] = value & 0xfffff;
+}
+
+// The stack of command priorities. The game has the three members on their own at
+// 0x180019720, 0x180019770 and 0x180019230 and expands them in
+// BoundingVolume::Draw at 0x1800a8830; the first also in EmSpriteWork::DebugBegin
+// at 0x18007e800.
+inline void EmGeDeviceContext::PushPriority() {
+    if (m_command_priority_depth < 31) {
+        m_command_priority[m_command_priority_depth].value = packPriority(m_priority);
+        ++m_command_priority_depth;
+    }
+}
+
+inline void EmGeDeviceContext::PopPriority() {
+    unsigned int value;
+    if (m_command_priority_depth == 0) {
+        value = m_command_priority[0].value;
+    } else {
+        --m_command_priority_depth;
+        value = m_command_priority[m_command_priority_depth].value;
+    }
+    m_device.m_priority->value = value;
+    unpackPriority(m_priority, value);
+}
+
+inline void EmGeDeviceContext::SetPriorityPass(EmPriorityPass pass) { m_priority[2] = pass; }
+
 #endif
 
 

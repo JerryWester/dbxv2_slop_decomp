@@ -413,12 +413,7 @@ void EmSpriteWork::End(EmDrawContext* context) {
 // The debug shapes draw in front of everything: they get their own priority.
 void EmSpriteWork::DebugBegin(EmDrawContext* context) {
     EmGeDeviceContext& gdc = context->m_ge_device_context;
-    if (gdc.m_command_priority_depth < 31) {
-        gdc.m_command_priority[gdc.m_command_priority_depth].value =
-            ((((gdc.m_priority[0] << 6) | (gdc.m_priority[1] & 0x3f)) << 4 | (gdc.m_priority[2] & 0xf)) << 20) |
-            (gdc.m_priority[3] & 0xfffff);
-        ++gdc.m_command_priority_depth;
-    }
+    gdc.PushPriority();
     gdc.m_priority[0] = 3;
     gdc.m_priority[1] = gdc.m_system_sub_scene[14];
     gdc.m_priority[2] = 14;

@@ -151,20 +151,8 @@ inline GE::Blend blendValue(unsigned int value) {
     return blend;
 }
 
-inline unsigned int packPriority(const unsigned int* priority) {
-    return ((((priority[0] << 6) | (priority[1] & 0x3f)) << 4 | (priority[2] & 0xf)) << 20) |
-           (priority[3] & 0xfffff);
-}
-
 inline unsigned int packPriority(unsigned int scene, unsigned int sub, unsigned int pass, unsigned int user) {
     return ((((scene << 6) | (sub & 0x3f)) << 4 | (pass & 0xf)) << 20) | (user & 0xfffff);
-}
-
-inline void unpackPriority(unsigned int* priority, unsigned int value) {
-    priority[0] = value >> 30;
-    priority[1] = (value >> 24) & 0x3f;
-    priority[2] = (value >> 20) & 0xf;
-    priority[3] = value & 0xfffff;
 }
 
 // GE::SharedCmdUnit::m_unit, deleted through its virtual destructor.
@@ -275,7 +263,6 @@ void EmGeDeviceContext::SetPriorityScene(EmPriorityScene scene) { m_priority[0] 
 EmPriorityScene EmGeDeviceContext::GetPriorityScene() const { return (EmPriorityScene)m_priority[0]; }
 void EmGeDeviceContext::SetPrioritySubScene(unsigned int sub) { m_priority[1] = sub; }
 unsigned int EmGeDeviceContext::GetPrioritySubScene() const { return m_priority[1]; }
-void EmGeDeviceContext::SetPriorityPass(EmPriorityPass pass) { m_priority[2] = pass; }
 EmPriorityPass EmGeDeviceContext::GetPriorityPass() const { return (EmPriorityPass)m_priority[2]; }
 void EmGeDeviceContext::SetPriorityUser(unsigned int user) { m_priority[3] = user; }
 unsigned int EmGeDeviceContext::GetPriorityUser() const { return m_priority[3]; }
@@ -531,25 +518,6 @@ void EmGeDeviceContext::LoadPriority() {
 void EmGeDeviceContext::ApplyPriority() {
     m_device.m_priority->value = packPriority(m_priority);
     devApplyPriority(m_device);
-}
-
-void EmGeDeviceContext::PushPriority() {
-    if (m_command_priority_depth < 31) {
-        m_command_priority[m_command_priority_depth].value = packPriority(m_priority);
-        ++m_command_priority_depth;
-    }
-}
-
-void EmGeDeviceContext::PopPriority() {
-    unsigned int value;
-    if (m_command_priority_depth == 0) {
-        value = m_command_priority[0].value;
-    } else {
-        --m_command_priority_depth;
-        value = m_command_priority[m_command_priority_depth].value;
-    }
-    m_device.m_priority->value = value;
-    unpackPriority(m_priority, value);
 }
 
 // Maps a depth between near_z and far_z to the user priority, far first.
