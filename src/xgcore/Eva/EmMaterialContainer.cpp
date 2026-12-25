@@ -1,4 +1,5 @@
 #include "Eva/EmMaterialContainer.h"
+#include "Eva/IEmFile.h"
 #include "Eva/EmTechniqueNameMap.h"
 #include <intrin.h>
 #include <string.h>
@@ -67,6 +68,13 @@ EmResult EmMaterialContainer::Create(const EMM_HEADER* header, const char* name)
     EmResult result = Create(header);
     if (result == 0 && Impl::s_pCbOnCreate) Impl::s_pCbOnCreate->OnCreate(this, header, name);
     return result;
+}
+
+EmResult EmMaterialContainer::Create(const IEmFile* file) {
+    if (!file) return static_cast<EmResult>(-4);
+    const EMM_HEADER* header = static_cast<const EMM_HEADER*>(file->GetData());
+    const char* name = file->GetName();
+    return Create(header, name);
 }
 
 void EmMaterialContainer::Release() { m_impl->ReleaseResource(); }
