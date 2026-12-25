@@ -2278,12 +2278,12 @@
 0x180058411 0x8 frag_180058411 kind=frag
 0x180058419 0xd frag_180058419 kind=frag
 0x180058430 0x687 ?Draw@EmParticleBatch@Eva@XG@@QEAAXPEAUEmParticleDrawContext@23@PEAF@Z kind=func  # guess
-0x180058ac0 0x112 sub_180058ac0 kind=func
-0x180058be0 0x115 sub_180058be0 kind=func
-0x180058d00 0x118 sub_180058d00 kind=func
-0x180058e20 0x11b sub_180058e20 kind=func
-0x180058f40 0x136 sub_180058f40 kind=func
-0x180059080 0x11b sub_180059080 kind=func
+0x180058ac0 0x112 ??$SetColors@UEmParticleVertexPC@Eva@XG@@@EmParticleNode2@Eva@XG@@QEBAXPEAUEmParticleVertexPC@12@M@Z kind=func  # guess
+0x180058be0 0x115 ??$SetColors@UEmParticleVertexPCT@Eva@XG@@@EmParticleNode2@Eva@XG@@QEBAXPEAUEmParticleVertexPCT@12@M@Z kind=func  # guess
+0x180058d00 0x118 ??$SetColors@UEmParticleVertexPNC@Eva@XG@@@EmParticleNode2@Eva@XG@@QEBAXPEAUEmParticleVertexPNC@12@M@Z kind=func  # guess
+0x180058e20 0x11b ??$SetColors@UEmParticleVertexPNCT@Eva@XG@@@EmParticleNode2@Eva@XG@@QEBAXPEAUEmParticleVertexPNCT@12@M@Z kind=func  # guess
+0x180058f40 0x136 ?SetTangents@EmParticleNode2@Eva@XG@@QEBAXPEAUEmParticleVertexPNCTT@23@PEBUEmVector@23@@Z kind=func  # guess
+0x180059080 0x11b ??$SetColors@UEmParticleVertexPNCTT@Eva@XG@@@EmParticleNode2@Eva@XG@@QEBAXPEAUEmParticleVertexPNCTT@12@M@Z kind=func  # guess
 0x1800591a0 0x2e ??$DrawElements@UEmParticleVertexP@Eva@XG@@@EmParticleBatch@Eva@XG@@QEAAXPEAUEmParticleDrawContext@12@PEAF@Z kind=func  # guess
 0x1800591ce 0x66 frag_1800591ce kind=frag
 0x180059234 0x261 frag_180059234 kind=frag
@@ -2393,7 +2393,7 @@
 0x18005ca00 0x2d ??$SetStrip@UEmParticleVertexPNCTT@Eva@XG@@@EmParticleElementEmitter@Eva@XG@@QEAAPEAUEmParticleVertexPNCTT@12@PEAU312@PEBU312@PEBUEmParticleDrawContext@12@@Z kind=func  # guess
 0x18005ca2d 0xfa frag_18005ca2d kind=frag
 0x18005cb27 0x17 frag_18005cb27 kind=frag
-0x18005cb40 0xb3 sub_18005cb40 kind=leaf
+0x18005cb40 0xb3 ?PackColor@Eva@XG@@YAXPEAUEmColor32@12@AEBUEmFloat4@12@@Z kind=leaf  # guess
 0x18005cc00 0x8 ?SetMaterialContainer@EmDrawContext@Eva@XG@@QEAAXPEAVEmMaterialContainer@23@@Z kind=leaf  # exact (export)
 0x18005cc10 0x34 ?Initialize@EmParticleNode@Eva@XG@@UEAAHPEAUEmParticleCreateContext@23@PEAV123@@Z kind=func  # #1758: particle emitters
 0x18005cc44 0x71 frag_18005cc44 kind=frag

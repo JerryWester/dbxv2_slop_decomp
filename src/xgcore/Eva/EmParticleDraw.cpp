@@ -1,6 +1,8 @@
 // Draws the elements of particles as single triangles or as one strip, with the
 // vertices in the command buffer (Eva/EmParticleEngine.h).
 #include "Eva/EmParticleDraw.h"
+#include <math.h>
+#include "Eva/EmSprite.h"
 
 namespace XG {
 namespace Eva {
@@ -83,6 +85,54 @@ Vertex* EmParticleElementEmitter::SetStrip(Vertex* out, const Vertex* first, con
     }
     return out;
 }
+
+// GUESS: the name.
+static void PackColor(EmColor32* out, const EmFloat4& color) { out->Set(color.x, color.y, color.z, color.w); }
+
+inline EmFloat4 addColor(const EmColor& color, const EmColor& offset, float alpha) {
+    return EmFloat4(color.r + offset.r, color.g + offset.g, color.b + offset.b, (color.a + offset.a) * alpha);
+}
+
+template <class Vertex>
+inline EmColor32& colorOf(Vertex& vertex) {
+    return reinterpret_cast<EmColor32&>(vertex.color);
+}
+
+// The first color is that of the upper corners, the second one that of the lower ones.
+template <class Vertex>
+void EmParticleNode2::SetColors(Vertex* out, float alpha) const {
+    EmColor32 color;
+    PackColor(&color, addColor(m_color, m_offsets.color, alpha));
+    colorOf(out[0]) = colorOf(out[1]) = colorOf(out[4]) = color;
+    PackColor(&color, addColor(m_color2, m_offsets.color2, alpha));
+    colorOf(out[2]) = colorOf(out[3]) = colorOf(out[5]) = color;
+}
+
+inline void normalize(EmVector& v) {
+    const float length = sqrtf((v.y * v.y + v.x * v.x) + v.z * v.z);
+    if (length != 0.0f) v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
+}
+
+// Along the two sides that go down from the upper corners.
+void EmParticleNode2::SetTangents(EmParticleVertexPNCTT* out, const EmVector* corners) const {
+    EmVector sides[2];
+    for (int i = 0; i < 2; ++i) {
+        sides[i] = corners[i + 2] - corners[i];
+        normalize(sides[i]);
+    }
+    out[0].tangent.Set(sides[0].x, sides[0].y, sides[0].z);
+    out[1].tangent.Set(sides[1].x, sides[1].y, sides[1].z);
+    out[2].tangent.Set(sides[0].x, sides[0].y, sides[0].z);
+    out[3].tangent = out[2].tangent;
+    out[4].tangent = out[1].tangent;
+    out[5].tangent.Set(sides[1].x, sides[1].y, sides[1].z);
+}
+
+template void EmParticleNode2::SetColors<EmParticleVertexPC>(EmParticleVertexPC*, float) const;
+template void EmParticleNode2::SetColors<EmParticleVertexPCT>(EmParticleVertexPCT*, float) const;
+template void EmParticleNode2::SetColors<EmParticleVertexPNC>(EmParticleVertexPNC*, float) const;
+template void EmParticleNode2::SetColors<EmParticleVertexPNCT>(EmParticleVertexPNCT*, float) const;
+template void EmParticleNode2::SetColors<EmParticleVertexPNCTT>(EmParticleVertexPNCTT*, float) const;
 
 template void EmParticleBatch::DrawElements<EmParticleVertexP>(EmParticleDrawContext*, short*);
 template void EmParticleBatch::DrawElements<EmParticleVertexPC>(EmParticleDrawContext*, short*);

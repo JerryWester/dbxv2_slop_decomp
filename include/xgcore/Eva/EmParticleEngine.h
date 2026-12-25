@@ -397,6 +397,7 @@ struct EmParticleDrawContext {
 struct EmFloat3 {
     EmFloat3() {}
     EmFloat3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+    void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
 
     float x, y, z;
 };
@@ -909,6 +910,12 @@ public:
                              const EmParticleInstance* instance);
     virtual void SetVertices(EmParticleVertexPNCTT* out, const EmParticleDrawContext* context,
                              const EmParticleInstance* instance);
+
+    // For two triangles: the vertices 0, 1 and 4 are the upper corners and 2, 3 and 5 the
+    // lower ones; 3 is at the place of 2 and 4 at that of 1.
+    template <class Vertex>
+    void SetColors(Vertex* out, float alpha) const;
+    void SetTangents(EmParticleVertexPNCTT* out, const EmVector* corners) const;
 
     // The values an animation can change, in the order of its parameters.
     EmVector m_local_position;    // 0x120
