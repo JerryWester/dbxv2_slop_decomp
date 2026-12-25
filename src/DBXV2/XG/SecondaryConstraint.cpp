@@ -221,7 +221,9 @@ inline bool IsUsed(const MapPhysicsConstraint& constraint) {
            (constraint.m_bodies[0].IsValid() && constraint.m_bodies[1].IsValid());
 }
 inline bool IsConstraint(const MapConstraintTable* table, unsigned int id) {
-    return id != SecondaryConstraint::INVALID_ID && id < table->m_num && IsUsed(table->m_constraints[id]);
+    if (id == SecondaryConstraint::INVALID_ID || id >= table->m_num) return false;
+    const MapPhysicsConstraint& constraint = table->m_constraints[id];
+    return IsUsed(constraint);
 }
 inline void EnableJoint(MapPhysicsConstraint& constraint) { constraint.m_flags &= ~CONSTRAINT_DISABLED; }
 inline void DisableJoint(MapPhysicsConstraint& constraint) { constraint.m_flags |= CONSTRAINT_DISABLED; }
@@ -346,8 +348,9 @@ void SecondaryConstraint::Create(SecondaryBody* body_a, SecondaryBody* body_b, v
     m_created = 1;
 }
 
-void SecondaryConstraint::OnCreate(MapPhysicsWorld* world, int, void* user) {
+void SecondaryConstraint::OnCreate(MapPhysicsWorld* physics, int, void* user) {
     CreateData* create = static_cast<CreateData*>(user);
+    MapPhysicsWorld* world = physics;
     if (!create->info.body_a.IsValid()) create->info.body_a = create->body_a->m_id;
     if (!create->info.body_b.IsValid()) create->info.body_b = create->body_b->m_id;
     if (world->HasBody(create->info.body_a) && world->HasBody(create->info.body_b)) {
