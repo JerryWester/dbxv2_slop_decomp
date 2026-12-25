@@ -110,7 +110,20 @@ static_assert(sizeof(LobbySoundCross) == 0x30, "LobbySoundCross size");
 class CLobbySound : public CSingleton<CLobbySound> {
 public:
     CLobbySound();                                                       // 0x140441140
-    virtual ~CLobbySound() { Clear(); }                                  // 0x140441340
+    // 0x140441340, has the statements of Clear in place
+    virtual ~CLobbySound() {
+        {
+            MonitorLock lock(m_monitor);
+            for (unsigned int i = 0; i < m_requests.size(); ++i) {
+                if (m_requests[i] != nullptr) {
+                    delete m_requests[i];
+                    m_requests[i] = nullptr;
+                }
+            }
+            std::vector<LobbySoundRequest*>().swap(m_requests);
+        }
+        Release();
+    }
     void Play(LobbySoundRequest* request, int restart);                  // 0x1404414b0
     void AddRequest(LobbySoundRequest* request);                         // 0x140441610
     void Clear();                                                        // 0x140441860
@@ -143,6 +156,24 @@ public:
 
 private:
     typedef std::unordered_map<std::string, LobbySoundPlaying> PlayingMap;
+
+    // IsPlaying and IsRequested as they stand in place in AddRequest.
+    int FindPlaying(const std::string& name) {
+        MonitorLock lock(m_monitor);
+        PlayingMap::iterator it = m_playing.find(name);
+        if (it != m_playing.end()) {
+            return 1;
+        }
+        return 0;
+    }
+    int FindRequested(const char* name) {
+        MonitorLock lock(m_monitor);
+        for (std::vector<LobbySoundRequest*>::iterator it = m_requests.begin(), end = m_requests.end(); it != end;
+             ++it) {
+            if (strcmp((*it)->m_name, name) == 0) return 1;
+        }
+        return 0;
+    }
 
     XG::Monitor m_monitor;                         // +0x08
     std::vector<LobbySoundRequest*> m_requests;    // +0x30

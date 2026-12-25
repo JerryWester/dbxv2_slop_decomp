@@ -6833,7 +6833,6 @@ functions = [
 
 [[unit]]
 name = "Game/Lobby/CLobbySound"
-inline_level = 2
 functions = [
     "0x140440ff0",
     "0x1404410c0",

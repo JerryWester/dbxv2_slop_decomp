@@ -114,7 +114,7 @@ void CLobbySound::Play(LobbySoundRequest* request, int restart) {
 
 void CLobbySound::AddRequest(LobbySoundRequest* request) {
     if (request->m_name[0] != '\0') {
-        if (IsPlaying(request->m_name) || IsRequested(request->m_name)) {
+        if (FindPlaying(request->m_name) || FindRequested(request->m_name)) {
             return;
         }
     }
