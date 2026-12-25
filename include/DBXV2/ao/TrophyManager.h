@@ -39,8 +39,8 @@ public:
     virtual void Update() { Exec(0); }
 
 private:
-    void procSetup(int arg);
-    void procMain(int arg);
+    void procSetup();
+    void procMain();
     void threadSetup();
     void threadUnlock();
 

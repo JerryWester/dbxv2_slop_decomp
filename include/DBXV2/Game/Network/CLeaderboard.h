@@ -51,7 +51,7 @@ public:
 private:
     // Stored CProc callback ABI follows the existing template contract.
     // Native target1f580; original nominal name remains unknown, body unread.
-    void StoredProc1F580(int arg);
+    void StoredProc1F580();
     unsigned int m_opaqueB8;
     unsigned int m_paddingBC;
     unsigned __int64 m_opaqueC0;

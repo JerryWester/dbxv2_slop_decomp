@@ -51,13 +51,13 @@ void FileManager::StartStep70() {
     SetProc(nullptr);
 }
 
-void FileManager::StateBound(int) {
+void FileManager::StateBound() {
     m_binding = 0;
     m_bound = 1;
     SetProc(nullptr);
 }
 
-void FileManager::StateBinding(int) {
+void FileManager::StateBinding() {
     if (GetCount() == 0) {
         m_binder.Start(0);
         SetState(0);

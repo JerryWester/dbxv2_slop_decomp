@@ -8862,7 +8862,7 @@ recovery_notes = "Full 0x208-byte CStorage layout recovered (Storage + CProc<CSt
 behavior = "Singleton Steam/local save-data storage manager with asynchronous worker thread (priority 3, 16KB stack) for Check, Load, LoadWithSub, Save, SaveAlt, plus collabo.DAT and DBXV2.sav AppData mirror writers."
 elapsed_hours = 0.14
 iterations = 4
-discoveries = ["Claim #562 matched 32/38 core functions of DBXV2: ao/Storage (77/77 relocations audited 1-to-1) and added include/xgcore/XG/File.h for XG::DirCreate/FileOpen/FileWrite/FileClose."]
+discoveries = ["Claim #562 matched 32/38 core functions of DBXV2: ao/Storage (77/77 relocations audited 1-to-1) and added include/xgcore/XG/File.h for XG::DirCreate/FileOpen/FileWrite/FileClose.", "#2924: the step functions of CProc<T> take no argument; with void (T::*)() CProc::Proc (0x1400444d0) is exact, and Proc of eleven other classes agrees with the game too."]
 
 [[unit]]
 module = "DBXV2"

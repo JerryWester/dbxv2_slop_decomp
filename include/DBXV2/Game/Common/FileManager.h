@@ -23,8 +23,8 @@ public:
     void StartStep70();                  // 0x1402dc7b0
 
 private:
-    void StateBound(int);                // 0x1402dc840
-    void StateBinding(int);              // 0x1402dc890
+    void StateBound();                // 0x1402dc840
+    void StateBinding();              // 0x1402dc890
 
     void Clear() {
         m_binder.Finalize();

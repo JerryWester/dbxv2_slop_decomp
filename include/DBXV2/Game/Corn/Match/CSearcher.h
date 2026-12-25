@@ -52,9 +52,9 @@ public:
     void ClearResults() override;
 
 private:
-    void StateInit(int arg);                // external shared no-op 0x14001f580
-    void StateSearch(int arg);              // procedure 0x14075ab60
-    void StatePing(int arg);                // procedure 0x14075a870
+    void StateInit();                       // external shared no-op 0x14001f580
+    void StateSearch();                     // procedure 0x14075ab60
+    void StatePing();                       // procedure 0x14075a870
     // Callback ABI view: the two unused register arguments' nominal types and
     // the external trampoline contract remain unrecovered.
     void OnSearchResult(unsigned int unused, const void* unknown,

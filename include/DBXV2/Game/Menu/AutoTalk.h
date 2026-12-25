@@ -34,8 +34,8 @@ public:
     void Open();                                      // 0x1404de690
 
 private:
-    void StateLoad(int);                              // 0x1404de1d0
-    void StateTalk(int);                              // 0x1404de320
+    void StateLoad();                              // 0x1404de1d0
+    void StateTalk();                              // 0x1404de320
 
     Battle::CharacterFileHandle* m_texture_file60;
     Battle::CharacterFileHandle* m_sprite_file68;

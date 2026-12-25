@@ -31,7 +31,7 @@ public:
     virtual int GetNextPhase();
 
 private:
-    void ProcStart(int arg);  // 0x1403aecd0: uses the save system, not written
+    void ProcStart();  // 0x1403aecd0: uses the save system, not written
     void SetCharacter(int id, const Lobby::LobbyCharaEntry* entry);
 
     Menu::LoadNormal* m_load;  // +0x68

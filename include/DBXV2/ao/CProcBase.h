@@ -31,7 +31,7 @@ protected:
 template <class T>
 class CProc : public CProcBase {
 public:
-    typedef void (T::*ProcFunc)(int);
+    typedef void (T::*ProcFunc)();
 
     CProc() : m_func(nullptr) {
         ResetCount();
@@ -40,9 +40,10 @@ public:
     }
     virtual ~CProc() {}
 
-    virtual void Proc(int arg) {
+    // The step functions take no argument; the one of Proc is not used.
+    virtual void Proc(int) {
         if (m_func) {
-            (static_cast<T*>(this)->*m_func)(arg);
+            (static_cast<T*>(this)->*m_func)();
         }
     }
 

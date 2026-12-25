@@ -84,7 +84,7 @@ void TalkWin::Release() {
 
 int TalkWin::IsClosed() const { return m_talkd0 == nullptr; }
 
-void TalkWin::StateLoad(int) {
+void TalkWin::StateLoad() {
     if (!m_texture_file60->IsLoaded()) return;
     if (!m_sprite_file68->IsLoaded()) return;
     m_textures78 = Eva::EmTextureContainer::Instantiate(nullptr, -1, nullptr, static_cast<void*>(nullptr));
@@ -96,7 +96,7 @@ void TalkWin::StateLoad(int) {
     SetProc(nullptr);
 }
 
-void TalkWin::StateTalk(int) {
+void TalkWin::StateTalk() {
     if (GetCount() == 0) Common::Message::GetSharedTextDrawManager()->UpdateSettings(1, 1);
     if (m_talkd0->GetPage() >= 0 && m_talkd0->GetPage() != m_paged8) {
         m_paged8 = m_talkd0->GetPage();

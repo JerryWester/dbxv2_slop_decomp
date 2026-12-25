@@ -971,8 +971,8 @@
 0x140048520 0x8 ?GetInstance@TrophyManager@ao@XG@@SAPEAV123@XZ kind=leaf  # inferred
 0x140048530 0x73 ?Initialize@CTrophyManager@ao@XG@@UEAAXXZ kind=func  # inferred
 0x1400485b0 0x25 ?IsReady@CTrophyManager@ao@XG@@UEBAHXZ kind=func  # inferred
-0x1400485e0 0xea ?procSetup@CTrophyManager@ao@XG@@AEAAXH@Z kind=func  # inferred
-0x1400486d0 0x20 ?procMain@CTrophyManager@ao@XG@@AEAAXH@Z kind=func  # inferred
+0x1400485e0 0xea ?procSetup@CTrophyManager@ao@XG@@AEAAXXZ kind=func  # inferred
+0x1400486d0 0x20 ?procMain@CTrophyManager@ao@XG@@AEAAXXZ kind=func  # inferred
 0x1400486f0 0x53 frag_1400486f0 kind=frag
 0x140048743 0x57 frag_140048743 kind=frag
 0x1400487a0 0x16 ?Finalize@CTrophyManager@ao@XG@@UEAAXXZ kind=func  # inferred
@@ -14609,8 +14609,8 @@
 0x1402dc660 0x8c ?StartStep74@FileManager@Common@Game@XG@@QEAAXXZ kind=func  # #1862
 0x1402dc6f0 0xc0 ?Start@FileManager@Common@Game@XG@@QEAAXXZ kind=func  # #1862
 0x1402dc7b0 0x8c ?StartStep70@FileManager@Common@Game@XG@@QEAAXXZ kind=func  # #1862
-0x1402dc840 0x4d ?StateBound@FileManager@Common@Game@XG@@AEAAXH@Z kind=func  # #1862
-0x1402dc890 0x90 ?StateBinding@FileManager@Common@Game@XG@@AEAAXH@Z kind=func  # #1862
+0x1402dc840 0x4d ?StateBound@FileManager@Common@Game@XG@@AEAAXXZ kind=func  # #1862
+0x1402dc890 0x90 ?StateBinding@FileManager@Common@Game@XG@@AEAAXXZ kind=func  # #1862
 0x1402dc920 0x14 ?Update@FileManager@Common@Game@XG@@QEAAXXZ kind=leaf  # #1862
 0x1402dc940 0x75 ?CreateFileSystem@Common@Game@XG@@YAXXZ kind=func  # #1862
 0x1402dc9c0 0x2e ?DestroyFileSystem@Common@Game@XG@@YAXXZ kind=func  # #1862
@@ -23405,10 +23405,10 @@
 0x1404ddf20 0x1d0 ?Load@AutoTalk@Menu@Game@XG@@QEAAXHHH@Z kind=func
 0x1404de0f0 0xcc ?Release@AutoTalk@Menu@Game@XG@@QEAAXXZ kind=func
 0x1404de1c0 0xd ?IsClosed@AutoTalk@Menu@Game@XG@@QEBAHXZ kind=leaf
-0x1404de1d0 0x4b ?StateLoad@AutoTalk@Menu@Game@XG@@AEAAXH@Z kind=func
+0x1404de1d0 0x4b ?StateLoad@AutoTalk@Menu@Game@XG@@AEAAXXZ kind=func
 0x1404de21b 0xfe frag_1404de21b kind=frag
 0x1404de319 0x6 frag_1404de319 kind=frag
-0x1404de320 0x11a ?StateTalk@AutoTalk@Menu@Game@XG@@AEAAXH@Z kind=func
+0x1404de320 0x11a ?StateTalk@AutoTalk@Menu@Game@XG@@AEAAXXZ kind=func
 0x1404de440 0xb6 ?DeleteTalk@AutoTalk@Menu@Game@XG@@QEAAXXZ kind=func
 0x1404de500 0x11 ?SetTextCount@AutoTalk@Menu@Game@XG@@QEAAXI@Z kind=leaf
 0x1404de520 0x169 ?SetText@AutoTalk@Menu@Game@XG@@QEAAXPEB_W@Z kind=func
@@ -27597,10 +27597,10 @@
 0x1405f7070 0x7e ?Load@TalkWin@Menu@Game@XG@@QEAAXXZ kind=func
 0x1405f70f0 0xa6 ?Release@TalkWin@Menu@Game@XG@@QEAAXXZ kind=func
 0x1405f71a0 0xd ?IsClosed@TalkWin@Menu@Game@XG@@QEBAHXZ kind=leaf
-0x1405f71b0 0x30 ?StateLoad@TalkWin@Menu@Game@XG@@AEAAXH@Z kind=func
+0x1405f71b0 0x30 ?StateLoad@TalkWin@Menu@Game@XG@@AEAAXXZ kind=func
 0x1405f71e0 0xa7 frag_1405f71e0 kind=frag
 0x1405f7287 0x6 frag_1405f7287 kind=frag
-0x1405f7290 0x9c ?StateTalk@TalkWin@Menu@Game@XG@@AEAAXH@Z kind=func
+0x1405f7290 0x9c ?StateTalk@TalkWin@Menu@Game@XG@@AEAAXXZ kind=func
 0x1405f732c 0x55 frag_1405f732c kind=frag
 0x1405f7381 0x178 frag_1405f7381 kind=frag
 0x1405f7500 0x151 ?DeleteTalk@TalkWin@Menu@Game@XG@@QEAAXXZ kind=func
@@ -34223,7 +34223,7 @@
 0x140758680 0x71 sub_140758680 kind=func
 0x1407586f1 0x1fb frag_1407586f1 kind=frag
 0x1407588ec 0x6 frag_1407588ec kind=frag
-0x140758900 0x8a ?StateInit@CManager@Match@Corn@Game@XG@@AEAAXH@Z kind=func
+0x140758900 0x8a ?StateInit@CManager@Match@Corn@Game@XG@@AEAAXXZ kind=func
 0x140758990 0x111 sub_140758990 kind=func
 0x140758ab0 0x10e sub_140758ab0 kind=func
 0x140758bc0 0x2c sub_140758bc0 kind=func
@@ -34310,8 +34310,8 @@
 0x14075a820 0x7 ?GetPhase@CSearcher@Match@Corn@Game@XG@@UEBAIXZ kind=leaf  # CSearcher owned ABI; #1201
 0x14075a830 0x12 ?GetResult@CSearcher@Match@Corn@Game@XG@@UEAAPEAVCSearchedSession@2345@I@Z kind=leaf  # CSearcher owned ABI; #1201
 0x14075a850 0x19 ?IsBelowPhase3@CSearcher@Match@Corn@Game@XG@@UEAAHXZ kind=leaf  # CSearcher owned ABI; #1201
-0x14075a870 0x2e4 ?StatePing@CSearcher@Match@Corn@Game@XG@@AEAAXH@Z kind=func
-0x14075ab60 0x34 ?StateSearch@CSearcher@Match@Corn@Game@XG@@AEAAXH@Z kind=func
+0x14075a870 0x2e4 ?StatePing@CSearcher@Match@Corn@Game@XG@@AEAAXXZ kind=func
+0x14075ab60 0x34 ?StateSearch@CSearcher@Match@Corn@Game@XG@@AEAAXXZ kind=func
 0x14075ab94 0x1ab frag_14075ab94 kind=frag
 0x14075ad3f 0x6d frag_14075ad3f kind=frag
 0x14075adac 0x19 frag_14075adac kind=frag

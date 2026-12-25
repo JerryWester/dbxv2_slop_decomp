@@ -186,8 +186,8 @@ public:
 
 private:
     void Shutdown();          // sub_140758f80
-    void StateInit(int arg);  // sub_140758900
-    void StateNext(int arg);  // GUESS name; proc pointer at0x140758990
+    void StateInit();  // sub_140758900
+    void StateNext();  // GUESS name; proc pointer at0x140758990
     void SetResult(unsigned int phase, int error) {
         m_phase = phase;
         m_error = error;
@@ -220,7 +220,7 @@ extern "C" void sub_140972850(unsigned short id);
 // Its existing CharaStateNull::vf03 name describes another folded owner.
 extern "C" int sub_14001f590(...);
 
-void CManager::StateInit(int) {
+void CManager::StateInit() {
     if (GetState() == 0) return;
     if (GetState() == 1) {
         SetProc(&CManager::StateNext);

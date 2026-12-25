@@ -33,7 +33,7 @@ public:
 
 private:
     // The procedure that asks for the text. Not read: it uses the platform.
-    void sub_1402ecfc0(int arg);
+    void sub_1402ecfc0();
 
     wchar_t* m_title68;
     wchar_t* m_text70;           // what the player starts with

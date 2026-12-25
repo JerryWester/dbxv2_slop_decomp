@@ -94,8 +94,7 @@ void CTrophyManager::Unlock(int id) {
     }
 }
 
-void CTrophyManager::procSetup(int arg) {
-    (void)arg;
+void CTrophyManager::procSetup() {
     if (GetCount() == 0) {
         SetThreadFunc(&CTrophyManager::threadSetup);
         Start(0, kThreadPriority_BelowNormal, 0x4000);
@@ -110,8 +109,7 @@ void CTrophyManager::procSetup(int arg) {
     }
 }
 
-void CTrophyManager::procMain(int arg) {
-    (void)arg;
+void CTrophyManager::procMain() {
     if (IsFinished(0)) {
         m_mutex.Lock();
         bool has_pending = m_pending_trophies.any();

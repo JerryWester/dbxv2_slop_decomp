@@ -100,12 +100,12 @@ private:
     }
 
     // State-machine steps run through ao::CProc<CAccount>::Proc.
-    void Proc8380(int arg);  // 0x1402d8380
-    void Proc84e0(int arg);  // 0x1402d84e0
-    void Proc8910(int arg);  // 0x1402d8910
-    void Proc8a20(int arg);  // 0x1402d8a20
-    void Proc8d80(int arg);  // 0x1402d8d80
-    void Proc8f00(int arg);  // 0x1402d8f00
+    void Proc8380();  // 0x1402d8380
+    void Proc84e0();  // 0x1402d84e0
+    void Proc8910();  // 0x1402d8910
+    void Proc8a20();  // 0x1402d8a20
+    void Proc8d80();  // 0x1402d8d80
+    void Proc8f00();  // 0x1402d8f00
 
     static Account* s_instance;  // dat_141582e78
 

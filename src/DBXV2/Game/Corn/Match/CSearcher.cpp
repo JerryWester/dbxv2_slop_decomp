@@ -102,7 +102,7 @@ void CSearcher::Cancel() {
     }
 }
 
-void CSearcher::StateSearch(int arg) {
+void CSearcher::StateSearch() {
     if (GetCount() != 0) {
         return;
     }
@@ -177,7 +177,7 @@ int sub_140757130(SessionCreateInfo* info, unsigned int searchValue,
                  unsigned __int64 nodeValue28, unsigned int nodeValue30,
                  unsigned __int64 nodeValue48, unsigned int nodeValue50);
 
-void CSearcher::StatePing(int arg) {
+void CSearcher::StatePing() {
     if (GetCount() == 0) {
         XG_SAFE_DELETE_ARRAY(m_arrayF0);
         m_arrayF0 = XG_NEW SearcherArrayElement[m_countA4];

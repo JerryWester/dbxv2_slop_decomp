@@ -103,7 +103,7 @@ void AutoTalk::Release() {
 
 int AutoTalk::IsClosed() const { return m_talka8 == nullptr; }
 
-void AutoTalk::StateLoad(int) {
+void AutoTalk::StateLoad() {
     if (!m_texture_file60->IsLoaded()) return;
     if (!m_sprite_file68->IsLoaded()) return;
     if (m_has_facebc && !m_face_file70->IsLoaded()) return;
@@ -122,7 +122,7 @@ void AutoTalk::StateLoad(int) {
     SetProc(nullptr);
 }
 
-void AutoTalk::StateTalk(int) {
+void AutoTalk::StateTalk() {
     if (m_is_text_changedb0) {
         m_talka8->SetText(m_texts90[0].c_str());
         m_talka8->Start(1, 3, m_charab4, m_unknownb8, 0, 0, nullptr, m_face88, 0, -1, 0, 0);
