@@ -38,6 +38,11 @@ public:
     void Update() override;
     void DebugDraw(Eva::EmDrawContext* context) override;
     int IsActive() const override;
+    void vf20(void* a, void* b) override {
+        Clear();
+        Effect::vf20(a, b);
+        IsActive();
+    }
     void vf21(const Eva::EmMatrix& matrix, int flag) override;
     void Release() override;
 
