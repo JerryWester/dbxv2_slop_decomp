@@ -13514,7 +13514,7 @@ recovery_notes = "The accessors of the class are in Eva/Skeleton. The meaning of
 behavior = "Calculates the size of the object with everything it holds behind it: nodes, names, bind transforms, offset matrices, solvers and mirror records, each aligned to its type."
 elapsed_hours = 0.04
 iterations = 2
-discoveries = ["#2597: both size calculations are exact in the first form. The game tests the offsets with > 0, asks for the name of each node by its index with a bounds check, does not test the solver entry for null, and tests the nodes of a solver one after the other instead of in a loop. An empty skeleton gives the rounded size, a missing one the size without rounding."]
+discoveries = ["#2597: both size calculations are exact in the first form. The game tests the offsets with > 0, asks for the name of each node by its index with a bounds check, does not test the solver entry for null, and tests the nodes of a solver one after the other instead of in a loop. An empty skeleton gives the rounded size, a missing one the size without rounding.", "#2751: 0x1800b1c20 has one more nop, behind std::_Deallocate. That is the difference of #193 and #870; nothing was built."]
 
 [[unit]]
 module = "DBXV2"
