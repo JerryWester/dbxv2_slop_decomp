@@ -7675,6 +7675,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/ResourceTables"
+functions = [
+  "0x140417c50", "0x140417dc0", "0x1404187b0", "0x140418830",
+  "0x140418880", "0x140418910", "0x1404189c0", "0x140418b10",
+  "0x140418bb0", "0x140418bd0",
+]
+
+[[unit]]
 name = "Game/Lobby/VfxManager"
 inline_level = 2
 complete = false

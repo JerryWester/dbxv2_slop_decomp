@@ -14674,6 +14674,21 @@ discoveries = ["Claim #433 read-only triage (0 compiles): TtlLoadVsCore derives 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/ResourceTables"
+band = 3
+reason = "The tables of the lobby characters, a member of Lobby::CResource and MatchingLobby::CResource; found by callers in the survey range of LobbyCharaResourceBase. Claim #2509."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Ten of the thirteen members that were found, 0x140417c50-0x140418bd0. Left out: Setup 0x140417ef0 and IsReady 0x140418c20 (they decide by 0x1402b9970, address only), Request 0x140418c70 (reaches the save global through 0x140855da0)."
+scope_functions = ["0x140417c50", "0x140417dc0", "0x1404187b0", "0x140418830", "0x140418880", "0x140418910", "0x1404189c0", "0x140418b10", "0x140418bb0", "0x140418bd0"]
+class_recovery = "partial"
+recovery_notes = "9/10 exact on the relocations reviewed one by one: three std::unordered_map with short keys at +0x08, +0x48 and +0x88, std::map at +0xc8 and +0xf0, std::vector at +0xd8, 0x100 bytes. The values of the first and the third hash map have the same layout but two types: with one type cl calls their constructor instead of expanding it. The sizes of the rows of the maps come from the body of Setup, which was read once before it was dropped. What the values mean is unknown."
+behavior = "Looks up rows of the tables of the lobby characters by a short id, some of them through one of the 17 ids of another row; clears the tables and releases sound bank 0x19e and the files."
+discoveries = ["Claim #2509: 0x140418b10 takes an int and narrows it; with that and a named short in 0x1404189c0 cl expands both searches. 0x140418880 (24.32%, same size 0x90) keeps the found element in rcx in the game and in rax here; pointer, reference, const method and named iterator gave the same code, operator[] is larger."]
+deferred_reason = "0x140418880 differs in registers only; the three functions left out are not to be written."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/VfxManager"
 band = 4
 reason = "Issue #434: DBXV2 prospective exploration rank 1203 (band 3, effort 17.30, low confidence; skipping Game/Menu/*, TtlBtlHudResult, and TtlLoadVsCore pending #423; PhotoArtEvent claimed in #428). Both functions (~VfxManager 752B, ??_GVfxManager 60B; 812/812 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."

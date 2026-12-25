@@ -7,6 +7,7 @@
 #include "Game/Battle/CharacterFileTable.h"
 #include "Game/Common/Message/File.h"
 #include "Game/Lobby/CMapFile.h"
+#include "Game/Lobby/ResourceTables.h"
 #include "Game/MatchingLobby/CMap.h"
 
 namespace XG {
@@ -27,16 +28,6 @@ struct CharaResourceEntry {
     unsigned __int64 m_unknown20;
 };
 static_assert(sizeof(CharaResourceEntry) == 0x28, "observed copy extent");
-
-// GUESS: name. Table data parsed from the resource files.
-struct ResourceTables {
-    ResourceTables();   // 0x140417c50
-    ~ResourceTables();  // 0x140417dc0
-    void Setup();       // 0x140417ef0
-    void Clear();       // 0x1404187b0
-    int IsReady();      // 0x140418c20
-    void Request();     // 0x140418c70
-};
 
 }  // namespace Lobby
 
@@ -113,7 +104,7 @@ private:
     std::unordered_map<int, Lobby::CharaResourceEntry> m_charas108;
     mutable Monitor m_monitor148;               // +0x148
     Common::Message::File* m_message170;        // +0x170
-    Lobby::ResourceTables m_tables178;          // +0x178, size unknown
+    Lobby::ResourceTables m_tables178;          // +0x178
 };
 
 }  // namespace MatchingLobby
