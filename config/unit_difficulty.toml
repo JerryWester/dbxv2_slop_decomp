@@ -7487,7 +7487,8 @@ scope_functions = ["0x1407f61b0", "0x1407f6420", "0x1407f65c0", "0x1407f6710", "
 class_recovery = "partial"
 recovery_notes = "#2342: RTTI gives EventRuntimeData, EventTable; all other names are guesses. The split into units follows the order of the addresses and what the compiler could see of a callee."
 behavior = "Holds one running quest script: goes from state to state, and each frame lets the running event act, else starts the next queued one, then tests the conditions. Load turns the commands of a .qed file into states, events and lists of conditions and actions."
-deferred_reason = "#2342: 10/11. Load has the size of the game; in the expanded ChangeState one compare has its operands the other way round."
+iterations = 3
+discoveries = ["#2342: 10/11; in the expanded ChangeState of Load one compare had its operands the other way round.", "#2423 (3 iterations): 11/11. With the state of the table named as a local before the compare, the function of its own and the copy expanded in Load both have the order of the game. The other order in the source or a local for the own state gives one of the two or none."]
 
 [[unit]]
 module = "DBXV2"

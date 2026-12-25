@@ -6716,6 +6716,7 @@ functions = ["0x140152860", "0x140152ad0", "0x140152cb0", "0x140152d20", "0x1401
 
 [[unit]]
 name = "Game/Quest/EventRuntimeData"
+complete = true
 functions = [
   "0x1407f61b0", "0x1407f6420", "0x1407f65c0", "0x1407f6710", "0x1407f6720", "0x1407f6780",
   "0x1407f67f0", "0x1407f6860", "0x1407f68c0", "0x1407f6930", "0x1407f6a00",

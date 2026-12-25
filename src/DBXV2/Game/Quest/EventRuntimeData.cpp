@@ -19,7 +19,8 @@ __forceinline void EventRuntimeData::ChangeStateImpl(int state, int restart, int
     if (m_state != state) {
         unsigned int count = static_cast<unsigned int>(m_tables.size());
         for (unsigned int i = 0; i < count; ++i) {
-            if (m_tables[i].m_state == m_state && !m_tables[i].IsBusy()) {
+            const int tableState = m_tables[i].m_state;
+            if (tableState == m_state && !m_tables[i].IsBusy()) {
                 if (restart) {
                     unsigned int tableCount = static_cast<unsigned int>(m_tables.size());
                     for (unsigned int j = 0; j < tableCount; ++j) {
