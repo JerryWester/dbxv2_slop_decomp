@@ -20657,6 +20657,20 @@ discoveries = ["Claim #2531: a call with either the text or a null pointer is wr
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlFigureCustomMix"
+band = 3
+reason = "Issue #2599: 6 functions, all exact; the largest is the constructor with 0x20e bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The display part of the class at 0x1408afcd0-0x1408b0dd3; the vtable is 0x141122368. Left out and not read: 0x1408b02f0, 0x1408b0750 and 0x1408b0990 use the save data, 0x1408b0010 reaches them and slot 17 (0x1408aff90) only jumps to it. The cleanup calls 0x140855af0, which is only declared."
+scope_functions = ["0x1408afcd0", "0x1408afee0", "0x1408affb0", "0x1408b0280", "0x1408b0920", "0x1408b0d40"]
+class_recovery = "partial"
+recovery_notes = "Complete layout (0x2b0). RTTI gives the class and its parent; all other names are guesses. The types of the two pointers at +0x200 and +0x208 are guesses, as no function read here uses them; the vector at +0x228 has elements of 4 bytes. Open: +0x240 and +0x244."
+behavior = "Opens the screen on which figures are mixed, sets its title, draws the panel with the values and the dialog, and closes or continues by the answer in the dialog."
+discoveries = ["Claim #2599: the state function 0x1408ad190 is folded with one of TtlFigureCustomLevel; it and slot 17 are missing from the symbol map."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlFigureCustomStatus"
 band = 2
 reason = "Issue #670: class expansion of the generated deleting-destructor-only group Game/Menu/TtlFigureCustomStatus (exploration, band 2, low confidence; DBXV2 prospective/extension queues exhausted). RTTI/vtable/caller review found a 0x240-byte Menu::OggyBaseSe subclass with 7 functions; 7/7 (884/884 bytes) match exact with MSVC v141."

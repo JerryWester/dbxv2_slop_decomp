@@ -11120,6 +11120,13 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/TtlFigureCustomMix"
+functions = [
+  "0x1408afcd0", "0x1408afee0", "0x1408affb0", "0x1408b0280",
+  "0x1408b0920", "0x1408b0d40",
+]
+
+[[unit]]
 name = "Game/Menu/TtlFigureCustomStatus"
 complete = true
 functions = ["0x1408b1d40", "0x1408b1e60", "0x1408b1eb0", "0x1408b1f20", "0x1408b2010", "0x1408b2060", "0x1408b2070"]
