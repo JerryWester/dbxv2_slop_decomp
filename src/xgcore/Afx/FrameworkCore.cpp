@@ -407,7 +407,7 @@ void FrameworkCore::DoUpdate() {
     }
     vf08();
     if (m_frame.index == m_frame.count - 1) {
-        Job::PA_FlipStats();
+        Job::PA_SendSignal(4);
         m_stamps[1].Push();
     }
     if (m_frame.index == m_frame.count - 1) {
@@ -444,25 +444,26 @@ void FrameworkCore::vf06() {
         }
     }
     if (getInt("System/DefaultScene")) {
-        if (m_device.Begin(0) == kErrorCode_Success) {
+        GE::DeviceWin32Dx11& device = m_device;
+        if (device.Begin(0) == kErrorCode_Success) {
             for (int i = 0; i < m_window_count; ++i) {
                 const ScreenInfo& screen = m_screens[i];
-                m_device.ResetSurface((unsigned int)m_display.window_mode > 1 ? i : 0);
+                device.ResetSurface((unsigned int)m_display.window_mode > 1 ? i : 0);
                 if (screen.screen_width != screen.viewport_width ||
                     screen.screen_height != screen.viewport_height) {
-                    m_device.SetViewport(0, 0, screen.screen_width, screen.screen_height, 0.0f, 1.0f);
+                    device.SetViewport(0, 0, screen.screen_width, screen.screen_height, 0.0f, 1.0f);
                     Color black;
                     black.r = 0;
                     black.g = 0;
                     black.b = 0;
                     black.a = 0xff;
-                    m_device.Clear(0x3f, black, 1.0f, 0);
+                    device.Clear(0x3f, black, 1.0f, 0);
                 }
-                m_device.SetViewport(screen.viewport_x, screen.viewport_y, screen.viewport_width,
+                device.SetViewport(screen.viewport_x, screen.viewport_y, screen.viewport_width,
                                      screen.viewport_height, 0.0f, 1.0f);
-                m_device.Clear(0x3f, GetClearColor(0), 1.0f, 0);
+                device.Clear(0x3f, GetClearColor(0), 1.0f, 0);
             }
-            m_device.End();
+            device.End();
         }
     }
     m_timers[1].Update();
