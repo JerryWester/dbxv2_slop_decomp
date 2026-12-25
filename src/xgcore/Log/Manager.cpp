@@ -1,5 +1,6 @@
 #include "Log/Manager.h"
 #include "XG/Heap.h"
+#include "XG/MonitorImpl.h"
 #include "XG/TextBufferImpl.h"
 #include <windows.h>
 #include <stdarg.h>
