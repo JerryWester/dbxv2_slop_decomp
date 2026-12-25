@@ -177,13 +177,17 @@ ActorChara::ActorChara()
 Actor::~Actor() { Release(); }
 
 // Brings the motions to their last frame, for a scene that is skipped.
+static inline Eva::AnimationSequencer* GetSequencer(const Common::CharaAnimation* animation) {
+    return animation != nullptr ? animation->GetCurrent() : nullptr;
+}
+
 void Actor::SkipMotions() {
     for (int i = 0; i < kSlots; ++i) {
         Slot& slot = m_slots18[i];
         if (!slot.m_chara00) continue;
         if (Common::IChara* chara = slot.m_chara00->m_chara08) {
             Common::CharaAnimation* animation = chara->vf104(-1);
-            Eva::AnimationSequencer* sequencer = animation ? animation->m_current : nullptr;
+            Eva::AnimationSequencer* sequencer = GetSequencer(animation);
             if (sequencer) {
                 animation->SetFrame(sequencer->GetFrameNum());
                 animation->Calculate(1.0f / 30.0f);
@@ -728,13 +732,14 @@ void Actor::SetParent(int index, int node, int parent, int parent_node, const Ev
     ActorChara* other = m_slots18[parent].m_chara00;
     Common::IChara* chara = other ? other->m_chara08 : nullptr;
     if (!chara) return;
-    actor->m_parent_a0.m_node00 = node;
-    actor->m_parent_a0.m_chara08 = chara;
-    actor->m_parent_a0.m_parent_node10 = parent_node;
-    actor->m_parent_a0.m_offset20 = offset;
     const float time = static_cast<float>(frames);
-    actor->m_parent_a0.m_frames30 = time;
-    actor->m_parent_a0.m_total34 = time;
+    ActorChara::Parent& link = actor->m_parent_a0;
+    link.m_node00 = node;
+    link.m_chara08 = chara;
+    link.m_parent_node10 = parent_node;
+    link.m_offset20 = offset;
+    link.m_frames30 = time;
+    link.m_total34 = time;
     actor->m_parent_a0.m_end40 = actor->m_position50;
 }
 
