@@ -21792,7 +21792,7 @@
 0x140497910 0x3c ??_GILobbyCharaManager@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140497950 0x69 ?sub_140497950@ILobbyCharaManager@Lobby@Game@XG@@QEAAHPEAVILobbyChara@234@@Z kind=func
 0x1404979c0 0x51a sub_1404979c0 kind=func
-0x140497ee0 0x937 sub_140497ee0 kind=func
+0x140497ee0 0x937 ?UpdateDetailLevels@ILobbyCharaManager@Lobby@Game@XG@@QEAAXXZ kind=func  # guess
 0x140498820 0xb ?sub_140498820@ILobbyCharaManager@Lobby@Game@XG@@QEAAXXZ kind=leaf
 0x140498830 0x2c4 ?vf03@ILobbyCharaManager@Lobby@Game@XG@@UEAAXXZ kind=func  # guess
 0x140498b00 0x27 ?CollectIdsByKey@ILobbyCharaManager@Lobby@Game@XG@@UEAAXHPEAV?$list@HV?$allocator@H@std@@@std@@@Z kind=func  # guess
@@ -21802,7 +21802,7 @@
 0x140498bd0 0x8 ?sub_140498bd0@ILobbyCharaManager@Lobby@Game@XG@@QEAAPEAVILobbyChara@234@XZ kind=leaf
 0x140498be0 0x7 shared_vfunc_140498BE0 kind=leaf  # guess
 0x140498bf0 0x21 ?Get@ILobbyCharaManager@Lobby@Game@XG@@UEBAPEAVILobbyChara@234@I@Z kind=leaf  # guess
-0x140498c20 0x10 ?sub_140498c20@ILobbyCharaManager@Lobby@Game@XG@@QEAA_KI@Z kind=leaf
+0x140498c20 0x10 ?sub_140498c20@ILobbyCharaManager@Lobby@Game@XG@@QEAAPEAVILobbyChara@234@I@Z kind=leaf
 0x140498c30 0x8b sub_140498c30 kind=func
 0x140498cc0 0x1f ?FindIdByUnk18@ILobbyCharaManager@Lobby@Game@XG@@UEAAHH@Z kind=func  # guess
 0x140498cdf 0x66 frag_140498cdf kind=frag
@@ -21840,6 +21840,7 @@
 0x140499940 0x16 ?RemoveFinished@ILobbyCharaManager@Lobby@Game@XG@@UEAAXXZ kind=func  # guess
 0x140499956 0x75 frag_140499956 kind=frag
 0x1404999cb 0xb frag_1404999cb kind=frag
+0x1404999e0 0xd ?CompareRanks@Lobby@Game@XG@@YAHAEBULobbyCharaRank@123@0@Z kind=leaf  # guess
 0x1404999f0 0x21 sub_1404999f0 kind=leaf
 0x140499a20 0x2d ??1LobbyCharaUnk618@Lobby@Game@XG@@QEAA@XZ kind=func
 0x140499a50 0x24 sub_140499a50 kind=func

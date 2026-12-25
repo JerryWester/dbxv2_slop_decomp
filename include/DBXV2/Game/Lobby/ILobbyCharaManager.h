@@ -17,11 +17,18 @@ struct LobbyCharaOwned40 {
 // GUESS: name. The values of two of the maps, not reviewed.
 struct LobbyCharaMapped;
 
-// GUESS: 16-byte element of the +0x28 and +0x4a0 vectors (sub_14006f480 is
-// their out-of-line destructor, sub_14026c3c0 their _Reallocate_exactly).
+// GUESS: 16-byte element of the +0x28 vector (sub_14006f480 is its
+// out-of-line destructor, sub_14026c3c0 its _Reallocate_exactly).
 struct LobbyEntry16 {
-    unsigned __int64 m_unk00;
-    unsigned __int64 m_unk08;
+    int m_order;           // GUESS: what is drawn first
+    ILobbyChara* m_chara;  // +0x08
+};
+// GUESS: name. A character of one detail level.
+struct LobbyCharaRank {
+    LobbyCharaRank() : m_rank(0.0f), m_chara(nullptr) {}
+
+    float m_rank;          // the higher ones come first
+    ILobbyChara* m_chara;  // +0x08
 };
 
 class ILobbyCharaManager {
@@ -47,6 +54,7 @@ public:
     virtual void vf16(float dt);                                  // slot 16 (ICF)
     virtual void vf17(float dt);                                  // slot 17
 
+    void UpdateDetailLevels();              // 0x140497ee0 GUESS: name
     int sub_140497950(ILobbyChara* chara);  // 0x140497950 adds a character: its id, -1 without room
     // Folded with other classes, not reviewed. GUESS: ids of m_codes470.
     int sub_1401088d0();                    // 0x1401088d0
@@ -55,7 +63,7 @@ public:
     int sub_140499410();                    // 0x140499410
     void sub_140498820();                   // 0x140498820
     ILobbyChara* sub_140498bd0();           // 0x140498bd0 number 33 of m_charas
-    unsigned __int64 sub_140498c20(unsigned int index);   // 0x140498c20
+    ILobbyChara* sub_140498c20(unsigned int index);   // 0x140498c20
     int sub_140498e30(const int& id, int kind);           // 0x140498e30 a number of m_charas
     LobbyCharaMapped* sub_140498f20(const int& id);                   // 0x140498f20, without one that of 0
     LobbyCharaMapped* sub_140498fc0(const int& id);                   // 0x140498fc0, without one that of 0
@@ -90,14 +98,13 @@ public:
     std::vector<int> m_vec440;                      // +0x440..+0x457
     std::vector<int> m_vec458;                      // +0x458..+0x46f
     int m_codes470[5];                              // +0x470..+0x483 ids of HST, GHM, BRL, SCR and BRL
-    unsigned int m_unk484;                          // +0x484
-    unsigned int m_unk488;                          // +0x488
+    unsigned short m_rankCounts484[4];              // +0x484 the sizes of m_ranks4a0
     float m_unk48c;                                 // +0x48c
     float m_unk490;                                 // +0x490
     int m_unk494;                                   // +0x494
     bool m_unk498;                                  // +0x498
-    std::vector<LobbyEntry16> m_vec4a0[4];          // +0x4a0..+0x4ff
-    std::vector<LobbyCharaOwned40*> m_vec500;       // +0x500..+0x517
+    std::vector<LobbyCharaRank> m_ranks4a0[4];      // +0x4a0..+0x4ff by detail level
+    std::vector<ILobbyChara*> m_vec500;             // +0x500..+0x517 the characters without another one at the same place
     int m_unk518;                                   // +0x518 set when +0x51c changes
     int m_unk51c;                                   // +0x51c
     XG::Monitor m_monitor;                          // +0x520..+0x547

@@ -34,6 +34,8 @@ public:
     const int& AreNamesShown() const;        // 0x1403d0ed0
     void SetNamesShown(const int& is_shown);  // 0x1403d11b0
     int IsLodAllowed() const;                // 0x14029dfa0 (folded)
+    int sub_1403d0e70() const;               // 0x1403d0e70 GUESS: characters with full detail
+    int GetCharaLimit() const;               // 0x1402d9570 (folded) +0xf8
 
     // Where the second or third level of detail begins. A level keeps its
     // distance to the other one: setting it moves that one where needed.

@@ -1,7 +1,9 @@
 #include "Game/Lobby/ILobbyCharaManager.h"
 #include <string.h>
 #include <algorithm>
+#include "Game/Common/Chara.h"
 #include "Game/Common/CharaNames.h"
+#include "Game/Lobby/CConfig.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -31,10 +33,11 @@ void ILobbyCharaManager::vf03() {
     for (int i = 0; i < 75; ++i) {
         m_charas[i] = nullptr;
     }
-    m_unk484 = 0;
-    m_unk488 = 0;
     for (int i = 0; i < 4; ++i) {
-        m_vec4a0[i].clear();
+        m_rankCounts484[i] = 0;
+    }
+    for (int i = 0; i < 4; ++i) {
+        m_ranks4a0[i].clear();
     }
     m_unk48c = -1.0f;
     m_unk490 = -1.0f;
@@ -93,7 +96,7 @@ void ILobbyCharaManager::Initialize(unsigned int capacity) {
     vf03();
     m_data_mgr.Initialize(capacity);
     for (int i = 0; i < 4; ++i) {
-        m_vec4a0[i].reserve(capacity);
+        m_ranks4a0[i].reserve(capacity);
     }
     m_vec500.reserve(capacity);
     m_vec40.reserve(78);
@@ -142,6 +145,184 @@ int ILobbyCharaManager::sub_140497950(ILobbyChara* chara) {
     return m_data_mgr.Add(chara);
 }
 
+// GUESS: what the kind of a character adds to its rank.
+static inline float GetRankBase(ILobbyChara* chara) {
+    if (chara->m_unk39c == 0) return 30000.0f;
+    if (chara->sub_140489040() != 0) return 20000.0f;
+    if ((chara->m_flags3c8 & 0x100) != 0) return 15000.0f;
+    if ((chara->m_flags3c8 & 0x8000000) != 0) return -30000.0f;
+    if ((chara->m_flags3c8 & 0x4000000) != 0) return 15000.0f;
+    if (chara->m_unkbd0 != 0) return 10000.0f;
+    if (chara->m_unk39c == 0 || chara->m_unk39c == 2) {
+        return 5.0f;
+    } else if (chara->m_unk39c == 1) {
+        if (chara->m_unk3ac != 0) return 5.0f;
+    }
+    return 0.0f;
+}
+
+extern const float dat_14109dbd4;  // 0.5, how near two characters stand to be at one place
+
+static inline bool HasId(const std::vector<int>& ids, int id) {
+    return std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+static int CompareRanks(const LobbyCharaRank& a, const LobbyCharaRank& b) {
+    return b.m_rank < a.m_rank;
+}
+
+// Sorts the characters into four levels by kind, map and distance, picks those
+// that stand alone at their place, and lists the ones to draw up to the limits
+// of the configuration.
+void ILobbyCharaManager::UpdateDetailLevels() {
+    CConfig* config = CConfig::GetInstance();
+    m_ranks4a0[0].clear();
+    m_ranks4a0[1].clear();
+    m_ranks4a0[2].clear();
+    m_ranks4a0[3].clear();
+    m_vec500.clear();
+    float distance1 = config->GetLodDistance(0);
+    float distance2 = config->GetLodDistance(1);
+    for (unsigned int i = 0; i < GetCount(); ++i) {
+        ILobbyChara* chara = m_data_mgr.Get(m_data_mgr.GetId(i));
+        LobbyCharaRank rank;
+        if (chara == nullptr) {
+            continue;
+        }
+        chara->sub_14048bac0();
+        float base = GetRankBase(chara);
+        float distance = std::min(*chara->sub_1404aaac0(), 1000.0f);
+        rank.m_rank = (1000.0f - distance) * 10.0f + base;
+        rank.m_chara = chara;
+        if (config->IsLodAllowed() != 0) {
+            if (chara->m_unk39c == 0 || chara->sub_140489040() != 0 || chara->sub_140488f00() == 0) {
+                m_ranks4a0[0].push_back(rank);
+            } else if ((chara->m_flags3c8 & 0x100) != 0) {
+                if (*chara->GetUnk1c() != 1 && HasId(m_vec440, chara->m_unk380)) {
+                    m_ranks4a0[0].push_back(rank);
+                } else {
+                    m_ranks4a0[1].push_back(rank);
+                }
+            } else if (chara->IsOnCurrentMap() == 0) {
+                m_ranks4a0[3].push_back(rank);
+            } else if (*chara->GetUnk1c() == 1 ||
+                       (static_cast<unsigned int>(*chara->GetUnk1c()) >= 13 &&
+                        static_cast<unsigned int>(*chara->GetUnk1c()) <= 15)) {
+                if (chara->m_unk39c == 0 || chara->m_unk39c == 2) {
+                    m_ranks4a0[0].push_back(rank);
+                } else if (distance < distance1) {
+                    m_ranks4a0[1].push_back(rank);
+                } else if (distance < distance2) {
+                    m_ranks4a0[2].push_back(rank);
+                } else {
+                    m_ranks4a0[3].push_back(rank);
+                }
+            } else if (HasId(m_vec440, chara->m_unk380)) {
+                m_ranks4a0[0].push_back(rank);
+            } else {
+                m_ranks4a0[1].push_back(rank);
+            }
+        } else {
+            m_ranks4a0[0].push_back(rank);
+            chara->m_unk9c4 = 0;
+        }
+        ILobbyChara* alone = chara;
+        if (alone->sub_140488e30() != 0) {
+            m_vec500.push_back(alone);
+        } else {
+            bool is_alone = true;
+            for (ILobbyChara* other : m_vec500) {
+                if (other == nullptr || other->sub_1400431a0() == chara->sub_1400431a0()) {
+                    continue;
+                }
+                Eva::EmVector offset = other->m_position7f0 - chara->m_position7f0;
+                const float distance_sq = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
+                const float limit = dat_14109dbd4 * dat_14109dbd4;
+                if (distance_sq < limit + limit) {
+                    is_alone = false;
+                    break;
+                }
+            }
+            if (is_alone) {
+                chara->sub_14048bf40(1);
+                m_vec500.push_back(alone);
+            }
+        }
+        chara->sub_14048bf30(0);
+        if (m_unk518 != 0) {
+            chara->vf09(m_unk51c);
+        }
+        int is_reduced;
+        if (chara->sub_140489040() == 0 && chara->m_unk5a8 != nullptr && chara->m_unk5a8->vf138() != 0 &&
+            distance > 85.0f) {
+            is_reduced = 1;
+        } else {
+            is_reduced = 0;
+        }
+        chara->m_unk9cc = is_reduced;
+    }
+    m_unk518 = 0;
+    for (int i = 0; i < 4; ++i) {
+        std::sort(m_ranks4a0[i].begin(), m_ranks4a0[i].end(), CompareRanks);
+    }
+    m_rankCounts484[0] = static_cast<unsigned short>(m_ranks4a0[0].size());
+    m_rankCounts484[1] = static_cast<unsigned short>(m_ranks4a0[1].size());
+    m_rankCounts484[2] = static_cast<unsigned short>(m_ranks4a0[2].size());
+    m_rankCounts484[3] = static_cast<unsigned short>(m_ranks4a0[3].size());
+    unsigned short count = 0;
+    unsigned short full_limit = static_cast<unsigned short>(config->sub_1403d0e70());
+    unsigned short full = 0;
+    m_vec28.clear();
+    unsigned short limit = static_cast<unsigned short>(CConfig::GetInstance()->GetCharaLimit());
+    for (int level = 0; level < 4; ++level) {
+        for (const LobbyCharaRank& rank : m_ranks4a0[level]) {
+            ILobbyChara* chara = rank.m_chara;
+            if (chara == nullptr) {
+                continue;
+            }
+            int order = static_cast<int>(rank.m_rank);
+            chara->m_unk9c4 = level;
+            chara->sub_14048c280(order);
+            if (count >= limit || chara->vf34(1) == 0) {
+                continue;
+            }
+            if (chara->m_unk9cc == 0) {
+                if (full > full_limit && chara->sub_140489040() == 0 && chara->m_unk5a8 != nullptr &&
+                    chara->m_unk5a8->vf138() != 0) {
+                    chara->m_unk9cc = 1;
+                } else {
+                    ++full;
+                }
+            }
+            if (chara->vf34(1) != 0 && chara->m_unk5a8 != nullptr) {
+                int key = 0xfffffff - static_cast<unsigned int>(*chara->sub_1404aaa90() * 65536.0f);
+                switch (chara->sub_1400a83b0()) {
+                case 0:
+                    key += 0x40000000;
+                    break;
+                case 1:
+                    key += 0x30000000;
+                    break;
+                case 2:
+                    key += 0x20000000;
+                    break;
+                case 3:
+                    key += 0x20000000;
+                    break;
+                case 4:
+                    key += 0x20000000;
+                    break;
+                }
+                LobbyEntry16 entry;
+                entry.m_order = key;
+                entry.m_chara = chara;
+                m_vec28.push_back(entry);
+            }
+            ++count;
+        }
+    }
+}
+
 void ILobbyCharaManager::sub_140498820() {
     m_unk48c = -1.0f;
 }
@@ -150,8 +331,8 @@ ILobbyChara* ILobbyCharaManager::sub_140498bd0() {
     return m_charas[33];
 }
 
-unsigned __int64 ILobbyCharaManager::sub_140498c20(unsigned int index) {
-    return m_vec28[index].m_unk08;
+ILobbyChara* ILobbyCharaManager::sub_140498c20(unsigned int index) {
+    return m_vec28[index].m_chara;
 }
 
 int ILobbyCharaManager::sub_140498e30(const int& id, int kind) {

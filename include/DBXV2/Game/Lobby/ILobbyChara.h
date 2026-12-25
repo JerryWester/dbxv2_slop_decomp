@@ -517,6 +517,10 @@ public:
     float* sub_1404aaa70();                                   // 0x1404aaa70 GUESS: the height
     LobbyCharaBounds* sub_1404aaa80();                        // 0x1404aaa80
     float* sub_1404aaa90();                                   // 0x1404aaa90 GUESS: the distance to the camera
+    float* sub_1404aaac0();                                   // 0x1404aaac0 GUESS: the distance that the detail levels use
+    int sub_1400431a0() const;                                // 0x1400431a0 (folded), not reviewed
+    int sub_1400a83b0() const;                                // 0x1400a83b0 (folded) GUESS: the detail level, +0x9c4
+    void sub_14048bac0();                                     // 0x14048bac0 measures the distances to the camera
     int* sub_1404aabf0();                                     // 0x1404aabf0
     void sub_1404aafb0(const int& value);                     // 0x1404aafb0
     void sub_1404aafd0(float value);                          // 0x1404aafd0
@@ -761,7 +765,7 @@ public:
     int m_unk9c0;                      // +0x9c0
     int m_unk9c4;                      // +0x9c4
     int m_unk9c8;                      // +0x9c8
-    unsigned char m_pad9cc[0x4];       // +0x9cc
+    int m_unk9cc;                      // +0x9cc 1: too far away or too many, drawn with less
     LobbyCharaUnk9d0 m_unk9d0;         // +0x9d0
     LobbyCharaUnk9d0 m_unka10;         // +0xa10
     std::function<void()> m_unka50;    // +0xa50 GUESS: the next step of loading
@@ -794,7 +798,9 @@ public:
     int m_unkbc0;                      // +0xbc0
     int m_unkbc4;                      // +0xbc4
     int m_muted;                       // +0xbc8
-    unsigned char m_padbcc[0xc];       // +0xbcc
+    unsigned char m_padbcc[0x4];       // +0xbcc
+    int m_unkbd0;                      // +0xbd0
+    unsigned char m_padbd4[0x4];       // +0xbd4
     float m_unkbd8;                    // +0xbd8 negative until it is measured
 };
 static_assert(sizeof(ILobbyChara) == 0xbe0, "ILobbyChara size");
