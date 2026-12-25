@@ -1,5 +1,6 @@
 #include "Eva/BoundingVolume.h"
 #include "Eva/EmDrawUtil.h"
+#include "Eva/EmParticleDraw.h"
 #include "Eva/EmSpriteWork.h"
 
 #include <cmath>
@@ -74,8 +75,10 @@ void BoundingVolume::Draw(EmDrawContext& context, int use_world, const EmMatrix&
 }
 
 __declspec(noinline) void BoundingVolume::drawBounding(EmDrawContext& context) {
-    EmDrawUtil::SetShader(&context, EMDU_VERTEX_PC);
-    EmDrawUtil::SetVertexDeclaration(&context, EMDU_VERTEX_PC);
+    // EmDrawUtil::SetShader and SetVertexDeclaration for EMDU_VERTEX_PC, inlined here by LTCG.
+    context.m_shader_context.ApplyFixProjXEnable();
+    EmTechniqueContainer::GetInstance()->m_techniques[50]->ApplyTechnique(&context);
+    ParticleDraw::applyVertexDeclaration(&context, 1);
     EmDrawUtil::ApplyMatrix(&context, 0, &m_matrix);
     switch (s_shape_type) {
     case SPHERE:
