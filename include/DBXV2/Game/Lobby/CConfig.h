@@ -15,6 +15,11 @@ public:
     CConfig();     // 0x1403d0da0
     void Reset();  // 0x1403d0ee0
 
+    // Speeds of a character that a script moves, per frame. All three are folded.
+    float GetWalkSpeed() const;      // 0x14017aad0 (+0x10)
+    float GetRunSpeed() const;       // 0x1402cc1c0 (+0x14)
+    float GetVerticalSpeed() const;  // 0x1402cc3b0 (+0x18)
+
     const float& GetFarClip() const;         // 0x1403d0e20
     void SetFarClip(const float& value);     // 0x1403d1190
     void SetNearClip(const float& value);    // 0x1403d11a0

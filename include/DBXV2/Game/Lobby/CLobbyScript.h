@@ -1,7 +1,9 @@
 #pragma once
+#include <stddef.h>
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "Eva/EmMath.h"
 #include "Game/Lobby/CUniValue.h"
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
@@ -33,19 +35,107 @@ struct LobbyScriptLine {
     long long m_unk00[4];
 };
 
+// What a command does, as far as 0x14041c790 knows it. The commands in a row do the same.
+// GUESS: names.
+enum LobbyScriptCommandKind {
+    kLobbyCommandWalkB9 = 0xb9,
+    kLobbyCommandWalkBa = 0xba,
+    kLobbyCommandWalkBb = 0xbb,
+    kLobbyCommandWalkCurveBc = 0xbc,
+    kLobbyCommandWalkCurveBd = 0xbd,
+    kLobbyCommandWalkCircle = 0xbe,
+    kLobbyCommandWalkArc = 0xbf,
+    kLobbyCommandWalkC0 = 0xc0,
+    kLobbyCommandRunC1 = 0xc1,
+    kLobbyCommandRunC2 = 0xc2,
+    kLobbyCommandRunCurve = 0xc3,
+    kLobbyCommandRunCircle = 0xc4,
+    kLobbyCommandRunArc = 0xc5,
+    kLobbyCommandMoveVertically = 0xc6,
+    kLobbyCommandPlayAction = 0xc7,
+    kLobbyCommandUnkC8 = 0xc8,
+    kLobbyCommandFaceTask = 0xc9,
+    kLobbyCommandTurnCa = 0xca,
+    kLobbyCommandTurnCb = 0xcb,
+    kLobbyCommandTurnCc = 0xcc,
+    kLobbyCommandTurnCd = 0xcd,
+    kLobbyCommandUnkCe = 0xce,
+    kLobbyCommandUnkCf = 0xcf,
+    kLobbyCommandUnkD0 = 0xd0
+};
+
+// GUESS: names. What a command works with; the kind tells which part is used.
+struct LobbyScriptCommandData {
+    struct Move {
+        float m_max_distance;  // +0x10, 0: no limit
+    };
+    struct Curve {
+        Eva::EmVector m_control;  // +0x10
+        float m_ratio20;          // +0x20, the part of the curve before the joint
+        float m_ratio24;          // +0x24
+        float m_distance28;       // +0x28, the way that is done
+    };
+    struct Action {
+        int m_id10;
+        int m_is_once14;     // +0x14, ends with the animation and has no end part
+        int m_is_started18;
+        int m_is_ending1c;
+        int m_is_ended20;
+    };
+
+    int m_kind;  // +0x00, LobbyScriptCommandKind
+    union {
+        Move m_move;
+        Curve m_curve;
+        Action m_action;
+        float m_angle10;               // radians
+        unsigned char m_task_index10;  // the task whose character is looked at
+    };
+};
+
 // GUESS: names. A command that runs.
 struct LobbyScriptCommand {
-    long long m_unk00[2];
-    int m_kind10;
+    long long m_unk00;
+    int m_unk08;
+    int m_is_started0c;  // 0 in the first frame
+    LobbyScriptCommandData m_data10;
+};
+
+// GUESS: names. A place on the way of a character and the command that leads there.
+struct LobbyScriptPlace {
+    Eva::EmVector m_position00;
+    LobbyScriptCommand* m_command10;
+};
+
+// GUESS: names. A place on a curve and how long the curve is up to there.
+struct LobbyScriptCurvePoint {
+    float m_x;
+    float m_z;
+    float m_length;
 };
 
 // GUESS: names. Commands that run one after the other for one character.
 struct LobbyScriptTask {
-    int m_id00;
+    enum { kCurvePointCount = 65 };
+
+    int m_id00;  // of the character
     int m_unk04;
     void* m_unk08;
     std::vector<LobbyScriptCommand*> m_commands10;
+    void* m_unk28;
+    Eva::EmVector m_start30;
+    Eva::EmVector m_position40;
+    Eva::EmVector m_last_position50;
+    std::vector<LobbyScriptPlace*> m_places60;
+    int m_is_joining78;  // +0x78, on the way to the start of a circle, or a curve that goes on in the next one
+    int m_unk7c;
+    Eva::EmVector m_joint80;    // +0x80, the joint of two curves
+    Eva::EmVector m_unk90;
+    Eva::EmVector m_controla0;  // +0xa0, of the next curve
+    float m_ratiob0;            // +0xb0, of the next curve
+    LobbyScriptCurvePoint m_pointsb4[kCurvePointCount];
 };
+static_assert(offsetof(LobbyScriptTask, m_pointsb4) == 0xb4, "LobbyScriptTask::m_pointsb4");
 
 struct LobbyScriptSub3BC580 {
     LobbyScriptSub3BC580() : m_begin(nullptr), m_end(nullptr), m_cap(nullptr) {}
@@ -113,6 +203,20 @@ public:
 
 private:
     void Finalize();  // sub_140419da0
+
+    // GUESS: all names. Run one command of a task for one frame; 0 when it is done. Nothing uses unk.
+    int RunMoveCommand(int unk1, const int& task_index, LobbyScriptCommand* command, void* unk);  // 0x14041c790
+    int MoveVertically(const int& task_index, LobbyScriptCommandData* data, const int& is_started, void* unk);  // 0x14041d5d0
+    int PlayAction(const int& task_index, LobbyScriptCommandData* data, const int& is_started, void* unk);  // 0x14041d830
+    int Run(const int& task_index, LobbyScriptCommandData* data, const int& is_started, void* unk);  // 0x14041d980
+    int Walk(const int& task_index, LobbyScriptCommandData* data, const int& is_started, void* unk);  // 0x14041db40
+    int MoveOnArc(const int& task_index, LobbyScriptCommandData* data, const int& is_started, void* unk);  // 0x14041ddc0
+    int MoveOnCircle(const int& task_index, LobbyScriptCommandData* data, const int& is_started, void* unk);  // 0x14041e700
+    int MoveOnCurve(const int& task_index, LobbyScriptCommandData* data, const int& is_started, void* unk);  // 0x14041ee40
+
+    // Expanded in RunMoveCommand.
+    int FaceTask(const int& task_index, LobbyScriptCommandData* data);
+    int TurnTo(const int& task_index, LobbyScriptCommandData* data);
 
     LobbyScriptData08 m_data08;                    // +0x08..+0x87
     int m_unk88;                                   // +0x88
