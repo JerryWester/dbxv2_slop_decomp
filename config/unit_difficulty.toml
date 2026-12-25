@@ -11505,6 +11505,18 @@ discoveries = ["#1811 (compile rounds not counted): the time in a frame is a fix
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmSpriteTransform3D"
+band = 3
+reason = "#2752: survey of partials below 85 percent, 17/20 exact."
+deferred_reason = "SetRotateAxis(x, y, z) (30%): the game keeps x in a second register and squares it later, ours stores and squares it in place; zero is in xmm4 against xmm0."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x180032260", "0x180075310", "0x180077ff0", "0x18007d100", "0x180080cd0", "0x180080d40", "0x180080dc0", "0x180080e30", "0x180080e40", "0x180080e50", "0x180080e60", "0x180080e90", "0x180080f40", "0x180080f60", "0x180080f70", "0x180080f80", "0x180080fa0", "0x180080fb0", "0x180080fc0", "0x180080fd0"]
+elapsed_hours = 0.25
+discoveries = ["#2752: three forms of the length in SetRotateAxis (y first, read back from the normalized axis, summed in steps with +=) do not change the registers."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmTextureMemoryPool"
 band = 3
 reason = "Issues #272/#273: retained queue interface and owned entry constructor correction, then canonical getter visibility makes pool GetByteSize exact (+250 bytes). Selected #272 ready rank 1, band 3, effort 28.51, medium confidence. Current 23/40, 1116/4665 bytes; remaining heap/singleton/lifetime and queue scheduling evidence is unresolved."
