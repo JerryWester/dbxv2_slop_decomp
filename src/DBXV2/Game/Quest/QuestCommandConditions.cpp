@@ -30,56 +30,27 @@ struct ConditionMob {
 
 inline ConditionMob* GetConditionMob(EventCast* cast) { return reinterpret_cast<ConditionMob*>(cast->vf37()); }
 
-// The slot is named after the character, but it gives the stage of the cast.
 inline int GetStage(EventCast* cast) { return cast->GetStage(); }
-
-// The kinds of quests with a boss for many players: HLQ, RBQ, PRB, PRD, RBD and GBB.
-inline int IsBossKind(int kind) {
-    switch (kind) {
-    case 4:
-    case 5:
-    case 12:
-    case 13:
-    case 14:
-    case 16:
-        return 1;
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 15:
-    case 17:
-    case 18:
-        return 0;
-    }
-    return 0;
-}
 
 int IsBossQuest() { return IsBossKind(g_1415681b8->GetKind()); }
 
-int IsBossDown() {
+int IsBossShotOut() {
     CommandQuest* quest = g_1415681b8;
     if (IsBossKind(quest->GetKind())) {
         CommandCate* cate = quest->m_cate968;
         if (cate != nullptr) {
-            return cate->m_isDown08;
+            return cate->m_isShotOut08;
         }
     }
     return 0;
 }
 
-int IsBossTransformed() {
+int IsBossHitByShot() {
     CommandQuest* quest = g_1415681b8;
     if (IsBossKind(quest->GetKind())) {
         CommandCate* cate = quest->m_cate968;
         if (cate != nullptr) {
-            return cate->m_isTransformed08;
+            return cate->m_isHitByShot08;
         }
     }
     return 0;
@@ -323,15 +294,15 @@ int TestCastStatus(QuestScript* script, EventContext* context) {
             return cast->m_flags2f8.b19;
         }
         return !cast->m_flags2f8.b19;
-    case kCastBossDown: {
+    case kCastBossShotOut: {
         if (!IsBossQuest() || quest->m_cate968 == nullptr) {
             return 0;
         }
-        int is_down = IsBossDown();
+        int is_out = IsBossShotOut();
         if (is_not) {
-            return !is_down;
+            return !is_out;
         }
-        return is_down;
+        return is_out;
     }
     case kCastReceives: {
         if (!IsBossQuest()) {
@@ -346,15 +317,15 @@ int TestCastStatus(QuestScript* script, EventContext* context) {
         }
         return mob->m_state15c0 != Battle::MOB_STATE_RECEIVE;
     }
-    case kCastBossTransformed: {
+    case kCastBossHitByShot: {
         if (!IsBossQuest() || quest->m_cate968 == nullptr) {
             return 0;
         }
-        int is_transformed = IsBossTransformed();
+        int is_hit = IsBossHitByShot();
         if (is_not) {
-            return !is_transformed;
+            return !is_hit;
         }
-        return is_transformed;
+        return is_hit;
     }
     case kCastGuardActive: {
         QuestStyleInterface* style = quest->m_stylea00;

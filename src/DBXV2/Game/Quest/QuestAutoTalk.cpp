@@ -2,6 +2,7 @@
 #include "Game/Quest/QuestAutoTalk.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Quest/Cast/EventCast.h"
+#include "Game/Quest/QuestInfomation.h"
 #include "Game/Quest/QuestTalkFile.h"
 
 namespace XG {
@@ -46,24 +47,22 @@ struct AutoTalkQuest {
 
 extern AutoTalkQuest* g_1415681b8;
 
-int sub_140817d90();  // the information window is there and ready
 int sub_1408190e0();
-void sub_140819910();
 // Asks QuestTalkManager for a line.
 void sub_140819930(int table, int line, int priority, int speaker, int state, int reserve, int wait, int costume,
                    int face, int cast, int value);
-void UnlockQuestGoal(int goal, int player, int on);  // 0x1408198e0
 
-// Questions about the quest; those with a name are in QuestCommandConditions.cpp.
-int IsBossDown();
+// Questions about the quest; those with a name are in QuestCommandConditions.cpp and
+// QuestTalkConditions.cpp.
+int IsBossShotOut();
 int sub_140817ad0(int changed);
-int IsBossTransformed();
-int sub_140817be0();
-int sub_140817c60(int changed);
+int IsBossHitByShot();
+int IsBossShotUnbroken();
+int IsBossShotUnbrokenChanged(int changed);
 int sub_140817d00(int changed);
 int HasStyleGuards();
 int sub_1408197e0(int changed);
-int sub_140814740();  // a stage
+int GetRisanStage();
 int IsGuardActive(int stage);
 int sub_140818fc0(int stage, int changed);
 
@@ -83,7 +82,7 @@ QuestAutoTalk::QuestAutoTalk()
 
 QuestAutoTalk::~QuestAutoTalk() {
     m_pending20.clear();
-    sub_140819910();
+    CloseInfomation();
     std::vector<Condition>().swap(m_conditions08);
     std::vector<Pending>().swap(m_pending20);
 }
@@ -93,7 +92,7 @@ void QuestAutoTalk::Load() {
     const QuestTalkFile* file = g_1415681b8->m_files900->GetTalkFile();
     if (file == nullptr) return;
     m_pending20.clear();
-    sub_140819910();
+    CloseInfomation();
     const unsigned int num = file->GetAutoTalkCount();
     for (unsigned int i = 0; i < num; ++i) {
         const QuestTalkFile::AutoTalk* talk = file->GetAutoTalk(i);
@@ -156,7 +155,7 @@ void QuestAutoTalk::Queue(const Condition& condition, EventCast* cast) {
 
 void QuestAutoTalk::Update() {
     int is_ready = 0;
-    if (sub_140817d90() && sub_1408190e0()) {
+    if (IsInfomationReady() && sub_1408190e0()) {
         m_last58 = -1;
         is_ready = 1;
     }
@@ -185,11 +184,11 @@ void QuestAutoTalk::Update() {
                 if (const QuestTalkFile* file = g_1415681b8->m_files900->GetTalkFile()) {
                     if (const QuestTalkFile::Entry* entry = file->GetAutoTalkEntry(it->index)) {
                         switch (it->action) {
-                        case kActionGoalOn:
-                            UnlockQuestGoal(it->index, it->player, 1);
+                        case kActionInfomationAlone:
+                            AddInfomation(it->index, it->player, 1);
                             break;
-                        case kActionGoalOff:
-                            UnlockQuestGoal(it->index, it->player, 0);
+                        case kActionInfomation:
+                            AddInfomation(it->index, it->player, 0);
                             break;
                         case kActionTalk: {
                             const int line = file->GetAutoTalkNumber(it->index);
@@ -248,12 +247,12 @@ int QuestAutoTalk::HasChanged(const Condition& condition, EventCast* cast, int s
             result = !(cast->m_snapFlags46c & 1 << 13) && (cast->m_flagWord2fc & 1 << 13);
         }
         break;
-    case kQuest5:
+    case kBossShotOut:
         return sub_140817ad0(set);
-    case kQuest7:
+    case kBossHitByShot:
         return sub_140817d00(set);
-    case kQuest10:
-        return sub_140817c60(set);
+    case kBossShotUnbroken:
+        return IsBossShotUnbrokenChanged(set);
     case kFlag16:
         if (set) {
             result = !(cast->m_snapFlags46c & 1 << 16) && (cast->m_flagWord2fc & 1 << 16);
@@ -261,18 +260,18 @@ int QuestAutoTalk::HasChanged(const Condition& condition, EventCast* cast, int s
             result = (cast->m_snapFlags46c & 1 << 16) && !(cast->m_flagWord2fc & 1 << 16);
         }
         break;
-    case kQuestStage:
+    case kBossStage:
         if (!sub_1408197e0(!set)) return 0;
         {
             const int stage = cast->GetStage();
-            result = sub_140814740() == stage;
+            result = GetRisanStage() == stage;
         }
         break;
-    case kQuestOtherStage:
+    case kOtherStage:
         if (!sub_1408197e0(!set)) return 0;
         {
             const int stage = cast->GetStage();
-            result = sub_140814740() != stage;
+            result = GetRisanStage() != stage;
         }
         break;
     case kStageState:
@@ -377,14 +376,14 @@ int QuestAutoTalk::TestCount(const Condition& condition, int act, int more) {
             case kFlag12:
                 holds = cast->m_flags2fc.b12;
                 break;
-            case kQuest5:
-                holds = IsBossDown();
+            case kBossShotOut:
+                holds = IsBossShotOut();
                 break;
-            case kQuest7:
-                holds = IsBossTransformed();
+            case kBossHitByShot:
+                holds = IsBossHitByShot();
                 break;
-            case kQuest10:
-                holds = sub_140817be0();
+            case kBossShotUnbroken:
+                holds = IsBossShotUnbroken();
                 break;
             case kFlag16:
                 holds = cast->m_flags2fc.b16;
@@ -392,18 +391,18 @@ int QuestAutoTalk::TestCount(const Condition& condition, int act, int more) {
             case kNotFlag19:
                 holds = !cast->m_flags2f8.b19;
                 break;
-            case kQuestStage:
+            case kBossStage:
                 holds = 0;
                 if (!HasStyleGuards()) {
                     const int stage = cast->GetStage();
-                    holds = sub_140814740() == stage;
+                    holds = GetRisanStage() == stage;
                 }
                 break;
-            case kQuestOtherStage:
+            case kOtherStage:
                 holds = 0;
                 if (!HasStyleGuards()) {
                     const int stage = cast->GetStage();
-                    holds = sub_140814740() != stage;
+                    holds = GetRisanStage() != stage;
                 }
                 break;
             case kFlag17:
