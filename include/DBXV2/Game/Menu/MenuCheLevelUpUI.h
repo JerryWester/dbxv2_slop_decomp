@@ -16,6 +16,15 @@ public:
     explicit MenuCheLevelUpUI(const CheLevelUpParam& param);  // 0x1404e8c30
     ~MenuCheLevelUpUI() override;                             // inlined in ??_G 0x1404e8de0
     void vf09(float elapsed) override;                        // 0x1404e8f80
+    void vf11(Eva::EmDrawContext* ctx) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf11(ctx);
+        }
+    }
+    void vf13(const OggyEventPrefix*) override {
+        SetMenuFlagMask(2, 1);
+        SetMenuFlagMask(1, 1);
+    }
     void vf16(const OggyEventPrefix* event) override;         // 0x1404e8e60
 
     void Close();  // 0x1404e8f50
