@@ -451,7 +451,11 @@ void FrameworkCore::vf06() {
                 if (screen.screen_width != screen.viewport_width ||
                     screen.screen_height != screen.viewport_height) {
                     m_device.SetViewport(0, 0, screen.screen_width, screen.screen_height, 0.0f, 1.0f);
-                    Color black = {0xff000000};
+                    Color black;
+                    black.r = 0;
+                    black.g = 0;
+                    black.b = 0;
+                    black.a = 0xff;
                     m_device.Clear(0x3f, black, 1.0f, 0);
                 }
                 m_device.SetViewport(screen.viewport_x, screen.viewport_y, screen.viewport_width,

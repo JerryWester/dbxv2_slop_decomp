@@ -350,18 +350,13 @@ inline Vector4 perpendicular(const Vector4& n) {
     return p;
 }
 
-// Byte view of a Color (BGRA in memory).
-struct ColorBytes {
-    unsigned char b, g, r, a;
-};
-
 inline Color makeColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    ColorBytes c;
+    Color c;
     c.r = r;
     c.g = g;
     c.b = b;
     c.a = a;
-    return reinterpret_cast<Color&>(c);
+    return c;
 }
 
 inline void setVertex(VertexPC& v, float x, float y, float z, Color color) {
