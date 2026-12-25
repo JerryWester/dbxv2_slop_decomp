@@ -18029,6 +18029,21 @@ behavior = "Colour palette of the avatar edit menus (AVATAR_PALLET.iggy): 25 ent
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/EmotionList"
+band = 2
+reason = "Issue #2530: list of the emotes beside the lobby. 6/8 listed functions exact."
+scope_reviewed = false
+layout_known = true
+scope_notes = "0x14050cf80 (fills the list) and 0x14050d210 (called by the constructor) belong to the class but are not listed and not read: they use the save data. 0x14050cb50, 0x14050cc40 and 0x14050cc80 look like members of the vector of entries and are not read either. 0x14050c760 is its destructor, folded with vector<CmnSettingEntry>."
+class_recovery = "partial"
+recovery_notes = "Constructor (0x14050c5b0): same size and instructions, but ebx and edi are exchanged between this and the mode; the member instead of the local in the comparison gives the right registers and reads the global again. SetPosition (0x14050cd60): same size; retail computes the address of the sort text twice, ours keeps it in rdi. Tried for it: assign and operator=, an own function for the text, a local for the text. The meaning of the four modes and of m_vec268 is unknown."
+behavior = "Shows ten rows of emotes in CHATLIST.iggy, tells the number of ways of sorting for each of four modes, keeps the chosen way of sorting after the list is gone, and gives the id and the motion number of the selected emote."
+iterations = 7
+discoveries = ["The way of sorting is stored after the table of texts: an assignment in front of the table takes this from rcx instead of rbx."]
+scope_functions = ["0x14050c5b0", "0x14050c830", "0x14050c8f0", "0x14050c940", "0x14050c990", "0x14050c9c0", "0x14050cd30", "0x14050cd60"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/FesGeneralReception"
 band = 3
 reason = "#465 highest-ranked untouched prospective exploration queue_rank1187/band3/effort14.34/low after #464 release. All6 functions1009 bytes match with original v141, physical identities and full runtime unwind/EH verified after4 evidence-driven compiles."

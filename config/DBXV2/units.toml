@@ -9762,6 +9762,19 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/EmotionList"
+functions = [
+    "0x14050c5b0",
+    "0x14050c830",
+    "0x14050c8f0",
+    "0x14050c940",
+    "0x14050c990",
+    "0x14050c9c0",
+    "0x14050cd30",
+    "0x14050cd60",
+]
+
+[[unit]]
 name = "Game/Menu/FesGeneralReception"
 complete = true
 functions = ["0x1405130d0", "0x140513320", "0x1405132d0", "0x1405132c4", "0x140513390", "0x1405147e0"]
