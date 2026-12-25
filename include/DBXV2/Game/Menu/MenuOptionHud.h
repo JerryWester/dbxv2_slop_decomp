@@ -147,6 +147,7 @@ public:
     void vf13(const OggyEventPrefix* event) override;
     void vf14(const OggyEventPrefix* event) override;
     void vf15(const OggyEventPrefix* event) override;
+    void vf16(const OggyEventPrefix* event) override { OggyBaseSe::vf16(event); }
     void vf17(const OggyEventPrefix* event) override;
 
     // GUESS: names. MenuOption calls the first group.
