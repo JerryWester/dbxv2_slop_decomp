@@ -6788,6 +6788,13 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/LobbyCharaUnk618"
+functions = [
+  "0x1404999f0", "0x140499a20", "0x140499a50", "0x140499a80",
+  "0x140499ab0", "0x140499c40", "0x140499cf0",
+]
+
+[[unit]]
 name = "Game/Lobby/LobbyTVManager"
 complete = true
 functions = [

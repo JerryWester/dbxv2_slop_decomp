@@ -19,6 +19,7 @@
 #include "Game/Lobby/CharaStateUtil.h"
 #include "Game/Lobby/Command.h"
 #include "Game/Lobby/ILobbyChara.h"
+#include "Game/Lobby/LobbyCharaUnk618.h"
 #include "Game/Lobby/LobbyMoveStep.h"
 
 // Accessors and small tests of the lobby character. Most names are GUESSES. The

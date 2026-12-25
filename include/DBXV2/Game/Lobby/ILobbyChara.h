@@ -195,13 +195,7 @@ struct LobbyWater {
 };
 static_assert(sizeof(LobbyWater) == 0x14, "LobbyWater size");
 
-// GUESS: name. ILobbyChara +0x618.
-struct LobbyCharaUnk618 {
-    ~LobbyCharaUnk618();   // 0x140499a20
-    void sub_140499a50();  // 0x140499a50
-    void sub_140499a80();  // 0x140499a80
-    void sub_140499ab0();  // 0x140499ab0
-};
+struct LobbyCharaUnk618;  // Game/Lobby/LobbyCharaUnk618.h
 
 // GUESS: name. The resource data a character is made from, ILobbyChara +0x518.
 struct LobbyCharaUnk518 {

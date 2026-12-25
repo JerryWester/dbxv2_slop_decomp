@@ -16704,6 +16704,21 @@ deferred_reason = "ShowCharas has the size of the game's function (0x68) and dif
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/LobbyCharaUnk618"
+band = 2
+reason = "The object at +0x618 of ILobbyChara, what was open and clean in the survey range 0x140497890-0x140499ff0. Claim #2549."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All seven functions between ILobbyCharaManager and CharaPet that take this object, 0x1404999f0-0x140499edf: constructor, destructor and five methods; all are called by ILobbyChara. No vtable and no RTTI name the class, so every name is a guess. 0x140499ee0 is a std::function helper of CharaPet and does not belong to it."
+scope_functions = ["0x1404999f0", "0x140499a20", "0x140499a50", "0x140499a80", "0x140499ab0", "0x140499c40", "0x140499cf0"]
+class_recovery = "partial"
+recovery_notes = "6/7 exact. 0x58 bytes by its members: the character, a kind, the effect that plays, two waiting times, a std::function<void(float)> that nothing in this file sets. PlayMotion is folded with CharaRide::PlayMotion 0x1404966b0."
+behavior = "While the character can only walk, plays one of five looped effects by its kind (another number for running), changes it with a start effect, and plays sound 8 (running) or 9 (walking) every half second. Every half second a running character looks along its places for a wall in front of it and sets flag 0x40000."
+discoveries = ["Claim #2549: 0x140499cf0 94.69% after six forms, same size; the only difference is that the game computes the x product of the horizontal dot product before the z product. The operands had to be written forward * offset, the loop with an iterator pair, and the vectors changed in place (copy, then subtract or add).", "0x140499ab0 is exact when the state is a local that both uses of the inline function share."]
+deferred_reason = "0x140499cf0: the order of the two products. Next form to measure: the z product written first."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/LobbyTVManager"
 band = 3
 reason = "Issue #2154: the television of the lobby: its job, its button guide and the box in front of it. 13/13 exact."
