@@ -37,6 +37,38 @@ extern MasterName g_master_names[22];                                 // dat_141
 extern const int g_master_values[MASTER_NUM][MASTER_STEP_NUM];        // dat_1410a6540
 extern PartnerEntry g_partners[PARTNER_NUM];                          // dat_1414b9cd0
 
+namespace {
+
+// The bodies of the functions of the same meaning below. The game calls those from other files and has
+// their text in place in this one.
+inline int TestIndex(unsigned int index) { return index <= PARTNER_NUM - 1; }
+
+inline int TestPartner(int index) {
+    if (TestIndex(index) && g_partners[index].m_index08 != -1) {
+        return 1;
+    }
+    return 0;
+}
+
+inline int TestLaterPartner(int index) {
+    if (!TestPartner(index)) {
+        return 0;
+    }
+    if ((index >= 47 && index <= 56) || (index >= 57 && index <= 110)) {
+        return 1;
+    }
+    return 0;
+}
+
+inline int FindCharaId(int index) {
+    if (index >= 0 && index < PARTNER_NUM && g_partners[index].m_index08 != -1) {
+        return CharCodeToId(g_partners[index].m_code00);
+    }
+    return -1;
+}
+
+}  // namespace
+
 int MasterIndex::GetFlag(unsigned int* flag) const {
     if (m_index >= 12) {
         return 0;
@@ -92,10 +124,10 @@ int GetMasterValue(int master, int step) {
 }
 
 int IsPartnerUnk14(int index) {
-    if (!IsPartner(index)) {
+    if (!TestPartner(index)) {
         return 0;
     }
-    if (IsLaterPartner(index) && g_partners[index].m_unk14 != 1) {
+    if (TestLaterPartner(index) && g_partners[index].m_unk14 != 1) {
         return 0;
     }
     return 1;
@@ -105,28 +137,23 @@ int GetPartnerOfMaster(int master) {
     if (master < 0 || master >= MASTER_NUM) {
         return -1;
     }
-    if (!IsPartner(master)) {
+    if (!TestPartner(master)) {
         return -1;
     }
     return master;
 }
 
 const char* GetPartnerCode(int index) {
-    if (!IsPartner(index)) {
+    if (!TestPartner(index)) {
         return nullptr;
     }
     return g_partners[index].m_code00;
 }
 
-int GetPartnerCharaId(int index) {
-    if (index >= 0 && index < PARTNER_NUM && g_partners[index].m_index08 != -1) {
-        return CharCodeToId(g_partners[index].m_code00);
-    }
-    return -1;
-}
+int GetPartnerCharaId(int index) { return FindCharaId(index); }
 
 int GetPartnerUnk10(int index) {
-    if (!IsPartner(index)) {
+    if (!TestPartner(index)) {
         return PARTNER_UNK10_NONE;
     }
     return g_partners[index].m_unk10;
@@ -146,41 +173,40 @@ int FindPartnerByCode(const char* code) {
 }
 
 const wchar_t* GetPartnerName(int index) {
-    if (IsPartner(index)) {
+    if (TestPartner(index)) {
         Menu::Main* menu = Menu::g_menu_main;
         if (menu != nullptr) {
             int costume = g_partners[index].m_costume0c;
-            int chara = GetPartnerCharaId(index);
+            int chara = FindCharaId(index);
             return Menu::sub_140668cb0(menu)->GetCharaName(chara, costume);
         }
     }
     return L"Unknown Character";
 }
 
-const wchar_t* GetMasterName(int master) { return GetPartnerName(GetPartnerOfMaster(master)); }
-
-int IsLaterPartner(int index) {
-    if (!IsPartner(index)) {
-        return 0;
+// GetPartnerName of GetPartnerOfMaster, both in place.
+const wchar_t* GetMasterName(int master) {
+    int index = master < 0 || master >= MASTER_NUM || !TestPartner(master) ? -1 : master;
+    if (TestPartner(index)) {
+        Menu::Main* menu = Menu::g_menu_main;
+        if (menu != nullptr) {
+            int costume = g_partners[index].m_costume0c;
+            int chara = FindCharaId(index);
+            return Menu::sub_140668cb0(menu)->GetCharaName(chara, costume);
+        }
     }
-    if ((index >= 47 && index <= 56) || (index >= 57 && index <= 110)) {
-        return 1;
-    }
-    return 0;
+    return L"Unknown Character";
 }
+
+int IsLaterPartner(int index) { return TestLaterPartner(index); }
 
 int IsPartnerChara(int chara) { return FindPartnerByCode(GetCharacterCode(chara)) != -1; }
 
 int IsPartnerCode(const char* code) { return FindPartnerByCode(code) != -1; }
 
-int IsPartnerIndex(unsigned int index) { return index <= PARTNER_NUM - 1; }
+int IsPartnerIndex(unsigned int index) { return TestIndex(index); }
 
-int IsPartner(int index) {
-    if (IsPartnerIndex(index) && g_partners[index].m_index08 != -1) {
-        return 1;
-    }
-    return 0;
-}
+int IsPartner(int index) { return TestPartner(index); }
 
 }  // namespace Game
 }  // namespace XG

@@ -2353,22 +2353,6 @@ elapsed_hours = 0.1
 
 [[unit]]
 module = "DBXV2"
-name = "Game/CharaRoster"
-band = 2
-reason = "Claim #2545, from the member survey of 2026-12-25. 22 free functions of 9 to 157 bytes that look something up in four fixed tables."
-scope_reviewed = true
-layout_known = true
-scope_notes = "The questions about masters and partners after LobbyPreload that do not use the save data. Not read: 0x1404c0490, 0x1404c0600, 0x1404c0630, 0x1404c09c0, 0x1404c0d30, 0x1404c0e40, 0x1404c0ea0, 0x1404c0f90, 0x1404c13d0, 0x1404c1580, 0x1404c17b0, 0x1404c1870."
-scope_functions = ["0x1404c0390", "0x1404c03b0", "0x1404c03d0", "0x1404c03f0", "0x1404c0410", "0x1404c0530", "0x1404c0560", "0x1404c0d00", "0x1404c0dd0", "0x1404c0e10", "0x1404c1370", "0x1404c13a0", "0x1404c14b0", "0x1404c14e0", "0x1404c1500", "0x1404c1600", "0x1404c1690", "0x1404c1720", "0x1404c1760", "0x1404c1780", "0x1404c17a0", "0x1404c1840"]
-class_recovery = "partial"
-recovery_notes = "No class in the RTTI; the unit's name and all names are guesses. Open: +0x10 and +0x14 of a partner, the meaning of the values of a master, and the functions that are not read."
-behavior = "Finds masters and partners by character, code, name or number and gives their codes, character ids and names from fixed tables. The list of partners begins with the masters."
-iterations = 10
-deferred_reason = "FindMasterOfChara: inline_level 2 expands FindMasterByCode (0x82 against 0x15 bytes), the game calls it. The level is needed because the game expands GetPartnerCharaId and IsPartner, which also exist on their own; both forms of the early exits in FindMasterByCode are expanded. GetMasterName: only one repeated test of the index against 0x6e is missing (0x89 against 0x90 bytes); ruled out are its own copy of the body with a signed and with an unsigned first test, and a plain call of GetPartnerName after either. Next: look for how the test in GetPartnerOfMaster is typed."
-discoveries = ["Claim #2545: an index that is tested once as unsigned (IsPartnerIndex) and once as a signed range keeps both tests, two tests of the same kind are folded; this decides IsPartnerUnk14, GetPartnerOfMaster and GetPartnerName."]
-
-[[unit]]
-module = "DBXV2"
 name = "Game/Common/AreaChampionInfomation"
 band = 2
 reason = "Claim #2149: a small data holder with a std::vector, the largest function 0x155 bytes."
@@ -21122,6 +21106,22 @@ behavior = "Text entry in a window of the game: opens the window, reports when i
 elapsed_hours = 0.02
 iterations = 2
 discoveries = ["#1844: inline_level = 2 is needed for the deleting destructor (cl expands the destructor at /Ob2 only). At /Ob1 it is 12.90%, and no function is better there.", "#1844: the constructor builds the string from an empty literal: its frame needs a member that may throw, and with a length of 0 the expanded assign folds to the stores that retail has. clear() gives 0x38 bytes without a frame.", "#1844: the empty virtual functions of the base are folded with others, so their arguments are unknown.", "Former open points, resolved in #2228: #1844: 5/8 exact; the other three wait for a way to reproduce the expansion of the STL members, everything else in them is written. #1844: retail expands three members of std::string that cl 19.16 keeps out of line at /Ob1 and /Ob2: assign(const char*, size_t) in the constructor, the copy constructor in GetText and the move assignment in Update. The other differences follow from this.", "Before claim #2228: elapsed_hours 0.05, iterations 6. The present values are those of #2228.", "Claim #2228: the constructor, Update and GetText are exact when the file gets std::string without <string> (docs/matching_idioms.md). GetText also needs allocator<char>::allocate out of line (0x140020af0). CKeyboardUI includes the same header and does not change."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/CharaRoster"
+band = 2
+reason = "Claim #2545, from the member survey of 2026-12-25. 22 free functions of 9 to 157 bytes that look something up in four fixed tables."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The questions about masters and partners after LobbyPreload that do not use the save data. Not read: 0x1404c0490, 0x1404c0600, 0x1404c0630, 0x1404c09c0, 0x1404c0d30, 0x1404c0e40, 0x1404c0ea0, 0x1404c0f90, 0x1404c13d0, 0x1404c1580, 0x1404c17b0, 0x1404c1870."
+scope_functions = ["0x1404c0390", "0x1404c03b0", "0x1404c03d0", "0x1404c03f0", "0x1404c0410", "0x1404c0530", "0x1404c0560", "0x1404c0d00", "0x1404c0dd0", "0x1404c0e10", "0x1404c1370", "0x1404c13a0", "0x1404c14b0", "0x1404c14e0", "0x1404c1500", "0x1404c1600", "0x1404c1690", "0x1404c1720", "0x1404c1760", "0x1404c1780", "0x1404c17a0", "0x1404c1840"]
+class_recovery = "partial"
+recovery_notes = "No class in the RTTI; the unit's name and all names are guesses. Open: +0x10 and +0x14 of a partner, the meaning of the values of a master, and the functions that are not read."
+behavior = "Finds masters and partners by character, code, name or number and gives their codes, character ids and names from fixed tables. The list of partners begins with the masters."
+iterations = 10
+discoveries = ["Claim #2545: an index that is tested once as unsigned (IsPartnerIndex) and once as a signed range keeps both tests, two tests of the same kind are folded; this decides IsPartnerUnk14, GetPartnerOfMaster and GetPartnerName.", "#2598: built at the default inline level, 21/22 exact. FindMasterOfChara (0x1404c03f0) calls FindMasterByCode (0x1404c0410) in the game, while IsPartner (0x1404c1840), IsLaterPartner (0x1404c1720) and GetPartnerCharaId (0x1404c13a0) stand on their own and are in place in their callers here. Their bodies are plain inline helpers which the functions of that name return. With GetPartnerOfMaster and GetPartnerName as such helpers, too, both are lost, so they keep their own bodies."]
+deferred_reason = "GetMasterName: only one repeated test of the index against 0x6e is missing (0x89 against 0x90 bytes); ruled out are its own copy of the body with a signed and with an unsigned first test, and a plain call of GetPartnerName after either, and (#2598) the same two bodies as nested inline helpers (0xb2 bytes). Next: look for how the test in GetPartnerOfMaster is typed."
 
 [[unit]]
 module = "DBXV2"
