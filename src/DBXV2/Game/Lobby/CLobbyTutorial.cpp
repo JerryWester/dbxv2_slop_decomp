@@ -1,5 +1,6 @@
 #include "Game/Lobby/CLobbyTutorial.h"
 
+#include "Game/Menu/LobbyHudAnnounce.h"
 #include "Game/Menu/OggyBaseSe.h"  // before Drv.h, whose windows.h defines interface
 
 #include "Drv/Drv.h"
@@ -58,21 +59,6 @@ public:
     unsigned char m_unk860[0x20];
 };
 static_assert(sizeof(CSTutorialList) == 0x880, "CSTutorialList size");
-
-// RTTI, vtable 0x1410be728.
-class CSLobbyHudAnnounce : public OggyBaseSe {
-public:
-    CSLobbyHudAnnounce();           // 0x140578f40
-    virtual ~CSLobbyHudAnnounce();  // 0x140579420
-
-    void sub_1405799c0(const wchar_t* text0, const wchar_t* text1, const wchar_t* text2, int arg4, int arg5);
-    void sub_140579980();  // GUESS: starts to close
-    int sub_140579840();   // GUESS: whether it has closed
-
-private:
-    unsigned char m_unk1f0[0x350 - 0x1f0];
-};
-static_assert(sizeof(CSLobbyHudAnnounce) == 0x350, "CSLobbyHudAnnounce size");
 
 }  // namespace Menu
 

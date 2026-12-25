@@ -17804,6 +17804,21 @@ discoveries = ["Open needs a wstring clear() after the default construction: wit
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/LobbyHudAnnounce"
+band = 4
+reason = "#2499: 38 functions, the largest with 1030 bytes; three functions wait for the SDK headers, two differ in registers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2499: RTTI names Menu::CSLobbyHudAnnounce : OggyBaseSe, vtable 0x1410be728. Listed are its functions from 0x140578f40 to 0x14057aa60 and its vector and string helpers from 0x140578900 to 0x140578ee0. Declared only and not read: 0x1402b9970, 0x1402baa00 and 0x14061a320. The callers in the lobby were not read."
+scope_functions = ["0x140578900", "0x140578b30", "0x140578d60", "0x140578e40", "0x140578ee0", "0x140578f40", "0x140579220", "0x1405792f0", "0x1405793b0", "0x1405793f0", "0x140579420", "0x140579580", "0x140579760", "0x1405797b0", "0x140579840", "0x140579850", "0x140579870", "0x140579890", "0x140579980", "0x140579990", "0x1405799c0", "0x140579b10", "0x140579b30", "0x140579c60", "0x140579d40", "0x14057a000", "0x14057a360", "0x14057a3a0", "0x14057a3e0", "0x14057a400", "0x14057a430", "0x14057a520", "0x14057a540", "0x14057a560", "0x14057a970", "0x14057a9d0", "0x14057aa20", "0x14057aa60"]
+class_recovery = "partial"
+recovery_notes = "#2499: 33/38 functions exact. Method and member names are guesses. The size 0x350 agrees with the size in the lobby tutorial, which now uses this header instead of a view of its own. Two values of a line and the meaning of 0x1402b9970 and 0x1402baa00 stay open."
+behavior = "Shows the announcements of the lobby: short notices with a sound that wait for a free place of their kind, a queue of text lines with button marks that are shown one after another, a message with several texts, and a counter with a gauge. It builds the text of a notice from its number and the names in the arguments."
+discoveries = ["#2499: vf17 matches with an iterator that is compared with end() before erase, not with empty(). It adds to the iterator before it counts down the skipped notices.", "#2499: vf09 matches when the replacement of the button marks is an inline function with the target string as its first parameter, and the line is reached through front().", "#2499: IsShowingLine and RemoveWaitingLine are exact in a scratch compile with the ucrt headers of SDK 10.0.10240, same compiler and flags. AddLine then has 36.5 percent.", "#2499: AddLine: a const string, a reference to a temporary, the comparison with npos turned round, and one return at the end all give the same code.", "#2499: AddNotice: a constructor, a Set member, another order of the members and the comparison turned round are no better. MakeNotice: other orders of the locals and a switch for the text are worse."]
+deferred_reason = "#2499: IsShowingLine and RemoveWaitingLine: retail expands wmemcmp, the wchar.h of SDK 10.0.26100 in the build gives a call. Waits for the decision on the SDK headers (#2313). AddLine has the same cause, and besides it retail places the search string behind the line on the stack and does not reset it after freeing it. AddNotice: retail loads the time before the test of the cue, cl after it. MakeNotice: same size and instructions, but the registers of this, the arguments and the format are exchanged."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/LobbyHudChapter"
 band = 1
 reason = "Issue #728: class expansion of the generated deleting-destructor-only group Game/Menu/LobbyHudChapter (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x220-byte Menu::OggyBaseSe subclass with 4 own functions; 2/4 exact (239/543 bytes), constructor and SetChapter same size with documented local differences."
