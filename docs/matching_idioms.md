@@ -163,7 +163,9 @@ Earlier versions of this page explained the same difference with
   held the node (`mov rdi, [rbx+20h]; mov rbx, [rbx+18h]`), write
   `for (auto it = found->second.begin(), end = found->second.end(); it != end; ++it)`
   with `T*& x = *it;` as its first line. `*it` without the name gives a counted loop.
-  Four functions of `Demo/Sound` match with it (#2254).
+  Four functions of `Demo/Sound` match with it (#2254). The declaration of both iterators
+  in the head matters on its own, too: `const auto end = v.end();` before the loop exchanged
+  the registers of iterator and counter (`Lobby/VfxManager::SetVisible`, #2617, exact).
 - **The end of a vector read before its beginning:** declare it first,
   `for (auto end = v.end(), it = v.begin(); it != end; ++it)`. A range-based `for` and
   the usual order read the beginning first (`XG/NaviMesh`, two functions exact, #2261).
@@ -774,6 +776,10 @@ Five functions became exact (#2062) when the source was written plainly:
 - **A destructor that is called in one file and expanded in its own.** Without `inline`
   and with `inline_level = 2` cl emits the function and still expands it in the other
   functions (`~MapCollisionFile`, #2246, exact).
+- **A deleting destructor that expands a destructor the game also has on its own** needs the
+  same setting: at the default level cl calls the destructor there, with `inline_level = 2`
+  it gives both forms (`DArtSearchSystem`, #2573, exact). Compare the whole unit at both
+  levels; the setting can expand other helpers that the game calls.
 
 ## Counters, tables and prefixes (DBXV2 `XG/MapMotion`, #2253)
 
@@ -847,3 +853,32 @@ Five functions became exact (#2062) when the source was written plainly:
   that is loaded last and is the target of the final `addps`.
 - It does not fit functions where each component is shuffled on its own copy of the
   register (`shufps xmm0, xmm0, 55h`; `ILobbyChara::GetForward`, `Mob::GetDir`).
+
+## Called and expanded, late loads and late stores (#2571 to #2643)
+
+- **A body that the game calls in one place and has in place in another** is a plain `inline`
+  function that holds the body itself, at the default level: cl decides at each use. No
+  second function that is only called, and no `__forceinline`. `GetLayer` of `Lobby/CMap`
+  (#2582) is exact on its own and in place in others. If one file only calls it and another
+  expands it, define it `inline` in the .cpp that expands it and only declare it in the
+  header (`MapNode::RemoveUnbroken`, called in `XG/MapEvent::RemoveNodeAction`, #2638, exact).
+- **Several bits of one member.** `(m_flags & A) && (m_flags & B)` becomes one test of the
+  combined mask (`and` with `A | B`, then `cmp`). When the game tests bit by bit, the source
+  has an early return for each (`Common/DemoLauncher`: `IsReturned` has the first form,
+  `IsActive` the second, #2571, both exact).
+- **A global that is loaded after the empty string was set up.** `std::string path(s_names[0])`
+  loads the pointer first. With an inline getter as the argument, `path(GetFilePart(0))`, the
+  load comes after the size and the capacity are stored (`Demo/Player::RequestFile`, #2631,
+  exact). An empty string with an assignment has the same order but lacks a `nop`. The getter
+  is a guess; the game shows only the order.
+- **One store of an expanded constructor stands later than the others.** Two causes. The
+  caller sets the member again to the same value: cl drops the first store and keeps the
+  later one (`play.id = 0;` after the constructor, `LobbyCharaAction` 0x140492ff0, #2626,
+  exact). Or the constructor sets the member in its body, behind members that come later in
+  the class (`Common::ShadowParam`; the constructor of `Demo/SceneParam`, #2629, and
+  `Menu/Main::UpdateScene`, #2630, are exact with it). The constructor of `SceneParam` shows
+  the order of the source, because cl does not move the stores there.
+- **A row of a table chosen by an index with a limit.** `const unsigned int id = m_ride_id;
+  ... table[id <= LAST ? id : 0]` gives `mov`, `cmp`, `cmovbe` into a second register without
+  a sign extension (`Lobby/CharaRide::UpdateGroundEffect`, #2615, exact). It goes by place:
+  the same form in the shared getter of that unit broke 17 exact functions.
