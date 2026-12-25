@@ -13047,6 +13047,19 @@ discoveries = ["Claim #392 matched 3/4 functions (30/153 bytes) on attempt 1 wit
 
 [[unit]]
 module = "DBXV2"
+name = "Game/SharedArchives"
+band = 2
+reason = "Seven free functions after Game/FileLoaderAdapter, from the list of unassigned members. Claim #2558."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All functions from 0x1402cf590 to 0x1402cf78f; behind them follow std::map helpers of TextureCacheEntry. The name of the unit is a guess, no string or RTTI names the file."
+scope_functions = ["0x1402cf590", "0x1402cf5e0", "0x1402cf5f0", "0x1402cf600", "0x1402cf610", "0x1402cf690", "0x1402cf710"]
+class_recovery = "partial"
+recovery_notes = "7/7 exact. Free functions over three pointers and three sizes, 0x141582dd0-0x141582df0. The function names are addresses; Menu/RecordTop already used 0x1402cf600. That the first two files are archives too is a guess."
+behavior = "Keeps copies of three loaded files for the menus and hands them out. The release function frees two of them and leaves out the first, 0x141582de8."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Sound/Handle"
 band = 3
 reason = "Issue #937: continued concrete Handle expansion using #936 spatial calls/fade contracts after untouched ready=0. Added6 methods,5 exact/668bytes, combined33/37 listed exact. Native ownership and fade elapsed storage are now explicit; angle-control register/sum-order partial and three prior residuals remain. #1476/C571-C577 independently reviews99B release-stop entry and adds one instruction-exact standalone reconstruction entry,34/38 listed functions3087/3651B. Existing33 exact and all four old residuals unchanged. The native operation agrees with the private inline; ordinary delegation under unchanged flags is exact. #1479/C588 manual anonymous292B cue extension follows fresh main59ea matching owner inputs and ready-owner queue29/band3/effort8.57/high for four old partials. Caller-backed requested scope takes precedence over unrelated ready work. New cue entry292B instruction-exact on second compile;all34 old exacts/four old partials remain fixed. #1500/C625b-C628 corrects SetPlayerValue to(int group,float value),with opaque provider forwarding and the truthful mangled name,while preserving all35 old exacts including this43B body. One newly documented null-first GetOwnerStatus form matches18B,36/39listed3397/3943B. Other three old partials unchanged;class recovery partial. #1505/C648a corrects already-exact15B GetPlaybackValue/provider return to signed64 from owned CSoundPlay caller evidence;all36/39exact3397/3943B and41source maps preserved under same-VA return-name alias. Header correction makes dependent Update403B exact (CSoundPlay6/8);only new matching credit+1/+403,not another15B."
