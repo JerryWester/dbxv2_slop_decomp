@@ -41638,9 +41638,9 @@
 0x1408b0de0 0x2f3 XG::Game::Menu::TtlFigureCustomSkill::TtlFigureCustomSkill_ctor_or_dtor_1 kind=func  # guess
 0x1408b10e0 0x153 XG::Game::Menu::TtlFigureCustomSkill::vf00 kind=func  # guess
 0x1408b1240 0x193 XG::Game::Menu::TtlFigureCustomSkill::vf17 kind=func  # guess
-0x1408b13e0 0x7f XG::Game::Menu::TtlFigureCustomSkill::vf11 kind=func  # guess
-0x1408b1460 0x11a XG::Game::Menu::TtlFigureCustomSkill::vf09 kind=func  # guess
-0x1408b1580 0x28 sub_1408b1580 kind=func
+0x1408b13e0 0x7f ?vf11@TtlFigureCustomSkill@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # #2612 guess
+0x1408b1460 0x11a ?vf09@TtlFigureCustomSkill@Menu@Game@XG@@UEAAXM@Z kind=func  # #2612 guess
+0x1408b1580 0x28 ?ProcClose@TtlFigureCustomSkill@Menu@Game@XG@@AEAAHM@Z kind=func  # #2612 guess
 0x1408b15b0 0x3d4 sub_1408b15b0 kind=func
 0x1408b1990 0x27 sub_1408b1990 kind=func
 0x1408b19b7 0x1d frag_1408b19b7 kind=frag
@@ -41653,7 +41653,7 @@
 0x1408b1baa 0x3d frag_1408b1baa kind=frag
 0x1408b1be7 0x8 frag_1408b1be7 kind=frag
 0x1408b1bf0 0xcd sub_1408b1bf0 kind=func
-0x1408b1cc0 0x80 sub_1408b1cc0 kind=func
+0x1408b1cc0 0x80 ?ProcTutorial@TtlFigureCustomSkill@Menu@Game@XG@@AEAAHM@Z kind=func  # #2612 guess
 0x1408b1d40 0x113 ??0TtlFigureCustomStatus@Menu@Game@XG@@QEAA@XZ kind=func  # TtlFigureCustomStatus (GUESS name); #670
 0x1408b1e60 0x4f ??_GTtlFigureCustomStatus@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1408b1eb0 0x6b ?SetValues@TtlFigureCustomStatus@Menu@Game@XG@@QEAAXPEBUTtlFigureStatusValues@234@@Z kind=func  # TtlFigureCustomStatus (GUESS name); #670

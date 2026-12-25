@@ -20684,6 +20684,20 @@ discoveries = ["Claim #2599: the state function 0x1408ad190 is folded with one o
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlFigureCustomSkill"
+band = 2
+reason = "Issue #2612: 4 functions, all exact; the largest has 0x11a bytes and tells the movie the input device."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The display part of the class at 0x1408b0de0-0x1408b1d3f; the vtable is 0x1411225b0. Left out and not read, as they use or reach the save data: the constructor 0x1408b0de0, the deleting destructor 0x1408b10e0, slot 17 (0x1408b1240), 0x1408b15b0, 0x1408b1990, 0x1408b1ac0 and 0x1408b1bf0. Only the members that the 4 functions use are known, which is all they need."
+scope_functions = ["0x1408b13e0", "0x1408b1460", "0x1408b1580", "0x1408b1cc0"]
+class_recovery = "partial"
+recovery_notes = "RTTI gives the class and its parent, the strings give the functions of the movie; all other names are guesses. The type of the window at +0x210 follows from the constructor that 0x1408b0de0 calls, that of +0x218 is a guess. Open: +0x204, +0x220 and +0x238."
+behavior = "Draws and updates the screen on which a figure gets its skills, with the window for the details, the list and the tutorial, and tells the movie in every frame whether the keyboard is used."
+discoveries = ["Claim #2612: the movie function IsKeyboardControllerActive gets the value of InputMgr::IsCurrentKind2 (0x1402f32e0), so that kind is the keyboard."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlFigureCustomStatus"
 band = 2
 reason = "Issue #670: class expansion of the generated deleting-destructor-only group Game/Menu/TtlFigureCustomStatus (exploration, band 2, low confidence; DBXV2 prospective/extension queues exhausted). RTTI/vtable/caller review found a 0x240-byte Menu::OggyBaseSe subclass with 7 functions; 7/7 (884/884 bytes) match exact with MSVC v141."
