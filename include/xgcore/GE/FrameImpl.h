@@ -8,12 +8,10 @@ namespace GE {
 
 // The slots of CmdUnit have two sets of names (see GE/Resource.h).
 #ifdef XG_GE_CMDUNIT_EXPORT_NAMES
-inline void addNewTag(CmdUnit* unit, unsigned int priority) { unit->AddNewTag(priority); }
 inline unsigned long long* reserveCommand(CmdUnit* unit, unsigned __int64 qwords, unsigned int align) {
     return unit->ReserveCommand(qwords, align);
 }
 #else
-inline void addNewTag(CmdUnit* unit, unsigned int priority) { unit->SetPriority(priority); }
 inline unsigned long long* reserveCommand(CmdUnit* unit, unsigned __int64 qwords, unsigned int align) {
     return unit->Allocate(qwords, align);
 }
@@ -29,7 +27,11 @@ inline ErrorCode DeviceBase::Begin(unsigned int priority) {
     if (!m_command_list) return static_cast<ErrorCode>(-3);
     m_priority->value = 0;
     m_priority->value = priority;
-    addNewTag(m_command_list, m_priority->value);
+#ifdef XG_GE_CMDUNIT_EXPORT_NAMES
+    m_command_list->AddNewTag(m_priority->value);
+#else
+    m_command_list->SetPriority(m_priority->value);
+#endif
     return static_cast<ErrorCode>(0);
 }
 

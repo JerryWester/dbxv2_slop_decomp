@@ -12,6 +12,11 @@ public:
 
     static void Save();
     static void Restore();                // ends what Save began
+    // Reads the settings again after someone changed them.
+    static void Refresh() {
+        s_instance.m_saved = 0;
+        Save();
+    }
     static void SetGameMode(int enable);  // no effect before Save
 
 private:
