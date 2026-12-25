@@ -8,8 +8,8 @@
 namespace XG {
 namespace GE {
 
-extern const unsigned int kTextureFormatTable[];           // dat_18033ff90, DXGI formats
-unsigned char GetFormatBitsPerPixel(unsigned int format);  // sub_180103f00
+extern const unsigned int kTextureFormatTable[];         // dat_18033ff90, DXGI formats
+unsigned int GetFormatBitsPerPixel(DXGI_FORMAT format);  // GE/FormatBits
 
 // GUESS: the bits as in TextureCreationDesc::flags.
 static inline D3D11_USAGE ToUsage(unsigned int flags) {
@@ -51,7 +51,8 @@ ErrorCode CreatePlatformIndexBuffer(const IndexBufferCreationDesc& desc, ID3D11B
     buffer_desc.BindFlags = D3D11_BIND_INDEX_BUFFER;
     buffer_desc.CPUAccessFlags = buffer_desc.Usage == D3D11_USAGE_DYNAMIC ? D3D11_CPU_ACCESS_WRITE : 0;
     buffer_desc.StructureByteStride =
-        GetFormatBitsPerPixel(kTextureFormatTable[static_cast<unsigned char>(desc.format)]) / 8u;
+        static_cast<unsigned char>(GetFormatBitsPerPixel(
+            static_cast<DXGI_FORMAT>(kTextureFormatTable[static_cast<unsigned char>(desc.format)]))) / 8u;
     D3D11_SUBRESOURCE_DATA data;
     data.pSysMem = desc.data;
     data.SysMemPitch = 0;
