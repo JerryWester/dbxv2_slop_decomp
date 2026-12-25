@@ -140,6 +140,7 @@ public:
     virtual ~EmTextureQueue();
 
     static EmTextureQueue* GetInstance();
+    static EmTextureQueue* Instantiate(const char* file, int line, const char* name);
     void Enqueue(EmTextureDesc& desc);
     void Enqueue(EmTextureExplicitDesc& desc);
     void Dequeue(EmTextureDesc& desc);

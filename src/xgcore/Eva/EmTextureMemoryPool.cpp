@@ -149,6 +149,8 @@ unsigned int EmTextureMemoryPool::Alloc() { return m_pool.Add(); }
 
 void EmTextureMemoryPool::Free(unsigned int handle) { m_pool.Remove(handle); }
 
+const EmTexture* EmTextureMemoryPool::GetTexture(unsigned int handle) const { return m_pool.Find(handle)->texture; }
+
 unsigned int EmTextureMemoryPool::GetByteSize() {
     unsigned int size = 0;
     for (EmTextureEntry* entry = m_pool.GetFirst(); entry; entry = m_pool.GetNext()) {
@@ -175,6 +177,8 @@ EmTextureQueue* EmTextureQueue::GetInstance() {
     static EmTextureQueue s_instance;
     return &s_instance;
 }
+
+EmTextureQueue* EmTextureQueue::Instantiate(const char*, int, const char*) { return GetInstance(); }
 
 void EmTextureQueue::Enqueue(EmTextureDesc& desc) { m_queue.Push(desc); }
 
