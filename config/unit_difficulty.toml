@@ -6954,6 +6954,22 @@ discoveries = ["#1987: std::wstring::assign(text, wcslen(text)) called by the fu
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/QuestUI"
+band = 2
+reason = "Issue #2428: new unit from the exploration queue. RTTI names an OggyBaseSe subclass with the same structure as OsqArchiveUI1 (#851), whose source carried over."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: QuestUI : OggyBaseSe, built and released by Menu::Quest. Listed: lifetime, loading, both ways to start the movie, the six call helpers and the wrappers that call one movie method. The wrappers pass an index into the 99-entry method table dat_1414bcaa0; the table names them. Left out and unread: ten functions of 210 to 667 bytes (0x1405a96a0, 0x1405a98e0, 0x1405a9aa0 to 0x1405aa8e0, 0x1405aab60 to 0x1405aae10, 0x1405ab470) that fill the list and the pages; the method table has reward methods, so each needs a look at what it shows before it is claimed. The helpers 0x140462610 and 0x1404626c0 are folded with other classes and stay external; their argument types come from the callers here and from their call lists. The call helpers call 0x140043140 and 0x1402510f0, listed under CAccount and ShenronErode: folded getters, here OggyDataValues::GetCount and GetData, as in OsqArchiveUI1::Call."
+scope_functions = ["0x1405a8e50", "0x1405a8ec0", "0x1405a8f50", "0x1405a9000", "0x1405a9180", "0x1405a9230", "0x1405a92e0", "0x1405a93a0", "0x1405a9460", "0x1405a9520", "0x1405a95e0", "0x1405a9780", "0x1405a97c0", "0x1405a97e0", "0x1405a9820", "0x1405a9830", "0x1405a98a0", "0x1405a9a00", "0x1405a9a40", "0x1405a9a80", "0x1405aab20", "0x1405ab0b0", "0x1405ab130", "0x1405ab160", "0x1405ab1b0", "0x1405ab1d0", "0x1405ab240", "0x1405ab280", "0x1405ab390", "0x1405ab3d0", "0x1405ab430", "0x1405ab450", "0x1405ab5d0", "0x1405ab5f0", "0x1405ab610", "0x1405ab640", "0x1405ab660", "0x1405ab680", "0x1405ab6e0", "0x1405ab6f0", "0x1405ab700", "0x1405ab710"]
+class_recovery = "partial"
+recovery_notes = "42/42 listed functions exact, relocations compared one by one. The page functions, the meaning of several wrapper arguments and the original names of the helpers, Build, Create, Load, Unload, IsLoaded and PlaySound are not established. Retail orders the members by name, which would fit file-prefixed names for the three loading functions."
+behavior = "Movie of the quest menu (QUEST.iggy, using parts of CMN_QUEST.iggy). Load requests both; Create starts the movie for a kind of quest (normal, Ex, CBF, Allstar) and resolves its 99 methods by name; Build starts it again at the value it had and calls the Build method of the kind. The movie has separate methods for list and details per kind, and the wrappers choose by the kind: the CBF kind has its own list, all three special kinds have their own detail page. Queries return 1 when there is no movie."
+elapsed_hours = 0.15
+iterations = 6
+discoveries = ["Claim #2428: without inline_level the unit matches; with /Ob2 cl expands CallFlags into its only caller.", "Claim #2428: 'kind != kKindCBF ? normal : cbf' loads the normal index into a scratch register and uses cmovne, the == form gives cmove with the registers exchanged. All eight wrappers of this shape need the != form; DetailSetTitle ends with an == one.", "Claim #2428: ListIsEnded and ListIsStarted need two return statements instead of a conditional expression."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/Radio"
 band = 3
 reason = "Claim #2138: 26 functions, the largest 0x38a bytes, with sorting, vectors of records and cleanup states."

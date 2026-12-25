@@ -70,7 +70,12 @@ struct OggyUiPrefix {
         void (*set_slot20)(OggyUiPrefix* self, int first, int second);
         int (*query_slot21)(OggyUiPrefix* self);  // GUESS: observed cleanup query
         int (*query_slot22)(OggyUiPrefix* self);  // GUESS: observed 32-bit identifier
-        void* unknown_slots23[4];
+        void* unknown_slot23;
+        // slots 24/25: QuestUI::Build starts the movie again with the value of slot 25 when
+        // slot 24 is not zero.
+        int (*query_slot24)(OggyUiPrefix* self);
+        int (*get_slot25)(OggyUiPrefix* self);
+        void* unknown_slot26;
         // slots 27..29 and 35: configured by Menu::OggyBase::vf08 after creation.
         void (*set_slot27)(OggyUiPrefix* self, void* value);
         void (*set_slot28)(OggyUiPrefix* self, void* value);
