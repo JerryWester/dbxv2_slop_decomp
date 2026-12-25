@@ -2432,6 +2432,15 @@ functions = ["0x1407c39e0", "0x1407c3ac0", "0x1407c3b40", "0x1407c3c60", "0x1407
 complete = true
 
 [[unit]]
+name = "Game/Quest/QuestObjectManager"
+complete = false
+functions = [
+  "0x1408008e0", "0x140800970", "0x140800b40", "0x140800bc0", "0x140800c30", "0x140800d30",
+  "0x140800db0", "0x140800e50", "0x140800f40", "0x1408010c0", "0x1408010f0", "0x140801100",
+  "0x1408012a0", "0x1408012f0", "0x140801350", "0x1408014e0", "0x140801af0", "0x140803040",
+]
+
+[[unit]]
 name = "Game/Quest/QuestPickUpObject"
 functions = ["0x1407c2f60", "0x1407c2fd0", "0x1407c3030", "0x1407c30e0", "0x1407c31f0", "0x1407c3250"]
 

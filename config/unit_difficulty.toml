@@ -7710,6 +7710,19 @@ discoveries = ["23/23 exact. The dtor body and Release share one inline Release 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestObjectManager"
+band = 2
+reason = "#2415: lists of objects under a lock; vectors with at(), erase and swap."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2415: RTTI class XG::Game::Quest::QuestObjectManager, 0x88 bytes, at +0x918 of the quest: objects, objects to delete, collected balls, the touched object and a monitor. Layout from the constructor and all users. Also the two functions of the object at +0x920 that place and remove a dragon ball. Left out unread: 0x1408009e0, 0x140801bb0 (session object behind them) and 0x1408015c0 (address only); 0x140803100 is left out for the same reason, 0x140803350 and 0x1408034d0 belong to claim #2404."
+scope_functions = ["0x1408008e0", "0x140800970", "0x140800b40", "0x140800bc0", "0x140800c30", "0x140800d30", "0x140800db0", "0x140800e50", "0x140800f40", "0x1408010c0", "0x1408010f0", "0x140801100", "0x1408012a0", "0x1408012f0", "0x140801350", "0x1408014e0", "0x140801af0", "0x140803040"]
+class_recovery = "partial"
+recovery_notes = "#2415: 17 of 18 exact. SetTalk differs in one place: retail tests costume 2 and 3 one after the other, v141 makes one range test of it. The use of +0x54, +0x58 and +0x5c is not known."
+behavior = "Owns the objects on the map in a mission: adds them, deletes them all or on request, remembers which dragon balls were collected, finds the object a fighter stands at (within 1.5, or the one the local player touches), says when all are loaded, and lets the characters among them talk."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestPickUpObject"
 band = 3
 reason = "Claim #1148: Six functions up to 0x264 bytes: QuestObject subclass with a std::string member, a GS-protected frustum test against EmCamera and several borrowed battle/quest services (#1148). 5/6 exact with MSVC v141."
