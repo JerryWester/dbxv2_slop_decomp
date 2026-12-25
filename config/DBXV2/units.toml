@@ -7585,6 +7585,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CRandom"
+inline_level = 2
+functions = [
+  "0x1403c64d0", "0x1403c71e0", "0x1403c72c0", "0x1403c7460", "0x1403c74d0", "0x1403c7550",
+  "0x1403c9160", "0x1403c91e0", "0x1403c9240", "0x1403c9290", "0x1403c92e0",
+  "0x1403c9330", "0x1403c93c0", "0x1403c9410",
+]
+
+[[unit]]
 name = "Game/Lobby/CRenderPass"
 inline_level = 2
 functions = [

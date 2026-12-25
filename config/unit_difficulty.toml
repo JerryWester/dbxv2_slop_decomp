@@ -10349,6 +10349,22 @@ discoveries = ["#2266: `if (p == nullptr) return 0; return p->F();` gives `jne L
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CRandom"
+band = 2
+reason = "Issue #2539: new unit; the random numbers of the lobby and the instances of CSingleton<T> beside them."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1403c64d0", "0x1403c71e0", "0x1403c72c0", "0x1403c7460", "0x1403c74d0", "0x1403c7550", "0x1403c9160", "0x1403c91e0", "0x1403c9240", "0x1403c9290", "0x1403c92e0", "0x1403c9330", "0x1403c93c0", "0x1403c9410"]
+scope_notes = "RTTI: CRandom : CSingleton<CRandom>. The classes of the other instances come from the constructors they call and the RTTI of those. Not listed: 0x1403c6530, 0x1403c6f40, 0x1403c73c0, 0x1403c75d0, 0x1403c79f0, 0x1403c7b70, 0x1403c8e00, 0x1403c9020 (reach CUniValue data of the network or are called only from there), 0x1403c9470 (unlock check 0x1402b9d50); 0x1403c6f00, 0x1403c7000, 0x1403c7220, 0x1403c7320 and 0x1403c73f0 are destructors and containers of other classes."
+class_recovery = "partial"
+recovery_notes = "14/14 listed functions exact. CRandom is complete apart from its names, which are guesses except the class name. LobbyFriendshipManager, CLobbyCheFriendshipGaugeMenu and CLobbyRadioPrivate are only known by name and size; their constructors are not read."
+behavior = "One generator for the lobby, seeded with the time when it is made. GetInt and GetFloat lock it for one number and give 0 while there is no object. FillTable writes 128 numbers to a table when the lobby phase starts."
+elapsed_hours = 0.17
+iterations = 6
+discoveries = ["Claim #2539: GetInt is expanded in FillTable and the constructor in GetInstance, and both exist as functions too; without inline and with inline_level = 2 cl gives both.", "Claim #2539: a pointer that is counted on beside the index keeps the counter of 128; the indexed form compares addresses.", "Claim #2539: the seed is a local, otherwise cl reads the vtable before it asks for the time."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CRenderPass"
 band = 3
 reason = "#2275: exploration; new class of the lobby, approved by the coordinator from the range scan."
