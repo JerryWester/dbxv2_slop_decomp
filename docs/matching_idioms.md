@@ -889,3 +889,10 @@ Five functions became exact (#2062) when the source was written plainly:
   or the decrement without a local give the same instructions without the slot. The same goes for
   `_InterlockedCompareExchange` (`EmLockFreeSync::Lock`, exact; also 20 functions of
   `GE/CommandsDX11` and `GE/ShaderCommandsDX11`). Not tested with v141.
+- **Callers that never set `rcx` (xgcore): the linker dropped the receiver.** When a helper takes its
+  first real argument in `rdx` and no caller sets `rcx`, it is a member whose unused `this` was
+  dropped by link-time code generation. A static member or a free function would take that argument
+  in `rcx`. No source form without `/GL` is known that leaves the receiver out: cl 19.00 passes it
+  for a member, a static function and a class in an unnamed namespace alike. So keep the member and
+  leave the callers partial. To check, look at bodies that are already exact: `remapCapabilities`
+  (0x1800e15f0) and `addStickButtons` (0x1800daf20) read `rdx` and never `rcx`.
