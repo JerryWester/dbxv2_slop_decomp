@@ -10321,7 +10321,7 @@ functions = [
 [[unit]]
 name = "Game/Menu/GaugeSatiety"
 complete = true
-functions = ["0x14052f420", "0x14052f500", "0x14052f550", "0x14052f580", "0x14052f5a0", "0x14052f5f0"]
+functions = ["0x14052f420", "0x14052f500", "0x14052f550", "0x14052f580", "0x14052f5a0", "0x14052f5f0", "0x14052f610"]
 
 [[unit]]
 name = "Game/Menu/LevelUp"

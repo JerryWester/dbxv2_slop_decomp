@@ -57,4 +57,17 @@ void GaugeSatiety::Reset(int value) {
     m_out_done1fc = 0;
     sub_1402c82a0(this, 1, value + 1);
 }
+
+void GaugeSatiety::vf09(float elapsed) {
+    if (IsSuspended()) {
+        return;
+    }
+    if (m_ui40 == nullptr) {
+        if (OggyBase::vf07()) {
+            OggyBase::vf08(0, -1, -1);
+        }
+    } else {
+        OggyBase::vf09(elapsed);
+    }
+}
 }}}  // namespace XG::Game::Menu

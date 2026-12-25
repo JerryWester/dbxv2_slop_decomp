@@ -4,13 +4,14 @@
 namespace XG { namespace Game { namespace Menu {
 // Satiety gauge of the food-select menu (GAUGE_MA.iggy). RTTI names
 // Menu::OggyBaseSe as the only parent; FoodSelect's constructor
-// (0x14052e9c0) allocates 0x200 bytes and constructs it. Own virtuals: ??_G
-// and vf17; slot 9 is the ICF-shared body shared_vfunc_14052F610 and slot 11
-// the shared Menu::OggyBase::vf11 forward. GUESS: method and member names.
+// (0x14052e9c0) allocates 0x200 bytes and constructs it. Own virtuals: ??_G,
+// vf09 (folded with ItemExplain), vf11 (folded, 0x140196d00) and vf17. GUESS: method and member names.
 class GaugeSatiety : public OggyBaseSe {
 public:
     GaugeSatiety();                     // 0x14052f420
     ~GaugeSatiety() override {}         // inlined in ??_G 0x14052f500
+    void vf09(float elapsed) override;                 // 0x14052f610
+    void vf11(Eva::EmDrawContext* ctx) override { OggyBase::vf11(ctx); }
     void vf17(const OggyEventPrefix* event) override;  // 0x14052f550
 
     void PlayOut();               // 0x14052f580
