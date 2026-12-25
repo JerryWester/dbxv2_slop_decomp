@@ -308,6 +308,8 @@ public:
         vf124(old, master);
     }
     virtual void vf90(__int64 value) {}
+    // GUESS: true when the player of a player's character has left; the name
+    // misleads. No override is written yet, this one always returns 0.
     virtual int IsPlayerSide() { return 0; }        // [91] +0x2d8
     virtual int vf92();                             // 0x1407de890
     virtual int IsLocal() { return 0; }             // [93] +0x2e8
@@ -411,6 +413,8 @@ public:
     int IsLocalTurn();                              // 0x1407de9b0
     int IsDown();                                   // 0x1407dea00
     int IsSpawned();                                // 0x1407dea90
+    // The name misleads: true for a player's character (m_state358 is 0) whose
+    // player is still in the game, that is, while IsPlayerSide() is 0.
     int IsLeaving();                                // 0x1407ded20
     int IsAttachReady();                            // 0x1407ded50
     int IsLocalPlayerChara();                       // 0x1407dedf0
