@@ -73,6 +73,7 @@ public:
     ~EditComment() override;
     void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* context) override;
+    void vf13(const OggyEventPrefix*) override {}
     void vf17(const OggyEventPrefix* event) override;
 private:
     int m_state1f0;              // vf09 state 0..5
