@@ -34,6 +34,8 @@ public:
     virtual void vf01() override;
     virtual void vf02() override;
     virtual int vf03(float elapsed) override;
+    virtual float vf05() override { return 0.125f; }
+    virtual float vf06() override { return 0.785398185f; }  // 45 degrees
 
 private:
     Eva::EmVector m_vec40;   // 0x40..0x4f
