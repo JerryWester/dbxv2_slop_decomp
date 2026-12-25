@@ -16627,6 +16627,21 @@ discoveries = ["#2153: ShowView (0x140446060) differs only in its frame: retail 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/LobbyCharaUtil"
+band = 3
+reason = "Claim #2538, from the member survey of 2026-12-25. Eleven free functions of 57 to 425 bytes: directions and angles, the lists of character ids, questions about action numbers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The helpers between LobbyCharaTranslucence and CharaVfxOwner that do not reach the map of the matching lobby. Not read: 0x1404a4d70, 0x1404a5450, 0x1404a5530, 0x1404a5600. 0x1404a53b0 belongs to ILobbyChara."
+scope_functions = ["0x1404a4bc0", "0x1404a50a0", "0x1404a5130", "0x1404a51a0", "0x1404a5270", "0x1404a53c0", "0x1404a5800", "0x1404a58e0", "0x1404a5920", "0x1404a5a80", "0x1404a5ba0"]
+class_recovery = "partial"
+recovery_notes = "No class in the RTTI; the unit's name and all function names are guesses. Four functions of the block are not read, see scope_notes."
+behavior = "Tells on which side a direction lies, turns directions and rotations into angles, tells whether a place lies within an angle ahead, fills two lists of character ids from their codes and tells the build of a character, and tells which actions are the first or the second of a pair."
+iterations = 6
+discoveries = ["Claim #2538: sub_1404a4bc0 and DirToAngles have the bodies of Battle::BattleUtil::GetSide and DirToAngles, except that the pitch keeps its sign here.", "The size of 0x1404a5ba0 in symbols.txt was 0x162 and reached into the next unit; the function with its jump table is 0x111 bytes."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/LobbyTVManager"
 band = 3
 reason = "Issue #2154: the television of the lobby: its job, its button guide and the box in front of it. 13/13 exact."
