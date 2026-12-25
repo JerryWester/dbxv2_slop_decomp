@@ -3738,12 +3738,15 @@ static __forceinline XG::Eva::EmVector Rotate(const XG::Eva::EmVector& v, const 
     return out;
 }
 // The same for a copy of the vector.
+// A row of a matrix, scaled. The copy of the row keeps the order of the sums.
+static __forceinline XG::Eva::EmVector Scale(const XG::Eva::EmVector& row, float scale) {
+    XG::Eva::EmVector r = row;
+    r.v = _mm_mul_ps(r.v, _mm_set1_ps(scale));
+    return r;
+}
 static __forceinline XG::Eva::EmVector RotateCopy(XG::Eva::EmVector v, const XG::Eva::EmMatrix& m) {
-    const __m128 x = _mm_mul_ps(_mm_set1_ps(v.x), m.r[0]);
-    const __m128 y = _mm_mul_ps(_mm_set1_ps(v.y), m.r[1]);
-    const __m128 z = _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]);
     XG::Eva::EmVector out;
-    out.v = _mm_add_ps(_mm_add_ps(x, y), z);
+    out.v = _mm_add_ps(_mm_add_ps(Scale(m.Row(0), v.x).v, Scale(m.Row(1), v.y).v), Scale(m.Row(2), v.z).v);
     return out;
 }
 static __forceinline XG::Eva::EmVector Negate(const XG::Eva::EmVector& v) {
@@ -4187,8 +4190,8 @@ void Chara::CalcPelvisOffset() {
     XG::Eva::EmVector angles;
     Battle::GetEulerAngles(&rotation, &angles.x, &angles.y, &angles.z);
     XG::Eva::EmMatrix turn = RotationY(-angles.y);
-    XG::Eva::EmVector now = RotateCopy(global.translate, turn);
     XG::Eva::EmVector rest = RotateCopy(local.translate, turn);
+    XG::Eva::EmVector now = RotateCopy(global.translate, turn);
     m_vec670[2].v = _mm_sub_ps(now.v, rest.v);
     m_vec670[2].y = -m_vec670[2].y;
 }
