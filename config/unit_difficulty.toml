@@ -18547,6 +18547,7 @@ scope_functions = [
 class_recovery = "partial"
 recovery_notes = "#2321: 16/19 exact. Copy 7.76% (0.62 aligned, 5 bytes longer: other registers and an induction variable at the start of the string instead of +0x10), GetProgress 88.43% (one register pair and the order of the two divisions), GetTotalProgress 17.49% (0.5 aligned: retail does two chapters a step; a written pair loop was worse). The entry loops need an iterator beside a counted index; an index alone is vectorized, a range loop compares pointers. GUESS: all names. The meaning of the flags at +0x74 of a chapter and +0 of items and entries is not known beyond that they count as done."
 behavior = "Holds the texts and the progress of ten chapters of the offline story quests for their screens, copies them, and works out the progress of one chapter or of all in thousandths: 700 for the chapter and its items, 300 for its entries, or all thousand for one kind if the other is missing."
+discoveries = ["#2468 (2 iterations, nothing kept): GetProgress differs in the registers of the counting loop and in which of the two quotients at the end is worked out first; the order of the two in the source has no influence. The chapter as a reference with its list as a member gives the same code with an iterator (GetProgress), and a loop over an index is turned into SSE code, which the game does not have. GetTotalProgress has the last steps twice as long in the game (0x412 instead of 0x27a)."]
 
 [[unit]]
 module = "DBXV2"
