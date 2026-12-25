@@ -1,4 +1,6 @@
 #pragma once
+#include <string>
+
 #include "Game/Lobby/CSingleton.h"
 
 namespace XG {
@@ -17,7 +19,7 @@ public:
     int sub_14001f590();              // 0x14001f590 (folded) 0
     void sub_14044ae70(int arg);      // 0x14044ae70
     int sub_140451d20(int arg);       // 0x140451d20
-    int sub_140451dc0(const void* arg);  // 0x140451dc0
+    void sub_140451dc0(const std::string& name);  // 0x140451dc0
     int sub_1403e2d90(int arg);       // 0x1403e2d90 (folded with Lobby::CControl)
     void sub_140452060(int arg);      // 0x140452060
 

@@ -8,7 +8,10 @@
 #include "Job/Helper.h"
 
 namespace XG {
-namespace Eva { class EmDrawContext; }
+namespace Eva {
+class EmDrawContext;
+class EmTextureContainer;
+}
 class MapObject;
 class MapWorld;
 
@@ -28,6 +31,7 @@ public:
     virtual ~CMap();
 
     // GUESS: all names below. A map id is -1 for none.
+    void sub_1403f5ed0(Job::HandlePrefix* job);   // 0x1403f5ed0, not reviewed
     void PrepareDrawJob(Job::HandlePrefix* job);  // 0x1403f6240
     void DrawEffectJob(Job::HandlePrefix* job);   // 0x1403f63e0
     void QueueObjects();                          // 0x1403f5ed0, what is drawn after the map itself
@@ -94,6 +98,7 @@ public:
     void SetUnk374(int value, const std::string& name);  // 0x1403f9000
     void SortMaps();                                  // 0x1403f9030
     void DetachJobs();                                // 0x1403fd480
+    Eva::EmTextureContainer* GetEnvMap() const { return m_env_map; }  // GUESS: name
 
 private:
     void sub_1403f5df0(Job::HandlePrefix* job);  // ends a job that has nothing to draw
@@ -130,7 +135,8 @@ private:
     int m_unk370;                                     // +0x370
     int m_unk374;                                     // +0x374
     std::string m_str378;                             // +0x378
-    unsigned char m_pad398[0x10];                     // +0x398
+    Eva::EmTextureContainer* m_env_map;               // +0x398, given to the scene by CControl
+    unsigned char m_pad3a0[0x08];                     // +0x3a0
     unsigned int m_draw_flags;                                 // +0x3a8
     void* m_unk3b0;                                   // +0x3b0
     Job::HandlePrefix* m_unk3b8;                      // +0x3b8

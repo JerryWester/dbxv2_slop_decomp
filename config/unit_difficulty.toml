@@ -13955,6 +13955,23 @@ discoveries = ["#2264: SetLodDistance is expanded in Reset and called by itself,
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CControl"
+band = 3
+reason = "Issue #2532: the drawing part of the control of the lobby. 21/23 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Only the functions that queue and draw a frame, and some small ones next to them. Not listed and not read: the steps of the flow (0x1403d7780 to 0x1403e2810, 0x1403e42f0, 0x1403e63b0) and 0x1403d2330, 0x1403d2ea0 and 0x1403d54d0, which or whose callees reach the save, the session, rewards or unlocks, and the methods of CLobbyNetDownloadControl. The singleton functions of the range are template code."
+scope_functions = ["0x1403d31d0", "0x1403d32d0", "0x1403d3590", "0x1403d5230", "0x1403d5a90", "0x1403d5c10", "0x1403d5e60", "0x1403d5f60", "0x1403d61f0", "0x1403d62f0", "0x1403d64e0", "0x1403d65c0", "0x1403d6910", "0x1403d6a10", "0x1403d6a50", "0x1403d6c20", "0x1403d6f00", "0x1403e2ba0", "0x1403e37d0", "0x1403e3990", "0x1403e3a00", "0x1403e9070", "0x1403e96e0"]
+class_recovery = "partial"
+recovery_notes = "Bases and their places are from RTTI: CSingleton at +0, CLobbyCtrlProc (step at +0x48 of the object) at +8, Job::Helper at +0x50. The menus from +0x150 to +0x640 are used as OggyBase through slots 7, 9 and 11 only. The constructor, the destructor and the flow are open."
+behavior = "Queues the jobs of a lobby frame in the draw sections: map effects, the setup of the render pass, the map, the HUD, the characters and the end of the main scene. Characters are submitted by distance: up to 60 with their shadow scene, up to 30 or on request with the main scene. The HUD job draws every open lobby menu in a fixed order; the shop menu is drawn before or after the others. Names over the characters, the action cursor and the text log depend on the step."
+elapsed_hours = 0.3
+iterations = 6
+deferred_reason = "0x1403d5c10 (35.81%): retail holds 0 in a register from the config singleton on and lays out the second expansion of the camera singleton with it; named camera pointers, one shared camera, early returns and a result variable were tried. 0x1403d6a50 (98.18%): one register move is scheduled two instructions later."
+discoveries = ["Two functions have a parameter that they do not read: only with it does cl keep the home slot of the second argument free as retail does (0x1403d6c20 and 0x1403e96e0).", "VfxManager's 0x1404bd570 is called with the address of the frame time, so it takes a const float& it does not read.", "0x1403d1270 is Job::Helper's RegisterJob for this class, not a constructor."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CControlAdaptor"
 band = 2
 reason = "Issue #1874: hands questions on to the control of the lobby that runs. All 16 listed functions exact."

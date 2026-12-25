@@ -1,4 +1,6 @@
 #pragma once
+#include <string>
+
 #include "Game/Lobby/CameraManager.h"
 
 namespace XG {
@@ -31,7 +33,7 @@ public:
     int sub_1403b14c0();            // 0x1403b14c0, 0 in the matching lobby
     void sub_1403b1b30(int arg);    // 0x1403b1b30
     int sub_1403b1cc0(int arg);     // 0x1403b1cc0
-    int sub_1403b20c0(const void* arg);  // 0x1403b20c0
+    void sub_1403b20c0(const std::string& name);  // 0x1403b20c0
     int sub_1403b2190(int arg);     // 0x1403b2190
     void sub_1403b24d0(int arg);    // 0x1403b24d0
 };

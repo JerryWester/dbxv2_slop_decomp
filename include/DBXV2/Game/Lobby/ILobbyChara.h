@@ -765,7 +765,7 @@ public:
     int m_unk9c0;                      // +0x9c0
     int m_unk9c4;                      // +0x9c4
     int m_unk9c8;                      // +0x9c8
-    int m_unk9cc;                      // +0x9cc 1: too far away or too many, drawn with less
+    int m_unk9cc;                      // +0x9cc 1: too far away or too many, drawn with less; picks the draw job of CControl
     LobbyCharaUnk9d0 m_unk9d0;         // +0x9d0
     LobbyCharaUnk9d0 m_unka10;         // +0xa10
     std::function<void()> m_unka50;    // +0xa50 GUESS: the next step of loading

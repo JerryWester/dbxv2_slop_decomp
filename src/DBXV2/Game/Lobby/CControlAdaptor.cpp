@@ -33,7 +33,7 @@ int CControlAdaptor::sub_1403b0f70() {
     case LOBBY_MATCHING:
         return MatchingLobby::CControl::GetInstance()->sub_140449010();
     default:
-        return CControl::GetInstance()->m_unk48;
+        return CControl::GetInstance()->GetStep();
     }
 }
 
@@ -96,12 +96,14 @@ int CControlAdaptor::sub_1403b1cc0(int arg) {
     }
 }
 
-int CControlAdaptor::sub_1403b20c0(const void* arg) {
+void CControlAdaptor::sub_1403b20c0(const std::string& name) {
     switch (GetLobbyKind()) {
     case LOBBY_MATCHING:
-        return MatchingLobby::CControl::GetInstance()->sub_140451dc0(arg);
+        MatchingLobby::CControl::GetInstance()->sub_140451dc0(name);
+        break;
     default:
-        return CControl::GetInstance()->sub_1403e2ba0(arg);
+        CControl::GetInstance()->sub_1403e2ba0(name);
+        break;
     }
 }
 

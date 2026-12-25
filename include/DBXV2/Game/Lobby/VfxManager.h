@@ -169,7 +169,7 @@ public:
     int IsReady();                       // 0x1404bd500
     void SetVisible(int visible);        // 0x1404bd510
     void Init();                         // 0x1404bd560
-    void Flush();                        // 0x1404bd570
+    void Flush(const float& elapsed);    // 0x1404bd570, does not read the time
     static void PlayAtPlace(int effect, const char* place);  // 0x1404bd680
 
 private:

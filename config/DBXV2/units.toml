@@ -4576,6 +4576,35 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CControl"
+complete = false
+functions = [
+    "0x1403d31d0",
+    "0x1403d32d0",
+    "0x1403d3590",
+    "0x1403d5230",
+    "0x1403d5a90",
+    "0x1403d5c10",
+    "0x1403d5e60",
+    "0x1403d5f60",
+    "0x1403d61f0",
+    "0x1403d62f0",
+    "0x1403d64e0",
+    "0x1403d65c0",
+    "0x1403d6910",
+    "0x1403d6a10",
+    "0x1403d6a50",
+    "0x1403d6c20",
+    "0x1403d6f00",
+    "0x1403e2ba0",
+    "0x1403e37d0",
+    "0x1403e3990",
+    "0x1403e3a00",
+    "0x1403e9070",
+    "0x1403e96e0",
+]
+
+[[unit]]
 name = "Game/Lobby/CControlAdaptor"
 complete = true
 functions = [

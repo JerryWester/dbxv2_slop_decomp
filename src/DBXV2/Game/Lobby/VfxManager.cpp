@@ -258,7 +258,7 @@ void VfxManager::Init() {
     Vfx::Manager::GetInstancePtr()->Init();
 }
 
-void VfxManager::Flush() {
+void VfxManager::Flush(const float&) {
     Vfx::Manager* effects = Vfx::Manager::GetInstancePtr();
     Pe::Manager* screen = Pe::Manager::GetInstancePtr();
     for (std::vector<LobbyVfxRequest*>::iterator it = m_requests.begin(); it != m_requests.end();) {
