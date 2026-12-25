@@ -238,21 +238,19 @@ static __forceinline Eva::EmVector Transform(const Eva::EmMatrix& m, const Eva::
     return r;
 }
 
-// Turns an axis and normalizes the result.
-static __forceinline Eva::EmVector RotateAxis(const Eva::EmMatrix& m, const __m128 axis) {
-    Eva::EmVector r;
-    r.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(axis, axis, 0x00), m.r[0]),
-                                           _mm_mul_ps(_mm_shuffle_ps(axis, axis, 0x55), m.r[1])),
-                                _mm_mul_ps(_mm_shuffle_ps(axis, axis, 0xaa), m.r[2])),
-                     m.r[3]);
-    float x = r.x;
-    float y = r.y;
-    float z = r.z;
-    float length = sqrtf(y * y + x * x + z * z);
+// Turns a direction in place and normalizes it.
+static inline void RotateDirection(Eva::EmVector* v, const Eva::EmMatrix& m) {
+    __m128 sum = _mm_mul_ps(_mm_set1_ps(v->x), m.r[0]);
+    sum = _mm_add_ps(sum, _mm_mul_ps(_mm_set1_ps(v->y), m.r[1]));
+    sum = _mm_add_ps(sum, _mm_mul_ps(_mm_set1_ps(v->z), m.r[2]));
+    v->v = _mm_add_ps(sum, m.r[3]);
+    float square = v->x * v->x;
+    square += v->y * v->y;
+    square += v->z * v->z;
+    const float length = sqrtf(square);
     if (length != 0.0f) {
-        r.v = _mm_mul_ps(_mm_set1_ps(1.0f / length), r.v);
+        v->v = _mm_mul_ps(v->v, _mm_set1_ps(1.0f / length));
     }
-    return r;
 }
 
 static __forceinline void MultiplyRow(float* row, const Eva::EmMatrix& rhs) {
@@ -439,13 +437,20 @@ int ILobbyChara::sub_140486690() {
         m_flags3b4 |= 0x20;
         return 0;
     }
+    Eva::EmVector direction;
+    direction.x = FORWARD_AXIS.x;
+    direction.y = FORWARD_AXIS.y;
+    direction.z = FORWARD_AXIS.z;
+    const Eva::EmMatrix& node_matrix = skeleton->GetNodeGlobalMatrix(node);
     Eva::EmMatrix m;
-    m = skeleton->GetNodeGlobalMatrix(node);
+    m.r[0] = _mm_loadu_ps(node_matrix.m[0]);
+    m.r[1] = _mm_loadu_ps(node_matrix.m[1]);
+    m.r[2] = _mm_loadu_ps(node_matrix.m[2]);
     m.Row(3) = Eva::EmMathConst::vW;
     float s = sinf(m_targetYaw914);
     float c = cosf(m_targetYaw914);
     sub_140077b90(&m, &m, s, c);
-    Eva::EmVector direction = RotateAxis(m, FORWARD_AXIS.v);
+    RotateDirection(&direction, m);
     sub_14048bf70(direction, 1);
     m_flags3b4 |= 0x20;
     return 1;
