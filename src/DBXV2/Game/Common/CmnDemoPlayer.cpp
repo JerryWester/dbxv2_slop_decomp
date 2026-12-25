@@ -116,6 +116,8 @@ extern Vfx::Manager* dat_141568368;
 extern Battle::Core::BtlSound* dat_14157fa70;
 extern const char* g_14148da68;                // "data/demo/"
 extern const char* g_14148da70;                // ".dem"
+// GUESS: a getter as in Demo/Player, which builds the same path.
+inline const char* GetDemoFolder() { return g_14148da68; }
 // C716/C717/C718: these bodies remain unread and outside this claim.
 void sub_1402b53f0(CmnDemoStage* stage);
 int sub_140290000(const char* code);           // character code to id
@@ -317,7 +319,7 @@ void CmnDemoPlayer::sub_1402b06c0(const char* name, int stage, int flags) {
     m_name580 = name;
     m_stage55c = stage;
     dat_1415681e0->sub_1403794f0(1);
-    std::string path(g_14148da68);
+    std::string path(GetDemoFolder());
     path += m_name580.c_str();
     path += g_14148da70;
     Battle::SetCharacterFile(&m_files128, 1, path.c_str(), 1, 0x80);
