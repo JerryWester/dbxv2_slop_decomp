@@ -19881,6 +19881,7 @@ scope_functions = [
 class_recovery = "partial"
 recovery_notes = "#2332: 4/10 exact. Find37 75.00% (0.94 aligned) and FindNearest37 0.68% (0.43 aligned, exact size): retail works the id out after the test for an empty table. A search that takes the three numbers would give that, but cl calls it unless all numbers are constants, also at inline level 2. GetCharaName 23.17% (0.87 aligned, exact size: two registers exchanged). Find60, Find61 and Find62 60 to 64% (0.7 aligned): the iterator is in another register; a range loop, an iterator loop, a shared helper and std::pair entries were tried. GUESS: all names; the tables 37, 42, 60, 61 and 62 are only known by their number."
 behavior = "Finds the texts of the menus: character names by character and costume (falling back to the first costume, with fixed names for the five time patrol members), names by message key, and texts by id in sorted tables with fallbacks to general entries."
+discoveries = ["#2435 (2 iterations, nothing kept): Find60, Find61 and Find62 have the size of the game and differ only in the two registers of the loop, r8 and r9 in the game, rax and r8 here (Find61 also in the order of one load); the compares are not swapped. One inline search helper for the three, or a written out iterator loop, is further away."]
 
 [[unit]]
 module = "DBXV2"
