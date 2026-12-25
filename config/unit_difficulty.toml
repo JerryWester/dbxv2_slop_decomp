@@ -14375,7 +14375,7 @@ recovery_notes = "All members from +0x550 to +0x6d0 are typed. Deleting destruct
 behavior = "Loads ./data/stage/LBY/LBY.chp, keeps two looks (scale and colours) for the holograms and hands the chosen one to the scene (chara sub buffer 15) and to the characters, removes finished characters, names eight holograms, and shows or removes the effect at the place Hologram of the map."
 elapsed_hours = 0.6
 iterations = 24
-discoveries = ["The draw settings at +0x630 are a Common::CharaSubBufferDrawParam; the two looks hold the scale and the first 0x50 bytes of the same type.", "The unit is /Ob1: with automatic inlining Initialize, vf03 and the destructor take in the file object's members.", "A range test for an index is written index >= 0 && index <= 7 (cmp 7, ja); an unsigned compare with 8 gives cmp 8, jae."]
+discoveries = ["#2790: Deleting destructor (0x1404a8350): the body of vf03 written out in the destructor gives 48 percent instead of 91.", "The draw settings at +0x630 are a Common::CharaSubBufferDrawParam; the two looks hold the scale and the first 0x50 bytes of the same type.", "The unit is /Ob1: with automatic inlining Initialize, vf03 and the destructor take in the file object's members.", "A range test for an index is written index >= 0 && index <= 7 (cmp 7, ja); an unsigned compare with 8 gives cmp 8, jae."]
 scope_functions = ["0x1404a6fd0", "0x1404a7000", "0x1404a80c0", "0x1404a8130", "0x1404a8310", "0x1404a8350", "0x1404a85c0", "0x1404a8640", "0x1404a86a0", "0x1404a86c0", "0x1404a8730", "0x1404a87a0", "0x1404a88d0", "0x1404a8b20"]
 
 [[unit]]
