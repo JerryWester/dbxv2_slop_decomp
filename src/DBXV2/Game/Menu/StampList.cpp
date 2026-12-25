@@ -1,6 +1,7 @@
 #include "XG/Heap.h"
 #include "Game/Menu/StampList.h"
 #include "Game/Menu/Kokuzouko.h"
+#include "Game/PhotoData.h"
 #include "ao/Account.h"
 #include "Drv/Action.h"
 #include "Drv/ActionMap.h"
@@ -117,8 +118,7 @@ public:
     virtual void vf13() = 0;  // [13]
 };
 
-// GUESS: names. Photo data singleton and its stamp tables.
-class StampPhotoData;
+// GUESS: names. The stamp tables of PhotoData.
 struct StampRecord {
     enum { kLocked = 0, kUnlocked = 2 };
     int id;
@@ -185,14 +185,11 @@ void sub_140789a70(StampStoreRequest* request, int kind, int count, int item);
 StampTextureService* sub_140790710();
 StampNotifier* sub_1402d6fc0();
 
-StampRecord* sub_1407b3270(StampPhotoData* data, int index);
-StampTable* sub_1407b2150(StampPhotoData* data);
-Eva::EmTextureContainer* sub_1407b2260(StampPhotoData* data);
-int sub_1407b2760(StampPhotoData* data);  // loaded
-int sub_1407b32c0(StampPhotoData* data);  // every stamp is unlocked
-void sub_1407b35b0(StampPhotoData* data);
-StampParam* sub_1407a0c80(StampTable* table, int index);
-unsigned short* sub_1407a0cf0(StampTable* table, int index);
+StampRecord* sub_1407b3270(PhotoData* data, int index);
+int sub_1407b32c0(PhotoData* data);  // every stamp is unlocked
+void sub_1407b35b0(PhotoData* data);
+StampParam* sub_1407a0c80(const StampTable* table, int index);
+unsigned short* sub_1407a0cf0(const StampTable* table, int index);
 
 void* sub_14004b9b0(void* system);
 void sub_140832030(void* state, int price, const StampPurchase* item);
@@ -209,11 +206,15 @@ void sub_1407af070(PhotoShop* shop, const wchar_t* title, int number);
 void sub_1407aec00(PhotoShop* shop, int first, int second, int third, int fourth, int price, int sixth, int mode,
                    int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16);
 
-extern StampPhotoData* g_141580fd0;
 extern void* g_141568310;  // save data system
 extern StampSession* g_14158d110;
 
 namespace {
+// Not for the arguments of a call: there it changes the order of evaluation.
+inline const StampTable* GetStampTable() {
+    return static_cast<const StampTable*>(PhotoData::GetInstancePtr()->GetStamps());
+}
+
 const wchar_t* s_texture_name = L"STAMP_LIST_%d";
 const char* s_files[2] = {"data/ui/iggy/photo/STAMP_LIST.iggy", "data/ui/iggy/photo/STAMP_LIST.iggytex"};
 const char* s_action_map = "StampList";
@@ -302,7 +303,7 @@ void StampList::vf11(Eva::EmDrawContext* ctx) {
     if (m_dialog != nullptr) {
         m_dialog->vf11(ctx);
     }
-    if (!sub_1407b32c0(g_141580fd0)) {
+    if (!sub_1407b32c0(PhotoData::GetInstancePtr())) {
         if (m_select != nullptr) {
             m_select->vf11(ctx);
         }
@@ -383,7 +384,7 @@ void StampList::vf09(float elapsed) {
 }
 
 int StampList::GetSelectedId() {
-    const StampRecord* record = sub_1407b3270(g_141580fd0, GetIndex());
+    const StampRecord* record = sub_1407b3270(PhotoData::GetInstancePtr(), GetIndex());
     return record != nullptr ? record->id : -1;
 }
 
@@ -402,7 +403,7 @@ void StampList::BindPad(int pad) {
 
 void StampList::Select(int index) {
     if (m_count == 0) {
-        const StampTable* table = sub_1407b2150(g_141580fd0);
+        const StampTable* table = GetStampTable();
         if (table != nullptr) {
             m_count = table->count;
         }
@@ -469,7 +470,7 @@ void StampList::UpdateStamps() {
         int locked = 0;
         unsigned int zeny = 0;
         unsigned int store_currency = 0;
-        const StampRecord* record = sub_1407b3270(g_141580fd0, index);
+        const StampRecord* record = sub_1407b3270(PhotoData::GetInstancePtr(), index);
         if (record != nullptr && record->state == StampRecord::kLocked) {
             zeny = record->zeny;
             store_currency = record->store_currency;
@@ -537,7 +538,7 @@ void StampList::StateZenyPurchase(float elapsed) {
     }
     if (sub_14066d580(m_shop)) {
         const int index = GetIndex();
-        sub_1407b3270(g_141580fd0, index)->state = StampRecord::kUnlocked;
+        sub_1407b3270(PhotoData::GetInstancePtr(), index)->state = StampRecord::kUnlocked;
         {
             StampUiValue values[2];
             values[0].type = 4;
@@ -550,10 +551,11 @@ void StampList::StateZenyPurchase(float elapsed) {
         item.kind = 8;
         item.unknown04 = 0;
         item.index = static_cast<short>(index);
-        const int price = sub_1407a0c80(sub_1407b2150(g_141580fd0), index)->price.zeny;
+        const int price =
+            sub_1407a0c80(static_cast<const StampTable*>(PhotoData::GetInstancePtr()->GetStamps()), index)->price.zeny;
         void* save = sub_14004b9b0(g_141568310);
         sub_140832030(save, price, &item);
-        sub_1407b35b0(g_141580fd0);
+        sub_1407b35b0(PhotoData::GetInstancePtr());
         sub_1402d6fc0()->vf13();
         {
             StampSaveReference reference;
@@ -564,7 +566,7 @@ void StampList::StateZenyPurchase(float elapsed) {
         }
         sub_1403638f0(0x20, 0xc, -1, 0, nullptr, nullptr, nullptr, -1.0f, 0, 0, 0);
     }
-    if (sub_1407b32c0(g_141580fd0) == 1) {
+    if (sub_1407b32c0(PhotoData::GetInstancePtr()) == 1) {
         if (m_zeny != nullptr) {
             m_zeny->vf12();
         }
@@ -599,7 +601,7 @@ void StampList::StateStorePurchase(float elapsed) {
         int requested = 0;
         if (sub_14066d580(m_shop)) {
             const int index = GetIndex();
-            StampTable* table = sub_1407b2150(g_141580fd0);
+            const StampTable* table = GetStampTable();
             const unsigned short* item = table != nullptr ? sub_1407a0cf0(table, index) : nullptr;
             if (item == nullptr) {
                 ShowMessage(0xf);
@@ -658,7 +660,7 @@ void StampList::StateStorePurchase(float elapsed) {
             m_dialog = nullptr;
         }
         sub_14061a420();
-        sub_1407b3270(g_141580fd0, GetIndex())->state = StampRecord::kUnlocked;
+        sub_1407b3270(PhotoData::GetInstancePtr(), GetIndex())->state = StampRecord::kUnlocked;
         {
             StampUiValue values[2];
             values[0].type = 4;
@@ -667,13 +669,13 @@ void StampList::StateStorePurchase(float elapsed) {
             values[1].number = 0.0;
             m_ui40->interface->set_member(m_ui40, m_unlock_stamp, nullptr, 2, values);
         }
-        sub_1407b35b0(g_141580fd0);
+        sub_1407b35b0(PhotoData::GetInstancePtr());
         sub_1402d6fc0()->vf13();
         m_currency = kNoCurrency;
         sub_1403638f0(0x20, 0xc, -1, 0, nullptr, nullptr, nullptr, -1.0f, 0, 0, 0);
         m_state = &StampList::StateMain;
     }
-    if (sub_1407b32c0(g_141580fd0) == 1) {
+    if (sub_1407b32c0(PhotoData::GetInstancePtr()) == 1) {
         if (m_zeny != nullptr) {
             m_zeny->vf12();
         }
@@ -726,7 +728,7 @@ int StampList::MoveCursor(int direction) {
 }
 
 void StampList::StateLoad(float elapsed) {
-    if (!Battle::AreCharacterFilesReady(&m_char_files) || !sub_1407b2760(g_141580fd0)) {
+    if (!Battle::AreCharacterFilesReady(&m_char_files) || !PhotoData::GetInstancePtr()->AreFilesLoaded()) {
         return;
     }
     if (sub_140788790() && m_store_busy) {
@@ -745,7 +747,7 @@ void StampList::StateLoad(float elapsed) {
             return;
         }
         m_online = sub_14061a4d0();
-        Eva::EmTextureContainer* container = sub_1407b2260(g_141580fd0);
+        Eva::EmTextureContainer* container = PhotoData::GetInstancePtr()->GetUnk98();
         OggyBase::vf08(1, -1, 0x11);
         sub_14066d890(this, 4, 0, 0);
         m_init_online_setting = m_ui40->interface->lookup(m_ui40, "stampListInitOnlineSetting");
@@ -761,7 +763,7 @@ void StampList::StateLoad(float elapsed) {
         m_end = m_ui40->interface->lookup(m_ui40, "stampListEnd");
         m_set_stamp_num = m_ui40->interface->lookup(m_ui40, "stampListSetStampNum");
         StampTextureSet* textures = sub_140790710()->vf17(0x11);
-        const StampTable* table = sub_1407b2150(g_141580fd0);
+        const StampTable* table = GetStampTable();
         if (table != nullptr) {
             m_count = table->count;
         }
@@ -795,7 +797,7 @@ void StampList::StateLoad(float elapsed) {
         CallMovie(m_ui40, m_start);
         CallMovie(m_ui40, m_cursor_visible);
     }
-    if (!sub_1407b32c0(g_141580fd0)) {
+    if (!sub_1407b32c0(PhotoData::GetInstancePtr())) {
         if (m_zeny == nullptr) {
             const int second = !m_online ? kNoCurrency : kStoreCurrency;
             m_zeny = XG_NEW CSZenyWindow(1, kZeny, second);
@@ -852,9 +854,10 @@ void StampList::StateMain(float elapsed) {
         }
     } else if (m_currency != kZeny && m_currency != kStoreCurrency) {
         if ((sub_1402eef80(0x10000) || sub_1402ed9e0(0x1c)) && sub_140619700()) {
-            if (sub_1407b3270(g_141580fd0, index)->state == StampRecord::kLocked) {
+            if (sub_1407b3270(PhotoData::GetInstancePtr(), index)->state == StampRecord::kLocked) {
                 void* save = sub_14004b9b0(g_141568310);
-                const StampParam param = *sub_1407a0c80(sub_1407b2150(g_141580fd0), index);
+                const StampParam param =
+                    *sub_1407a0c80(static_cast<const StampTable*>(PhotoData::GetInstancePtr()->GetStamps()), index);
                 const int zeny = sub_140832700(save);
                 const int store_currency = sub_1408327b0(save);
                 // low is the price, high tells whether it can be paid.
@@ -877,15 +880,18 @@ void StampList::StateMain(float elapsed) {
                 CallMovie(m_ui40, m_end);
             }
         } else if (sub_1402eef80(0x10000) || sub_1402ed9e0(0x1c)) {
-            if (sub_1407b3270(g_141580fd0, index)->state == StampRecord::kLocked) {
-                const unsigned int price = sub_1407a0c80(sub_1407b2150(g_141580fd0), index)->price.zeny;
+            if (sub_1407b3270(PhotoData::GetInstancePtr(), index)->state == StampRecord::kLocked) {
+                const unsigned int price =
+                    sub_1407a0c80(static_cast<const StampTable*>(PhotoData::GetInstancePtr()->GetStamps()), index)
+                        ->price.zeny;
                 if (price <= sub_140832700(sub_14004b9b0(g_141568310))) {
                     sub_14066d7e0(this, 0);
                     m_shop = XG_NEW PhotoShop(nullptr);
                     sub_1407af070(m_shop, sub_14066d170(this, L"PHO_STP_00_000", 0, 0), index + 1);
                     sub_1407aec00(m_shop, 1, 10, -1, -1,
-                                  sub_1407a0c80(sub_1407b2150(g_141580fd0), index)->price.zeny, 1, 1, -1, -1, -1, -1, -1,
-                                  -1, -1, -1, -1);
+                                  sub_1407a0c80(static_cast<const StampTable*>(PhotoData::GetInstancePtr()->GetStamps()), index)
+                                      ->price.zeny,
+                                  1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1);
                     m_state = &StampList::StateZenyPurchase;
                 } else {
                     sub_14066d7e0(this, 2);
@@ -905,8 +911,9 @@ void StampList::StateMain(float elapsed) {
         const int mode = (currency == kStoreCurrency) + 1;
         m_shop = XG_NEW PhotoShop(nullptr);
         sub_1407af070(m_shop, title, index + 1);
-        sub_1407aec00(m_shop, 1, 10, -1, -1, sub_1407a0c80(sub_1407b2150(g_141580fd0), index)->price.zeny, 1, mode, -1,
-                      -1, -1, -1, -1, -1, -1, -1, -1);
+        sub_1407aec00(m_shop, 1, 10, -1, -1,
+                      sub_1407a0c80(static_cast<const StampTable*>(PhotoData::GetInstancePtr()->GetStamps()), index)->price.zeny, 1,
+                      mode, -1, -1, -1, -1, -1, -1, -1, -1, -1);
         if (currency != kStoreCurrency) {
             m_state = &StampList::StateZenyPurchase;
         } else {
