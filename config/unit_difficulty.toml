@@ -6815,7 +6815,7 @@ module = "DBXV2"
 name = "Game/Demo/Caption"
 band = 3
 reason = "strings, sprites and a panel of Menu::HudDemo (#2094)"
-deferred_reason = "Constructor: only two stores of zero are swapped (+8 before +0 in retail). Release and the destructor that expands it: retail keeps the panel in a register of its own for the first test and call; a local pointer for it made no difference. Three forms of each were tried."
+deferred_reason = "Release and the destructor that expands it: the game keeps the panel in a register of its own for the first test and call. The rest of Release has the registers of the game since #2824."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x140377f10", "0x1403780c0", "0x1403780f0", "0x140378210", "0x140378310", "0x1403784e0", "0x140378510", "0x140378540", "0x140378670", "0x1403786e0", "0x140378730", "0x140378750", "0x140378780", "0x1403787f0"]
@@ -6825,7 +6825,7 @@ recovery_notes = "No RTTI: names are guesses. Every member is typed, size 0x50. 
 behavior = "Texts of a cutscene: shows a text for a number of frames at 60 per second and hides it, shows the picture of who speaks, and draws a sprite file over the scene. The panel is loaded for a cutscene whose name begins with A or D and a number (cp_qs_ep with one of the tags _S, _L, _R and _A at the start of the name, cp_qs_cep without), not for D99_99."
 elapsed_hours = 0.07
 iterations = 6
-discoveries = ["vector::resize of the sprite nodes matches as the _Resize instantiation with its lambda; the hash in the symbol name comes from our build.", "A count of 2 taken with sizeof keeps the unsigned test and the counter that counts up (IsLoaded, Release); an unsigned counter against an enum counts down.", "Section 0x20 of the cutscene file is its name."]
+discoveries = ["vector::resize of the sprite nodes matches as the _Resize instantiation with its lambda; the hash in the symbol name comes from our build.", "A count of 2 taken with sizeof keeps the unsigned test and the counter that counts up (IsLoaded, Release); an unsigned counter against an enum counts down.", "Section 0x20 of the cutscene file is its name.", "#2824 (4 compiles): the constructor is exact, 12/14. The remaining time and the text panel form a part of their own whose constructor sets the pointer first and the time in its body (GUESS: Text). Release 47.5 to 68.75 percent: the first call goes through a local of the if, which gives the registers of the game; reusing this local for the delete, or an inline Text::Release, does not add the missing copy."]
 
 [[unit]]
 module = "DBXV2"

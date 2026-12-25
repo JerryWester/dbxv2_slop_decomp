@@ -33,7 +33,7 @@ const char* s_tags[] = {"_S", "_L", "_R", "_A"};  // 0x141496d50
 
 }  // namespace
 
-Caption::Caption() : m_restFrames(0.0f), m_hud(nullptr), m_textures(nullptr), m_batch(nullptr), m_isStarted(0) {
+Caption::Caption() : m_textures(nullptr), m_batch(nullptr), m_isStarted(0) {
     for (unsigned int i = 0; i < FILE_COUNT; ++i) m_files[i] = nullptr;
 }
 
@@ -58,7 +58,7 @@ void Caption::Draw(Eva::EmDrawContext* context) {
 }
 
 int Caption::IsLoaded() {
-    if (m_hud && !m_hud->sub_140534df0()) return 0;
+    if (m_text.m_hud && !m_text.m_hud->sub_140534df0()) return 0;
     for (int i = 0; i < sizeof(m_files) / sizeof(m_files[0]); ++i) {
         if (m_files[i] && !m_files[i]->IsLoaded()) return 0;
     }
@@ -114,49 +114,49 @@ void Caption::Release() {
         Common::ReleaseFile(m_files[i]);
         m_files[i] = nullptr;
     }
-    if (m_hud) {
-        m_hud->sub_140535600();
-        m_hud->sub_1405355d0();
-        m_hud->sub_140534fa0();
-        if (m_hud) {
-            delete m_hud;
-            m_hud = nullptr;
+    if (Menu::HudDemo* hud = m_text.m_hud) {
+        hud->sub_140535600();
+        m_text.m_hud->sub_1405355d0();
+        m_text.m_hud->sub_140534fa0();
+        if (m_text.m_hud) {
+            delete m_text.m_hud;
+            m_text.m_hud = nullptr;
         }
     }
 }
 
 void Caption::ShowText(const char* name, int value1, int value2, int frames) {
-    if (frames >= 0 && m_hud) {
-        m_hud->sub_1405355d0();
-        m_hud->sub_140534fb0(name, value1, value2);
-        m_restFrames = static_cast<float>(frames);
+    if (frames >= 0 && m_text.m_hud) {
+        m_text.m_hud->sub_1405355d0();
+        m_text.m_hud->sub_140534fb0(name, value1, value2);
+        m_text.m_restFrames = static_cast<float>(frames);
     }
 }
 
 void Caption::ShowPicture(int value1, int value2) {
-    if (m_hud) {
-        m_hud->sub_140535600();
-        m_hud->sub_140535420(value1, value2);
+    if (m_text.m_hud) {
+        m_text.m_hud->sub_140535600();
+        m_text.m_hud->sub_140535420(value1, value2);
     }
 }
 
 void Caption::sub_140378730() {
-    if (m_hud) m_hud->sub_140534630(1, 1);
+    if (m_text.m_hud) m_text.m_hud->sub_140534630(1, 1);
 }
 
 void Caption::HideText() {
-    if (m_hud) {
-        m_hud->sub_1405355d0();
-        m_restFrames = 0.0f;
+    if (m_text.m_hud) {
+        m_text.m_hud->sub_1405355d0();
+        m_text.m_restFrames = 0.0f;
     }
 }
 
 void Caption::Update(float seconds) {
-    if (m_hud && m_restFrames > 0.0f) {
-        m_restFrames -= seconds * 60.0f;
-        if (m_restFrames <= 0.0f) {
-            m_restFrames = 0.0f;
-            m_hud->sub_1405355d0();
+    if (m_text.m_hud && m_text.m_restFrames > 0.0f) {
+        m_text.m_restFrames -= seconds * 60.0f;
+        if (m_text.m_restFrames <= 0.0f) {
+            m_text.m_restFrames = 0.0f;
+            m_text.m_hud->sub_1405355d0();
         }
     }
     if (m_batch && m_isStarted) m_batch->Update(-1, Eva::kBatchEval_Any);
@@ -189,12 +189,12 @@ void Caption::LoadHud(const FileHeader* file) {
             break;
         }
     }
-    if (!m_hud) {
-        m_hud = new (nullptr, -1, nullptr) Menu::HudDemo;
+    if (!m_text.m_hud) {
+        m_text.m_hud = new (nullptr, -1, nullptr) Menu::HudDemo;
     } else {
-        m_hud->sub_1405348c0();
+        m_text.m_hud->sub_1405348c0();
     }
-    m_hud->sub_140534950("data", number.c_str(), sprite.c_str());
+    m_text.m_hud->sub_140534950("data", number.c_str(), sprite.c_str());
 }
 
 }  // namespace Demo

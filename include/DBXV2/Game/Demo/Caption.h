@@ -44,8 +44,15 @@ private:
     void LoadHud(const FileHeader* file);                              // 0x1403787f0
     void sub_140378d20(const FileHeader* file);                        // not read; presumably requests m_files
 
-    float m_restFrames;                              // +0x00 of the text
-    Menu::HudDemo* m_hud;                            // +0x08
+    // GUESS: a part of its own; the game clears the pointer first.
+    struct Text {
+        Text() : m_hud(nullptr) { m_restFrames = 0.0f; }
+
+        float m_restFrames;    // +0x00
+        Menu::HudDemo* m_hud;  // +0x08
+    };
+
+    Text m_text;                                     // +0x00
     Battle::CharacterFileHandle* m_files[FILE_COUNT];  // +0x10
     Eva::EmTextureContainer* m_textures;             // +0x20
     Eva::IEmSpriteBatch* m_batch;                    // +0x28
