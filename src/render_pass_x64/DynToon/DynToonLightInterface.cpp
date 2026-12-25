@@ -44,13 +44,13 @@ void DynToonLightInterface::ApplyShaderConstants(Eva::EmDrawContext* context, co
         Vector4 params[3];
         Eva::EmColor diffuse;
         source->GetDiffuseColor(diffuse);
-        _mm_storeu_ps(&params[0].x, diffuse.v);
+        params[0] = reinterpret_cast<const Vector4&>(diffuse);
         Eva::EmColor rim;
         source->GetRimColor(rim);
-        _mm_storeu_ps(&params[1].x, rim.v);
+        params[1] = reinterpret_cast<const Vector4&>(rim);
         Eva::EmColor specular;
         source->GetSpecularColor(specular);
-        _mm_storeu_ps(&params[2].x, specular.v);
+        params[2] = reinterpret_cast<const Vector4&>(specular);
         gdc->SetPixelShaderConstantF(0x5e, &params[0].x, 3);
     }
 }

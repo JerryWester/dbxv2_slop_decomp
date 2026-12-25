@@ -64,6 +64,7 @@ functions = ["0x1800198e0","0x180019930","0x18001a220","0x18001b7a0","0x18001b92
 
 [[unit]]
 name = "DynToon/DynToonLightInterface"
+complete = true
 functions = ["0x1800194f0","0x18001b1e0","0x18001bf80","0x18001e630","0x18001f480","0x18004f240","0x18004f3a0","0x18004f3e0","0x18004f410","0x18004f590","0x18004f660","0x18004f6a0","0x18004f780","0x18004f820","0x18004f860","0x18004f9c0","0x18004fa80","0x18004fb60","0x18004fb70","0x18004fb90","0x18004fd30","0x18004fd70","0x18004fdb0","0x18004ff50","0x18004ffe0","0x18004fff0","0x180050040","0x180050180","0x1800501c0","0x1800502a0","0x1800505d0"]
 
 [[unit]]
@@ -389,6 +390,7 @@ functions = ["0x180017920", "0x18001b140", "0x18001b160", "0x18001b180", "0x1800
 name = "Game/Common/System/RenderSettings"
 complete = true
 functions = ["0x180076100", "0x180076190", "0x180076390", "0x180076540", "0x1800766e0", "0x180076720"]
+
 [[unit]]
 name = "RenderPass/DrawRectangle"
 complete = true
