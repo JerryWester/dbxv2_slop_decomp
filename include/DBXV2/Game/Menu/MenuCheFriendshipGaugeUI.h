@@ -17,6 +17,10 @@ public:
     ~MenuCheFriendshipGaugeUI() override;              // inlined in ??_G 0x1404e6010
     void vf09(float elapsed) override;                 // 0x1404e6340
     void vf11(Eva::EmDrawContext* context) override;   // 0x1404e6250
+    void vf13(const OggyEventPrefix*) override {
+        SetMenuFlagMask(2, 1);
+        SetMenuFlagMask(1, 1);
+    }
     void vf16(const OggyEventPrefix* event) override;  // 0x1404e6080
     void vf17(const OggyEventPrefix* event) override;  // 0x1404e6230
 
