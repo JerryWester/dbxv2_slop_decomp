@@ -3,6 +3,9 @@
 #include "Eva/EmHandlePool.h"
 
 namespace XG {
+namespace Afx {
+class EvaCoreEvent;
+}
 namespace Eva {
 
 class EmDrawContext;
@@ -78,6 +81,7 @@ public:
 private:
     friend class EmMeshGroup;
     friend class EmDraw;
+    friend class Afx::EvaCoreEvent;  // LTCG inlined GetInstance
     friend void sub_1800abff0(EmDrawContext* context, ModelMeshGroup* group);
     static EmMaterialContainerList* m_pInstance;
 };

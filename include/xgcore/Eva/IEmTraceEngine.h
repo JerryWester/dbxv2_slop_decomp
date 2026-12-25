@@ -41,6 +41,8 @@ struct TraceCounts {
 
 // GUESS: capacities for Initialize.
 struct EmTraceEngineDesc {
+    EmTraceEngineDesc() : trace_max(32), emitter_max(128), node_max(2048), element_max(4096), unk10(0) {}
+
     unsigned int trace_max;    // 0x00
     unsigned int emitter_max;  // 0x04
     unsigned int node_max;     // 0x08

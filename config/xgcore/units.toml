@@ -617,6 +617,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Afx/EvaModules"
+complete = false
+functions = [
+  "0x1800bc9a0", "0x1800bca20", "0x1800bca40", "0x1800bcb60",
+  "0x1800bcbc0", "0x1800bce60", "0x1800bce80", "0x1800bcea0",
+  "0x1800bcf30", "0x1800bd030", "0x1800bd130", "0x1800bd1c0",
+  "0x1800bd280", "0x1800bd350",
+]
+
+[[unit]]
 name = "Afx/InputRecorder"
 functions = [
   "0x1800c4f80", "0x1800c4fb0", "0x1800c5010", "0x1800c5240", "0x1800c52a0",

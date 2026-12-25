@@ -42,6 +42,21 @@ blockers = ["The constructor, Update, CreateSourceVoice and CreateMasteringVoice
 
 [[unit]]
 module = "xgcore"
+name = "Afx/EvaModules"
+band = 2
+reason = "Claim #2734: small virtual functions that call the singletons of Eva; new unit from the exploration queue."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The listeners have only a vtable pointer. They were found through the tables 0x180353038, 0x1803533e8, 0x180353520 and 0x180353640; the slots are those of Afx::IEvent, which Afx/AppEvent already declares. There is no RTTI, so the class names are GUESS."
+scope_functions = ["0x1800bc9a0", "0x1800bca20", "0x1800bca40", "0x1800bcb60", "0x1800bcbc0", "0x1800bce60", "0x1800bce80", "0x1800bcea0", "0x1800bcf30", "0x1800bd030", "0x1800bd130", "0x1800bd1c0", "0x1800bd280", "0x1800bd350"]
+class_recovery = "partial"
+recovery_notes = "Not written: OnInitProfile, OnInitialize and OnFinalize of the core listener (0x1800bc2f0, 0x1800bc580, 0x1800bca70). LoadEva*Module creates the four objects (allocator, #267)."
+behavior = "Four listeners set up, synchronize and release the Eva modules. The core listener hands the command units of all draw contexts to the queue in each frame. The sprite and trace listeners register the pool sizes in the profile and create the pools with them."
+deferred_reason = "#2734: 12/14 exact. OnLostDevice (86.96%, same size) has the callback in rcx, ours in rax; a local for the callback and a separate inline function make no difference. OnResetDevice (36%, 0x52 vs 0x54 bytes): retail loads both sizes before the two comparisons, ours reads one from memory again; a ternary in an inline function, std::max (27%) and an if on a local were tried. LTCG inlined EmDraw::LostDevice and EmDraw::SetFullScreenSize here."
+discoveries = ["The names XG::Afx::ProfileStream::vf06 to vf13 were wrong: the functions belong to the listener of the core module.", "EmTraceEngineDesc has a constructor with default sizes: as an aggregate with an initializer the function gets a security cookie that retail does not have."]
+
+[[unit]]
+module = "xgcore"
 name = "Afx/Framework"
 band = 2
 reason = "Issue #502: extension queue_rank 3 (band 2, effort 10.47, medium confidence), chosen after non-generated prospective work was exhausted (AGENTS.md priority 2). Rank 2 (FileRequest) was skipped because its ??_E lies outside that TU's range and needs a polymorphic redeclaration. The exported IFramework ctor and dtor match 100% exact with v140; ??_E carries the documented xgcore LTCG HeapManager this-drop."

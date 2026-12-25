@@ -4,6 +4,9 @@
 #include "Eva/EmHandlePool.h"
 
 namespace XG {
+namespace Afx {
+class EvaCoreEvent;
+}
 namespace Eva {
 
 enum EmIndexBufferElementType {
@@ -80,6 +83,7 @@ private:
     friend class EmMeshGroup;
     template <class Traits> friend class ModelRenderer;
     friend class EmDraw;
+    friend class Afx::EvaCoreEvent;  // LTCG inlined EmDraw::LostDevice
     static EmIndexBufferMemoryPool* m_pInstance;
 };
 
