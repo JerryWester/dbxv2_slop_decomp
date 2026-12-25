@@ -30,6 +30,21 @@ public:
     int IsLoaded();               // 0x1408c7f70
     void Create(long long mode);  // 0x1408c7fc0
     void Create();                // 0x1408c8150, without the call of Build
+    void Load();                  // 0x1408c96f0
+    void Unload();                // 0x1408c97a0
+
+    int ListIsEnded();                                                 // 0x1408c97e0
+    void ListSetScroll(unsigned int value0, unsigned int value1);      // 0x1408c99c0
+    void ListSetNumber(int is_shown);                                  // 0x1408c99b0
+    void ListSetCount(unsigned int count);                             // 0x1408c98f0
+    void ListSetState(unsigned int row, int state);                    // 0x1408c99d0
+    void ListSetNew(unsigned int row, int is_new);                     // 0x1408c9900
+    void ListSetContent(unsigned int row, const wchar_t* text, int value0, int value1, int flag);  // 0x1408c97f0
+
+    // The sounds of the menu.
+    void PlaySound3();  // 0x1408c99e0
+    void PlaySound1();  // 0x1408c99f0
+    void PlaySound2();  // 0x1408c9a00
 
     void DetailEnd();         // 0x1408c8210
     void DetailIn();          // 0x1408c8250
@@ -60,12 +75,25 @@ public:
     void DetailSetStory1PageNumber(const wchar_t* text, unsigned int page, unsigned int count);        // 0x1408c9030
     void DetailSetStory1Reward(unsigned int value, const wchar_t* text0, const wchar_t* text1);        // 0x1408c9100
     void DetailSetStory2DispEnemy(unsigned int value);                                                 // 0x1408c91e0
+    void DetailSetStory2EnemyImage(unsigned int enemy, const wchar_t* image);                          // 0x1408c91f0
+    void DetailSetStory2EnemyName(unsigned int enemy, const wchar_t* name);                            // 0x1408c9200
+    void DetailSetStory2FigureIconLevel(unsigned int enemy, const std::vector<TtlQuestFigure>& figures,
+                                        const wchar_t* text);                                          // 0x1408c93e0
+    void DetailSetStory2PageNumber(unsigned int enemy, const wchar_t* text, unsigned int page,
+                                   unsigned int count);                                                // 0x1408c9610
 
 private:
     enum { kMethodNum = 50 };
     // The movie methods in the order of their names at 0x1414c4270.
     enum Method {
         kMethodBuild = 0,
+        kMethodListIsEnded = 5,
+        kMethodListSetScroll = 6,
+        kMethodListSetNumber = 7,
+        kMethodListSetCount = 8,
+        kMethodListSetState = 9,
+        kMethodListSetNew = 10,
+        kMethodListSetContent = 11,
         kMethodDetailIsStarted = 13,
         kMethodDetailEnd = 14,
         kMethodDetailIsEnded = 15,
@@ -87,10 +115,16 @@ private:
         kMethodDetailSetStory1FigureIconLevel = 40,
         kMethodDetailSetStory1Outline = 42,
         kMethodDetailSetStory2DispEnemy = 43,
+        kMethodDetailSetStory2PageNumber = 44,
+        kMethodDetailSetStory2EnemyImage = 45,
+        kMethodDetailSetStory2EnemyName = 46,
+        kMethodDetailSetStory2FigureIconLevel = 48,
     };
 
     // Calls with fixed arguments, folded with those of other movies.
     int sub_1405a9180(int method);                              // no arguments, a boolean result
+    void sub_1405a9230(int method, int is_enabled);
+    void sub_1405a9520(int method, long long value0, long long value1);
     void sub_1405dd890(int method, const wchar_t* text);
     void sub_140462610(int method, long long value);
     void CallNumberText(int method, long long value, const wchar_t* text);  // 0x1408c8090

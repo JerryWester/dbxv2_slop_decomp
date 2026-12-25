@@ -18482,16 +18482,16 @@ discoveries = ["#1881: DArtBookStateA of the art book menu is DArtIllustPlaySett
 module = "DBXV2"
 name = "Game/Menu/TtlMenuQuestBattleUI"
 band = 2
-reason = "Issue #2543: the movie of the quest battles of the figure game. All 30 listed functions exact."
+reason = "Issues #2543 and #2544: the movie of the quest battles of the figure game. All 46 listed functions exact."
 scope_reviewed = false
 layout_known = true
-scope_notes = "0x1408c84b0, 0x1408c8780, 0x1408c8c60, 0x1408c8f30, 0x1408c9210 and 0x1408c9500 belong to the class but are not listed and not read: they look figures up through 0x140923510 and 0x140923560, which are not identified. 0x1408c91f0 to 0x1408c9a00 are the rest of the class."
+scope_notes = "0x1408c84b0, 0x1408c8780, 0x1408c8c60, 0x1408c8f30, 0x1408c9210 and 0x1408c9500 belong to the class but are not listed and not read: they look figures up through 0x140923510 and 0x140923560, which are not identified."
 class_recovery = "partial"
 recovery_notes = "The methods are named after the movie methods that they call (names at 0x1414c4270); what the arguments mean is a guess. Of the vector elements of the level setters only the byte at +0x22 is known."
-behavior = "Makes the movie, looks up its 50 methods and calls them: the window with the details of a scenario, its texts, the enemy, the levels of the figures and the rewards that the owner passes in."
-iterations = 2
+behavior = "Loads and makes the movie, looks up its 50 methods and calls them: the list of the scenarios, the window with the details of a scenario, its texts, the enemy, the levels of the figures and the rewards that the owner passes in."
+iterations = 3
 discoveries = ["Both tables are walked with pointers in Create; an index gives another loop."]
-scope_functions = ["0x1408c7d70", "0x1408c7e10", "0x1408c7eb0", "0x1408c7f70", "0x1408c7fc0", "0x1408c8090", "0x1408c8150", "0x1408c8210", "0x1408c8250", "0x1408c8290", "0x1408c82a0", "0x1408c82b0", "0x1408c82c0", "0x1408c83b0", "0x1408c8490", "0x1408c84a0", "0x1408c8670", "0x1408c8870", "0x1408c8950", "0x1408c89c0", "0x1408c8a70", "0x1408c8a80", "0x1408c8b60", "0x1408c8c40", "0x1408c8c50", "0x1408c8e20", "0x1408c9020", "0x1408c9030", "0x1408c9100", "0x1408c91e0"]
+scope_functions = ["0x1408c7d70", "0x1408c7e10", "0x1408c7eb0", "0x1408c7f70", "0x1408c7fc0", "0x1408c8090", "0x1408c8150", "0x1408c8210", "0x1408c8250", "0x1408c8290", "0x1408c82a0", "0x1408c82b0", "0x1408c82c0", "0x1408c83b0", "0x1408c8490", "0x1408c84a0", "0x1408c8670", "0x1408c8870", "0x1408c8950", "0x1408c89c0", "0x1408c8a70", "0x1408c8a80", "0x1408c8b60", "0x1408c8c40", "0x1408c8c50", "0x1408c8e20", "0x1408c9020", "0x1408c9030", "0x1408c9100", "0x1408c91e0", "0x1408c91f0", "0x1408c9200", "0x1408c93e0", "0x1408c9610", "0x1408c96f0", "0x1408c97a0", "0x1408c97e0", "0x1408c97f0", "0x1408c98f0", "0x1408c9900", "0x1408c99b0", "0x1408c99c0", "0x1408c99d0", "0x1408c99e0", "0x1408c99f0", "0x1408c9a00"]
 
 [[unit]]
 module = "DBXV2"

@@ -6,6 +6,7 @@
 
 namespace XG { namespace Game { namespace Menu {
 int sub_1401db030(const FesReceptionState* state);  // whether the files are ready
+void sub_1408a4a70(int value);                      // plays a sound of the menu
 extern const char* g_ttl_quest_battle_methods_1414c4270[];
 
 TtlMenuQuestBattleUI::TtlMenuQuestBattleUI() : OggyBaseSe(2, 10), m_textures388(nullptr) {
@@ -216,5 +217,97 @@ void TtlMenuQuestBattleUI::DetailSetStory1Reward(unsigned int value, const wchar
 void TtlMenuQuestBattleUI::DetailSetStory2DispEnemy(unsigned int value) {
     sub_140462610(kMethodDetailSetStory2DispEnemy, value);
 }
+
+void TtlMenuQuestBattleUI::DetailSetStory2EnemyImage(unsigned int enemy, const wchar_t* image) {
+    CallNumberText(kMethodDetailSetStory2EnemyImage, enemy, image);
+}
+
+void TtlMenuQuestBattleUI::DetailSetStory2EnemyName(unsigned int enemy, const wchar_t* name) {
+    CallNumberText(kMethodDetailSetStory2EnemyName, enemy, name);
+}
+
+void TtlMenuQuestBattleUI::DetailSetStory2FigureIconLevel(unsigned int enemy,
+                                                          const std::vector<TtlQuestFigure>& figures,
+                                                          const wchar_t* text) {
+    if (figures.size() != kFigureNum) return;
+    OggyDataValues values(kFigureNum + 2);
+    values.SetInt64(0, enemy);
+    for (int i = 0; i < kFigureNum; ++i) {
+        values.SetInt64(i + 1, figures[i].level);
+    }
+    values.SetWideString(kFigureNum + 1, text);
+    m_ui40->interface->set_member(m_ui40, m_methods1f8[kMethodDetailSetStory2FigureIconLevel], nullptr, values.GetCount(),
+                                  values.GetData());
+}
+
+void TtlMenuQuestBattleUI::DetailSetStory2PageNumber(unsigned int enemy, const wchar_t* text, unsigned int page,
+                                                     unsigned int count) {
+    OggyDataValues values(4);
+    values.SetInt64(0, enemy);
+    values.SetWideString(1, text);
+    values.SetInt64(2, page);
+    values.SetInt64(3, count);
+    m_ui40->interface->set_member(m_ui40, m_methods1f8[kMethodDetailSetStory2PageNumber], nullptr, values.GetCount(),
+                                  values.GetData());
+}
+
+void TtlMenuQuestBattleUI::Load() {
+    ReleaseUiMovie();
+    std::memset(m_methods1f8, 0, sizeof(m_methods1f8));
+    sub_1402c8200();
+    m_is_requested1f0 = 0;
+    SetSourceCharacterFile(0, "data/ui/iggy/ttl/STORYSELE.iggy", 1, 0);
+    SetSourceCharacterFile(1, "data/ui/iggy/ttl/STORYSELE.iggytex", 1, 1);
+    SetFileIndices(0, 1);
+    vf05();
+    m_textures388->RequestTextures(15, 0, 0);
+    m_is_requested1f0 = 1;
+}
+
+void TtlMenuQuestBattleUI::Unload() {
+    ReleaseUiMovie();
+    std::memset(m_methods1f8, 0, sizeof(m_methods1f8));
+    sub_1402c8200();
+    m_is_requested1f0 = 0;
+}
+
+int TtlMenuQuestBattleUI::ListIsEnded() { return sub_1405a9180(kMethodListIsEnded); }
+
+void TtlMenuQuestBattleUI::ListSetContent(unsigned int row, const wchar_t* text, int value0, int value1, int flag) {
+    if (!m_ui40) return;
+    OggyDataValues values(5);
+    values.SetInt64(0, row);
+    values.SetWideString(1, text);
+    values.SetInt64(2, value0);
+    values.SetInt64(3, value1);
+    values.SetInt(4, flag);
+    m_ui40->interface->set_member(m_ui40, m_methods1f8[kMethodListSetContent], nullptr, values.GetCount(),
+                                  values.GetData());
+}
+
+void TtlMenuQuestBattleUI::ListSetCount(unsigned int count) { sub_140462610(kMethodListSetCount, count); }
+
+void TtlMenuQuestBattleUI::ListSetNew(unsigned int row, int is_new) {
+    if (!m_ui40) return;
+    OggyDataValues values(2);
+    values.SetInt64(0, row);
+    values.SetInt(1, is_new);
+    m_ui40->interface->set_member(m_ui40, m_methods1f8[kMethodListSetNew], nullptr, values.GetCount(),
+                                  values.GetData());
+}
+
+void TtlMenuQuestBattleUI::ListSetNumber(int is_shown) { sub_1405a9230(kMethodListSetNumber, is_shown); }
+
+void TtlMenuQuestBattleUI::ListSetScroll(unsigned int value0, unsigned int value1) {
+    sub_1405a9520(kMethodListSetScroll, value0, value1);
+}
+
+void TtlMenuQuestBattleUI::ListSetState(unsigned int row, int state) { sub_1405a9520(kMethodListSetState, row, state); }
+
+void TtlMenuQuestBattleUI::PlaySound3() { sub_1408a4a70(3); }
+
+void TtlMenuQuestBattleUI::PlaySound1() { sub_1408a4a70(1); }
+
+void TtlMenuQuestBattleUI::PlaySound2() { sub_1408a4a70(2); }
 
 }}}  // namespace XG::Game::Menu
