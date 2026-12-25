@@ -54,8 +54,9 @@ public:
     virtual void SetPosition(float x, float y) = 0;
     virtual float GetPositionX() const = 0;
     virtual float GetPositionY() const = 0;
-    virtual void SetTransform(float m00, float m01, float m10, float m11) = 0;
+    // The compiler reverses the order of overloads in the vtable: the four floats come first there.
     virtual void SetTransform(const float* matrix) = 0;
+    virtual void SetTransform(float m00, float m01, float m10, float m11) = 0;
     virtual const float* GetTransform() const = 0;
     virtual void SetTextTranslate(int enable, int index) = 0;
     virtual int HasTextTranslate() const = 0;
@@ -109,8 +110,8 @@ public:
     void SetPosition(float x, float y) override;
     float GetPositionX() const override;
     float GetPositionY() const override;
-    void SetTransform(float m00, float m01, float m10, float m11) override;
     void SetTransform(const float* matrix) override;
+    void SetTransform(float m00, float m01, float m10, float m11) override;
     const float* GetTransform() const override;
     void SetTextTranslate(int enable, int index) override;
     int HasTextTranslate() const override;
