@@ -7000,6 +7000,21 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyGenericMenu"
+functions = [
+    "0x1403f0e70",
+    "0x1403f0ef0",
+    "0x1403f0f70",
+    "0x1403f1240",
+    "0x1403f13e0",
+    "0x1403f1400",
+    "0x1403f1410",
+    "0x1403f1420",
+    "0x1403f1430",
+    "0x1403f1460",
+]
+
+[[unit]]
 name = "Game/Lobby/CLobbyHologramManager"
 functions = [
     "0x1404a6fd0",
