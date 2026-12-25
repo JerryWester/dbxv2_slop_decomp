@@ -7220,10 +7220,10 @@ band = 4
 reason = "Claim #1687: classes from RTTI vtables 0x141105e20 and 0x141105dd8 and the two classes behind them. 29/35 exact with MSVC v141; the other six are written out and documented."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Actor and IActor (0x140799cc0 to 0x14079a7cf), the shape 0x14079a7d0 to 0x14079ba2f and the emitter 0x14079ba30 to 0x14079c1ef. The last two have no RTTI; they sit between Actor and Manager and use Actor. The vector deleting destructor 0x14079caa0 is in Game/Pe/Runtime. The class Player (Actor + 0x30, code 0x140797c00 to 0x140799cbb) is declared only."
+scope_notes = "Actor and IActor (0x140799cc0 to 0x14079a7cf), the shape 0x14079a7d0 to 0x14079ba2f and the emitter 0x14079ba30 to 0x14079c1ef. The last two have no RTTI; they sit between Actor and Manager and use Actor. The vector deleting destructor 0x14079caa0 is in Game/Pe/Runtime. The class Player (Actor + 0x30, code 0x140797c00 to 0x140799cbb) is in Game/Pe/Player."
 scope_functions = ["0x140799cc0", "0x140799da0", "0x140799ea0", "0x140799f30", "0x140799f70", "0x140799fd0", "0x14079a1c0", "0x14079a1e0", "0x14079a200", "0x14079a210", "0x14079a220", "0x14079a240", "0x14079a280", "0x14079a2b0", "0x14079a2c0", "0x14079a340", "0x14079a350", "0x14079a420", "0x14079a5b0", "0x14079a7c0", "0x14079a7d0", "0x14079a830", "0x14079a910", "0x14079a980", "0x14079b020", "0x14079b570", "0x14079b6a0", "0x14079b850", "0x14079ba30", "0x14079ba70", "0x14079bc20", "0x14079bc60", "0x14079bda0", "0x14079bed0", "0x14079c000"]
 class_recovery = "partial"
-recovery_notes = "Complete layouts of Actor (0x170), Shape (0x50) and Emitter with ownership and virtual interface. Player is opaque behind its first field. The file layout in EffectData.h covers the fields read here. All names except Actor and IActor are guesses."
+recovery_notes = "Complete layouts of Actor (0x170), Shape (0x50) and Emitter with ownership and virtual interface. Player is in Game/Pe/Player. The file layout in EffectData.h covers the fields read here. All names except Actor and IActor are guesses."
 behavior = "One screen effect: looks up its data in the effect file, runs a 16.16 frame clock that stops with the battle or follows the motion of its owner, tracks a node of the owner, and draws in a job. Shapes are a ring or a wave grid that shows the screen texture distorted, with key frame interpolation. Emitters keep a ring buffer of particles that are handed to YEBIS."
 elapsed_hours = 0.6
 iterations = 45
@@ -7244,6 +7244,21 @@ recovery_notes = "Complete layout (0x38 bytes), virtual interface and ownership 
 behavior = "Owner of the screen effects: loads the shared resource, creates the runtime once the job queues are known, and passes play, stop and detach requests on to it; nothing new starts while time stands still."
 discoveries = ["The constructor writes the active flag and the unused int after it as one eight byte constant."]
 elapsed_hours = 0.5
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Pe/Player"
+band = 4
+reason = "#2521: 20 functions, 7 KB, the largest with 1108 bytes; key frame interpolation and floating point code, with copies of the 0x170 byte post effect state."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2521: Pe::Actor's player of an effect, all functions from 0x140797c00 to 0x140799cbb. No RTTI; it is the member at +0x30 of Actor (0x140799da0 constructs it) and calls Shape and Emitter. The helpers Shape::Start 0x14079a810 and the destructor of Emitter 0x14079ba60 follow in the code of Game/Pe/Actor, have no unwind data and are only declared."
+scope_functions = ["0x140797c00", "0x140797c70", "0x140797ca0", "0x140797d70", "0x140797dc0", "0x140797e70", "0x140797f00", "0x140797f40", "0x140797f50", "0x140798110", "0x140798570", "0x140798840", "0x140798c60", "0x140798c80", "0x140798f60", "0x140799220", "0x140799430", "0x1407996d0", "0x140799720", "0x140799a00"]
+class_recovery = "partial"
+recovery_notes = "#2521: complete layout (0xd0) with ownership: the effect data, the texture sampler, an Emitter, a Shape, the actor, the screen and a monitor. No function here uses the monitor. All functions are written, 15 of 20 exact. All names are guesses; several fields of the post effect states that the tracks set keep names from their offsets."
+behavior = "Plays the tracks of a screen effect. An effect has a table of tracks of eleven types with a start and an end frame and key frames; every frame the active tracks are interpolated and set the background fill (one color with a hold and a fade out, or four corners), the color filter, the effect edge of the actor with its palette color, a few post effect values of the screen, and start the emitter and the shape."
+discoveries = ["#2521: what Game/Pe/Actor had as GetScreens is a mask of the track types an effect has, and the last parameter of Update is a mask of the types to update (0x79f in one job, 0x60 in the other).", "#2521: the weights of the two keys must be plain variables set in an if and else, with the weight of the first computed from the other in the same helper. With the weight returned from a helper cl multiplies the second key first, whatever the order in the source.", "#2521: retail calls GetState and UpdateState of the state manager in 0x140797e70, 0x140798840 and 0x140798f60 and has them in place in 0x140799220, 0x140799430, 0x140799720 and 0x140799a00.", "#2521: UpdateEdge has no stack cookie, so the four values of EffectEdgeParam are named floats and not an array; the array stays in a union for Scene.", "#2521: in UpdateFill the two key indices are 64 bit (size_t); with int cl keeps them in 32 bit registers and the size differs."]
+deferred_reason = "#2521: Update: retail holds the time difference in eax and the actor in rcx, ours in ecx and rax; the return through a value, a local, a conditional expression and an int give the same code. UpdateFill has the exact size and differs in the registers of the last index and in which pointer replaces the key table; a shared local for the next index is worse. UpdateColorFilter differs only in the order in which five floats of the scene record are copied. UpdateState60 loads the position into the other operand of addps and has the screen in r8d instead of r9d. UpdateEdge packs the color in other registers, 6 bytes shorter. Another attempt needs the color and vector helpers the game uses here, for example from another unit that packs a color with the same registers."
 
 [[unit]]
 module = "DBXV2"

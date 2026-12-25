@@ -166,7 +166,10 @@ struct EffectEdgeParam {
     }
     int type;
     int unk04;
-    float v[4];
+    union {
+        float v[4];
+        struct { float v0, v1, v2, v3; };
+    };
 };
 // GUESS: names. The far background has its own projection; the defaults are
 // the ones its tasks (0x18002f010, 0x180032750) construct it with.

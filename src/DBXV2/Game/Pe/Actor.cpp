@@ -170,7 +170,7 @@ inline float FindKeys(const KeyFrame*& a, const KeyFrame*& b, const KeyFrame* ke
 
 Actor::Actor()
     : m_resource(nullptr), m_flags(0), m_time(0), m_last_time(0), m_length(0), m_owner(nullptr), m_node(-1),
-      m_position(Eva::EmMathConst::vW), m_offset(Eva::EmMathConst::vW), m_screen(0), m_unk144(-1), m_playing(0),
+      m_position(Eva::EmMathConst::vW), m_offset(Eva::EmMathConst::vW), m_screen(0), m_edge(-1), m_playing(0),
       m_update_queue(nullptr), m_draw_queue(nullptr), m_active(1), m_unk164(0) {
     m_player.SetActor(this);
 }
@@ -212,7 +212,7 @@ void Actor::Start(const ActorParam& param) {
     m_position = param.position;
     m_offset = param.position;
     m_screen = param.screen;
-    m_unk144 = param.value3c;
+    m_edge = param.value3c;
     m_flags = 0;
     if (data->flags & EffectData::FLAG_LOOP) {
         m_flags |= FLAG_LOOP;

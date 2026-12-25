@@ -65,13 +65,77 @@ struct EmitterData {
 };
 static_assert(sizeof(EmitterData) == 0x30, "Pe::EmitterData size");
 
+// What the tracks have in common; ShapeData and EmitterData are tracks too.
+struct Track {
+    enum Type {
+        TYPE_STATE60 = 0,
+        TYPE_STATE64 = 1,
+        TYPE_COLOR_FILTER = 2,
+        TYPE_COLOR_FILTER40 = 3,
+        TYPE_FEEDBACK = 4,
+        TYPE_EMITTER = 5,
+        TYPE_SHAPE = 6,
+        TYPE_STATE_C0 = 7,
+        TYPE_FILL = 8,
+        TYPE_EDGE = 9,
+        TYPE_GRADIENT = 10,
+        TYPE_NUM = 11
+    };
+
+    template <class Key>
+    const Key* GetKeys() const {
+        if (key_offset == 0) {
+            return nullptr;
+        }
+        return reinterpret_cast<const Key*>(reinterpret_cast<const char*>(this) + key_offset);
+    }
+
+    unsigned short type;        // 0x00
+    unsigned short unk02;
+    unsigned short start;       // 0x04
+    unsigned short end;         // 0x06
+    union {                     // 0x08
+        float offset[3];        // TYPE_STATE60, from the actor
+        struct {
+            int blend;          // TYPE_GRADIENT
+            int mode;
+        };
+        unsigned char params[0x20];
+    };
+    unsigned short unk28;
+    unsigned short key_count;   // 0x2a
+    unsigned int key_offset;    // 0x2c
+};
+static_assert(sizeof(Track) == 0x30, "Pe::Track size");
+
 struct EffectData {
     enum { FLAG_LOOP = 1, FLAG_FOLLOW = 2 };
+
+    const Track* GetTracks() const {
+        if (track_offset == 0) {
+            return nullptr;
+        }
+        return reinterpret_cast<const Track*>(reinterpret_cast<const char*>(this) + track_offset);
+    }
+    const Track* FindTrack(unsigned short type) const {
+        const Track* track = GetTracks();
+        if (track != nullptr) {
+            for (unsigned int i = 0; i < track_count; ++i) {
+                if (track->type == type) {
+                    return track;
+                }
+                ++track;
+            }
+        }
+        return nullptr;
+    }
 
     unsigned int flags;         // 0x00
     short length;               // 0x04 in frames
     unsigned short unk06;
     unsigned short priority;    // 0x08
+    unsigned short track_count;  // 0x0a
+    unsigned int track_offset;  // 0x0c
 };
 
 struct EffectFile {

@@ -17,6 +17,11 @@ typedef Vfx::EffectSfix32 FrameTime;  // 16.16 frames
 class Shape {
 public:
     Shape();
+    ~Shape();                                                // empty, folded
+    void Reset();                                            // folded
+    void Start(const ShapeData* data, unsigned int sampler);  // 0x14079a810
+    int IsStarted() const { return m_data != nullptr; }
+    void SetActor(Actor* actor) { m_actor = actor; }
     void Draw(Eva::EmDrawContext* context);
     void Update(const FrameTime& step);
 
@@ -42,6 +47,9 @@ static_assert(sizeof(Shape) == 0x50, "Pe::Shape size");
 class Emitter {
 public:
     Emitter();
+    ~Emitter();  // 0x14079ba60
+    int IsStarted() const { return m_data != nullptr; }
+    void SetActor(Actor* actor) { m_actor = actor; }
     void Emit();
     void Reset();
     void Start(const EmitterData* data);
