@@ -2,7 +2,9 @@
 #include <cmath>
 #include <cstring>
 #include "Afx/IFramework.h"
+#include "Drv/Pad/PadModule.h"
 #include "Eva/EmCamera.h"
+#include "Game/Battle/FpfMath.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Lobby/ILobbyChara.h"
 #include "ao/System.h"
@@ -11,7 +13,19 @@ extern int dat_141588274;  // frames a boost press stays valid
 extern int dat_141588280;  // frames between the presses of a double tap
 
 namespace XG {
+
+namespace Drv {
+namespace Pad {
+XGCORE_API const Input& GetInput(unsigned int device);
+}  // namespace Pad
+}  // namespace Drv
+
 namespace Game {
+
+namespace Battle {
+void MatrixFromQuat(Eva::EmMatrix* out, const Eva::EmQuat* quat);  // 0x140096e50
+}  // namespace Battle
+
 namespace Lobby {
 
 namespace {
@@ -21,6 +35,54 @@ inline float LengthSquared(const Eva::EmVector& v) {
     float y = v.y;
     float z = v.z;
     return x * x + y * y + z * z;
+}
+
+inline float Abs(float value) {
+    *reinterpret_cast<unsigned int*>(&value) &= 0x7fffffffu;
+    return value;
+}
+
+inline Eva::EmVector UnitOf(const Eva::EmVector& q) {
+    float lengthSquared = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+    if (lengthSquared == 0.0f) {
+        Eva::EmVector identity;
+        identity.v = Eva::EmMathConst::qIdentity.v;
+        return identity;
+    }
+    Eva::EmVector length;
+    length.v = _mm_set1_ps(sqrtf(lengthSquared));
+    return q / length;
+}
+
+inline Eva::EmMatrix MatrixOf(const Eva::EmVector& rotation) {
+    Eva::EmMatrix matrix;
+    Battle::MatrixFromQuat(&matrix, reinterpret_cast<const Eva::EmQuat*>(&rotation));
+    return matrix;
+}
+
+inline Eva::EmMatrix Multiply(const Eva::EmMatrix& a, const Eva::EmMatrix& b) {
+    Eva::EmMatrix r = a;
+    return *Battle::PostMultiplyMatrix(&r, &b);
+}
+
+inline float VecX(const Eva::EmVector& v) { return _mm_cvtss_f32(v.v); }
+inline float VecY(const Eva::EmVector& v) { return _mm_cvtss_f32(_mm_shuffle_ps(v.v, v.v, 0x55)); }
+inline float VecZ(const Eva::EmVector& v) { return _mm_cvtss_f32(_mm_shuffle_ps(v.v, v.v, 0xaa)); }
+
+inline Eva::EmVector Turn(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+    Eva::EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(m.r[0], _mm_shuffle_ps(v.v, v.v, 0x00)),
+                                _mm_mul_ps(m.r[1], _mm_set1_ps(VecY(v)))),
+                     _mm_mul_ps(m.r[2], _mm_set1_ps(VecZ(v))));
+    return r;
+}
+
+inline Eva::EmVector Cross(const Eva::EmVector& a, const Eva::EmVector& b) {
+    return Eva::EmVector(b.z * a.y - b.y * a.z, b.x * a.z - b.z * a.x, b.y * a.x - b.x * a.y, a.w);
+}
+
+inline float Dot(const Eva::EmVector& a, const Eva::EmVector& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 }  // namespace
@@ -496,6 +558,79 @@ int Command::GetTimeWindowFrames(int frames) {
         index = (index - 1) & RING_MASK;
     }
     return count < RING_SIZE ? count + 1 : count;
+}
+
+// Tilting the pad down, or shaking it, moves the stick while the player leaves
+// it alone.
+void Command::sub_1403c12c0(Eva::EmVector* stick, int index) {
+    LobbyInputFrame& frame = m_ring[m_next];
+    const Eva::EmMatrix& rest = m_motion_rest[index];
+    if (stick->x != 0.0f || stick->y != 0.0f) {
+        return;
+    }
+    // GUESS: the last three numbers of a motion are the acceleration, and the
+    // first four the rotation (x, y, z, w). The header of xgcore names them
+    // after their start values.
+    Eva::EmVector acceleration;
+    acceleration.v = _mm_set_ps(0.0f, Drv::Pad::GetInput(m_pad->m_index).motions[index].rotation_z,
+                                Drv::Pad::GetInput(m_pad->m_index).motions[index].rotation_y,
+                                Drv::Pad::GetInput(m_pad->m_index).motions[index].rotation_x);
+    float power = Dot(acceleration, acceleration);
+    float change = Abs(power - m_motion_power[index]);
+    if (change > 0.01f || m_motion_times[index] > 0.0f) {
+        if (m_motion_times[index] <= 0.0f) {
+            m_motion_times[index] = 0.5f;
+        }
+        Eva::EmVector rotation;
+        rotation.v = _mm_set_ps(Drv::Pad::GetInput(m_pad->m_index).motions[index].rotation_w,
+                                Drv::Pad::GetInput(m_pad->m_index).motions[index].unk08,
+                                Drv::Pad::GetInput(m_pad->m_index).motions[index].unk04,
+                                Drv::Pad::GetInput(m_pad->m_index).motions[index].unk00);
+        Eva::EmMatrix turn = Multiply(MatrixOf(UnitOf(rotation)), rest);
+
+        Eva::EmVector down = -Eva::EmMathConst::vUp;
+        Eva::EmVector turned = Turn(down, turn);
+        Eva::EmVector axis = Cross(turned, down);
+        float angle = acosf(Dot(down, turned)) * -57.2957764f;
+        if (axis.x < 0.0f) {
+            angle = -angle;
+        }
+        if (angle < -60.0f) {
+            if (m_unk5a0 == 0) {
+                stick->y = -1.0f;
+                ++m_unk5a0;
+            }
+        } else if (angle > 30.0f) {
+            stick->y = 1.0f;
+        } else {
+            m_unk5a0 = 0;
+        }
+
+        if (m_unk5a0 < 1) {
+            Eva::EmVector left = -Eva::EmMathConst::vX;
+            Eva::EmVector side = Turn(left, turn);
+            Eva::EmVector sideAxis = Cross(side, left);
+            float sideAngle = acosf(Dot(left, side)) * -57.2957764f;
+            if (sideAxis.y < 0.0f) {
+                sideAngle = -sideAngle;
+            }
+            if (sideAngle < -30.0f) {
+                stick->x = -1.0f;
+            } else if (sideAngle > 30.0f) {
+                stick->x = 1.0f;
+            }
+        }
+        if (index == 0 && (m_locked.m_buttons & LOBBY_BTN_08) == 0 && m_unk5a0 >= 1) {
+            frame.m_buttons |= LOBBY_BTN_08;
+        }
+    }
+    if (m_motion_times[index] > 0.0f) {
+        m_motion_times[index] -= Common::GetFrameDelta();
+        if (m_motion_times[index] < 0.0f) {
+            m_motion_times[index] = 0.0f;
+        }
+    }
+    m_motion_power[index] = power;
 }
 
 }  // namespace Lobby

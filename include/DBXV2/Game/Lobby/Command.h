@@ -185,9 +185,11 @@ private:
     float m_prev_stick_tilt;              // +0x4d4
     LobbyCommandPad* m_pad;               // +0x4d8
     LobbyInputFrame m_locked;             // +0x4e0 held since before the command was enabled
-    int m_unk500;                         // +0x500
-    unsigned char m_pad504[0x9c];         // +0x504
-    int m_unk5a0;                         // +0x5a0
+    int m_unk500;                         // +0x500 the motion sensors move the stick
+    Eva::EmMatrix m_motion_rest[2];       // +0x510 GUESS: how each half of the pad is held at rest
+    float m_motion_power[2];              // +0x590 square of the last acceleration
+    float m_motion_times[2];              // +0x598 seconds the motion still counts
+    int m_unk5a0;                         // +0x5a0 frames the pad is tilted down
     int m_unk5a4;                         // +0x5a4
     int m_injected;                       // +0x5a8
 };

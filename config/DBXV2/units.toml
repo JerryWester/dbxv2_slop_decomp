@@ -5959,7 +5959,7 @@ functions = [
 
 [[unit]]
 name = "Game/Lobby/Command"
-complete = true
+complete = false
 inline_level = 2
 functions = [
     "0x1403bff80",
@@ -5995,6 +5995,7 @@ functions = [
     "0x1403c0da0",
     "0x1403c1120",
     "0x1403c1200",
+    "0x1403c12c0",
 ]
 
 [[unit]]
