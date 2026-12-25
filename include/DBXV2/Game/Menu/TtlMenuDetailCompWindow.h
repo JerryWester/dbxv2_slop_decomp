@@ -56,6 +56,7 @@ public:
     TtlMenuDetailCompWindow();                // 0x1408aa480
     ~TtlMenuDetailCompWindow() override;      // expanded in ??_G 0x1408aa6a0
     void vf09(float elapsed) override;        // 0x1408aa930
+    void vf11(Eva::EmDrawContext* ctx) override { OggyBase::vf11(ctx); }
 
     void sub_1408aa7a0();                     // slot 0 to 2
     void sub_1408aa7b0();                     // slot 0 to 3
