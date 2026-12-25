@@ -23,28 +23,30 @@ extern void* g_1415877d0;           // that value
 extern int g_141587a28;
 extern int g_141587a2c;
 
-void* GetBodyNode(const MapPhysicsWorld* physics, unsigned int body) {
+void* GetBodyNode(const MapPhysicsWorld* world, unsigned int body) {
+    const MapPhysicsWorld* physics = world;
     void* result = nullptr;
-    unsigned int index = body & 0xffffff;
-    if (physics->IsBody(index, body)) {
-        void** value = physics->GetProperties().Find<void*>(index, g_141494f48 + 1);
+    const unsigned __int64 index = body & 0xffffff;
+    if (physics->IsBody(static_cast<unsigned int>(index), body)) {
+        void** value = physics->GetProperties().Find<void*>(static_cast<unsigned int>(index), g_141494f48 + 1);
         if (value) result = *value;
     }
     return result;
 }
 
-MapNode* FindBodyNode(const MapPhysicsWorld* physics, unsigned int body, unsigned int shape_key, int* index) {
+MapNode* FindBodyNode(const MapPhysicsWorld* world, unsigned int body, unsigned int shape_key, int* index) {
+    const MapPhysicsWorld* physics = world;
     MapNode* result = nullptr;
-    unsigned int body_index = body & 0xffffff;
-    if (physics->IsBody(body_index, body)) {
-        MapNode** node = physics->GetProperties().Find<MapNode*>(body_index, g_141494f48 + 1);
+    const unsigned __int64 body_index = body & 0xffffff;
+    if (physics->IsBody(static_cast<unsigned int>(body_index), body)) {
+        MapNode** node = physics->GetProperties().Find<MapNode*>(static_cast<unsigned int>(body_index), g_141494f48 + 1);
         if (node) {
             result = *node;
             if (shape_key != 0xffffffff) {
                 if (!result) {
-                    MapWorld** world = physics->GetProperties().Find<MapWorld*>(body_index, g_141494f48);
-                    if (world) {
-                        MapWorld* owner = *world;
+                    MapWorld** map = physics->GetProperties().Find<MapWorld*>(static_cast<unsigned int>(body_index), g_141494f48);
+                    if (map) {
+                        MapWorld* owner = *map;
                         if (owner && owner->GetBodyId().value == body) result = owner->FindNodeByShape(shape_key, index);
                     }
                 } else if (index) {
