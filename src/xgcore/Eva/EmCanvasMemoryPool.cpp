@@ -30,14 +30,6 @@ void EmCanvasMemoryPool::Finalize() {
     }
 }
 
-unsigned int EmCanvasMemoryPool::Alloc() {
-    return allocCanvas();
-}
-
-void EmCanvasMemoryPool::Free(unsigned int handle) {
-    freeCanvas(handle);
-}
-
 unsigned int EmCanvasMemoryPool::allocCanvas() {
     unsigned int handle = m_pool.Add();
     if (handle != static_cast<unsigned int>(-1)) {

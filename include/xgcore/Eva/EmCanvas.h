@@ -123,8 +123,8 @@ public:
     static void Initialize(unsigned int shift);
     static void Finalize();
 
-    unsigned int Alloc();
-    void Free(unsigned int handle);
+    unsigned int Alloc() { return allocCanvas(); }
+    void Free(unsigned int handle) { freeCanvas(handle); }
     const EmCanvas* GetData(unsigned int handle) const { return &m_pool.Find(handle)->data; }
     EmCanvas* GetData(unsigned int handle) { return &m_pool.Find(handle)->data; }
     EmCanvas* BeginData() {
