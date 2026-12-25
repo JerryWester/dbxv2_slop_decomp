@@ -84,11 +84,11 @@ struct EMG_MESH_GROUP {
 
     const void* GetVertices() const { return reinterpret_cast<const char*>(this) + vertex_offset; }
     // GUESS: like EMO_MODEL_GROUP_HEAD::GetName, takes the table the caller looked up.
-    const EMG_MESH* GetMesh(unsigned int index, const unsigned int* table) const {
+    const EMG_MESH* GetMesh(int index, const unsigned int* table) const {
         if (!table) table = reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(this) + mesh_offset);
         return reinterpret_cast<const EMG_MESH*>(reinterpret_cast<const char*>(this) + table[index]);
     }
-    const EMG_TEXTURE* GetTexture(unsigned int index, const unsigned int* table) const {
+    const EMG_TEXTURE* GetTexture(int index, const unsigned int* table) const {
         if (!table)
             table = reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(this) + texture_offset);
         return reinterpret_cast<const EMG_TEXTURE*>(reinterpret_cast<const char*>(this) + table[index]);

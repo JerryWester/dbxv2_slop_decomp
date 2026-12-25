@@ -24,10 +24,6 @@ static inline void unmapBuffer(GE::IndexBuffer* buffer) {
         GE::Engine::GetInstance()->GetContext()->context->Unmap(buffer->m_desc->buffer, 0);
 }
 
-static inline EmResBuffer& resBuffer() {
-    return EmDraw::GetInstance()->m_contexts[0]->m_ge_device_context.m_res_buffer;
-}
-
 EmIndexBuffer::~EmIndexBuffer() {
     m_data = nullptr;
     m_size = 0;
@@ -90,8 +86,6 @@ EmResult EmIndexBuffer::create(const GE::IndexBufferCreationDesc& desc, const vo
     return result;
 }
 
-void EmIndexBuffer::Release() { resBuffer().m_index_buffers.Push(this); }
-
 void EmIndexBuffer::ReleaseDirect() {
     GE::EngineLock lock;
     releaseBuffer(m_buffer);
@@ -117,8 +111,6 @@ EmIndexBufferMemoryPool* EmIndexBufferMemoryPool::m_pInstance;
 EmIndexBufferMemoryPool::EmIndexBufferMemoryPool(unsigned int shift) : m_pool(shift) {}
 
 EmIndexBufferMemoryPool::~EmIndexBufferMemoryPool() {}
-
-EmIndexBufferMemoryPool* EmIndexBufferMemoryPool::GetInstance() { return m_pInstance; }
 
 void EmIndexBufferMemoryPool::Initialize(unsigned int shift) {
     if (!m_pInstance) m_pInstance = XG_NEW EmIndexBufferMemoryPool(shift);
@@ -158,27 +150,12 @@ unsigned int createAddIB(EmIndexBufferDesc& desc, EmHandlePool<EmIndexBuffer>& p
     return handle;
 }
 
-unsigned int EmIndexBufferMemoryPool::CreateAddIB(const void* data, unsigned int count,
-                                                  EmIndexBufferElementType type, unsigned int flags) {
-    EmIndexBufferDesc desc;
-    desc.data = data;
-    desc.count = count;
-    desc.type = type;
-    desc.flags = flags;
-    return createAddIB(desc, m_pool);
-}
-
 unsigned int EmIndexBufferMemoryPool::CreateAddIB(const void* data, unsigned int count, unsigned int flags) {
     EmIndexBufferDesc desc;
     desc.data = data;
     desc.count = count;
     desc.flags = flags;
     return createAddIB(desc, m_pool);
-}
-
-void EmIndexBufferMemoryPool::Remove(unsigned int handle) {
-    m_pool.Find(handle)->Release();
-    m_pool.Remove(handle);
 }
 
 void EmIndexBufferMemoryPool::SafeRemove(unsigned int& handle) {

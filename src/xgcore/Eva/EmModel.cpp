@@ -655,10 +655,20 @@ EmMeshGroupShared::EmMeshGroupShared(const EMG_MESH_GROUP* header, const EMG_MES
     for (i = 0; i < m_texture_count; ++i) m_textures[i] = m_header->GetTexture(i, table);
 
     // The vertices come from the original data when there is one.
-    const EMG_MESH_GROUP* vertices = source ? source : m_header;
+    const void* data;
+    unsigned int vertex_count;
+    unsigned int vertex_size;
+    if (source) {
+        data = source->GetVertices();
+        vertex_count = source->vertex_count;
+        vertex_size = source->vertex_size;
+    } else {
+        data = m_header->GetVertices();
+        vertex_count = m_header->vertex_count;
+        vertex_size = m_header->vertex_size;
+    }
     m_vertex_buffer = EmVertexBufferMemoryPool::GetInstance()->CreateAddVB(
-        vertices->GetVertices(), vertices->vertex_count, vertices->vertex_size, static_cast<EmVertexBufferUsageType>(0),
-        0);
+        data, vertex_count, vertex_size, static_cast<EmVertexBufferUsageType>(0), 0);
     EmIndexBufferMemoryPool* index_pool = EmIndexBufferMemoryPool::GetInstance();
     for (int k = 0; k < m_mesh_count; ++k)
         m_index_buffers[k] =
@@ -666,10 +676,7 @@ EmMeshGroupShared::EmMeshGroupShared(const EMG_MESH_GROUP* header, const EMG_MES
                                     static_cast<EmIndexBufferElementType>(2), 0);
 
     EmVsDeclContainer* decls = EmVsDeclContainer::GetInstance();
-    unsigned int decl = 0;
-    for (; decl < decls->m_decls.m_count; ++decl)
-        if (decls->m_decls[decl]->m_format == m_header->vertex_format) break;
-    if (decl >= decls->m_decls.m_count) decl = (unsigned int)-3;
+    const unsigned int decl = decls->GetIndex(m_header->vertex_format);
     m_vs_decl = decl;
 
     // Find the blend indices and record the palette entry each mesh uses most.
@@ -679,7 +686,8 @@ EmMeshGroupShared::EmMeshGroupShared(const EMG_MESH_GROUP* header, const EMG_MES
         unsigned short offset = list.elements[e].offset;
         if (offset >= 0xffff) break;
         unsigned short stride = m_header->vertex_size;
-        const unsigned char* blend = reinterpret_cast<const unsigned char*>(vertices->GetVertices()) + offset;
+        const unsigned char* blend = reinterpret_cast<const unsigned char*>(
+                                         source ? source->GetVertices() : m_header->GetVertices()) + offset;
         for (unsigned int m = 0; m < m_mesh_count; ++m) {
             unsigned int counts[24];
             memset(counts, 0, sizeof(counts));

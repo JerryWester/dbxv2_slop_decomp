@@ -1,4 +1,5 @@
 #include "Eva/EmVertexBuffer.h"
+#include "Eva/EmDrawImpl.h"
 #include <d3d11.h>
 #include <string.h>
 
@@ -23,10 +24,6 @@ static inline void releaseResource(T*& member) {
             GE::ResourceManager::GetInstancePtr()->Release(resource);
         member = nullptr;
     }
-}
-
-static inline EmResBuffer& resBuffer() {
-    return EmDraw::GetInstance()->m_contexts[0]->m_ge_device_context.m_res_buffer;
 }
 
 static inline void pushClearCommand(EmDrawContext* context, unsigned int id, GE::GenericBuffer* buffer,
@@ -107,8 +104,6 @@ EmResult EmVertexBuffer::Create(const void* data, unsigned int count, unsigned i
     return result;
 }
 
-void EmVertexBuffer::Release() { resBuffer().m_vertex_buffers.Push(this); }
-
 void EmVertexBuffer::ReleaseDirect() {
     GE::EngineLock lock;
     releaseResource(m_buffer);
@@ -170,8 +165,6 @@ EmVertexBufferMemoryPool::EmVertexBufferMemoryPool(unsigned int shift) : m_pool(
 
 EmVertexBufferMemoryPool::~EmVertexBufferMemoryPool() {}
 
-EmVertexBufferMemoryPool* EmVertexBufferMemoryPool::GetInstance() { return m_pInstance; }
-
 void EmVertexBufferMemoryPool::Initialize(unsigned int shift) {
     if (!m_pInstance) m_pInstance = XG_NEW EmVertexBufferMemoryPool(shift);
 }
@@ -210,11 +203,6 @@ unsigned int EmVertexBufferMemoryPool::CreateAddVB(const void* data, unsigned in
         queue->Enqueue(desc);
     }
     return handle;
-}
-
-void EmVertexBufferMemoryPool::Remove(unsigned int handle) {
-    m_pool.Lookup(handle)->Release();
-    m_pool.Remove(handle);
 }
 
 void EmVertexBufferMemoryPool::SafeRemove(unsigned int& handle) {

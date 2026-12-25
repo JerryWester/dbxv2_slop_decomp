@@ -3,6 +3,7 @@
 // for xgcore only. The classes still export them.
 #include "Eva/EmDrawContext.h"
 #include "Eva/EmIndexBuffer.h"
+#include "Eva/EmVertexBuffer.h"
 #include "GE/DeviceImpl.h"
 
 namespace XG {
@@ -64,6 +65,40 @@ inline void EmIndexBuffer::SetIndexBuffer(EmDrawContext* context) {
 inline void EmIndexBufferMemoryPool::SetIndexBuffer(EmDrawContext* context, unsigned int handle) {
     if (!handle) return;
     m_pool.Find(handle)->SetIndexBuffer(context);
+}
+
+// The members below stand on their own and are expanded in EmMeshGroupShared:
+// GetInstance (0x18009c990, 0x18009bcc0) in the constructor 0x180034280 and the
+// destructor 0x180034610, CreateAddIB (0x18009cb60) in the constructor, Remove
+// (0x18009cbe0, 0x18009bf30) in the destructor.
+inline EmResBuffer& resBuffer() { return EmDraw::GetInstance()->m_contexts[0]->m_ge_device_context.m_res_buffer; }
+
+inline void EmIndexBuffer::Release() { resBuffer().m_index_buffers.Push(this); }
+
+inline EmIndexBufferMemoryPool* EmIndexBufferMemoryPool::GetInstance() { return m_pInstance; }
+
+inline unsigned int EmIndexBufferMemoryPool::CreateAddIB(const void* data, unsigned int count,
+                                                         EmIndexBufferElementType type, unsigned int flags) {
+    EmIndexBufferDesc desc;
+    desc.data = data;
+    desc.count = count;
+    desc.type = type;
+    desc.flags = flags;
+    return createAddIB(desc, m_pool);
+}
+
+inline void EmIndexBufferMemoryPool::Remove(unsigned int handle) {
+    m_pool.Find(handle)->Release();
+    m_pool.Remove(handle);
+}
+
+inline void EmVertexBuffer::Release() { resBuffer().m_vertex_buffers.Push(this); }
+
+inline EmVertexBufferMemoryPool* EmVertexBufferMemoryPool::GetInstance() { return m_pInstance; }
+
+inline void EmVertexBufferMemoryPool::Remove(unsigned int handle) {
+    m_pool.Lookup(handle)->Release();
+    m_pool.Remove(handle);
 }
 
 }  // namespace Eva
