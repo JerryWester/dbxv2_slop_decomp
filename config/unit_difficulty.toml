@@ -6427,6 +6427,20 @@ discoveries = ["TechniqueTable::Add returns int (not bool), matching the xor eax
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/RankCode"
+band = 2
+reason = "The rating points of a match, thirteen free functions after Common/Procedure/ThreadSingle, from the list of unassigned members. Claim #2560."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All functions from 0x1402a9750 to 0x1402a9b98. They are no members of ThreadSingle. 0x1402a98f0, 0x1402a9a30 and 0x1402a9b70 had no symbol. Not part of the unit and unread: 0x1402a9410 (save data) and 0x1402a9630 (quest list). The unit's name is a guess."
+scope_functions = ["0x1402a9750", "0x1402a9760", "0x1402a9770", "0x1402a9780", "0x1402a97b0", "0x1402a97c0", "0x1402a97d0", "0x1402a97e0", "0x1402a98f0", "0x1402a9920", "0x1402a9a30", "0x1402a9a60", "0x1402a9b70"]
+class_recovery = "partial"
+recovery_notes = "13/13 exact. Three copies of the same two functions, each with 21 limits and a table of 3 x 20 x 20 points (0x140f9f900, 0x140fa0c20, 0x140fa1f40), written as one template. The template is a guess from the order of the functions; its name is one too."
+behavior = "Finds the rank (0 to 19) for a number of points and gives both players of a match the points for its result by their two ranks. A lost match takes points away, never more than there are."
+discoveries = ["Claim #2560: the members of the template are defined outside of the class. Defined inside they are implicitly inline and cl expands them into the small functions that only jump to them in the game. The search for the rank is a plain inline function: the game has it expanded twice in one function and on its own in the other."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/SceneResourceManager"
 band = 3
 reason = "Claim #1672: 32 slots, three tables of std::function, file requests with path strings."

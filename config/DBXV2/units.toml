@@ -1451,6 +1451,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/RankCode"
+complete = true
+functions = [
+  "0x1402a9750", "0x1402a9760", "0x1402a9770", "0x1402a9780",
+  "0x1402a97b0", "0x1402a97c0", "0x1402a97d0", "0x1402a97e0",
+  "0x1402a98f0", "0x1402a9920", "0x1402a9a30", "0x1402a9a60",
+  "0x1402a9b70",
+]
+
+[[unit]]
 name = "Game/Common/SceneResourceManager"
 inline_level = 2
 functions = [
