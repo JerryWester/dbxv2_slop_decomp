@@ -1,4 +1,5 @@
 #include "Eva/EmSampler.h"
+#include "Eva/EmSpriteImpl.h"
 
 namespace XG {
 namespace Eva {
@@ -72,13 +73,6 @@ unsigned int EmSamplerMemoryPool::CreateAddSampler(const GE::SamplerCreationDesc
 void EmSamplerMemoryPool::Remove(unsigned int handle) {
     m_pool.Find(handle)->Release();
     m_pool.Remove(handle);
-}
-
-void EmSamplerMemoryPool::SafeRemove(unsigned int& handle) {
-    if (handle != (unsigned int)-1) {
-        Remove(handle);
-        handle = (unsigned int)-1;
-    }
 }
 
 void EmSamplerMemoryPool::Release() {

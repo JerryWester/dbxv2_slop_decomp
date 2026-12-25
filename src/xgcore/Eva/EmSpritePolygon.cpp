@@ -1,6 +1,6 @@
 #include <string.h>
 #include <math.h>
-#include "Eva/EmSprite.h"
+#include "Eva/EmSpriteImpl.h"
 
 namespace XG {
 namespace Eva {
@@ -11,7 +11,6 @@ struct EmSpriteLineVertex {
     unsigned int color;
 };
 
-EmSpritePolygon::EmSpritePolygon() : m_sort_z(Fix::FromRaw(0)) { SetDefaultValue(); }
 EmSpritePolygon::EmSpritePolygon(const EmSpritePolygon& other) = default;
 EmSpritePolygon& EmSpritePolygon::operator=(const EmSpritePolygon& other) = default;
 

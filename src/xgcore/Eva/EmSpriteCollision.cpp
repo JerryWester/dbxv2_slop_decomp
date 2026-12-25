@@ -1,4 +1,4 @@
-#include "Eva/EmSprite.h"
+#include "Eva/EmSpriteImpl.h"
 
 #include <cmath>
 
@@ -25,10 +25,6 @@ static inline CollisionVertex* allocateVertices(EmGeDeviceContext* context, unsi
 }
 
 }  // namespace
-
-EmSpriteCollision::EmSpriteCollision()
-    : m_type(NONE), m_unk08(0), m_translate_x(0.0f), m_translate_y(0.0f),
-      m_scale_x(0.0f), m_scale_y(0.0f), m_rotate(0.0f) {}
 
 EmSpriteCollision::EmSpriteCollision(const EmSpriteCollision& other) = default;
 EmSpriteCollision& EmSpriteCollision::operator=(const EmSpriteCollision& other) = default;

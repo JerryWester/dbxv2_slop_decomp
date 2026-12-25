@@ -1,6 +1,7 @@
 #pragma once
 // Constructors, destructors and small members of the sprite classes that the
-// game expands in other units (EmSpriteNode, EmSpriteWork, EmSpriteDrawQueue),
+// game expands in other units (EmSpriteAction, EmSpriteNode, EmSpriteWork,
+// EmSpriteDrawQueue),
 // for xgcore only. The classes still export them.
 #include "Eva/EmSampler.h"
 #include "Eva/EmSprite.h"
@@ -46,6 +47,15 @@ inline void EmSpriteAccum::SetDefaultValue() {
 }
 
 inline EmSpriteAccum::EmSpriteAccum() { SetDefaultValue(); }
+inline EmSpriteAccum::~EmSpriteAccum() {}
+
+// Exported alone at 0x18007f180 and 0x180080710; the constructor of
+// EmSpriteAction at 0x180073e40 expands both.
+inline EmSpritePolygon::EmSpritePolygon() : m_sort_z(Fix::FromRaw(0)) { SetDefaultValue(); }
+
+inline EmSpriteCollision::EmSpriteCollision()
+    : m_type(NONE), m_unk08(0), m_translate_x(0.0f), m_translate_y(0.0f),
+      m_scale_x(0.0f), m_scale_y(0.0f), m_rotate(0.0f) {}
 
 inline void EmSpriteContext::SetDefaultValue() {
     m_texture = 0;
@@ -69,13 +79,19 @@ inline void EmSpriteContext::SetDefaultValue() {
 
 inline EmSpriteContext::EmSpriteContext() { SetDefaultValue(); }
 
+// On its own at 0x18005e390, expanded in the destructors of EmSpriteContext
+// (0x18007f6b0) and EmSpriteAction (0x1800740d0).
+inline void EmSamplerMemoryPool::SafeRemove(unsigned int& handle) {
+    if (handle != (unsigned int)-1) {
+        Remove(handle);
+        handle = (unsigned int)-1;
+    }
+}
+
 inline EmSpriteContext::~EmSpriteContext() {
     if (m_sampler_id != 0xffffffff) {
         EmSamplerMemoryPool* pool = EmSamplerMemoryPool::m_pInstance;
-        if (pool && m_sampler_id != 0xffffffff) {
-            pool->Remove(m_sampler_id);
-            m_sampler_id = 0xffffffff;
-        }
+        if (pool) pool->SafeRemove(m_sampler_id);
     }
 }
 

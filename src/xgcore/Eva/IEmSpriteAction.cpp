@@ -1,6 +1,7 @@
 #include <string.h>
 #include <math.h>
 #include "Eva/EmSpriteAction.h"
+#include "Eva/EmSpriteImpl.h"
 #include "Eva/EmTexture.h"
 #include "Eva/EmTextureContainer.h"
 #include "Eva/EmDrawContext.h"
@@ -236,10 +237,7 @@ IEmSpriteAction* IEmSpriteAction::Instantiate(const char* name, int line, const 
 
 EmSpriteAction::EmSpriteAction()
     : m_header(0), m_record(0), m_textures(0), m_flags(0), m_state(0), m_user_value(0), m_user_pointer(0) {
-    m_rect.left = 0.0f;
-    m_rect.top = 0.0f;
-    m_rect.right = 0.0f;
-    m_rect.bottom = 0.0f;
+    memset(&m_rect, 0, sizeof(m_rect));
     for (int i = 0; i < 3; ++i) m_technique[i] = -1;
 }
 
