@@ -1,5 +1,6 @@
 #include "XG/Heap.h"
 #include "Game/Menu/PhotoFilter.h"
+#include "Game/PhotoData.h"
 #include "Game/Battle/FpfMath.h"
 #include "Game/Menu/PhotoButton.h"
 #include "Drv/Action.h"
@@ -24,8 +25,7 @@ extern template void PostFxStateMgrYebis::UpdateState(const PostFxState_Yebis&, 
 }}  // namespace XG::PostFx
 
 namespace XG { namespace Game { namespace Menu {
-// GUESS: names. Photo data singleton and its filter presets.
-class PhotoData;
+// GUESS: names. The filter presets of PhotoData.
 struct PhotoFilterPreset {
     int id;
     float value04;
@@ -43,9 +43,7 @@ struct PhotoFilterTable {
     unsigned char unknown00[8];
     int count;
 };
-PhotoFilterTable* sub_1407b2100(PhotoData* data);
-PhotoFilterPreset* sub_1407a0c30(PhotoFilterTable* table, int index);
-extern PhotoData* g_141580fd0;
+PhotoFilterPreset* sub_1407a0c30(const PhotoFilterTable* table, int index);
 
 const wchar_t* sub_14066d170(OggyBase* self, const wchar_t* key, int first, int second);
 int sub_1402eda20(unsigned int key);     // key triggered or repeated
@@ -54,6 +52,10 @@ int sub_1402ef020(unsigned int button);  // pad button triggered or repeated
 typedef PostFx::PostFxState_Yebis State;
 
 namespace {
+inline const PhotoFilterTable* GetPresets() {
+    return static_cast<const PhotoFilterTable*>(PhotoData::GetInstancePtr()->GetFilterPresets());
+}
+
 const char* s_action_map = "PhotoFilter";
 const char* s_action_names[6] = {"UP_DOWN", "LEFT_RIGHT", "UP", "DOWN", "LEFT", "RIGHT"};
 const wchar_t* s_item_names[8] = {L"PHO_FIL_01_001", L"PHO_FIL_01_002", L"PHO_FIL_01_003", L"PHO_FIL_01_004",
@@ -411,8 +413,8 @@ void PhotoFilter::ApplyParams() {
 }
 
 void PhotoFilter::LoadPreset(int preset) {
-    if (!g_141580fd0) return;
-    PhotoFilterTable* table = sub_1407b2100(g_141580fd0);
+    if (!PhotoData::GetInstancePtr()) return;
+    const PhotoFilterTable* table = GetPresets();
     if (!table) return;
     const PhotoFilterPreset* data = sub_1407a0c30(table, preset);
     if (!data) return;
@@ -461,8 +463,8 @@ void PhotoFilter::UpdatePresetName(int is_changed) {
         text = sub_14066d170(this, L"PHO_FIL_00_003", 0, 0);
         value.wide_string = text.c_str();
         value.length = static_cast<int>(wcslen(text.c_str()));
-    } else if (g_141580fd0) {
-        PhotoFilterTable* table = sub_1407b2100(g_141580fd0);
+    } else if (PhotoData::GetInstancePtr()) {
+        const PhotoFilterTable* table = GetPresets();
         if (table) {
             const PhotoFilterPreset* data = sub_1407a0c30(table, m_preset234);
             if (data) {
@@ -492,12 +494,12 @@ void PhotoFilter::UpdateInput() {
         if (left == 1) {
             --m_preset234;
             if (m_preset234 < 0) {
-                PhotoFilterTable* table = sub_1407b2100(g_141580fd0);
+                const PhotoFilterTable* table = GetPresets();
                 if (table) m_preset234 = table->count;
             }
         } else if (right == 1) {
             ++m_preset234;
-            PhotoFilterTable* table = sub_1407b2100(g_141580fd0);
+            const PhotoFilterTable* table = GetPresets();
             if (table && m_preset234 > table->count) m_preset234 = 0;
         }
     } else {
