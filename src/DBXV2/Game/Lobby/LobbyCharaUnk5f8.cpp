@@ -2,6 +2,7 @@
 #include <string.h>
 #include "Game/Common/AuraFile.h"
 #include "Game/Common/Chara.h"
+#include "Game/Lobby/CLobbySound.h"
 #include "Game/Lobby/CameraManager.h"
 #include "Game/Lobby/ILobbyChara.h"
 #include "Game/Sound/Handle.h"
@@ -10,6 +11,9 @@
 
 namespace XG {
 namespace Game {
+namespace Sound {
+Handle* CreateHandle(int cue, int keep_playing);  // 0x140362760
+}
 namespace Lobby {
 
 using Common::AuraChara;
@@ -17,6 +21,7 @@ using Common::AuraEffect;
 using Common::AuraEntry;
 using Common::AuraFile;
 
+extern const int dat_14109dbb0[LobbyCharaUnk5f8::SOUND_KINDS];  // the cues of the sounds
 extern const float dat_14109f1ec;  // 100.0, range of the ride sounds
 AuraEffect g_14158b5d0;            // no effect
 
@@ -29,8 +34,10 @@ inline const AuraFile* GetFile() {
     return static_cast<const AuraFile*>(SystemResourceManager::GetInstancePtr()->GetFile1());
 }
 
-// GetAura is called in five places and expanded in three. __forceinline: a plain
-// inline function stays a call in sub_140495d00.
+// The body of GetAura (0x140496450). The game calls it at 0x140495c4c, 0x140495eb4,
+// 0x1404960e9, 0x14049613e and 0x14049617a, and has it expanded in sub_140495d00
+// (call of GetAuraIndex at 0x140495e07), sub_140495f20 (0x1404961c2) and StopEffects
+// (0x140496248). __forceinline: a plain inline function stays a call in sub_140495d00.
 __forceinline const AuraEntry* FindAura(ILobbyChara* chara) {
     return GetFile()->GetEntry(LobbyCharaUnk5f8::GetAuraIndex(chara));
 }
@@ -241,6 +248,28 @@ int LobbyCharaUnk5f8::GetAuraIndex(ILobbyChara* chara) {
         index = aura;
     }
     return index;
+}
+
+// The first sound that is free, -1: none.
+inline int LobbyCharaUnk5f8::FindFreeSound() const {
+    for (int i = 0; i < LOBBY_RIDE_SOUND_COUNT; i++) {
+        if (m_sounds20[i].m_handle == nullptr) return i;
+    }
+    return -1;
+}
+
+void LobbyCharaUnk5f8::PlaySound(int kind) {
+    if (static_cast<unsigned int>(kind) > SOUND_KINDS - 1) return;
+    int slot = FindFreeSound();
+    if (slot < 0) return;
+    int bank = CLobbySound::GetInstance()->GetBankE4();
+    m_sounds20[slot].m_handle = Sound::CreateHandle(bank, 0);
+    if (m_sounds20[slot].m_handle != nullptr) {
+        m_sounds20[slot].m_handle->PlayCue(dat_14109dbb0[kind], 0, 0, 0, 0);
+        m_sounds20[slot].m_kind = kind;
+        m_sounds20[slot].m_muted = 0;
+        UpdateMute(&m_sounds20[slot]);
+    }
 }
 
 }  // namespace Lobby

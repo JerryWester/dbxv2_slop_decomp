@@ -16931,15 +16931,15 @@ deferred_reason = "ShowCharas has the size of the game's function (0x68) and dif
 module = "DBXV2"
 name = "Game/Lobby/LobbyCharaUnk5f8"
 band = 2
-reason = "Ten functions: the choice of an aura, its effects and its sounds. Claim #2574."
+reason = "Eleven functions: the choice of an aura, its effects and its sounds. Claims #2574 and #2589."
 scope_reviewed = true
 layout_known = true
-scope_notes = "The object at +0x5f8 of ILobbyChara, between the lobby characters and CharaRide. PlaySound (0x140496540) follows it and is only declared, as are CLobbySound and 0x14085c550. PlayMotion and UpdateMute are folded with those of CharaRide (0x1404966b0, 0x140496650)."
-scope_functions = ["0x1404959c0", "0x140495bb0", "0x140495c10", "0x140495d00", "0x140495e80", "0x140495f20", "0x140496220", "0x140496340", "0x140496450", "0x1404964b0"]
+scope_notes = "The object at +0x5f8 of ILobbyChara, between the lobby characters and CharaRide. CLobbySound and 0x14085c550 are only declared. PlayMotion and UpdateMute are folded with those of CharaRide (0x1404966b0, 0x140496650)."
+scope_functions = ["0x1404959c0", "0x140495bb0", "0x140495c10", "0x140495d00", "0x140495e80", "0x140495f20", "0x140496220", "0x140496340", "0x140496450", "0x1404964b0", "0x140496540"]
 class_recovery = "partial"
 recovery_notes = "Layout known (0x2c0 bytes). No vtable and no RTTI, so all names are guesses. The aura file is described in Game/Common/AuraFile.h; Demo/Command.cpp still has its own description of the parts it uses."
 behavior = "The aura of a character in a lobby. It finds the row of the character and costume in the aura file and the effects of that aura by the names of their types (BoostStart, BoostLoop, BoostEnd, HenshinStart, KiaiCharge). It starts and ends the aura of a boost, keeps that of a transformed character, hides and shows it with the character, and moves its 28 sounds with character and camera."
-discoveries = ["Two early returns, first for the count and then for the offset, give the code of the getters of the file; one condition with || does not.", "GetAura is a plain function: five places call it. In StopEffects, 0x140495d00 and the last use of the update the target has it expanded, which FindAura shows (__forceinline; a plain inline function stays a call in 0x140495d00).", "The clamp of the index has to be a statement of its own before the table is read."]
+discoveries = ["Two early returns, first for the count and then for the offset, give the code of the getters of the file; one condition with || does not.", "GetAura is a plain function: five places call it. In StopEffects, 0x140495d00 and the last use of the update the target has it expanded, which FindAura shows (__forceinline; a plain inline function stays a call in 0x140495d00).", "The clamp of the index has to be a statement of its own before the table is read.", "#2589: PlaySound (0x140496540) is exact in the first form, with the search for a free sound as in CharaRide::PlayEffect. The plain inline UpdateMute is expanded in the update and called here, as in the game."]
 
 [[unit]]
 module = "DBXV2"

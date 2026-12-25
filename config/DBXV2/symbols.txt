@@ -21771,7 +21771,7 @@
 0x1404964b0 0x22 ?GetAuraIndex@LobbyCharaUnk5f8@Lobby@Game@XG@@SAHPEAVILobbyChara@234@@Z kind=func  # guess
 0x1404964d2 0x50 frag_1404964d2 kind=frag
 0x140496522 0x12 frag_140496522 kind=frag
-0x140496540 0x107 sub_140496540 kind=func
+0x140496540 0x107 ?PlaySound@LobbyCharaUnk5f8@Lobby@Game@XG@@QEAAXH@Z kind=func  # guess
 0x140496650 0x5a ?UpdateMute@CharaRide@Lobby@Game@XG@@QEAAXPEAULobbyRideSound@234@@Z kind=func
 0x1404966b0 0x101 ?PlayMotion@CharaRide@Lobby@Game@XG@@QEAAXHH@Z kind=func
 0x1404966cc 0xdd frag_1404966cc kind=frag

@@ -14,6 +14,7 @@ class ILobbyChara;
 // The aura of a character in a lobby (ILobbyChara +0x5f8), with its sounds. It
 // has no vtable, and no RTTI names it. GUESS: every name.
 struct LobbyCharaUnk5f8 {
+    enum { SOUND_KINDS = 2 };  // GUESS: the start and the end of a boost
     enum State {
         STATE_NONE = -1,
         STATE_BOOST = 0,
@@ -33,8 +34,9 @@ struct LobbyCharaUnk5f8 {
     static const Common::AuraEntry* GetAura(ILobbyChara* chara);                                   // 0x140496450
     static int GetAuraIndex(ILobbyChara* chara);  // 0x1404964b0, -1: none
 
-    void PlaySound(int kind);              // 0x140496540, not written
+    void PlaySound(int kind);              // 0x140496540
     void PlayMotion(int effect, int arg);  // 0x1404966b0, folded with CharaRide::PlayMotion
+    inline int FindFreeSound() const;
     inline void StopSounds(int kind);
     inline void UpdateMute(LobbyRideSound* sound);  // as CharaRide::UpdateMute
 
