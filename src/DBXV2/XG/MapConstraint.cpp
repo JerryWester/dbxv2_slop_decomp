@@ -222,8 +222,12 @@ static inline EmVector Subtract(const EmVector& a, const EmVector& b) {
 static inline EmVector Cross(const EmVector& a, const EmVector& b) {
     return EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
 }
-static inline float Dot(const EmVector& a, const EmVector& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-static inline float GetLength(const EmVector& v) { return sqrtf(Dot(v, v)); }
+static inline float GetLength(const EmVector& v) {
+    float sum = v.x * v.x;
+    sum += v.y * v.y;
+    sum += v.z * v.z;
+    return sqrtf(sum);
+}
 static inline void Normalize(EmVector& v) {
     float length = GetLength(v);
     if (length != 0.0f) v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
