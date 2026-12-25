@@ -212,13 +212,8 @@ struct CreateData {
 };
 static_assert(sizeof(CreateData) == 0x38, "allocation size");
 
-inline bool IsBody(const MapPhysicsWorld* world, MapBodyId id) {
-    const unsigned int index = id.value & 0xffffff;
-    return index != 0xffffff && index < world->m_body_num && (world->m_bodies[index].m_flags & 3) &&
-           world->m_bodies[index].m_id == id.value;
-}
 inline bool IsBodyInSimulation(const MapPhysicsWorld* world, MapBodyId id) {
-    return IsBody(world, id) && world->m_bodies[id.value & 0xffffff].m_unknown78 != -1;
+    return world->HasBody(id) && world->m_bodies[id.value & 0xffffff].m_unknown78 + 1 != 0;
 }
 // Whether the joint is disabled or has both of its bodies.
 inline bool IsUsed(const MapPhysicsConstraint& constraint) {
@@ -355,7 +350,7 @@ void SecondaryConstraint::OnCreate(MapPhysicsWorld* world, int, void* user) {
     CreateData* create = static_cast<CreateData*>(user);
     if (!create->info.body_a.IsValid()) create->info.body_a = create->body_a->m_id;
     if (!create->info.body_b.IsValid()) create->info.body_b = create->body_b->m_id;
-    if (IsBody(world, create->info.body_a) && IsBody(world, create->info.body_b)) {
+    if (world->HasBody(create->info.body_a) && world->HasBody(create->info.body_b)) {
         m_id = world->AddConstraint(create->info).value;
         world->SetConstraintOwner(m_id, this);
     }
