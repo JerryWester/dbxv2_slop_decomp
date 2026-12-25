@@ -16,7 +16,11 @@ public:
     int m_kind1fc;                   // +0x1fc
     int m_state200;                  // +0x200
 private:
-    unsigned char m_unknown204[0xbc];
+    unsigned char m_unknown204[0x98];
+public:
+    int m_unk29c;                    // +0x29c, 1 for the lists of the partner customization
+private:
+    unsigned char m_unknown2a0[0x20];
 };
 static_assert(sizeof(CSDetailWindow) == 0x2c0, "observed detail allocation");
 }}}  // namespace XG::Game::Menu

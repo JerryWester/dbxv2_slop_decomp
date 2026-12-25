@@ -18059,6 +18059,23 @@ discoveries = ["#459 exploration prospective queue_rank1189/band3/effort13.78/lo
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PartnerCustomizeList"
+band = 3
+reason = "owned windows and dialogs, base of three lists (#2561)"
+deferred_reason = "OpenQuestion 0x14063e0b0 (19.64%, 0xfa instead of 0xf7 bytes): retail loads the second key into its own register, overwrites it with the first when the mode is not 2 and then copies it to the key. cl writes the second key straight over the first for a ternary, a switch, two assignments and a nested ternary; the rest differs only by the two exchanged registers that follow from it."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14063dbd0", "0x14063dca0", "0x14063dd90", "0x14063df60", "0x14063e000", "0x14063e0b0", "0x14063e1b0", "0x14063e220"]
+scope_notes = "Not in the unit and not read: the constructor 0x14063da90 (its callee 0x140619700 uses the save data). 0x14063e240, 0x14063e5d0, 0x14063e6f0, 0x14063eb40 (and 0x14063ecd0) look like vector and sort instances by their callers and are not read."
+class_recovery = "partial"
+recovery_notes = "Names other than the class names from RTTI are guesses. The classes of the windows at +0x238 and +0x240 and the members at +0x208, +0x220 and +0x248 are not known; the class ends at 0x260 by RTTI."
+behavior = "Base of the skill, status and talisman lists of the partner customization: owns the detail window, a dialog and two further windows, updates them, starts the movie, opens error, message and question dialogs and closes them."
+elapsed_hours = 0.07
+iterations = 7
+discoveries = ["vf09 is pure in the vtable but has a body, which the derived lists call.", "0x1402f5e10 is the destructor of vector<wstring>: equal to our own instance except relocations."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PartnerCustomizePalette"
 band = 3
 reason = "#2355: 10 functions, the largest 0x1bb bytes; a vector, nested loops over a file and expanded helpers."

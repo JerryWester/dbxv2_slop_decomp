@@ -9914,6 +9914,20 @@ complete = false
 functions = ["0x1404ff430", "0x1404ff840", "0x1404ffa40", "0x1404ffa80", "0x1404ffaa0", "0x1404ffdc0"]
 
 [[unit]]
+name = "Game/Menu/PartnerCustomizeList"
+inline_level = 2
+functions = [
+  "0x14063dbd0",
+  "0x14063dca0",
+  "0x14063dd90",
+  "0x14063df60",
+  "0x14063e000",
+  "0x14063e0b0",
+  "0x14063e1b0",
+  "0x14063e220",
+]
+
+[[unit]]
 name = "Game/Menu/PartnerCustomizePalette"
 complete = false
 functions = [
