@@ -35,9 +35,12 @@ struct AutoTalkQuest {
     EventCast* GetCast2(int index) { return m_casts960 ? m_casts960->Get2(index) : nullptr; }
     EventCast* GetCast3(int index) { return m_casts960 ? m_casts960->Get3(index) : nullptr; }
     EventCast* GetCast4(int index) { return m_casts960 ? m_casts960->Get4(index) : nullptr; }
-    int GetCastCount2() { return m_casts960 == nullptr ? 0 : m_casts960->GetCount2(); }
-    int GetCastCount3() { return m_casts960 == nullptr ? 0 : m_casts960->GetCount3(); }
-    int GetCastCount4() { return m_casts960 == nullptr ? 0 : m_casts960->GetCount4(); }
+    int GetCastCount2() { if (m_casts960 == nullptr) return 0;
+        return m_casts960->GetCount2(); }
+    int GetCastCount3() { if (m_casts960 == nullptr) return 0;
+        return m_casts960->GetCount3(); }
+    int GetCastCount4() { if (m_casts960 == nullptr) return 0;
+        return m_casts960->GetCount4(); }
 
     unsigned char m_unknown000[0x900];
     AutoTalkFiles* m_files900;
@@ -286,7 +289,10 @@ int QuestAutoTalk::HasChanged(const Condition& condition, EventCast* cast, int s
         }
         break;
     case kOnStage:
-        if (cast->GetStage() == cast->m_chara3a8) return 0;
+        {
+            const int before = cast->m_chara3a8;
+            if (cast->GetStage() == before) return 0;
+        }
         if (cast->GetStage() != condition.stage && cast->m_previousStage360 != condition.stage) return 0;
         result = cast->GetStage() == condition.stage;
         if (!set) result ^= 1;
@@ -299,30 +305,28 @@ int QuestAutoTalk::HasChanged(const Condition& condition, EventCast* cast, int s
 
 int QuestAutoTalk::TestBecameFalse(const Condition& condition, int act) { return TestChange(condition, act, 0); }
 
+// How many members a group has.
+static __forceinline int GetMemberNum(AutoTalkQuest* quest, int group) {
+    switch (group) {
+    case QuestAutoTalk::kGroupOne:
+    case QuestAutoTalk::kGroupPlayer:
+        return 1;
+    case QuestAutoTalk::kGroup2:
+        return quest->GetCastCount2();
+    case QuestAutoTalk::kGroup3:
+        return quest->GetCastCount3();
+    case QuestAutoTalk::kGroup4:
+        return quest->GetCastCount4();
+    }
+    return 0;
+}
+
 int QuestAutoTalk::TestChange(const Condition& condition, int act, int set) {
     if (condition.group < 0) return 0;
     if (condition.group >= kGroupNum || g_1415681b8 == nullptr) return 0;
     AutoTalkQuest* quest = g_1415681b8;
     int result = 0;
-    int num;
-    switch (condition.group) {
-    case kGroupOne:
-    case kGroupPlayer:
-        num = 1;
-        break;
-    case kGroup2:
-        num = quest->GetCastCount2();
-        break;
-    case kGroup3:
-        num = quest->GetCastCount3();
-        break;
-    case kGroup4:
-        num = quest->GetCastCount4();
-        break;
-    default:
-        num = 0;
-        break;
-    }
+    const int num = GetMemberNum(quest, condition.group);
     for (int i = 0; i < num; ++i) {
         EventCast* cast = GetMember(condition.group, condition, i);
         if (cast && cast->m_flags2f8.b5 && HasChanged(condition, cast, set)) {
@@ -337,25 +341,7 @@ int QuestAutoTalk::TestCount(const Condition& condition, int act, int more) {
     int count = 0;
     if (condition.group >= 0 && condition.group < kGroupNum && g_1415681b8 != nullptr) {
         AutoTalkQuest* quest = g_1415681b8;
-        int num;
-        switch (condition.group) {
-        case kGroupOne:
-        case kGroupPlayer:
-            num = 1;
-            break;
-        case kGroup2:
-            num = quest->GetCastCount2();
-            break;
-        case kGroup3:
-            num = quest->GetCastCount3();
-            break;
-        case kGroup4:
-            num = quest->GetCastCount4();
-            break;
-        default:
-            num = 0;
-            break;
-        }
+        const int num = GetMemberNum(quest, condition.group);
         for (int i = 0; i < num; ++i) {
             EventCast* cast = GetMember(condition.group, condition, i);
             if (cast == nullptr || !cast->m_flags2f8.b5) continue;
