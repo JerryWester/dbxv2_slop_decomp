@@ -220,12 +220,8 @@ EmResult EmTextureQueue::Execute(unsigned int bytes) {
 int EmTextureQueue::IsComplete() const { return m_queue.m_count == 0 && m_explicit_queue.m_count == 0; }
 
 void EmTextureQueue::Clear() {
-    m_queue.m_count = 0;
-    m_queue.m_tail = 0;
-    m_queue.m_head = m_queue.m_capacity - 1;
-    m_explicit_queue.m_count = 0;
-    m_explicit_queue.m_tail = 0;
-    m_explicit_queue.m_head = m_explicit_queue.m_capacity - 1;
+    m_queue.Clear();
+    m_explicit_queue.Clear();
 }
 
 // EmCommonTexture ------------------------------------------------------------
