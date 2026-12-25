@@ -21194,7 +21194,7 @@ module = "DBXV2"
 name = "Game/Demo/SceneParam"
 band = 2
 reason = "#1913: ten functions of at most 0x26a bytes over the setters of Common::Scene."
-deferred_reason = "#2331: 11/16. The constructor has the size of the game and only the difference of ShadowParam named below; the destructor expands the destructor of SingletonObjList, which the game calls (0x140092c00). #1913: Start, ShadowFade::Update and SetPerspective have the retail size and differ only in the order of two or three stores in the expanded constructor of ShadowParam. The same constructor is exact in LoadVs::PrepareJob, so the header is not changed."
+deferred_reason = "14/16. The destructor expands the destructor of SingletonObjList, which the game calls (0x140092c00). ShadowFade::Start has the retail size and stores the two heights of -10000 earlier."
 scope_reviewed = true
 layout_known = true
 scope_notes = "#1913: all functions between 0x14037f990 and 0x1403804b0; the call lists reach only imports of render_pass and SceneCtrl::SetupStage."
@@ -21202,7 +21202,7 @@ scope_functions = ["0x14037f990", "0x14037fc30", "0x14037fdd0", "0x14037fe00", "
 recovery_notes = "#2331: size 0x70 with all members. No RTTI, so all names are guesses. Which class the functions belong to that do not use this (EnableShimmerDof, SetShimmerDof, SetPerspective) is not known."
 behavior = "Changes the shadow and the shimmer depth of field of the scene for a cutscene, at once or over a number of frames, updates the grass and gives the settings back to the stage. The constructor saves shadow and depth of field, the destructor puts them back; Load looks up the stage of the file in the table of 73 stages and asks Battle::SceneCtrl for it."
 elapsed_hours = 0.04
-discoveries = ["#1913: a rate computed as 1 - rest / frames has to be compared in a conditional expression; as a plain comparison /fp:fast turns it into rest > 0."]
+discoveries = ["#1913: a rate computed as 1 - rest / frames has to be compared in a conditional expression; as a plain comparison /fp:fast turns it into rest > 0.", "#2629 (0.3 h, 3 iterations): the constructor, SetPerspective and ShadowFade::Update are exact. The constructor of Common::ShadowParam (CommonSceneShadow.h of render_pass) sets the switch at +0x58 after the two corners of the box, so that member and the four from +0x80 on are set in its body. The constructor of SceneParam shows this order, because cl does not move the stores there. All other users of the type keep their exact functions."]
 
 [[unit]]
 module = "DBXV2"

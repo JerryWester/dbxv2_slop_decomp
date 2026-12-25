@@ -46,9 +46,14 @@ struct ShadowParam {
           perspective(1), lispsm(0), moving_aabb(0),
           shadow_far(35.0f), shadow_near(2.0f), shadow_fade(1.0f), shadow_height(0.0f), shadow_height_offset(1.0f),
           unk40(0.9f), unk44(0.01f), unk48(1.0f), ortho_proj_scale(20.0f),
-          adjust_near_clip_coeff(0.0f), adjust_near_clip_threshold(0.85f), scene_aabb_enable(0),
-          scene_aabb_min(10000.0f, 10000.0f, 10000.0f, 1.0f), scene_aabb_max(-10000.0f, -10000.0f, -10000.0f, 1.0f),
-          force_scene_min_y(0), scene_min_y(-10000.0f), aabb_floor_height(-10000.0f), aabb_ceiling_height(10000.0f) {}
+          adjust_near_clip_coeff(0.0f), adjust_near_clip_threshold(0.85f),
+          scene_aabb_min(10000.0f, 10000.0f, 10000.0f, 1.0f), scene_aabb_max(-10000.0f, -10000.0f, -10000.0f, 1.0f) {
+        scene_aabb_enable = 0;
+        force_scene_min_y = 0;
+        scene_min_y = -10000.0f;
+        aabb_floor_height = -10000.0f;
+        aabb_ceiling_height = 10000.0f;
+    }
 
     SceneColor unk00;                    // 0x00, GUESS: two shadow colours
     SceneColor unk10;                    // 0x10
