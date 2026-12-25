@@ -6230,6 +6230,16 @@ complete = true
 functions = ["0x1404e8c30", "0x1404e8de0", "0x1404e8e60", "0x1404e8f50", "0x1404e8f80"]
 
 [[unit]]
+name = "Game/Menu/MenuDArtSound"
+complete = false
+inline_level = 2
+functions = [
+  "0x1404db0d0", "0x1404db350", "0x1404db920", "0x1404db9a0",
+  "0x1404dbbf0", "0x1404dbc00", "0x1404dbd50", "0x1404dbd90",
+  "0x1404dbef0", "0x1404dbfc0", "0x1404dc060",
+]
+
+[[unit]]
 name = "Game/Menu/MenuFesFriendshipGaugeUI"
 complete = true
 functions = ["0x14050fae0", "0x14050fc80", "0x14050fd20", "0x14050fdb0", "0x14050fdf0"]

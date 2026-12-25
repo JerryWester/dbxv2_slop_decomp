@@ -27,6 +27,7 @@ public:
     int GetCueId();  // ICF 0x140043140 (returns m_cue_id)
     int GetCategory();  // ICF 0x1400431a0 (returns m_category)
     int GetPlaybackLow();  // GUESS name; ICF 0x140046ee0, m_playback.low
+    int GetPlaybackId();  // GUESS name; ICF 0x1402a4550, m_playback.id; declaration only
     void SetUnknown10(int value);  // GUESS name; ICF 0x140043410, m_unk10
     int GetUnknown10();  // GUESS name; ICF 0x1400433d0, m_unk10; declaration only
     int IsStopped();  // 0x1403612c0

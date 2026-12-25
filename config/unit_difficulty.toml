@@ -12007,6 +12007,21 @@ discoveries = ["Claim #884: slot 16 tests the event range first and then switche
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/MenuDArtSound"
+band = 3
+reason = "#2537: 11 functions, 2 KB, the largest with 584 bytes; vectors, a shuffle and two sound handles."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2537: RTTI Menu::MenuDArtSound, a Singleton with the vtable 0x1410a9ff0. Left out and not read: 0x1404db550, which uses the save data and an unlock check, and the leaves 0x1404db4e0, 0x1404db520 and 0x1404dbd20, whose only callers are not read either."
+scope_functions = ["0x1404db0d0", "0x1404db350", "0x1404db920", "0x1404db9a0", "0x1404dbbf0", "0x1404dbc00", "0x1404dbd50", "0x1404dbd90", "0x1404dbef0", "0x1404dbfc0", "0x1404dc060"]
+class_recovery = "partial"
+recovery_notes = "#2537: complete layout (0xa8). All 11 functions are written, 8 exact. Method and member names are guesses except the class name. Four functions of the class are not read (see scope_notes)."
+behavior = "Plays the music of the digital art book. It loads three sound banks, starts a track by its index, and changes between two sound handles so that the old track fades while the new one starts. An entry of the list can also be a list of tracks: it is shuffled, tries up to ten times not to start with the track played before, and every part plays once, for a number of seconds, or until a time of the cue."
+discoveries = ["#2537: /Ob2: retail has the bodies of Change 0x1404dbef0 and of 0x1404dbd50 in place in Play and also as functions.", "#2537: extern template for _Tidy of the inner vector makes cl expand clear() of the outer vector with its unwind state (Release 0 to 100%). It works only when clear() is written in the function itself; from a helper that is expanded there cl calls _Destroy.", "#2537: the two handles are chosen by helpers that return a reference with an early return for m_next == 0; a conditional expression gives cmove in place of cmovne."]
+deferred_reason = "#2537: the deleting destructor has the body of Release in place in retail; ours calls the destructor, which calls Release. A __forceinline helper for both loses Release (see discoveries) and does not expand the destructor. Play: retail keeps the list in rsi and the playlist in r14 and sets the result 1 separately in both branches; cl keeps the 1 in r14 for the whole function. Results set in the branches, after them, and an inline helper with two returns were tried; the helper is called. Shuffle has the same instructions with this in rbp instead of r15; three forms of the loop give the same code. Another attempt needs the source form of another class whose deleting destructor expands a public Release."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/MenuFesFriendshipGaugeUI"
 band = 3
 reason = "Issue #887: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with a constructor, two own virtuals and one small member. All match exactly with MSVC v141."
