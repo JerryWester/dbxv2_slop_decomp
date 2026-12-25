@@ -38109,7 +38109,7 @@
 0x140814550 0x6a sub_140814550 kind=func
 0x1408145c0 0x159 sub_1408145c0 kind=func
 0x140814720 0x1a sub_140814720 kind=leaf
-0x140814740 0x47 sub_140814740 kind=func
+0x140814740 0x47 ?GetRisanStage@Quest@Game@XG@@YAHXZ kind=func
 0x140814790 0x51 QmlIdToEventCast kind=func  # medium
 0x1408147f0 0x58 sub_1408147f0 kind=func
 0x140814850 0x17 sub_140814850 kind=leaf
@@ -38194,7 +38194,7 @@
 0x140817a60 0x6f ?IsBossDown@Quest@Game@XG@@YAHXZ kind=leaf
 0x140817ad0 0x8f sub_140817ad0 kind=leaf
 0x140817b60 0x73 ?IsBossTransformed@Quest@Game@XG@@YAHXZ kind=leaf
-0x140817be0 0x77 sub_140817be0 kind=leaf
+0x140817be0 0x77 ?IsBossUpAgain@Quest@Game@XG@@YAHXZ kind=leaf
 0x140817c60 0x97 sub_140817c60 kind=leaf
 0x140817d00 0x8f sub_140817d00 kind=leaf
 0x140817d90 0x1a ?IsInfomationReady@Quest@Game@XG@@YAHXZ kind=leaf

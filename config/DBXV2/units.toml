@@ -2444,6 +2444,11 @@ name = "Game/Quest/QuestShenronObject"
 functions = ["0x1407c2c10", "0x1407c2c90", "0x1407c2d90", "0x1407c2de0", "0x1407c2ea0", "0x1407c2eb0"]
 
 [[unit]]
+name = "Game/Quest/QuestTalkConditions"
+complete = true
+functions = ["0x140814740", "0x140817be0"]
+
+[[unit]]
 name = "Game/Quest/QuestTalkManager"
 complete = true
 inline_level = 2
