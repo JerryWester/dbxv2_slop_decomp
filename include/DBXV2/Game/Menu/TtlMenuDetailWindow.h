@@ -40,6 +40,7 @@ public:
     explicit TtlMenuDetailWindow(int mode);  // 0x1408ab750
     ~TtlMenuDetailWindow() override;         // expanded in ??_G 0x1408ab9e0
     void vf09(float elapsed) override;       // 0x1408ac080
+    void vf11(Eva::EmDrawContext* ctx) override { OggyBase::vf11(ctx); }
 
     void SetFigure(const TtlFigureInfo& figure, int is_short, int has_guide);  // 0x1408abac0
     void SetId(int id, int is_short);                                          // 0x1408abce0
