@@ -1470,6 +1470,7 @@ functions = [
 
 [[unit]]
 name = "Eva/IEmParticleEngineHolder"
+inline_level = 1
 functions = [
     "0x180010d10", "0x180010d20", "0x180010d30", "0x180012690",
     "0x180012750", "0x180012930", "0x18003d500", "0x18003e940",

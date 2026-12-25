@@ -11,6 +11,7 @@ class IEmParticleEngine;
 }
 
 extern template void std::list<XG::Eva::IEmParticleEngine*>::clear() noexcept;
+extern template std::list<XG::Eva::IEmParticleEngine*>::~list() noexcept;  // on its own at 0x1800113a0, called at exit in 0x180109090
 
 namespace XG {
 namespace Eva {
@@ -31,9 +32,11 @@ public:
     virtual const char* GetName() = 0;  // [30] +0xf0
 };
 
-IEmParticleEngineHolder::IEmParticleEngineHolder() {}
+// Constructor (0x180010d20) and destructor (0x180010d10) are expanded in the
+// concrete holder, while its ClearEngines (0x180012750) is called.
+inline IEmParticleEngineHolder::IEmParticleEngineHolder() {}
 IEmParticleEngineHolder::IEmParticleEngineHolder(const IEmParticleEngineHolder&) {}
-IEmParticleEngineHolder::~IEmParticleEngineHolder() {}
+inline IEmParticleEngineHolder::~IEmParticleEngineHolder() {}
 
 // GUESS: private implementation/method names. Layout and all eight slot ABIs
 // follow the singleton construction and six service methods reviewed in #395.
