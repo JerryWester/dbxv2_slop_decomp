@@ -1209,6 +1209,12 @@ functions = [
 ]
 
 [[unit]]
+name = "GE/Teapot"
+functions = [
+  "0x1800f0fe0", "0x1800f1e50",
+]
+
+[[unit]]
 name = "GE/VertexBuffer"
 functions = [
     "0x1800f4080", "0x1800f4180", "0x1800f41e0", "0x1800f43f0",

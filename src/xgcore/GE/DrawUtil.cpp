@@ -4,6 +4,7 @@
 #include <xmmintrin.h>
 #include "Eva/EmMath.h"
 #include "GE/Resource.h"
+#include "GE/Teapot.h"
 #include "XG/Heap.h"
 
 
@@ -130,51 +131,6 @@ const unsigned short s_pyramid_index[16] = {0, 1, 0, 2, 0, 3, 0, 4, 1, 2, 2, 3, 
 const unsigned short s_cube_index[24] = {0, 1, 1, 3, 3, 2, 2, 0, 4, 5, 5, 7, 7, 6, 6, 4, 0, 4, 1, 5, 2, 6, 3, 7};
 const unsigned short s_mesh_cube_index[36] = {0,  1,  2,  1,  3,  2,  4,  5,  6,  5,  7,  6,  8,  9,  10, 9,  11, 10,
                                               12, 13, 14, 13, 15, 14, 16, 17, 18, 17, 19, 18, 20, 21, 22, 21, 23, 22};
-
-// Shape built by CreateTeapot (0x68; ctor sub_1800f1180, Generate sub_1800f1340).
-struct TeapotMesh {
-    TeapotMesh();
-    int Generate(unsigned int slices, float size);
-
-    unsigned char m_unk00[8];
-    unsigned long long* m_vertices_begin;  // 0x08
-    unsigned long long* m_vertices_end;    // 0x10
-    unsigned char m_unk18[0x20];
-    unsigned short* m_indices_begin;       // 0x38
-    unsigned short* m_indices_end;         // 0x40
-    unsigned char m_unk48[0x20];
-};
-
-struct __declspec(align(16)) Float4 {
-    float x, y, z, w;
-};
-
-// Arrays CreateTeapot fills from the mesh (TeapotShape + 0x20).
-struct TeapotArrays {
-    Float4* positions;        // 0x00
-    Float4* normals;          // 0x08
-    unsigned short* indices;  // 0x10
-};
-
-struct TeapotBuilder {
-    __forceinline TeapotBuilder() : m_mesh(XG_NEW_ALIGNED(16) TeapotMesh) {}
-    virtual ~TeapotBuilder();
-
-    void Extract(TeapotArrays* out);  // sub_1800f1e50
-
-    int GetVertexCount() const {
-        int count = 0;
-        if (m_mesh) count = static_cast<int>(m_mesh->m_vertices_end - m_mesh->m_vertices_begin);
-        return count;
-    }
-    int GetIndexCount() const {
-        int count = 0;
-        if (m_mesh) count = static_cast<int>(m_mesh->m_indices_end - m_mesh->m_indices_begin);
-        return count;
-    }
-
-    TeapotMesh* m_mesh;  // 0x08
-};
 
 class TeapotShape : public DrawUtil::ShapeData {
 public:
