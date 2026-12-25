@@ -12836,6 +12836,24 @@ discoveries = ["Claim #400 follows released #399 as a necessary independent prer
 
 [[unit]]
 module = "xgcore"
+name = "Eva/IEmSpriteNode"
+band = 3
+reason = "Issue #1572: class expansion from the exported interface to the concrete sprite node (table 0x18034f210), its pool functions and tree walks. 32/38 exact; the interface alone was 4/5 (#404)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1572: all 38 functions reviewed. The node is 0xc0 bytes: header, record, flags, child/next/parent links, action, accumulated state and user data. It comes from the pool at +0x60 of the sprite system."
+scope_functions = ["0x18007b8d0", "0x18007b930", "0x18007b950", "0x18007ba50", "0x18007bae0", "0x18007bc50", "0x18007bde0", "0x18007bff0", "0x18007c040", "0x18007c050", "0x18007c060", "0x18007c070", "0x18007c1d0", "0x18007c270", "0x18007c310", "0x18007c330", "0x18007c350", "0x18007c3b0", "0x18007c440", "0x18007c450", "0x18007c4b0", "0x18007c510", "0x18007c580", "0x18007c5e0", "0x18007c650", "0x18007c6b0", "0x18007c720", "0x18007c780", "0x18007c7e0", "0x18007c800", "0x18007c810", "0x18007c820", "0x18007ce50", "0x18007ced0", "0x18007cf50", "0x18007d110", "0x18007d120", "0x18007d1a0"]
+class_recovery = "partial"
+recovery_notes = "32/38 exact. All 46 slots of the interface and the whole concrete class are recovered, with the node record of the EMS file. Names are guesses (no RTTI). Slots 15 to 22 and 24 to 26 fold into getters of other classes and are inline here."
+behavior = "A sprite node is a tree element of an EMS file. It creates its action and children from the file records, updates and draws them in order while passing the render state of the last sprite on, accumulates its own transform and color on the shared stack, forwards frame, step, technique and texture changes to the whole tree, and can lend its user data to parts that have none."
+elapsed_hours = 0.4
+iterations = 12
+discoveries = ["#1572: 32/38 exact. The pool Free takes a scoped lock like Alloc; explicit Enter/Leave calls exchange rbx and rdi. The same change made the action pool's Free exact.", "#1572: the const Find calls the slot of the non-const one, so the original overloads them and keeps non-const child links.", "#1572: Clone sets the source node, not the clone, as the parent of the cloned children. The source keeps this behavior of the original.", "Claim #404 matched 4/5 functions (226/349 bytes) on attempt 1 with v140: Instantiate(int) (95), Instantiate(const char*) (106), ~IEmSpriteNode (11), copy ctor (14), with all 9 relocations verified 1-to-1 including FindSpriteNodeIndex (0x18007d080). Fixed 0x18007d120 symbol from ??_G (public) to ??_E (protected). Elapsed is claim-to-verification wall time, not active labor.", "Claim #2376 (1 compile, +1 exact, 33 now): the node constructor (241 bytes) is exact with the EmSpriteAccum constructor and SetDefaultValue inline in the new Eva/EmSpriteImpl.h, as the probe of #1572 predicted. The same header holds the constructor, destructor, SetDefaultValue and SetInvalidValue of EmSpriteContext: draw(context) 10.53 -> 72.73, what is left there is the matrix store pattern of #738 (movdqa for rows 1 and 3) and the registers that follow. Pool Alloc 2.13 -> 30.95."]
+blockers = ["#267: the two deleting destructors lack the heap receiver.", "Pool Alloc: the target knows that the EmSpriteAccum constructor does not throw (LTCG); here one spill stays.", "EmSpriteNode::draw(context): matrix store pattern of #738 in the expanded SetInvalidValue of EmSpriteContext."]
+deferred_reason = "Initialize has the right size and differs only in which register holds the record and which the action offset (seven spellings give the same code). The other four differ by the effects listed as blockers."
+
+[[unit]]
+module = "xgcore"
 name = "Eva/IEmSpriteSystem"
 band = 4
 reason = "Issue #1576: class expansion from the exported interface to the concrete sprite system (table 0x18034f540, 26 slots and the destructor). 25/47 exact; #392 had 3 of 4."
@@ -12851,24 +12869,6 @@ elapsed_hours = 0.3
 iterations = 22
 deferred_reason = "22 functions remain. The allocation and release functions wait for #267. The constructor, GetSpriteWork, Initialize, SetMatrix, SetScreen and updateProjection differ by LTCG inlining and by registers kept across calls. EmSpriteSamplerKey::Set differs by one image-relative load, EmSpriteSamplerHandle::Find by the order of two loads, GetPooledAction by one register, SetLayoutRect by registers. DebugBegin keeps a zero vector in a saved register and on the stack."
 discoveries = ["Claim #392 matched 3/4 functions (30/153 bytes) on attempt 1 with v140: Instantiate (5), ~IEmSpriteSystem (11), copy ctor (14). Relabeled derived deleting-dtor 0x180081df0 to sub_180081df0 and fixed 0x18007f0f0 symbol to ??_E (protected). Elapsed is claim-to-verification wall time, not active labor.", "#1576: 25/47 exact. Render state helpers that take the device in a local reference before the command and write the shadow state after it give the exact reload order (End, DebugEnd). An index in a local before the virtual call makes SetDefaultTechniqueByName exact.", "#1576: GetScreen fills a record of the caller; the earlier by-value declaration had the same call shape in EmSpriteTransform3D."]
-
-[[unit]]
-module = "xgcore"
-name = "Eva/IEmSpriteNode"
-band = 3
-reason = "Issue #1572: class expansion from the exported interface to the concrete sprite node (table 0x18034f210), its pool functions and tree walks. 32/38 exact; the interface alone was 4/5 (#404)."
-blockers = ["#267: the two deleting destructors lack the heap receiver.", "EmSpriteNode::EmSpriteNode and the pool Alloc: the target inlines the exported EmSpriteAccum constructor from another unit and knows that it does not throw (LTCG). A probe with that constructor inline in the header makes the node constructor exact; Alloc still keeps one spill.", "EmSpriteNode::draw(context): the target inlines the constructor, SetInvalidValue and destructor of EmSpriteContext, with the matrix store pattern of #738."]
-scope_reviewed = true
-layout_known = true
-scope_notes = "#1572: all 38 functions reviewed. The node is 0xc0 bytes: header, record, flags, child/next/parent links, action, accumulated state and user data. It comes from the pool at +0x60 of the sprite system."
-scope_functions = ["0x18007b8d0", "0x18007b930", "0x18007b950", "0x18007ba50", "0x18007bae0", "0x18007bc50", "0x18007bde0", "0x18007bff0", "0x18007c040", "0x18007c050", "0x18007c060", "0x18007c070", "0x18007c1d0", "0x18007c270", "0x18007c310", "0x18007c330", "0x18007c350", "0x18007c3b0", "0x18007c440", "0x18007c450", "0x18007c4b0", "0x18007c510", "0x18007c580", "0x18007c5e0", "0x18007c650", "0x18007c6b0", "0x18007c720", "0x18007c780", "0x18007c7e0", "0x18007c800", "0x18007c810", "0x18007c820", "0x18007ce50", "0x18007ced0", "0x18007cf50", "0x18007d110", "0x18007d120", "0x18007d1a0"]
-class_recovery = "partial"
-recovery_notes = "32/38 exact. All 46 slots of the interface and the whole concrete class are recovered, with the node record of the EMS file. Names are guesses (no RTTI). Slots 15 to 22 and 24 to 26 fold into getters of other classes and are inline here."
-behavior = "A sprite node is a tree element of an EMS file. It creates its action and children from the file records, updates and draws them in order while passing the render state of the last sprite on, accumulates its own transform and color on the shared stack, forwards frame, step, technique and texture changes to the whole tree, and can lend its user data to parts that have none."
-elapsed_hours = 0.4
-iterations = 12
-deferred_reason = "Initialize has the right size and differs only in which register holds the record and which the action offset (seven spellings give the same code). The other five differ by the effects listed as blockers."
-discoveries = ["#1572: 32/38 exact. The pool Free takes a scoped lock like Alloc; explicit Enter/Leave calls exchange rbx and rdi. The same change made the action pool's Free exact.", "#1572: the const Find calls the slot of the non-const one, so the original overloads them and keeps non-const child links.", "#1572: Clone sets the source node, not the clone, as the parent of the cloned children. The source keeps this behavior of the original.", "Claim #404 matched 4/5 functions (226/349 bytes) on attempt 1 with v140: Instantiate(int) (95), Instantiate(const char*) (106), ~IEmSpriteNode (11), copy ctor (14), with all 9 relocations verified 1-to-1 including FindSpriteNodeIndex (0x18007d080). Fixed 0x18007d120 symbol from ??_G (public) to ??_E (protected). Elapsed is claim-to-verification wall time, not active labor."]
 
 [[unit]]
 module = "DBXV2"

@@ -1,6 +1,6 @@
 #include <windows.h>
 #include <math.h>
-#include "Eva/EmSprite.h"
+#include "Eva/EmSpriteImpl.h"
 #include "Eva/EmSpriteWork.h"
 
 namespace XG {
@@ -8,39 +8,6 @@ namespace Eva {
 
 
 static const float kDegToRad = 3.14159265f / 180.0f;
-
-EmSpriteAccum::EmSpriteAccum() { SetDefaultValue(); }
-
-void EmSpriteAccum::SetDefaultValue() {
-    m_flags = 0;
-    m_translate_x = 0.0f;
-    m_translate_y = 0.0f;
-    m_translate_z = 0.0f;
-    m_offset_x = 0.0f;
-    m_offset_y = 0.0f;
-    m_trans_scale_x = 1.0f;
-    m_trans_scale_y = 1.0f;
-    m_rotate = 0.0f;
-    m_scale_x = 1.0f;
-    m_scale_y = 1.0f;
-    m_fade.value = 0;
-    _mm_store_ss(&m_color[0].r, _mm_set_ss(1.0f));
-    m_color[0].g = 1.0f;
-    m_color[0].b = 1.0f;
-    m_color[0].a = 1.0f;
-    _mm_store_ss(&m_color[1].r, _mm_set_ss(1.0f));
-    m_color[1].g = 1.0f;
-    m_color[1].b = 1.0f;
-    m_color[1].a = 1.0f;
-    _mm_store_ss(&m_color[2].r, _mm_set_ss(1.0f));
-    m_color[2].g = 1.0f;
-    m_color[2].b = 1.0f;
-    m_color[2].a = 1.0f;
-    _mm_store_ss(&m_color[3].r, _mm_set_ss(1.0f));
-    m_color[3].g = 1.0f;
-    m_color[3].b = 1.0f;
-    m_color[3].a = 1.0f;
-}
 
 void EmSpriteAccum::SetFlag(unsigned int flag, int on) {
     if (on) m_flags |= flag;

@@ -1,4 +1,5 @@
 #include "Eva/EmSpriteNode.h"
+#include "Eva/EmSpriteImpl.h"
 #include <string.h>
 #include "XG/Heap.h"
 
