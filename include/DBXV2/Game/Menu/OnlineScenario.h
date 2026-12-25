@@ -4,20 +4,10 @@
 #include "Game/Menu/OsqArchive.h"
 #include "Game/Menu/OsqDetail.h"
 #include "Game/Menu/OsqViewParam.h"
+#include "Game/Quest/ArchiveFlow.h"
 
 namespace XG { namespace Game {
 namespace Battle { class CharacterFileHandle; }
-namespace Quest {
-// Owner of the archive with the quest flow scripts. Opaque; GUESS: all names.
-class OsqFlowScripts {
-public:
-    OsqFlowScripts();                     // 0x1408048b0
-    ~OsqFlowScripts();                    // 0x140804950
-    void Release();                       // 0x1408049c0
-private:
-    unsigned char m_unknown00[0x18];
-};
-}
 namespace Menu {
 class CmnMenuFade;
 class FesReceptionState;
@@ -93,7 +83,7 @@ private:
     OsqDetail m_detail15a0;
     OsqArchive m_archive2c70;
     OsqReward m_reward47b0;
-    Quest::OsqFlowScripts m_scripts47d0;
+    Quest::ArchiveFlow m_scripts47d0;
     Battle::CharacterFileHandle* m_files47e8[kFileCount];  // owned
     OsqSound* m_sound47f0;                // not owned
 };
