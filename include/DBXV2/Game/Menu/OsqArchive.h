@@ -25,6 +25,10 @@ public:
     int IsChosen();                       // 0x1406320d0
     void Resume();                        // 0x1406320e0, lets the player choose again
     void RequestLeave();                  // 0x140632cd0, ends the choice from outside
+    // Folded or not part of the unit; named after the members they fit.
+    int GetChoice();                      // 0x1401fd680, m_choice58
+    int IsHidden();                       // 0x1402b3150, m_is_hidden60
+    void Cancel();                        // 0x140473550, ends the map from outside
 
 private:
     // What ended the choice.

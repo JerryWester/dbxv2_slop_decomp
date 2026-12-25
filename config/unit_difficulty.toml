@@ -18423,6 +18423,22 @@ discoveries = ["The source of OptionForGallery carries over unchanged; the title
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OnlineScenario"
+band = 3
+reason = "Issue #2476: new unit from the exploration queue. RTTI names a Single<OnlineScenario> that is also an OggyBase; its map, detail page and view data are on main or on the same branch."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: OnlineScenario : Single<OnlineScenario>, OggyBase; member of Event::Archive, whose header has an opaque view of 0x4800 bytes with the same method names. Listed: the members without save data, sessions, rewards and unlock questions. Left out and unread: 0x14062ea10, 0x140630720, 0x140630af0, 0x140630ef0, 0x140630fb0, 0x140631220, 0x1406313a0 and 0x1406315e0. OsqReward and the owner of the quest flow scripts (0x1408048b0) are opaque and only declared. 0x140043140, listed under CAccount, is the folded SingleBase::GetPrevCount, see #543."
+scope_functions = ["0x14062e430", "0x14062e4b0", "0x14062e5e0", "0x14062e710", "0x14062e820", "0x14062e870", "0x14062e990", "0x1406300f0", "0x140630150", "0x1406301c0", "0x140630250", "0x1406302e0", "0x140630400", "0x140630420", "0x140630440", "0x140630460", "0x140630630", "0x1406307c0", "0x1406308b0", "0x140630990", "0x1406309f0", "0x1406312d0", "0x140631390", "0x140631510"]
+class_recovery = "partial"
+recovery_notes = "24/24 listed functions exact, relocations compared one by one. All member and method names are guesses. Not established: the 8 bytes at +0x228 (the same gap as in CmnMenuFade), the menu at +0x268, and what the left-out states do. OsqArchive::Cancel (0x140473550, 8 bytes, unread) is named after its place in StateWaitAnswer."
+behavior = "Screen of the offline story quests. Request loads it, with or without a quest that opens afterwards; Open shows the map or the page of one quest. A choice on the map leads to the detail page, with the number of the quest from the quest order file; starting it sets the decision 1, the extra button of the map the decision 2, and the screen then waits behind a fade until the owner either ends the map or lets the player choose again. The end sets menu flag 4 when a quest was chosen and suspends the screen."
+elapsed_hours = 0.3
+iterations = 9
+discoveries = ["Claim #2476: retail expands Open in StateWait and vf12 in the destructor although both also exist as functions, hence inline_level 2; with the body of vf12 written out in the destructor one register is missing.", "A pointer array of one element cleared with memset gets a zero register of its own in the constructors.", "Two calls with a constant flag in the branches of an if give setne plus two saved registers that are never used; the condition as the argument gives the same setne without them."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OptionList"
 band = 2
 reason = "#1614: exploration queue, class expansion of the deleting-destructor-only class, sibling of EditList (#1604). 10/10 functions exact with MSVC v141 and inline_level 2."

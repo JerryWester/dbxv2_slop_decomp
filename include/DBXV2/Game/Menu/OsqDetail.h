@@ -23,6 +23,9 @@ public:
     void Open(const OsqViewParam& param, int quest, float y, int uses_guide);  // 0x1406384a0
     void Draw(Eva::EmDrawContext* ctx);   // 0x140637180
     int GetQuestNumber();                 // 0x140638920, the index when the quest is not found
+    // Folded; GUESS: names after the use in OnlineScenario.
+    int IsDecided();                      // 0x1400b9190
+    int IsHidden();                       // 0x1402df4a0, m_is_hidden54
 
 private:
     enum { kTabCount = 2 };
