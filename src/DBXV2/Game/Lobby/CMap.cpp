@@ -87,7 +87,7 @@ inline Job::QueuePrefix* GetDrawSection() {
     return reinterpret_cast<Job::QueuePrefix*>(Common::JobManager::GetInstancePtr()->GetSection(23));
 }
 
-__forceinline int HasEffects() {
+inline int HasEffects() {
     Common::System::RenderSettingDesc desc;
     Common::System::RenderSettings::GetDesc(desc);
     return desc.unk0c > 0;
@@ -95,13 +95,7 @@ __forceinline int HasEffects() {
 
 }  // namespace
 
-template <class T>
-__forceinline Job::HandlePrefix* SubmitJobImpl(Job::QueuePrefix* queue, T* receiver,
-                                               void (T::*callback)(Job::HandlePrefix*), void* owner) {
-    return queue->Submit(new (nullptr, -1, nullptr) Job::Functor<T>(receiver, callback), owner);
-}
-
-// The same as a function, for the objects that are drawn one by one.
+// Submits the job of an object that is drawn on its own.
 template <class T>
 Job::HandlePrefix* SubmitJob(Job::QueuePrefix* queue, T* receiver, void (T::*callback)(Job::HandlePrefix*),
                              void* owner) {  // 0x1403f4310
@@ -192,14 +186,14 @@ void CMap::QueueObjects() {
     if (Common::GameRenderPass::GetInstancePtr()->GetInitialStateCopy().unk18 && !m_vec158.empty()) {
         Job::QueuePrefix* section = GetDrawSection();
         for (MapObject* object : m_vec158) {
-            SubmitJobImpl(section, this, &CMap::DrawSubScene16Job, object);
+            section->Submit(new (nullptr, -1, nullptr) Job::Functor<CMap>(this, &CMap::DrawSubScene16Job), object);
         }
     }
     if (!m_vec170.empty()) {
         CameraManager::GetInstance()->GetCamera();  // the result is not used
         Job::QueuePrefix* section = GetDrawSection();
         for (MapObject* object : m_vec170) {
-            SubmitJobImpl(section, this, &CMap::DrawSubScene17Job, object);
+            section->Submit(new (nullptr, -1, nullptr) Job::Functor<CMap>(this, &CMap::DrawSubScene17Job), object);
         }
     }
     if (m_unk448 < m_vec188.size()) {
@@ -285,25 +279,6 @@ void CMap::DrawOverlayObjects(Eva::EmDrawContext* context) {
     }
 }
 
-namespace {
-
-// Plays a motion on an object and on the others of its list.
-__forceinline void PlayMotion(MapWorld*& world, MapObject*& object, MapObjectList*& list, int motion, int clip, float frame,
-                       float rate, int next_clip) {
-    object->sub_140337fd0(motion, clip, frame, rate, next_clip, 0.0f);
-    object->SetAnimationArgs(motion, 0, 0);
-    if (list) {
-        int num = list->m_count;
-        for (int i = 1; i < num; ++i) {
-            MapObject* target = sub_14033a370(list, i, world);
-            target->sub_140337fd0(motion, clip, frame, rate, next_clip, 0.0f);
-            target->SetAnimationArgs(motion, 0, 0);
-        }
-    }
-}
-
-}  // namespace
-
 // The map event handler of the lobby. 0x1403f6480
 int OnMapEvent(MapWorld* world, const MapProperties* action, unsigned int, MapObject* object, void*, void*, int) {
     int result = 0;
@@ -344,7 +319,16 @@ int OnMapEvent(MapWorld* world, const MapProperties* action, unsigned int, MapOb
                 if (property) value = static_cast<int*>(const_cast<void*>(property->GetData()));
                 *value = count;
             }
-            PlayMotion(world, object, list, motion, clip, frame, rate, -2);
+            object->sub_140337fd0(motion, clip, frame, rate, -2, 0.0f);
+            object->SetAnimationArgs(motion, 0, 0);
+            if (list) {
+                int num = list->m_count;
+                for (int i = 1; i < num; ++i) {
+                    MapObject* target = sub_14033a370(list, i, world);
+                    target->sub_140337fd0(motion, clip, frame, rate, -2, 0.0f);
+                    target->SetAnimationArgs(motion, 0, 0);
+                }
+            }
         }
         result = 1;
         break;
@@ -379,7 +363,16 @@ int OnMapEvent(MapWorld* world, const MapProperties* action, unsigned int, MapOb
             }
             int selected = 0;
             if (random < chance) selected = clip;
-            PlayMotion(world, object, list, motion, selected, frame, rate, next_clip);
+            object->sub_140337fd0(motion, selected, frame, rate, next_clip, 0.0f);
+            object->SetAnimationArgs(motion, 0, 0);
+            if (list) {
+                int num = list->m_count;
+                for (int i = 1; i < num; ++i) {
+                    MapObject* target = sub_14033a370(list, i, world);
+                    target->sub_140337fd0(motion, selected, frame, rate, next_clip, 0.0f);
+                    target->SetAnimationArgs(motion, 0, 0);
+                }
+            }
         }
         result = 1;
         break;
