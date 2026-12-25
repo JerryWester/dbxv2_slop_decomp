@@ -11579,8 +11579,8 @@ recovery_notes = "2/4 listed functions (25/1593 bytes) match 100% exact with ver
 behavior = "Abstract file handle interface with static Open(path, mode, flags, out_path) factory. #2690: Read and Write use the own position of the object through OVERLAPPED and give the real size back. Error 0x15 (not ready) and 0x3ee (file no longer valid) become -103, any other -1. The original tests for a negative result, which these functions never give, so a failed call counts as a success of zero bytes. Seek past the end fails when reading and enlarges the size when writing."
 elapsed_hours = 0.03
 iterations = 1
-deferred_reason = "Land 2/4 exact (25/1593 bytes) + symbols.txt size fix and release #379. Remaining deleting-dtor and Open factory depend on #267. #2690: Read has the size and all instructions of retail; the registers of the position, the count and the zero are exchanged (5 variants)."
-discoveries = ["Claim #379 matched 2/4 functions (25/1593 bytes) on attempt 1 with v140: ~IEmFileHandle (11) and IEmFileHandle (14), and fixed ??1IEmFileHandle size 0x22 -> 0xb in symbols.txt. Elapsed is claim-to-verification wall time, not active labor.", "#2690: a local copy of the position in front of the OVERLAPPED gives retail's order in Write."]
+deferred_reason = "Land 2/4 exact (25/1593 bytes) + symbols.txt size fix and release #379. Remaining deleting-dtor and Open factory depend on #267. #2690: #2777: Read is exact, 7/9."
+discoveries = ["Claim #379 matched 2/4 functions (25/1593 bytes) on attempt 1 with v140: ~IEmFileHandle (11) and IEmFileHandle (14), and fixed ??1IEmFileHandle size 0x22 -> 0xb in symbols.txt. Elapsed is claim-to-verification wall time, not active labor.", "#2690: a local copy of the position in front of the OVERLAPPED gives retail's order in Write.", "Claim #2777 (2 compiles): Read is exact with the position in a LARGE_INTEGER, read a second time after the count was found. A 64-bit integer read a second time does not change the registers."]
 
 [[unit]]
 module = "DBXV2"

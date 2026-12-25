@@ -54,13 +54,14 @@ int EmFileHandleWin::Read(void* buffer, unsigned int* size) {
     int result = 0;
     DWORD count = 0;
     if (!IsError() && m_file != INVALID_HANDLE_VALUE && buffer) {
-        const unsigned __int64 position = m_position;
-        count = static_cast<DWORD>(min(static_cast<__int64>(m_size - position), 0xffffffffLL));
+        count = static_cast<DWORD>(min(m_size - m_position, 0xffffffffLL));
         if (size) count = min(count, *size);
         if (count) {
+            LARGE_INTEGER position;
+            position.QuadPart = m_position;
             OVERLAPPED overlapped = {};
-            overlapped.Offset = static_cast<DWORD>(position);
-            overlapped.OffsetHigh = static_cast<DWORD>(position >> 32);
+            overlapped.Offset = position.LowPart;
+            overlapped.OffsetHigh = position.HighPart;
             // The original asks for a negative result, which ReadFile never gives.
             if (ReadFile(m_file, buffer, count, &count, &overlapped) < 0) {
                 switch (GetLastError()) {
