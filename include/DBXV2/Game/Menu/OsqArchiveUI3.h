@@ -10,6 +10,16 @@ class OsqArchiveUI3 : public OggyBaseSe {
 public:
     OsqArchiveUI3();              // 0x1406365c0
     ~OsqArchiveUI3() override;    // 0x140636630
+    void vf09(float elapsed) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf09(elapsed);
+        }
+    }
+    void vf11(Eva::EmDrawContext* ctx) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf11(ctx);
+        }
+    }
 
     void Create();                // 0x140636730
     void Load();                  // 0x1406367e0
