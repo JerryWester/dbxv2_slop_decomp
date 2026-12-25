@@ -35,6 +35,9 @@ public:
     explicit OnlineScenario(int quest);   // 0x14062e4b0
     OnlineScenario();                     // 0x14062e5e0
     ~OnlineScenario() override;           // 0x14062e710, ??_G 0x14062e870
+    void vf05() override {}
+    int vf07() override { return 1; }
+    void vf08(int, unsigned int, unsigned int) override {}
     void vf09(float elapsed) override;    // 0x1406315e0, not part of this unit
     void vf11(Eva::EmDrawContext* ctx) override;  // 0x1406300f0
     void vf12() override;                 // 0x140630150, closes the screen
