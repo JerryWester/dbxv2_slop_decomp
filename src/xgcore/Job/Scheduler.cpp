@@ -1,4 +1,4 @@
-#include "Job/Scheduler.h"
+#include "Job/SchedulerImpl.h"
 #include <string.h>
 
 namespace XG {
@@ -110,17 +110,6 @@ ErrorCode Scheduler::Start() {
         m_worker_desc = m_pending_desc;
     }
     return createWorker(m_worker_desc);
-}
-
-void Scheduler::Stop() { releaseWorker(); }
-
-void Scheduler::Update() {
-    CleanupSection();
-    if (m_desc_dirty) {
-        m_desc_dirty = 0;
-        releaseWorker();
-        createWorker(m_pending_desc);
-    }
 }
 
 void Scheduler::ExecuteSection(Section& section, int enable) {

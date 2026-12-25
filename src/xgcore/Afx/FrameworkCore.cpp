@@ -1,11 +1,12 @@
 #include "Afx/FrameworkCore.h"
-#include "AE/Engine.h"
+#include "AE/EngineImpl.h"
 #include "Afx/ProfileKey.h"
 #include "Drv/Drv.h"
-#include "GE/Device.h"
-#include "Job/Scheduler.h"
-#include "XG/Profiler.h"
-#include "XG/Thread.h"
+#include "GE/FrameImpl.h"
+#include "GE/ReleaseImpl.h"
+#include "Job/SchedulerImpl.h"
+#include "XG/ProfilerImpl.h"
+#include "XG/ThreadImpl.h"
 #include <float.h>
 #include <stdio.h>
 

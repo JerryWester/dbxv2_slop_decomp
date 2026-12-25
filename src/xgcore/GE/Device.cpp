@@ -1,6 +1,8 @@
 #include "GE/Device.h"
 #include "XG/Heap.h"
 #include "GE/DeviceImpl.h"
+#include "GE/FrameImpl.h"
+#include "GE/ReleaseImpl.h"
 #include <string.h>
 #include <xmmintrin.h>
 
@@ -29,12 +31,6 @@ inline unsigned long long stageArg(ShaderStage stage) {
 inline unsigned long long typeArg(GenericBufferType type) {
     CommandArg arg;
     arg.buffer_type = type;
-    return arg.u64;
-}
-
-inline unsigned long long floatArg(float f) {
-    CommandArg arg;
-    arg.f = f;
     return arg.u64;
 }
 
@@ -149,30 +145,8 @@ ErrorCode DeviceBase::Create() {
     return result;
 }
 
-void DeviceBase::Release() {
-    if (m_priority) {
-        delete m_priority;
-        m_priority = nullptr;
-    }
-}
-
 void DeviceBase::AttachCmdUnit(const CmdUnit* unit) { m_command_list = const_cast<CmdUnit*>(unit); }
 void DeviceBase::DetachCmdUnit() { m_command_list = 0; }
-
-ErrorCode DeviceBase::Begin(unsigned int priority) {
-    if (!m_command_list) return static_cast<ErrorCode>(-3);
-    m_priority->value = 0;
-    m_priority->value = priority;
-    m_command_list->SetPriority(m_priority->value);
-    return static_cast<ErrorCode>(0);
-}
-
-ErrorCode DeviceBase::End() {
-    CmdUnit* unit = m_command_list;
-    if (!unit) return static_cast<ErrorCode>(-3);
-    unit->Allocate(1, 8)[0] = CMD_END << 16;
-    return static_cast<ErrorCode>(0);
-}
 
 void DeviceBase::SetPriority(unsigned int priority) { m_priority->value = priority; }
 void DeviceBase::SetPriorityScene(unsigned int scene) { m_priority->scene = scene; }
@@ -214,12 +188,6 @@ void DeviceBase::SetDepthStencilSurface(Surface* surface) {
     unsigned long long* cmd = m_command_list->Allocate(2, 8);
     cmd[0] = (CMD_DEPTH_STENCIL_SURFACE << 16) | 2;
     cmd[1] = reinterpret_cast<unsigned long long>(surface);
-}
-
-void DeviceBase::ResetSurface(unsigned int flags) {
-    unsigned long long* cmd = m_command_list->Allocate(2, 8);
-    cmd[0] = (CMD_RESET_SURFACE << 16) | 2;
-    cmd[1] = flags;
 }
 
 void DeviceBase::ApplySurface() { newCommand(m_command_list, CMD_APPLY_SURFACE, 1); }
@@ -331,16 +299,6 @@ void DeviceBase::SetClipPlane(unsigned int index, const Vector4* plane) {
     cmd[3] = floatArg(plane->y);
     cmd[4] = floatArg(plane->z);
     cmd[5] = floatArg(plane->w);
-}
-
-void DeviceBase::SetViewport(unsigned int x, unsigned int y, unsigned int width, unsigned int height, float min_z,
-                             float max_z) {
-    unsigned long long* cmd = m_command_list->Allocate(5, 8);
-    cmd[0] = (CMD_VIEWPORT << 16) | 5;
-    cmd[1] = (x << 16) | static_cast<unsigned long long>(y);
-    cmd[2] = (width << 16) | static_cast<unsigned long long>(height);
-    cmd[3] = floatArg(min_z);
-    cmd[4] = floatArg(max_z);
 }
 
 void DeviceBase::SetAlphaFunc(unsigned int func, unsigned int ref) {

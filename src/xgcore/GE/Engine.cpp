@@ -1,4 +1,4 @@
-#include "GE/Device.h"
+#include "GE/ReleaseImpl.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -9,14 +9,6 @@ Engine* Engine::s_instance = nullptr;
 Engine::Engine() {}
 
 Engine::~Engine() {}
-
-void Finalize() {
-    if (Engine::s_instance) {
-        Engine::s_instance->Finalize();
-        delete Engine::s_instance;
-        Engine::s_instance = nullptr;
-    }
-}
 
 }  // namespace GE
 }  // namespace XG

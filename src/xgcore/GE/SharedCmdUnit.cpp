@@ -1,5 +1,5 @@
 #define XG_GE_CMDUNIT_EXPORT_NAMES
-#include "GE/Resource.h"
+#include "GE/ReleaseImpl.h"
 #include "GE/CmdPool.h"
 #include "XG/Heap.h"
 
@@ -45,11 +45,6 @@ ErrorCode SharedCmdUnit::Create() {
     delete m_unit;
     m_unit = unit;
     return unit ? kErrorCode_Success : kErrorCode_Failed;
-}
-
-void SharedCmdUnit::Release() {
-    delete m_unit;
-    m_unit = nullptr;
 }
 
 void SharedCmdUnit::Reset() {

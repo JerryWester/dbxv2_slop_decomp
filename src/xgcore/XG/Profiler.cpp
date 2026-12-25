@@ -1,4 +1,4 @@
-#include "XG/Profiler.h"
+#include "XG/ProfilerImpl.h"
 
 namespace XG {
 namespace Profiler {
@@ -9,14 +9,6 @@ void AttachProfiler(IProfiler* profiler) {
     s_profiler = profiler;
     if (profiler) {
         profiler->OnAttach();
-    }
-}
-
-void DetachProfiler() {
-    if (s_profiler) {
-        s_profiler->OnDetach();
-        delete s_profiler;
-        s_profiler = nullptr;
     }
 }
 

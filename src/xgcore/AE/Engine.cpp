@@ -1,4 +1,4 @@
-#include "AE/Engine.h"
+#include "AE/EngineImpl.h"
 #include "AE/XAudio2Proxy.h"
 #include "Afx/IFramework.h"
 #include "XG/Heap.h"
@@ -108,14 +108,6 @@ ErrorCode Initialize(const EngineDesc& desc) {
         return kErrorCode_Success;
     }
     return kErrorCode_Failed;
-}
-
-void Finalize() {
-    if (s_engine) {
-        s_engine->Finalize();
-        if (s_engine) delete s_engine;
-        s_engine = nullptr;
-    }
 }
 
 EngineStatus GetStatus() { return s_engine ? kEngineStatus_Running : kEngineStatus_Stopped; }
