@@ -14361,6 +14361,23 @@ deferred_reason = "UpdateGuide (89.39%): only two registers are exchanged, retai
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PhotoDecoMenu"
+band = 4
+reason = "Issue #2504: class expansion through RTTI; the owner of StampList, FrameList and PhotoButton. The draw function has 0x48a bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: PhotoDecoMenu : OggyBaseSe, vtable 0x141107760. Listed: the members whose calls reach nothing closed. Unread: the constructor 0x1407a68f0, vf09 0x1407a7a00, StateMain 0x1407aacf0, the input and text members 0x1407a82d0, 0x1407a8470, 0x1407a89a0, 0x1407a8b10, 0x1407a91d0, 0x1407a98f0, 0x1407a9d30, 0x1407aa8f0, 0x1407ab070, and 0x1407a7e90, 0x1407a7f90, 0x1407a8040, which take the record with the unlock state of a frame or stamp. 0x1407a7000 and 0x1407a7e50 are std::vector code."
+scope_functions = ["0x1407a70d0", "0x1407a70f0", "0x1407a72a0", "0x1407a7730", "0x1407a7780", "0x1407a8110", "0x1407a81e0", "0x1407a8290", "0x1407a8630", "0x1407a8740", "0x1407a8850", "0x1407a88b0", "0x1407aa5b0"]
+deferred_reason = "10/13. The deleting destructor 0x1407a70f0 expands the destructor, which cl does here only together with the constructor (not read). Show 0x1407a7780 calls RemoveFrame and CreateFrame, ours expands them at inline_level 2, while level 1 loses the expanded StorePlace and ShowMenu. ~PhotoDecoText 0x1407a70d0 calls the shared string destructor, which StateStart expands; an extern template for it makes the first exact and loses the second."
+class_recovery = "partial"
+recovery_notes = "Exact functions: relocations compared one by one. Not established: the members between the known ones, the end of the class, the record of m_entries540, the type of the menu at +0x530, the meaning of +0x6fc and the names of the members. IsLawDialogOpen of the two lists is one folded function."
+behavior = "Decorates a photo with one frame, ten stamps and two texts. Draws the parts by hand, stamps at a third of their scale, blinking while their order is chosen and at half steps up to 30 frames per second, then the texts and the open list. The edited place is copied to and from a part or a text; closing the menu keeps it and requests the chosen frame."
+elapsed_hours = 0.4
+iterations = 7
+discoveries = ["Claim #2504: a local EmVector whose depth is never set takes the 16 bytes of stack that a float array takes only with a stack cookie.", "RemoveFrame and CreateFrame search the frame with a separate result variable and break, not with return."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PhotoFilter"
 band = 4
 reason = "#1660: eighteen functions of one class, largest 1183 bytes; per-parameter switches over the post effect state."
