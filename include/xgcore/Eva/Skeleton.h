@@ -142,7 +142,8 @@ public:
 
 private:
     friend class Skeleton;
-    explicit SkeletonSocketManager(const Skeleton* skeleton);
+    // Exported (0x1800b2ea0) and expanded in the constructor of Skeleton (0x1800ae954).
+    explicit SkeletonSocketManager(const Skeleton* skeleton) : m_skeleton(skeleton) {}
 
     struct Entry {
         SkeletonSocket* socket;

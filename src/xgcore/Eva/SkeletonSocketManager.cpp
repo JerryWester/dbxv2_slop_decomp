@@ -15,8 +15,6 @@ __declspec(noinline) void AppendSocketEntry(Vector& entries, const typename Vect
 }
 }  // namespace
 
-SkeletonSocketManager::SkeletonSocketManager(const Skeleton* skeleton) : m_skeleton(skeleton) {}
-
 SkeletonSocketManager::~SkeletonSocketManager() {
     for (const Entry& entry : m_sockets) {
         if (entry.owned && entry.socket)
