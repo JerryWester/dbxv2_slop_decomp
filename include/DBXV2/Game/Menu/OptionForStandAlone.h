@@ -14,6 +14,7 @@ class OptionForStandAlone : public OggyBaseSe {
 public:
     OptionForStandAlone();              // 0x140588a50
     void vf09(float elapsed) override;  // 0x140589200
+    void vf11(Eva::EmDrawContext* ctx) override { OggyBase::vf11(ctx); }
 
     void AddItem(const wchar_t* text);  // 0x140588cf0
     void SetTexts();                    // 0x140588e90
