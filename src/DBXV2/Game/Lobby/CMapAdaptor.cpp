@@ -20,30 +20,30 @@ void CMapAdaptor::sub_1403b2790(void* arg) {
     }
 }
 
-Eva::EmVector CMapAdaptor::sub_1403b2910() {
+CMapAdaptor::ValueIterator CMapAdaptor::GetFirstValue() {
     switch (GetLobbyKind()) {
     case LOBBY_MATCHING:
         return MatchingLobby::CMap::GetInstance()->sub_140458a60();
     default:
-        return CMap::GetInstance()->sub_1403f6cf0();
+        return CMap::GetInstance()->GetFirstValue();
     }
 }
 
-Eva::EmVector CMapAdaptor::sub_1403b29e0() {
+CMapAdaptor::ValueIterator CMapAdaptor::GetEndOfValues() {
     switch (GetLobbyKind()) {
     case LOBBY_MATCHING:
         return MatchingLobby::CMap::GetInstance()->sub_140458a80();
     default:
-        return CMap::GetInstance()->sub_1403f6d10();
+        return CMap::GetInstance()->GetEndOfValues();
     }
 }
 
-int CMapAdaptor::sub_1403b2ab0(const char* name) {
+CUniValue* CMapAdaptor::FindValue(const std::string& name) {
     switch (GetLobbyKind()) {
     case LOBBY_MATCHING:
         return MatchingLobby::CMap::GetInstance()->sub_140458a90(name);
     default:
-        return CMap::GetInstance()->sub_1403f6d20(name);
+        return CMap::GetInstance()->FindValue(name);
     }
 }
 
@@ -149,12 +149,12 @@ int CMapAdaptor::sub_1403b34a0(int arg) {
     }
 }
 
-int CMapAdaptor::sub_1403b3560(const char* name) {
+int CMapAdaptor::IsValueSet(const char* name) {
     switch (GetLobbyKind()) {
     case LOBBY_MATCHING:
         return MatchingLobby::CMap::GetInstance()->sub_140459350(name);
     default:
-        return CMap::GetInstance()->sub_1403f7820(name);
+        return CMap::GetInstance()->IsValueSet(name);
     }
 }
 
@@ -167,13 +167,13 @@ int CMapAdaptor::IsOutdoor(int id) {
     }
 }
 
-int CMapAdaptor::sub_1403b36e0(int arg1, int arg2) {
+int CMapAdaptor::HaveSameArea(int id1, int id2) {
     switch (GetLobbyKind()) {
     case LOBBY_MATCHING:
         MatchingLobby::CMap::GetInstance();
         return 1;
     default:
-        return CMap::GetInstance()->sub_1403f7a00(arg1, arg2);
+        return CMap::GetInstance()->HaveSameArea(id1, id2);
     }
 }
 

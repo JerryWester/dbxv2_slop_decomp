@@ -1,4 +1,8 @@
 #pragma once
+#include <string>
+#include <unordered_map>
+
+#include "Game/Lobby/CUniValue.h"
 #include "Game/Lobby/CameraManager.h"
 
 namespace XG {
@@ -27,14 +31,16 @@ struct LobbyMapView {
 // runs. RTTI: XG::Game::Lobby::CMapAdaptor, vtable 0x1410824b8. GUESS: the names of the methods.
 class CMapAdaptor : public CSingleton<CMapAdaptor> {
 public:
+    typedef std::unordered_map<std::string, CUniValue>::iterator ValueIterator;
+
     CMapAdaptor();  // 0x1403b2740
     // The destructor is implicit: 0x1403b2750 (deleting) is the one of CSingleton.
 
     void sub_1403b2790(void* arg);       // 0x1403b2790 does nothing in either lobby
     void sub_1403b2850(Eva::EmDrawContext* context);  // 0x1403b2850, not reviewed
-    Eva::EmVector sub_1403b2910();       // 0x1403b2910
-    Eva::EmVector sub_1403b29e0();       // 0x1403b29e0
-    int sub_1403b2ab0(const char* name);  // 0x1403b2ab0
+    ValueIterator GetFirstValue();       // 0x1403b2910
+    ValueIterator GetEndOfValues();      // 0x1403b29e0
+    CUniValue* FindValue(const std::string& name);  // 0x1403b2ab0
     int sub_1403b2b70();                 // 0x1403b2b70 the id of the current map
     LobbyMapView* sub_1403b2c30();       // 0x1403b2c30 the current map
     int GetMapNumber();                  // 0x1403b2cf0
@@ -49,9 +55,9 @@ public:
     int sub_1403b3300(void* arg1, void* arg2);  // 0x1403b3300
     int sub_1403b33e0(int arg);          // 0x1403b33e0, 1 in the matching lobby
     int sub_1403b34a0(int arg);          // 0x1403b34a0, 1 in the matching lobby
-    int sub_1403b3560(const char* name);  // 0x1403b3560
+    int IsValueSet(const char* name);    // 0x1403b3560
     int IsOutdoor(int id);               // 0x1403b3620, 0 in the matching lobby
-    int sub_1403b36e0(int arg1, int arg2);  // 0x1403b36e0, 1 in the matching lobby
+    int HaveSameArea(int id1, int id2);  // 0x1403b36e0, 1 in the matching lobby
     int sub_1403b37d0();                 // 0x1403b37d0 whether the map is ready
     // GUESS: name. Whether the line from start to end hits the map.
     int CastRay(const Eva::EmVector* start, const Eva::EmVector* end, int layer, Eva::EmVector* normal, void* arg5, void* arg6);  // 0x1403b3890

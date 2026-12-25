@@ -6,9 +6,17 @@
 
 #include "Eva/EmDrawContext.h"
 #include "Game/Common/GameRenderPass.h"
+#include "Game/Common/JobManager.h"
+#include "Game/Common/FrameTiming.h"
 #include "Game/Common/LightingInterface.h"
+#include "Game/Common/MapShadowManager.h"
 #include "Game/Common/Scene.h"
 #include "Game/Common/System/RenderSettings.h"
+#include "Game/Lobby/CameraManager.h"
+#include "Game/Lobby/LobbyPhotoArt.h"
+#include "Game/Lobby/VfxManager.h"
+#include "Game/Movie/MainSystem.h"
+#include "Job/Functor.h"
 #include "XG/MapWorld.h"
 
 namespace XG {
@@ -18,10 +26,10 @@ extern template class RENDERPASS_API Singleton<Game::Common::Scene>;
 }
 
 namespace std {
-extern template basic_string<char>::~basic_string();
 extern template void vector<XG::Game::Lobby::CMapEntry140*>::_Tidy();  // sub_14003e8b0
 extern template void vector<XG::Job::HandlePrefix*>::_Tidy();         // sub_14003e8b0
-extern template void vector<XG::Game::Lobby::CMapEntry158*>::_Tidy();  // sub_140070770
+extern template void vector<XG::MapObject*>::_Tidy();  // sub_140070770
+extern template basic_string<char>& basic_string<char>::append(const char*, size_t);  // 0x14007a740
 extern template void list<pair<const string, XG::Game::Lobby::CUniValue>>::clear() noexcept;  // sub_1403fa270
 }
 
@@ -38,12 +46,68 @@ struct MapDrawFlags {
 MapObject* sub_14033a370(MapObjectList* list, int index, MapWorld* world);
 
 namespace Game {
+
+// The draw procedures of the maps, called only.
+void sub_14026dc00(Eva::EmDrawContext* context, void* object);
+void sub_14026dc20(Eva::EmDrawContext* context, void* object);
+namespace Demo {
+void DrawListUnculled(Eva::EmDrawContext* context, void* list);
+void DrawListMaterials(Eva::EmDrawContext* context, void* list);
+void DrawList(Eva::EmDrawContext* context, void* list);
+}  // namespace Demo
+
 namespace Lobby {
+
+// XG::Game::Lobby::CResource. Only what is asked here.
+class CResource : public CSingleton<CResource> {
+public:
+    CResource();                  // 0x1404138a0
+    int sub_140414090(int map);   // 0x140414090
+
+    unsigned char m_pad08[0x450];
+};
+static_assert(sizeof(CResource) == 0x458, "CResource size");
+
+float sub_1403c91e0();         // 0x1403c91e0, a number of CRandom; at least 0 and below 1 by its use
+VfxManager* sub_1403bec60();   // 0x1403bec60, makes the manager if there is none
 
 extern int g_141588788;
 extern void* g_141568168;
 extern void sub_1402c8d60(void* mgr, int idx, int val);
 extern void sub_140326340();
+
+namespace {
+
+// The map an area belongs to. GUESS: which kinds share the map 1.
+const int kAreaMaps[] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 13, 14, 15, 16};
+
+inline Common::RenderPassSubSceneId SubScene(int id) { return static_cast<Common::RenderPassSubSceneId>(id); }
+
+inline Job::QueuePrefix* GetDrawSection() {
+    return reinterpret_cast<Job::QueuePrefix*>(Common::JobManager::GetInstancePtr()->GetSection(23));
+}
+
+__forceinline int HasEffects() {
+    Common::System::RenderSettingDesc desc;
+    Common::System::RenderSettings::GetDesc(desc);
+    return desc.unk0c > 0;
+}
+
+}  // namespace
+
+template <class T>
+__forceinline Job::HandlePrefix* SubmitJobImpl(Job::QueuePrefix* queue, T* receiver,
+                                               void (T::*callback)(Job::HandlePrefix*), void* owner) {
+    return queue->Submit(new (nullptr, -1, nullptr) Job::Functor<T>(receiver, callback), owner);
+}
+
+// The same as a function, for the objects that are drawn one by one.
+template <class T>
+Job::HandlePrefix* SubmitJob(Job::QueuePrefix* queue, T* receiver, void (T::*callback)(Job::HandlePrefix*),
+                             void* owner) {  // 0x1403f4310
+    Job::IFunctor* functor = new (nullptr, -1, nullptr) Job::Functor<T>(receiver, callback);
+    return queue->Submit(functor, owner);
+}
 
 CMap::CMap() : m_unk448(0), m_unk44c(1.0f) {
     m_maps[0] = nullptr;
@@ -69,19 +133,19 @@ CMap::CMap() : m_unk448(0), m_unk44c(1.0f) {
 
 CMap::~CMap() {
     if (m_unk3b8 != nullptr) {
-        m_unk3b8->OnDetach();
+        m_unk3b8->Detach();
         m_unk3b8 = nullptr;
     }
     if (m_unk3c0 != nullptr) {
-        m_unk3c0->OnDetach();
+        m_unk3c0->Detach();
         m_unk3c0 = nullptr;
     }
     if (m_unk3c8 != nullptr) {
-        m_unk3c8->OnDetach();
+        m_unk3c8->Detach();
         m_unk3c8 = nullptr;
     }
     if (m_unk3d0 != nullptr) {
-        m_unk3d0->OnDetach();
+        m_unk3d0->Detach();
         m_unk3d0 = nullptr;
     }
     for (int i = 0; i < 0x19; ++i) {
@@ -109,6 +173,38 @@ CMap::~CMap() {
     }
     Finalize();
     sub_140326340();
+}
+
+void CMap::QueueObjects() {
+    if (m_step != 6 || !GetMap()) {
+        return;
+    }
+    Job::QueuePrefix* queue = GetDrawSection();
+    for (std::vector<MapObject*>::iterator it = m_vec1c0.begin(), end = m_vec1c0.end(); it != end; ++it) {
+        if (*it && (*it)->m_unknown020) {
+            MapObject* object = *it;
+            MapObjectModel* model = object->GetShownModel(object->m_shown_model);
+            if (model && !model->IsUnknownB9a0() && !object->m_in_draw_list390 && !(object->m_flags & 0x48)) {
+                SubmitJob(queue, this, &CMap::DrawObjectJob, object);
+            }
+        }
+    }
+    if (Common::GameRenderPass::GetInstancePtr()->GetInitialStateCopy().unk18 && !m_vec158.empty()) {
+        Job::QueuePrefix* section = GetDrawSection();
+        for (MapObject* object : m_vec158) {
+            SubmitJobImpl(section, this, &CMap::DrawSubScene16Job, object);
+        }
+    }
+    if (!m_vec170.empty()) {
+        CameraManager::GetInstance()->GetCamera();  // the result is not used
+        Job::QueuePrefix* section = GetDrawSection();
+        for (MapObject* object : m_vec170) {
+            SubmitJobImpl(section, this, &CMap::DrawSubScene17Job, object);
+        }
+    }
+    if (m_unk448 < m_vec188.size()) {
+        RegisterJob(GetDrawSection(), this, &CMap::DrawObjectJob, m_vec188[m_unk448]);
+    }
 }
 
 namespace {
@@ -171,6 +267,164 @@ void CMap::DrawEffectJob(Job::HandlePrefix* job) {
     }
 }
 
+void CMap::DrawOverlayObjects(Eva::EmDrawContext* context) {
+    const int pass = context->GetGDC()->GetPriorityPass();
+    int custom;
+    if (pass == 1) {
+        custom = 1;
+    } else if (pass == 3) {
+        custom = 0;
+    } else {
+        return;
+    }
+    for (MapObject*& object : m_vec1c0) {
+        if (object && (object->m_flags & 2)) {
+            object->UpdateView(CameraManager::GetInstance()->GetCamera(), 1.0f, -1, 0, 0);
+            object->Draw(context, custom, nullptr);
+        }
+    }
+}
+
+namespace {
+
+// Plays a motion on an object and on the others of its list.
+__forceinline void PlayMotion(MapWorld*& world, MapObject*& object, MapObjectList*& list, int motion, int clip, float frame,
+                       float rate, int next_clip) {
+    object->sub_140337fd0(motion, clip, frame, rate, next_clip, 0.0f);
+    object->SetAnimationArgs(motion, 0, 0);
+    if (list) {
+        int num = list->m_count;
+        for (int i = 1; i < num; ++i) {
+            MapObject* target = sub_14033a370(list, i, world);
+            target->sub_140337fd0(motion, clip, frame, rate, next_clip, 0.0f);
+            target->SetAnimationArgs(motion, 0, 0);
+        }
+    }
+}
+
+}  // namespace
+
+// The map event handler of the lobby. 0x1403f6480
+int OnMapEvent(MapWorld* world, const MapProperties* action, unsigned int, MapObject* object, void*, void*, int) {
+    int result = 0;
+    switch (static_cast<int>(action->m_kind) >> 16) {
+    case 207: {  // plays a motion, and another one after a number of times; the count is kept in the action
+        MapObjectList* list = nullptr;
+        int next = 0;
+        if (sub_14033e1c0(action, 0)->IsString()) {
+            const char* path = GetMapString(action, 0);
+            next = 1;
+            if (path && strcmp(path, "@self") != 0) object = MapWorld::FindObjectByPath(path, &world, &list);
+        }
+        if (object) {
+            int motion = -1;
+            if (strcmp(sub_14033e1c0(action, next)->GetName(), "Motion Index") == 0) {
+                motion = GetMapInt(action, next);
+                ++next;
+            }
+            int clip = GetMapInt(action, next);
+            ++next;
+            int repeat_num = GetMapInt(action, next);
+            ++next;
+            int last_clip = GetMapInt(action, next);
+            ++next;
+            float frame = GetMapFloat(action, next);
+            ++next;
+            float rate = GetMapFloat(action, next);
+            ++next;
+            if (strcmp(sub_14033e1c0(action, next)->GetName(), "__Motion Repeat Count") == 0) {
+                int count = GetMapInt(action, next) + 1;
+                if (repeat_num == count) {
+                    clip = last_clip;
+                } else if (repeat_num < count) {
+                    count = 0;
+                }
+                const MapProperty* property = sub_14033e1c0(action, next);
+                int* value = nullptr;
+                if (property) value = static_cast<int*>(const_cast<void*>(property->GetData()));
+                *value = count;
+            }
+            PlayMotion(world, object, list, motion, clip, frame, rate, -2);
+        }
+        result = 1;
+        break;
+    }
+    case 206: {  // plays a motion with a chance in percent, else clip 0 from its start
+        MapObjectList* list = nullptr;
+        int next = 0;
+        if (sub_14033e1c0(action, 0)->IsString()) {
+            const char* path = GetMapString(action, 0);
+            next = 1;
+            if (path && strcmp(path, "@self") != 0) object = MapWorld::FindObjectByPath(path, &world, &list);
+        }
+        if (object) {
+            int motion = -1;
+            if (strcmp(sub_14033e1c0(action, next)->GetName(), "Motion Index") == 0) {
+                motion = GetMapInt(action, next);
+                ++next;
+            }
+            int clip = GetMapInt(action, next);
+            ++next;
+            float frame = GetMapFloat(action, next);
+            ++next;
+            float rate = GetMapFloat(action, next);
+            ++next;
+            int next_clip = GetMapInt(action, next);
+            ++next;
+            float chance = GetMapFloat(action, next);
+            float random = sub_1403c91e0() * 100.0f;
+            if (chance <= random) {
+                frame = 0.0f;
+                rate = 1.0f;
+            }
+            int selected = 0;
+            if (random < chance) selected = clip;
+            PlayMotion(world, object, list, motion, selected, frame, rate, next_clip);
+        }
+        result = 1;
+        break;
+    }
+    case 104: {  // what the small scene shows; type 2 is a movie
+        const int type = GetMapInt(action, "Type", 0);
+        if (static_cast<unsigned int>(type) >= 3) return 0;
+        Common::Scene::GetInstancePtr()->SetSmallSceneType(static_cast<Common::Scene::SmallSceneType>(type));
+        if (type == 2) {
+            std::string name(GetMapString(action, "Movie Name", ""));
+            const size_t size = name.size();
+            if (size != 0) {
+                std::string path("data/movie/");
+                path.append(name.c_str(), size);
+                path.append(".usm", 4);
+                Movie::MainSystem::GetInstancePtr()->Finalize();
+                Movie::MainSystem::GetInstancePtr()->sub_1402ff920();
+                Movie::MainSystem::GetInstancePtr()->Play(path.c_str());
+                Movie::MainSystem::GetInstancePtr()->SetLoop(1, -1);
+            }
+        }
+        break;
+    }
+    case 16: {  // starts an effect at the object
+        MobVfxParam param;
+        param.m_effectId00 = GetMapInt(action, 0);
+        const int type = GetMapInt(action, 1);
+        if (GetMapInt(action, 2) < 0) {
+            sub_1403bec60()->PlayOnObject(param, object, type, -1);
+        }
+        break;
+    }
+    }
+    return result;
+}
+
+CMap::Values::iterator CMap::GetFirstValue() { return m_values.begin(); }
+
+CMap::Values::iterator CMap::GetEndOfValues() { return m_values.end(); }
+
+CUniValue* CMap::FindValue(const std::string& name) {
+    Values::iterator it = m_values.find(name);
+    return it != m_values.end() ? &it->second : nullptr;
+}
+
 int CMap::GetMapId() const { return m_map_id; }
 
 MapWorld* CMap::GetBaseMap() const {
@@ -187,10 +441,7 @@ MapWorld* CMap::GetBaseMap() const {
     return m_maps[id];
 }
 
-MapWorld* CMap::GetMap() const {
-    if (m_map_id == -1) return nullptr;
-    return m_map_id == 0 ? m_maps[0] : m_maps[m_map_id];
-}
+MapWorld* CMap::GetMap() const { return GetMapOf(m_map_id); }
 
 int CMap::GetMapNumber() const { return m_map_id == 0 ? 1 : m_map_id; }
 
@@ -219,6 +470,8 @@ MapWorld* CMap::GetLayer(int id) const {
 }
 
 void* CMap::GetUnk3b0() const { return m_unk3b0; }
+
+int CMap::GetAreaKind(int id) { return CResource::GetInstance()->sub_140414090(id); }
 
 int CMap::GetCamera(const int& id, const char* name, Eva::EmVector* position, Eva::EmVector* target, float* fov,
                     int use_id) const {
@@ -276,6 +529,57 @@ int CMap::GetPlace(const int& id, const char* name, Eva::EmVector* position, flo
 int CMap::GetUnk374() const { return m_unk374; }
 
 int CMap::IsUnk374InRange() const { return static_cast<unsigned int>(m_unk374) <= 16; }
+
+int CMap::AreLayersLoaded() {
+    for (__int64 i = 0; i < 16; ++i) {
+        if (m_layers[i + 1] && !m_layers[i + 1]->UpdateLoad()) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+int CMap::AreMapsLoaded() {
+    if (!m_maps[0] || !m_maps[0]->m_physics || !m_maps[0]->UpdateLoad()) {
+        return 0;
+    }
+    MapWorld* world = GetMapOf(kAreaMaps[GetAreaKind(m_map_id)]);
+    if (!world || !world->UpdateLoad()) {
+        return 0;
+    }
+    world = GetMap();
+    if (!world || !world->UpdateLoad()) {
+        return 0;
+    }
+    for (int i = 0; i < 2; ++i) {
+        if (m_extra_maps[i] && !m_extra_maps[i]->UpdateLoad()) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+int CMap::IsValueSet(const char* name) {
+    if (!name) {
+        return 0;
+    }
+    CUniValue* value = FindValue(name);
+    int result = 0;
+    if (value) result = value->m_int0c != 0;
+    return result;
+}
+
+int CMap::IsValueZero(const char* name) {
+    if (!name) {
+        return 0;
+    }
+    CUniValue* value = FindValue(name);
+    int result = 0;
+    if (value) result = value->m_int0c == 0;
+    return result;
+}
+
+int CMap::HaveSameArea(int id1, int id2) { return kAreaMaps[GetAreaKind(id1)] == kAreaMaps[GetAreaKind(id2)]; }
 
 int CMap::IsOutdoor(int id) const {
     if ((id >= 1 && id <= 6) || (id >= 13 && id <= 15)) {
@@ -366,11 +670,133 @@ void CMap::DrawSubScene17Job(Job::HandlePrefix* job) {
     job->Detach();
 }
 
+void CMap::DrawModelJob(Job::HandlePrefix* job) {
+    if (!HasEffects()) {
+        return;
+    }
+    MapObject* object = static_cast<MapObject*>(job->GetTarget());
+    if (!object) {
+        sub_1403f5df0(job);
+        return;
+    }
+    MapObjectModel* model = object->GetShownModel(object->m_shown_model);
+    if (!model) {
+        sub_1403f5df0(job);
+        return;
+    }
+    const unsigned int flag = MapWorld::GetMaterialFlag(1);
+    Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
+    Eva::EmDrawContext* context = draw->GetContext(job->GetContextId());
+    int kind = (model->m_unknown1b8 & 1) << 1;
+    kind |= object->HasMaterialFlag(flag) != 0;
+    if (object->m_flags & 0x1000) kind = 4;
+    Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+    switch (kind) {
+    case 0: pass->CallRenderPassSubSceneProcedure(context, SubScene(6), sub_14026dc00, object); break;
+    case 1: pass->CallRenderPassSubSceneProcedure(context, SubScene(4), sub_14026dc20, object); break;
+    case 2: pass->CallRenderPassSubSceneProcedure(context, SubScene(7), sub_14026dc00, object); break;
+    case 3: pass->CallRenderPassSubSceneProcedure(context, SubScene(5), sub_14026dc20, object); break;
+    case 4: pass->CallRenderPassSubSceneProcedure(context, SubScene(8), sub_14026dc20, object); break;
+    }
+    job->Detach();
+}
+
+void CMap::DrawModelListJob(Job::HandlePrefix* job) {
+    Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
+    Eva::EmDrawContext* context = draw->GetContext(job->GetContextId());
+    std::vector<MapObject*>* list = static_cast<std::vector<MapObject*>*>(job->GetTarget());
+    if (!list) {
+        job->Detach();
+        return;
+    }
+    MapObject* object = list->at(0);
+    if (!object) {
+        sub_1403f5df0(job);
+        return;
+    }
+    MapObjectModel* model = object->GetShownModel(object->m_shown_model);
+    if (!model) {
+        sub_1403f5df0(job);
+        return;
+    }
+    const unsigned int flag = MapWorld::GetMaterialFlag(1);
+    int kind = (model->m_unknown1b8 & 1) << 1;
+    kind |= object->HasMaterialFlag(flag) != 0;
+    if (object->m_flags & 0x1000) kind = 4;
+    Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+    switch (kind) {
+    case 0: pass->CallRenderPassSubSceneProcedure(context, SubScene(11), Demo::DrawList, list); break;
+    case 1: pass->CallRenderPassSubSceneProcedure(context, SubScene(9), Demo::DrawListUnculled, list); break;
+    case 2: pass->CallRenderPassSubSceneProcedure(context, SubScene(12), Demo::DrawList, list); break;
+    case 3: pass->CallRenderPassSubSceneProcedure(context, SubScene(10), Demo::DrawListUnculled, list); break;
+    case 4: pass->CallRenderPassSubSceneProcedure(context, SubScene(13), Demo::DrawListMaterials, list); break;
+    }
+    job->Detach();
+}
+
+void CMap::UpdateObjectJob(Job::HandlePrefix* job) {
+    MapObject* object = static_cast<MapObject*>(job->GetTarget());
+    Common::MapShadowManager* shadows = Common::MapShadowManager::GetInstancePtr();
+    Eva::EmCamera* camera = CameraManager::GetInstance()->GetCamera();
+    const float dt = Common::GetFrameDelta();
+    MapWorld* world = GetMap();
+    if (!LobbyPhotoArt::GetInstance() || !LobbyPhotoArt::GetInstance()->sub_1402b53c0()) {
+        if (object && object->m_unknown020) {
+            MapObjectModel* model = object->GetShownModel(object->m_shown_model);
+            if (model && model->HasAnimation()) {
+                object->Update(dt, 1);
+            }
+        }
+    }
+    if (!object) {
+        return;
+    }
+    if (object->m_unknown020 && object->m_part_num > 0) {
+        object->UpdateStep(dt, world->m_timer_flags, world->m_unknown07c, 1);
+    }
+    if (object->GetShownModel(object->m_shown_model)) {
+        object->UpdateView(camera, 1.0f, -1, 1, 1);
+        if (HasEffects()) {
+            object->TestShadow(shadows->GetShadow(), 1.0f, -1, 1, 1);
+        }
+    }
+}
+
+void CMap::UpdateStepObjectJob(Job::HandlePrefix* job) {
+    MapObject* object = static_cast<MapObject*>(job->GetTarget());
+    Common::MapShadowManager* shadows = Common::MapShadowManager::GetInstancePtr();
+    Eva::EmCamera* camera = CameraManager::GetInstance()->GetCamera();
+    const float dt = Common::GetFrameDelta();
+    MapWorld* world = GetMap();
+    if (!LobbyPhotoArt::GetInstance() || !LobbyPhotoArt::GetInstance()->sub_1402b53c0()) {
+        MapObjectModel* model = object->GetShownModel(object->m_shown_model);
+        if (model && model->HasAnimation()) {
+            object->Update(dt, 1);
+        }
+    }
+    if (object->m_part_num > 0 && (object->m_flags & 0x40000)) {
+        object->UpdateStep(dt, world->m_timer_flags, world->m_unknown07c, 1);
+    }
+    object->UpdateView(camera, 1.0f, -1, 0, 0);
+    if (HasEffects()) {
+        object->TestShadow(shadows->GetShadow(), 1.0f, -1, 1, 1);
+    }
+}
+
 void CMap::DestroyLayers() {
     for (int i = 1; i < 17; ++i) {
         if (m_layers[i]) {
             MapWorld::Destroy(i + 16, 0);
             m_layers[i] = nullptr;
+        }
+    }
+}
+
+void CMap::ReleaseLayerPhysics() {
+    for (int i = 1; i < 17; ++i) {
+        if (m_layers[i]) {
+            m_layers[i]->ResetMatrix();
+            m_layers[i]->ReleasePhysics(0);
         }
     }
 }
