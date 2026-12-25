@@ -827,6 +827,7 @@ void LobbyCharaAction::sub_140492ff0() {
             if (trigger != BAC_TRIGGER_ENTER) {
                 if (trigger == BAC_TRIGGER_EXIT || trigger == BAC_TRIGGER_ENTER_AND_EXIT) {
                     Common::CharaAnimation::PlayParameter play;
+                    play.id = 0;
                     play.blend_rate = 0.2f;
                     sub_140480420(&play.blend, &play.blend_rate);
                     body->vf20(item->m_eanType08, play, 0);
