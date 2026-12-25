@@ -172,23 +172,23 @@ void SetDefaultSkillCamera() {
         farSet.kinds2c[i].height08 = -0.25f;
     }
 
-    Eva::EmVector position;
+    Vector4 position;
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
     position.w = 0.0f;
-    Eva::EmVector interest;
+    Vector4 interest;
     interest.x = 0.0f;
     interest.y = 0.0f;
     interest.z = 0.0f;
     interest.w = 0.0f;
     s_defaultCamera.m_common104.bone00 = -1;
-    AsVector4(s_defaultCamera.m_common104.position04) = reinterpret_cast<const Vector4&>(position);
-    AsVector4(s_defaultCamera.m_common104.interest14) = reinterpret_cast<const Vector4&>(interest);
+    AsVector4(s_defaultCamera.m_common104.position04) = position;
+    AsVector4(s_defaultCamera.m_common104.interest14) = interest;
     for (int j = 0; j < 3; ++j) {
         s_defaultCamera.m_steps128[j].bone00 = -1;
-        AsVector4(s_defaultCamera.m_steps128[j].position04) = reinterpret_cast<const Vector4&>(position);
-        AsVector4(s_defaultCamera.m_steps128[j].interest14) = reinterpret_cast<const Vector4&>(interest);
+        AsVector4(s_defaultCamera.m_steps128[j].position04) = position;
+        AsVector4(s_defaultCamera.m_steps128[j].interest14) = interest;
     }
 }
 

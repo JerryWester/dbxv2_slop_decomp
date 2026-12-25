@@ -8217,8 +8217,8 @@ discoveries = ["Claim #2569: position % 3 == 1 after a separate return for -1 gi
 module = "DBXV2"
 name = "Game/SystemTables"
 band = 3
-reason = "27 small functions; the four that remain differ in scheduling and register use (claim #2581)"
-deferred_reason = "SetOffsets, SetDefaultSkillCamera, FindCustomCharaVariant and FindCharaSound do not match after six forms each"
+reason = "27 small functions; the three that remain differ in scheduling and register use (claim #2581)"
+deferred_reason = "SetOffsets, FindCustomCharaVariant and FindCharaSound do not match after six forms each"
 blockers = []
 scope_reviewed = true
 layout_known = true
@@ -8229,7 +8229,7 @@ recovery_notes = "Strides and the fields that are read are observed; all names a
 behavior = "Prepares and searches the tables of camera effects, auras, skill cameras, body shapes, custom characters, character sounds, demo movies, battle events, friendship layouts and option music."
 elapsed_hours = 0.14
 iterations = 7
-discoveries = ["#2581: FindCharaSound calls the row getter that is folded into 0x140380d40 (SoundEventFile::GetEvents); it keeps two dead copies of the first hit, which no form reproduced.", "#2581: SetOffsets: running child numbers with 16-bit loop counters give the loops of the game (no unrolling); the order of the address sums differs.", "#2581: a loop over rows with 'const T* row = &rows[i]' and an int counter gives the 64-bit counter and a test of the 32-bit count; '++row' does not.", "#2581: SetDefaultSkillCamera fills a static record once (id 0xfffe); the zeros are stored in 16-byte pieces from two registers, ours in 8-byte pieces.", "#2603: aura_setting.aur is described in Game/Common/AuraFile.h only; Prepare, FindAura and GetCharas belong to it now.", "#2907: SetDefaultSkillCamera: the zero offsets of the camera steps are copies of a 16-byte struct (movups, movdqa where the address is aligned). A Vector4 assignment gives these stores, but takes the zeros from the stack; memset of 16 or 32 bytes gives 8-byte stores. Open: a Vector4 whose zeros reach the copy in a register.", "#2944: SetDefaultSkillCamera 33 to 94.74%: two local EmVector, zeroed component by component, each copied to every step as a Vector4. Left: movaps where the address is aligned, movdqa in the game (0x1ad of 0x1af bytes). Copies from two static const Vector4 give movdqa, but read the constants from memory; EmVector(0, 0, 0, 0) turns every vector store of the function into movups. Open: the same with two local Vector4."]
+discoveries = ["#2581: FindCharaSound calls the row getter that is folded into 0x140380d40 (SoundEventFile::GetEvents); it keeps two dead copies of the first hit, which no form reproduced.", "#2581: SetOffsets: running child numbers with 16-bit loop counters give the loops of the game (no unrolling); the order of the address sums differs.", "#2581: a loop over rows with 'const T* row = &rows[i]' and an int counter gives the 64-bit counter and a test of the 32-bit count; '++row' does not.", "#2581: SetDefaultSkillCamera fills a static record once (id 0xfffe); the zeros are stored in 16-byte pieces from two registers, ours in 8-byte pieces.", "#2603: aura_setting.aur is described in Game/Common/AuraFile.h only; Prepare, FindAura and GetCharas belong to it now.", "#2907: SetDefaultSkillCamera: the zero offsets of the camera steps are copies of a 16-byte struct (movups, movdqa where the address is aligned). A Vector4 assignment gives these stores, but takes the zeros from the stack; memset of 16 or 32 bytes gives 8-byte stores. Open: a Vector4 whose zeros reach the copy in a register.", "#2944: SetDefaultSkillCamera is exact: two local Vector4, zeroed component by component, are copied to every step. With EmVector locals cl uses movaps where the address is aligned (movdqa in the game)."]
 
 [[unit]]
 module = "DBXV2"
