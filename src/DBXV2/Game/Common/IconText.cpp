@@ -928,7 +928,7 @@ inline std::wstring MakeIcon(int icon, unsigned int size, int hspace, float scal
 // Puts the icons into a text. arg3 chooses between two sets of icons, arg4 and
 // arg5 are the kind and the type of a pad for the mark [OK]. The result stays valid for one more call.
 const wchar_t* sub_1402e5280(const wchar_t* text, int size, int arg3, int arg4, int arg5, int kind) {
-    static int s_current;               // 0x141494af0
+    static int s_current = 1;           // 0x141494af0
     static wchar_t s_texts[2][0x800];   // 0x141582f70
     s_current = s_current == 0 ? 1 : 0;
     std::memset(s_texts[s_current], 0, sizeof(s_texts[s_current]));
