@@ -175,10 +175,10 @@ void CSEditItem::vf09(float elapsed) {
             sub_140656490(m_guide230, 0xd, 0, 0);
             if (m_member238 == 0) m_member238 = m_ui40->interface->lookup(m_ui40, "UpdateIcons");
             static CSEditItemLabel s_labels[4] = {
-                {0, L"" + sub_1402e4870(6, 1)},
-                {1, L"" + sub_1402e4870(5, 1)},
-                {2, L"" + sub_1402e4870(4, 1)},
-                {3, L"" + sub_1402e4870(3, 1)},
+                {0, L" " + sub_1402e4870(6, 1)},
+                {1, L" " + sub_1402e4870(5, 1)},
+                {2, L" " + sub_1402e4870(4, 1)},
+                {3, L" " + sub_1402e4870(3, 1)},
             };
             for (int i = 0; i < 4; ++i) {
                 int index = s_labels[i].index + 1;
@@ -202,15 +202,15 @@ void CSEditItem::vf09(float elapsed) {
         }
         case 1: {
             static CSEditItemLabel s_labels[4] = {
-                {0, L"" + sub_1402e4870(6, 1)},
-                {1, L"" + sub_1402e4870(5, 1)},
-                {2, L"" + sub_1402e4870(4, 1)},
-                {3, L"" + sub_1402e4870(3, 1)},
+                {0, L" " + sub_1402e4870(6, 1)},
+                {1, L" " + sub_1402e4870(5, 1)},
+                {2, L" " + sub_1402e4870(4, 1)},
+                {3, L" " + sub_1402e4870(3, 1)},
             };
-            s_labels[0].text = L"" + sub_1402e4870(6, 1);
-            s_labels[1].text = L"" + sub_1402e4870(5, 1);
-            s_labels[2].text = L"" + sub_1402e4870(4, 1);
-            s_labels[3].text = L"" + sub_1402e4870(3, 1);
+            s_labels[0].text = L" " + sub_1402e4870(6, 1);
+            s_labels[1].text = L" " + sub_1402e4870(5, 1);
+            s_labels[2].text = L" " + sub_1402e4870(4, 1);
+            s_labels[3].text = L" " + sub_1402e4870(3, 1);
             for (int i = 0; i < 4; ++i) {
                 int index = s_labels[i].index + 1;
                 sub_1402c8340(this, index, s_labels[i].text.c_str());
