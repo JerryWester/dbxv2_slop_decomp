@@ -541,9 +541,11 @@ void ActorChara::MoveTo(const Eva::EmVector& from, const Eva::EmVector& to, int 
     m_move_time560 = -1.0f;
     m_move_frames564 = -1.0f;
     if (frames > 0) {
+        const float time = static_cast<float>(frames);
         m_move_from540 = from;
-        m_move_frames564 = m_move_time560 = static_cast<float>(frames);
         m_move_to550 = to;
+        m_move_time560 = time;
+        m_move_frames564 = time;
     } else {
         m_position50 = to;
     }
@@ -730,8 +732,9 @@ void Actor::SetParent(int index, int node, int parent, int parent_node, const Ev
     actor->m_parent_a0.m_chara08 = chara;
     actor->m_parent_a0.m_parent_node10 = parent_node;
     actor->m_parent_a0.m_offset20 = offset;
-    actor->m_parent_a0.m_frames30 = static_cast<float>(frames);
-    actor->m_parent_a0.m_total34 = actor->m_parent_a0.m_frames30;
+    const float time = static_cast<float>(frames);
+    actor->m_parent_a0.m_frames30 = time;
+    actor->m_parent_a0.m_total34 = time;
     actor->m_parent_a0.m_end40 = actor->m_position50;
 }
 
