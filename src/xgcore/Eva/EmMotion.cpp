@@ -104,23 +104,26 @@ struct EmMotionIndex {
     unsigned short tangents : 2;
 };
 
-// Reads one axis of a segment.
+// Reads one axis of a segment. The versions for float are at 0x180037030 and 0x180037360 and are
+// expanded in GetTailTranslation (0x180034ef0) and GetNodeTranslation (0x180035240).
 template <class Value, class Index>
-void readSegment(EmFunctionCurve* curve, const Value* values, const EmMotionTrack* track, const EmMotionKeyPair* key) {
+inline void readSegment(EmFunctionCurve* curve, const Value* values, const EmMotionTrack* track, const EmMotionKeyPair* key) {
     unsigned char flags = track->flags;
     const Index* indices = track->GetIndices<Index>();
     int axis = flags & EmMotionTrack::FLAG_AXIS;
-    int first = key->index[0];
-    int second = key->index[1];
-    unsigned int first_place = indices[first].place;
-    unsigned int second_place = indices[second].place;
+    const Index* first = &indices[key->index[0]];
+    const Index* second = &indices[key->index[1]];
+    unsigned int first_place = first->place;
+    unsigned int second_place = second->place;
     curve->flags |= flags;
-    (&curve->t0.x)[flags & EmMotionTrack::FLAG_AXIS] = key->frame[0];
-    (&curve->t1.x)[flags & EmMotionTrack::FLAG_AXIS] = key->frame[1];
+    (&curve->t0.x)[axis] = key->frame[0];
+    (&curve->t1.x)[axis] = key->frame[1];
     (&curve->p0.x)[axis] = toFloat(values[first_place]);
     (&curve->p1.x)[axis] = toFloat(values[second_place]);
-    (&curve->m0.x)[axis] = indices[first].tangents ? toFloat(values[first_place + indices[first].tangents]) : 0.0f;
-    (&curve->m1.x)[axis] = indices[second].tangents ? toFloat(values[second_place + 1]) : 0.0f;
+    auto first_tangents = first->tangents;
+    (&curve->m0.x)[axis] = first_tangents ? toFloat(values[first_place + first_tangents]) : 0.0f;
+    auto second_tangents = second->tangents;
+    (&curve->m1.x)[axis] = second_tangents ? toFloat(values[second_place + 1]) : 0.0f;
 }
 
 namespace {
