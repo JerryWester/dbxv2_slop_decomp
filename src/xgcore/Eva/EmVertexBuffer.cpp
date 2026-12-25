@@ -18,7 +18,8 @@ template <class T>
 static inline void releaseResource(T*& member) {
     T* resource = member;
     if (resource) {
-        if (_InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&resource->m_ref), -1) == 1)
+        long count = _InterlockedDecrement(reinterpret_cast<volatile long*>(&resource->m_ref));
+        if (count == 0)
             GE::ResourceManager::GetInstancePtr()->Release(resource);
         member = nullptr;
     }
@@ -56,6 +57,7 @@ EmResult EmVertexBuffer::Create(const void* data, unsigned int count, unsigned i
 // Builds the GE buffers for the fields Create has just stored.
 static __forceinline EmResult createBuffers(EmVertexBuffer* vb, const void* data, unsigned int stride,
                                             EmVertexBufferUsageType usage, unsigned int flags) {
+    EmResult result = (EmResult)0;
     switch (usage) {
     case EM_VERTEX_BUFFER_USAGE_DEFAULT: {
         GE::VertexBufferCreationDesc desc;
@@ -63,9 +65,8 @@ static __forceinline EmResult createBuffers(EmVertexBuffer* vb, const void* data
         desc.stride = stride;
         if (flags & EM_VERTEX_BUFFER_DYNAMIC) desc.usage = 0x10000;
         desc.data = data;
-        EmResult result = (EmResult)0;
         if (GE::CreateVertexBuffer(desc, &vb->m_buffer, nullptr) != kErrorCode_Success) result = (EmResult)-1;
-        return result;
+        break;
     }
     case EM_VERTEX_BUFFER_USAGE_GENERIC:
     case EM_VERTEX_BUFFER_USAGE_GENERIC_EX: {
@@ -73,17 +74,20 @@ static __forceinline EmResult createBuffers(EmVertexBuffer* vb, const void* data
         desc.size = vb->m_size;
         desc.flags = usage == EM_VERTEX_BUFFER_USAGE_GENERIC_EX ? 0x1000a00 : 0xa00;
         desc.data = data;
-        if (GE::CreateGenericBuffer(desc, &vb->m_generic, nullptr) != kErrorCode_Success) return (EmResult)-1;
-        if (GE::CreateVertexBufferFromGenericBuffer(vb->m_generic, stride, &vb->m_buffer, nullptr) !=
+        if (GE::CreateGenericBuffer(desc, &vb->m_generic, nullptr) != kErrorCode_Success) {
+            result = (EmResult)-1;
+        } else if (GE::CreateVertexBufferFromGenericBuffer(vb->m_generic, stride, &vb->m_buffer, nullptr) !=
             kErrorCode_Success) {
             vb->m_generic->Release();
-            return (EmResult)-1;
+            result = (EmResult)-1;
         }
-        return (EmResult)0;
+        break;
     }
     default:
-        return (EmResult)-3;
+        result = (EmResult)-3;
+        break;
     }
+    return result;
 }
 
 EmResult EmVertexBuffer::Create(const void* data, unsigned int count, unsigned int stride,
