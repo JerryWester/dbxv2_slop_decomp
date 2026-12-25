@@ -42,7 +42,8 @@ template <class T>
 inline void releaseResource(T*& member) {
     T* resource = member;
     if (resource) {
-        if (_InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&resource->m_ref), -1) == 1)
+        long count = _InterlockedDecrement(reinterpret_cast<volatile long*>(&resource->m_ref));
+        if (count == 0)
             GE::ResourceManager::GetInstancePtr()->Release(resource);
         member = nullptr;
     }
@@ -72,7 +73,8 @@ __forceinline void createInputLayout(const EmVertexElement* elements, unsigned i
 __forceinline void destroyInstancedLayouts(EmVertexDeclaration* decl) {
     for (std::vector<GE::InputLayout*>::iterator it = decl->m_instanced.begin(); it != decl->m_instanced.end(); ++it) {
         GE::InputLayout* layout = *it;
-        if (_InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&layout->m_ref), -1) == 1)
+        long count = _InterlockedDecrement(reinterpret_cast<volatile long*>(&layout->m_ref));
+        if (count == 0)
             GE::ResourceManager::GetInstancePtr()->Release(layout);
     }
     decl->m_instanced.clear();
