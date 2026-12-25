@@ -336,10 +336,18 @@ struct EMP_NODE {
     EMP_FLOAT4 color_range;    // 0xe0
     EMP_FLOAT4 color2;         // 0xf0
     unsigned char unk100[0x10];
-    float angle;               // 0x110 in degrees
-    float angle_range;         // 0x114
-    float angle_speed;         // 0x118 for each frame
-    float angle_speed_range;   // 0x11c
+    union {
+        struct {
+            float angle;              // 0x110 in degrees
+            float angle_range;        // 0x114
+            float angle_speed;        // 0x118 for each frame
+            float angle_speed_range;  // 0x11c
+        };
+        struct {
+            unsigned char unk110[6];
+            short division_count;     // 0x116 type 0x203, GUESS: extra points between two of the line
+        };
+    };
     union {
         EMP_FLOAT4 axis;       // 0x120
         short segment_count;   // 0x120 type 0x205
@@ -1146,9 +1154,17 @@ public:
 class EmParticleNode203 : public EmParticleNode2 {
 public:
     EmParticleNode203() : m_unk1c0(nullptr), m_unk1c8(nullptr), m_unk1d0(0) { memset(m_unk1d4, 0, sizeof(m_unk1d4)); }
+    void Reset(const EmParticleUpdateContext* context) override;
+    unsigned int GetVertexCount() const override;
 
     void* m_unk1c0;     // 0x1c0
-    void* m_unk1c8;     // 0x1c8
+    union {
+        void* m_unk1c8;  // 0x1c8
+        struct {
+            short m_unk1c8_0[3];
+            short m_point_count;  // 0x1ce GUESS: points of the line
+        };
+    };
     int m_unk1d0;       // 0x1d0
     float m_unk1d4[3];  // 0x1d4
 };

@@ -291,6 +291,17 @@ unsigned int EmParticleNodeAxis<0x204>::GetVertexCount() const {
 template void EmParticleNodeAxis<0x202>::Update(const EmParticleUpdateContext* context);
 template void EmParticleNodeAxis<0x202>::Reset(const EmParticleUpdateContext* context);
 
+void EmParticleNode203::Reset(const EmParticleUpdateContext* context) {
+    const EMP_NODE* data = m_data;
+    m_rotation.Set(data->rotation.x, data->rotation.y, data->rotation.z, 1.0f);
+    EmParticleNode2::Reset(context);
+}
+
+unsigned int EmParticleNode203::GetVertexCount() const {
+    if (m_point_count < 2) return 0;
+    return ((m_point_count - 1) * m_data->division_count + m_point_count) * 2 + 2;
+}
+
 int EmParticleNode205::Initialize(EmParticleCreateContext* context, EmParticleNode* source) {
     if (!EmParticleNode2::Initialize(context, source)) return 0;
     const EMP_NODE* data = m_data;

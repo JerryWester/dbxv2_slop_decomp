@@ -2191,6 +2191,8 @@
 0x180050651 0x1be frag_180050651 kind=frag
 0x18005080f 0x9 frag_18005080f kind=frag
 0x180050820 0x83 XG::Eva::EmRandom::vf215 kind=func  # guess
+0x1800508b0 0x30 ?Reset@EmParticleNode203@Eva@XG@@UEAAXPEBUEmParticleUpdateContext@23@@Z kind=leaf  # vtable slot 8
+0x1800508e0 0x2e ?GetVertexCount@EmParticleNode203@Eva@XG@@UEBAIXZ kind=leaf  # vtable slot 9
 0x180050910 0x13 XG::Eva::EmRandom::vf223 kind=func  # guess
 0x180050923 0x104 frag_180050923 kind=frag
 0x180050a27 0x35e frag_180050a27 kind=frag
