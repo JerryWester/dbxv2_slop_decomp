@@ -8108,6 +8108,20 @@ discoveries = ["0x1407b2d80 was cut into five pieces in the symbol map; its size
 
 [[unit]]
 module = "DBXV2"
+name = "Game/PhotoLargeTable"
+band = 1
+reason = "Issue #2585: nine getters, all exact; the largest has 0x80 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x140861b40-0x140861ce7 without gaps, all called by PhotoLargeTable::Find in Battle/CameraPhoto only. That unit keeps its own view of the two structures and was not changed."
+scope_functions = ["0x140861b40", "0x140861b50", "0x140861b70", "0x140861b80", "0x140861b90", "0x140861ba0", "0x140861c20", "0x140861c60", "0x140861cd0"]
+class_recovery = "partial"
+recovery_notes = "The entry has 0x10 bytes and all its members are read. The first eight bytes of the table are not known. All names are guesses; the class and method names are those CameraPhoto uses."
+behavior = "Tells for an entry which costume or part, character, slot, place and action with a range of frames it stands for."
+discoveries = ["Claim #2585: two returns of 0 in a row stay two ends of the function; one condition with || gives the shared end of retail.", "The codes that IsNotMaster excludes are those of the characters 100 to 107, the created ones."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/SystemProgressData"
 band = 2
 reason = "Issue #327: prospective exploration candidate DBXV2/Game/SystemProgressData (originally only the 49-byte deleting destructor was grouped). Full TU boundary review recovered all 11 contiguous methods (0x14084fc10..0x14084fd00, 181 bytes); all 11/11 match 100% exact with MSVC v141 on attempt 2."

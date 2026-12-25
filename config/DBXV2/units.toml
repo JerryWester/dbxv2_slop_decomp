@@ -2720,6 +2720,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/PhotoLargeTable"
+functions = [
+  "0x140861b40", "0x140861b50", "0x140861b70", "0x140861b80",
+  "0x140861b90", "0x140861ba0", "0x140861c20", "0x140861c60",
+  "0x140861cd0",
+]
+
+[[unit]]
 name = "Game/SystemProgressData"
 complete = true
 functions = [
