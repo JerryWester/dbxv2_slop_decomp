@@ -9,9 +9,9 @@ namespace Battle {
 
 // Observed value record; original names and the middle field's meaning unknown.
 struct AllstarHUDRecord {
-    AllstarHUDRecord() : m_id00(-1), m_unknown04(0), m_kind08(0) {}
+    AllstarHUDRecord() : m_id00(-1), m_unknown04(0.0f), m_kind08(0) {}
     int m_id00;
-    int m_unknown04;
+    float m_unknown04;
     int m_kind08;
 };
 

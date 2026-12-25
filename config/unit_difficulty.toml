@@ -7727,7 +7727,8 @@ scope_functions = ["0x1407f0230", "0x1407f0410", "0x1407f0d10", "0x1407f1810", "
 class_recovery = "partial"
 recovery_notes = "#2373: all names are guesses. The systems are views local to the file."
 behavior = "What 18 actions of the quest scripts do: casts leave or come to a place, cutscenes with up to seven casts, skills forbidden to a cast, Dragon Balls put on the map, map objects shown or hidden, the tutorial window, the choice of effects in the All-Star battle, the points of the dragon in the Shenron battle."
-deferred_reason = "0x1407f3a60 (97.5%): only the first element of the array of casts is stored after instead of before the zeros of the others. 0x1407f0d10 (22%): register assignment and the zeroing of the vector. 0x1407f0410 (4%): the constructor of the HUD data is folded into vector constants here, one by one in the game; the rest differs by registers. Next: how AllstarHUDRecord is initialised in AllstarHUD."
+discoveries = ["#2396: the second member of AllstarHUDRecord is a float: with an int, cl folds the ten records into vector constants. The array of casts in 0x1407f3a60 starts as {-1}, which leaves the zeros of the others in front of the first store."]
+deferred_reason = "0x1407f0d10 (22%): register assignment and the zeroing of the vector of unused balls."
 
 [[unit]]
 module = "DBXV2"

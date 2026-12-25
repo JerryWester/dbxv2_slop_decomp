@@ -30,7 +30,6 @@ struct ActionFlow {
 struct ActionDemo {
     void SetActorMotion(int actor, int cast);  // 0x1407e8970
     void Setup(int kind, int id, int stage, int flags, float speed, const char* name);  // 0x1407e8980
-    // The callers pass a seventh number; EventDemo.h has six, it does not use it.
     void SetTalk(int cast, int kind, int talk, int voice, int time, int wait, int unused);  // 0x1407e89a0
     void SetTalkId(int table);        // 0x1407e89b0
     void Start(int lock, int force);  // 0x1407e88c0
@@ -122,9 +121,8 @@ struct ActionQuest : CommandQuest {
         }
         return is_type;
     }
-    int IsAllstarStyle() { return IsType(7); }
-    ActionBuffs* GetAllstarSetting() { return IsAllstarStyle() ? m_allstara20->GetSetting() : nullptr; }
-    ActionAllstarHUD* GetAllstarHud() { return IsAllstarStyle() ? m_allstara20->GetHud() : nullptr; }
+    ActionBuffs* GetAllstarSetting() { return IsType(7) ? m_allstara20->GetSetting() : nullptr; }
+    ActionAllstarHUD* GetAllstarHud() { return IsType(7) ? m_allstara20->GetHud() : nullptr; }
 
     ActionAllstar* m_allstara20;
 };
@@ -186,7 +184,7 @@ extern ActionStage* g_1415827e8;
 void ResetCastMotion(EventCast* cast);
 
 // Action 62 (cast; slot 0-6; 0 off, else on): one skill of a cast.
-int sub_1407f0230(QuestScript* script, EventContext* context) {
+int AllowSkill(QuestScript* script, EventContext* context) {
     const QuestArg* args = GetArgs(script, context);
     EventCast* cast = QmlIdToEventCast(args[0].i);
     if (cast != nullptr) {
@@ -229,7 +227,7 @@ int sub_1407f0230(QuestScript* script, EventContext* context) {
 // Action 146 (number; short[4] kinds of effects; int percent; short[4] more
 // kinds): lets the player of an All-Star battle choose between two sets of
 // effects, the second one only with this chance. Ends when the choice is made.
-int sub_1407f0410(QuestScript* script, EventContext* context) {
+int ChooseAllstarBuffs(QuestScript* script, EventContext* context) {
     struct Args {
         int m_value00;
         short m_first04[4];
@@ -239,7 +237,7 @@ int sub_1407f0410(QuestScript* script, EventContext* context) {
     enum { kStart = 0, kWait = 7 };
     const Args* args = reinterpret_cast<const Args*>(GetArgs(script, context));
     ActionQuest* quest = GetQuest();
-    if (quest == nullptr || !quest->IsAllstarStyle()) {
+    if (quest == nullptr || !quest->IsType(7)) {
         return 1;
     }
     ActionBuffs* setting = quest->GetAllstarSetting();
@@ -265,12 +263,12 @@ int sub_1407f0410(QuestScript* script, EventContext* context) {
     }
     switch (work->GetState()) {
     case kStart: {
-        if (quest->IsAllstarStyle()) {
+        if (quest->IsType(7)) {
             quest->m_allstara20->IncrementCount24();
         }
         data.m_value00 = args->m_value00;
         int value = args->m_value00;
-        if (quest->IsAllstarStyle()) {
+        if (quest->IsType(7)) {
             quest->m_allstara20->SetCount20(value);
         }
         data.m_ids1e8[0][0] = setting->PickBuff(args->m_first04[0]);
@@ -283,7 +281,7 @@ int sub_1407f0410(QuestScript* script, EventContext* context) {
                 std::vector<unsigned short> buffs;
                 setting->Func091A40(data.m_ids1e8[0][i], &buffs);
                 for (int j = 0; j < buffs.size(); j++) {
-                    const ActionBuff* buff = setting->GetBuff(buffs.at(j));
+                    const ActionBuff* buff = setting->GetBuff(buffs[j]);
                     data.m_profiles08[0][i][buff->m_part00] = buff->m_value04;
                 }
             }
@@ -301,7 +299,7 @@ int sub_1407f0410(QuestScript* script, EventContext* context) {
                     std::vector<unsigned short> buffs;
                     setting->Func091A40(data.m_ids1e8[1][i], &buffs);
                     for (int j = 0; j < buffs.size(); j++) {
-                        const ActionBuff* buff = setting->GetBuff(buffs.at(j));
+                        const ActionBuff* buff = setting->GetBuff(buffs[j]);
                         data.m_profiles08[1][i][buff->m_part00] = buff->m_value04;
                     }
                 }
@@ -327,7 +325,7 @@ int sub_1407f0410(QuestScript* script, EventContext* context) {
         if (!hud->TestState(0x100)) {
             break;
         }
-        if (quest->IsAllstarStyle()) {
+        if (quest->IsType(7)) {
             quest->m_allstara20->ResetHUD();
         }
         quest->SetFlag(0x20000, 0);
@@ -340,7 +338,7 @@ int sub_1407f0410(QuestScript* script, EventContext* context) {
 // places): puts a Dragon Ball on a place of the map. Below 0: a random place
 // from the first one to the one before the end, or a random ball that is
 // not in use.
-int sub_1407f0d10(QuestScript* script, EventContext* context) {
+int PlaceDragonBall(QuestScript* script, EventContext* context) {
     const QuestArg* args = GetArgs(script, context);
     ActionObjectList* list = GetQuest()->GetObjectList();
     if (list != nullptr) {
@@ -376,7 +374,7 @@ int sub_1407f0d10(QuestScript* script, EventContext* context) {
 
 // Actions 14 and 18 (cast; 1 on, else off): lets a cast that waits take part
 // in the fight, or takes it out ("EnemyDraw").
-int sub_1407f1810(QuestScript* script, EventContext* context) {
+int SetCastFighting(QuestScript* script, EventContext* context) {
     const QuestArg* args = GetArgs(script, context);
     CommandQuest* quest = g_1415681b8;
     if (!reinterpret_cast<ActionFlow*>(quest->m_flow930)->IsReady(0x20, 0)) {
@@ -404,7 +402,7 @@ int sub_1407f1810(QuestScript* script, EventContext* context) {
 // Actions 13 and 17 (char[20] place; cast; 1 fights at once, else waits;
 // fade): a cast comes to a place of the map ("SetReplaceCharaLoad"). If it is
 // on the present stage the picture is hidden while it loads.
-int sub_1407f1920(QuestScript* script, EventContext* context) {
+int MoveCastToPlace(QuestScript* script, EventContext* context) {
     struct Args {
         char m_place00[0x14];
         int m_cast14;
@@ -500,7 +498,7 @@ int sub_1407f1920(QuestScript* script, EventContext* context) {
 
 // Actions 12 and 16 (cast; 1 also resets the motion of those linked to it):
 // takes a cast off the stage for good.
-int sub_1407f1b80(QuestScript* script, EventContext* context) {
+int RemoveCast(QuestScript* script, EventContext* context) {
     const QuestArg* args = GetArgs(script, context);
     int reset = args[1].i;
     EventCast* cast = QmlIdToEventCast(args[0].i);
@@ -522,7 +520,7 @@ int sub_1407f1b80(QuestScript* script, EventContext* context) {
 // Action 46 (cast; flags of the cutscene; line; cutscene; 1 for good, else to
 // another stage; stage or -1 for its own): a cast leaves with a cutscene
 // ("ExitDemo"), which is left out if the cast is on another stage.
-int sub_1407f1c20(QuestScript* script, EventContext* context) {
+int ExitWithDemo(QuestScript* script, EventContext* context) {
     enum { kStart = 0, kWait = 7 };
     const QuestArg* args = GetArgs(script, context);
     EventCommandWork* work = context->m_work;
@@ -598,7 +596,7 @@ int sub_1407f1c20(QuestScript* script, EventContext* context) {
 
 // Action 136 (short[7] casts; short end; cutscene; line; flags): an event
 // made with the editor, with up to seven casts ("PlayEToolEvent").
-int sub_1407f2620(QuestScript* script, EventContext* context) {
+int PlayToolDemo(QuestScript* script, EventContext* context) {
     struct Args {
         short m_casts00[7];
         short m_end0e;  // casts from this number less one on are left out
@@ -661,7 +659,7 @@ int sub_1407f2620(QuestScript* script, EventContext* context) {
 
 // Action 105 (char[24] name; bit 0 show, else hide; bit 1 ends its effects
 // when it is hidden): an object of the map.
-int sub_1407f2ae0(QuestScript* script, EventContext* context) {
+int ShowMapObject(QuestScript* script, EventContext* context) {
     struct Args {
         char m_name00[0x18];
         int m_flags18;
@@ -700,7 +698,7 @@ int sub_1407f2ae0(QuestScript* script, EventContext* context) {
 
 // Action 59 (number; seven casts): plays a cutscene of the kind 1 with these
 // casts and waits for its end. Not while music of action 116 plays.
-int sub_1407f3a60(QuestScript* script, EventContext* context) {
+int PlayDemoOfCasts(QuestScript* script, EventContext* context) {
     enum { kStart = 0, kPlay = 1, kWait = 7 };
     Common::GameRenderPass* render = Common::GameRenderPass::GetInstancePtr();
     if (render != nullptr) {
@@ -743,7 +741,8 @@ int sub_1407f3a60(QuestScript* script, EventContext* context) {
     }
     case kPlay: {
         if (IsDialogOnline()) {
-            int casts[7] = {args[1].i};
+            int casts[7] = {-1};
+            casts[0] = args[1].i;
             casts[1] = args[2].i;
             casts[2] = args[3].i;
             casts[3] = args[4].i;
@@ -792,7 +791,7 @@ int sub_1407f3a60(QuestScript* script, EventContext* context) {
 
 // Action 133 (char[21] name; char[7] name; 1 on, else off): the points of the
 // eroded dragon (StyleShenronBattle).
-int sub_1407f3e20(QuestScript* script, EventContext* context) {
+int SetShenronPoints(QuestScript* script, EventContext* context) {
     struct Args {
         char m_first00[0x15];
         char m_second15[7];
@@ -815,7 +814,7 @@ int sub_1407f3e20(QuestScript* script, EventContext* context) {
 
 // Action 71 (page): opens the window of the tutorial and stops the battle
 // until the player closes it.
-int sub_1407f4590(QuestScript* script, EventContext* context) {
+int OpenTutorial(QuestScript* script, EventContext* context) {
     enum { kStart = 0, kRun = 7, kEnd = 10 };
     const QuestArg* args = GetArgs(script, context);
     EventCommandWork* work = context->m_work;
@@ -865,7 +864,7 @@ int sub_1407f4590(QuestScript* script, EventContext* context) {
 
 // Action 115 (line; priority; stage or -1; cast): a line of dialogue of a
 // cast, only if on this stage.
-int sub_1407f5550(QuestScript* script, int talk, int priority, int stage, int cast) {
+int RequestCastTalk(QuestScript* script, int talk, int priority, int stage, int cast) {
     if (talk >= 0 && (g_1415681c0->m_stage6f20 == stage || stage == -1)) {
         RequestTalk(0xc, talk, priority, -1, -1, -1, 1, -1, -1, cast, 0);
     }
@@ -875,7 +874,7 @@ int sub_1407f5550(QuestScript* script, int talk, int priority, int stage, int ca
 // Actions 49 and 112 (cast; line, -2 for a remark; cutscene; 112: text
 // variable of 113): fills up a value of the cast and shows how it gets
 // stronger ("PowerUpDemo").
-int sub_1407f55d0(QuestScript* script, EventContext* context, int id, int talk, int demo, int text) {
+int PowerUpWithDemo(QuestScript* script, EventContext* context, int id, int talk, int demo, int text) {
     enum { kStart = 0, kWait = 7 };
     ActionQuest* quest = GetQuest();
     CommandBattle* battle = g_1415681c0;

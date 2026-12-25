@@ -1160,19 +1160,19 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper12:
-    case kActHelper16:
-        result = sub_1407f1b80(script, context);
+    case kActRemoveCast:
+    case kActRemoveCast16:
+        result = RemoveCast(script, context);
         break;
 
-    case kActHelper13:
-    case kActHelper17:
-        result = sub_1407f1920(script, context);
+    case kActMoveCast:
+    case kActMoveCast17:
+        result = MoveCastToPlace(script, context);
         break;
 
-    case kActHelper14:
-    case kActHelper18:
-        result = sub_1407f1810(script, context);
+    case kActSetFighting:
+    case kActSetFighting18:
+        result = SetCastFighting(script, context);
         break;
 
     case kActHeal: {
@@ -1570,8 +1570,8 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         result = AppearWithDemo(script, context, 3);
         break;
 
-    case kActHelper46:
-        result = sub_1407f1c20(script, context);
+    case kActExitWithDemo:
+        result = ExitWithDemo(script, context);
         break;
 
     case kActSetNpcTalk: {
@@ -1602,9 +1602,9 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper49: {
+    case kActPowerUp: {
         const QuestArg* args = GetArgs(script, context);
-        result = sub_1407f55d0(script, context, args[0].i, args[1].i, args[2].i, -1);
+        result = PowerUpWithDemo(script, context, args[0].i, args[1].i, args[2].i, -1);
         break;
     }
 
@@ -1728,8 +1728,8 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper59:
-        result = sub_1407f3a60(script, context);
+    case kActPlayDemoOfCasts:
+        result = PlayDemoOfCasts(script, context);
         break;
 
     case kActDamage: {
@@ -1781,8 +1781,8 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper62:
-        result = sub_1407f0230(script, context);
+    case kActAllowSkill:
+        result = AllowSkill(script, context);
         break;
 
     case kActSetValue404: {
@@ -1809,8 +1809,8 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper65:
-        result = sub_1407f0d10(script, context);
+    case kActPlaceBall:
+        result = PlaceDragonBall(script, context);
         break;
 
     case kActSetMobFlag4: {
@@ -1890,8 +1890,8 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper71:
-        result = sub_1407f4590(script, context);
+    case kActOpenTutorial:
+        result = OpenTutorial(script, context);
         break;
 
     case kActGiveObject: {
@@ -2279,8 +2279,8 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper105:
-        result = sub_1407f2ae0(script, context);
+    case kActShowMapObject:
+        result = ShowMapObject(script, context);
         break;
 
     case kActSwapBodies: {
@@ -2432,9 +2432,9 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper112: {
+    case kActPowerUpWithText: {
         const QuestArg* args = GetArgs(script, context);
-        result = sub_1407f55d0(script, context, args[0].i, args[1].i, args[2].i, args[3].i);
+        result = PowerUpWithDemo(script, context, args[0].i, args[1].i, args[2].i, args[3].i);
         break;
     }
 
@@ -2450,9 +2450,9 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         result = sub_1407f3530(script, context);
         break;
 
-    case kActHelper115: {
+    case kActCastTalk: {
         const QuestArg* args = GetArgs(script, context);
-        result = sub_1407f5550(script, args[0].i, args[1].i, args[2].i, args[3].i);
+        result = RequestCastTalk(script, args[0].i, args[1].i, args[2].i, args[3].i);
         break;
     }
 
@@ -2794,8 +2794,8 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper133:
-        result = sub_1407f3e20(script, context);
+    case kActSetShenronPoints:
+        result = SetShenronPoints(script, context);
         break;
 
     case kActSetErodePhase: {
@@ -2847,8 +2847,8 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper136:
-        result = sub_1407f2620(script, context);
+    case kActPlayToolDemo:
+        result = PlayToolDemo(script, context);
         break;
 
     case kActPlayMusicWithBeat: {
@@ -2988,8 +2988,8 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper146:
-        result = sub_1407f0410(script, context);
+    case kActChooseBuffs:
+        result = ChooseAllstarBuffs(script, context);
         break;
 
     case kActSlot56: {

@@ -634,24 +634,24 @@ void RequestState(QuestScript* script, int state, int event);  // 0x1407efc70
 const char* GetCastCode(int cast);       // 0x140815d10, "NULL" for none
 
 // Actions with a function of their own that is not written yet.
-int sub_1407f0410(QuestScript* script, EventContext* context);
-int sub_1407f1810(QuestScript* script, EventContext* context);
-int sub_1407f1920(QuestScript* script, EventContext* context);
-int sub_1407f1b80(QuestScript* script, EventContext* context);
-int sub_1407f1c20(QuestScript* script, EventContext* context);
-int sub_1407f0230(QuestScript* script, EventContext* context);
-int sub_1407f0d10(QuestScript* script, EventContext* context);
-int sub_1407f2620(QuestScript* script, EventContext* context);
-int sub_1407f2ae0(QuestScript* script, EventContext* context);
+int ChooseAllstarBuffs(QuestScript* script, EventContext* context);
+int SetCastFighting(QuestScript* script, EventContext* context);
+int MoveCastToPlace(QuestScript* script, EventContext* context);
+int RemoveCast(QuestScript* script, EventContext* context);
+int ExitWithDemo(QuestScript* script, EventContext* context);
+int AllowSkill(QuestScript* script, EventContext* context);
+int PlaceDragonBall(QuestScript* script, EventContext* context);
+int PlayToolDemo(QuestScript* script, EventContext* context);
+int ShowMapObject(QuestScript* script, EventContext* context);
 int sub_1407f2c60(QuestScript* script, EventContext* context);  // reaches the save data: not read
 int sub_1407f2df0(QuestScript* script, EventContext* context);
 int sub_1407f3040(QuestScript* script, EventContext* context);
 int sub_1407f3530(QuestScript* script, EventContext* context);
-int sub_1407f3a60(QuestScript* script, EventContext* context);
-int sub_1407f3e20(QuestScript* script, EventContext* context);
-int sub_1407f4590(QuestScript* script, EventContext* context);
-int sub_1407f5550(QuestScript* script, int a, int b, int c, int d);
-int sub_1407f55d0(QuestScript* script, EventContext* context, int a, int b, int c, int d);
+int PlayDemoOfCasts(QuestScript* script, EventContext* context);
+int SetShenronPoints(QuestScript* script, EventContext* context);
+int OpenTutorial(QuestScript* script, EventContext* context);
+int RequestCastTalk(QuestScript* script, int a, int b, int c, int d);
+int PowerUpWithDemo(QuestScript* script, EventContext* context, int a, int b, int c, int d);
 int sub_1407f58e0(QuestScript* script, EventContext* context, int a, int b, int c, float d, int e);
 
 // Actions with a function of their own, in QuestCommandParts.cpp.
