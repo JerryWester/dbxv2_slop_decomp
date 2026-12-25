@@ -971,6 +971,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/Advertise"
+functions = [
+  "0x1404dcd00", "0x1404dd250", "0x1404dd2e0", "0x1404dd300",
+  "0x1404dd5a0", "0x1404dd600", "0x1404dd610", "0x1404dd6c0",
+  "0x1404dd8c0", "0x1404dd8f0", "0x1404dd930",
+]
+
+[[unit]]
 name = "Game/Menu/CharaBg"
 complete = true
 inline_level = 2

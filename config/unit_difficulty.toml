@@ -17191,6 +17191,20 @@ discoveries = ["#1602: Job::Helper is the first base and Lobby::CSingleton the s
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/Advertise"
+band = 4
+reason = "Issue #2563: 11 functions, all exact; the constructor has 0x54e bytes with string temporaries and a job, the step function 0x2ca bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI (Functor<Advertise>) names the class; Menu::Logo owns it. Only sprites, texture files, the timer and the pad are used. 0x1404ddc00 behind it is a vector helper of AutoTalk."
+scope_functions = ["0x1404dcd00", "0x1404dd250", "0x1404dd2e0", "0x1404dd300", "0x1404dd5a0", "0x1404dd600", "0x1404dd610", "0x1404dd6c0", "0x1404dd8c0", "0x1404dd8f0", "0x1404dd930"]
+class_recovery = "reviewed"
+recovery_notes = "All members are typed and all methods written, relocations reviewed. Names are guesses, as is the meaning of the values that 0x1402b9ad0 (region) and 0x1402b9920 (language) return."
+behavior = "Shows the logos at the start of the game: loads the ADVERTISE sprites for the region, skips the logos that the region does not need and runs each one through fade in, display and fade out by a table of eight entries. A confirm button ends the display of a logo early where the table allows it."
+discoveries = ["Claim #2563: a factor of 1.0f stays in the code under /fp:fast when the source multiplies by 1000.0f and 0.001f. std::string(text, 15) expands assign where std::string(text) calls it. EmColor32::SetA(float) gives the separate and/or on memory."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ArtBookBg"
 band = 2
 reason = "Issue #709: class expansion of the generated deleting-destructor-only group Game/Menu/ArtBookBg (DBXV2 non-generated prospective/extension queues exhausted). Small Menu::OggyBase panel: constructor 0xa1, deleting destructor 0x46, vf09 0x110 with an inlined GotoAndPlayLabel call."
