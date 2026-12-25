@@ -35,6 +35,7 @@ public:
 
     BattleSpecManager();                  // 0x140655e90, deleting destructor 0x140655fb0
 
+    Battle::Core::MainSystemSession* GetSession();  // folded: 0x1401074d0
     int IsFlagSet(unsigned int flag);     // 0x140655ff0
     void SetFlag(unsigned int flag, int on);  // 0x140656000
     void SetPlayer(int player, int chara, int costume, int value08, int value0c, int control,

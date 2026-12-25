@@ -9,6 +9,7 @@
 #include "Game/Common/ScrFade.h"
 #include "Game/Common/System/ResetManager.h"
 #include "Game/Common/TtlSoundUtil.h"
+#include "Game/Menu/BattleSpecManager.h"
 #include "Game/Pe/Manager.h"
 #include "Game/Vfx/TtlVfxUtil.h"
 #include "XG/Heap.h"
@@ -33,11 +34,6 @@ extern TtlVfxUtil* g_14158f3a8;
 }  // namespace Vfx
 
 namespace Event {
-
-struct TtlSelection {
-    void* Func1074D0();  // folded: 0x1401074d0
-};
-extern TtlSelection* g_1415828c0;
 
 struct TtlBattleSettings {
     void Func92D00(const void* unk0);  // 0x140092d00
@@ -107,7 +103,7 @@ inline TtlBattleIntroduction::TtlBattleIntroduction()
 
 void TtlBattleIntroduction::Start() {
     TtlBattleLogic* logic = g_141581440;
-    g_14157f2b8->Func92D00(g_1415828c0->Func1074D0());
+    g_14157f2b8->Func92D00(Menu::BattleSpecManager::GetInstancePtr()->GetSession());
     Func89F810(1);
     if (Vfx::TtlVfxUtil* vfx = Vfx::g_14158f3a8) {
         vfx->Stop(1, 1);
