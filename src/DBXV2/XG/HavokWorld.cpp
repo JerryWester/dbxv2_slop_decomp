@@ -283,6 +283,8 @@ inline void HavokWorld::Queue(unsigned int kind, const T& body) {
 static inline bool IsNumber(const __m128& v) { return (_mm_movemask_ps(_mm_cmpord_ps(v, v)) & 7) == 7; }
 
 static inline __m128 Load(const MapVector4& v) { return _mm_loadu_ps(reinterpret_cast<const float*>(&v)); }
+// Takes a copy of the row, as the commands with a whole transform do.
+static inline __m128 LoadRow(MapVector4 v) { return _mm_loadu_ps(reinterpret_cast<const float*>(&v)); }
 
 unsigned int* HavokWorld::AllocCommand(unsigned int count) {
     unsigned int start = _InterlockedExchangeAdd(&m_command_words, count);
@@ -550,8 +552,8 @@ void HavokWorld::QueueRemoveBody(MapBodyId body) {
 void HavokWorld::QueueMove(MapBodyId body, const MapVector4& position, const MapVector4& rotation, float seconds) {
     if (!body.IsValid() || !IsNumber(Load(position)) || !sub_140ad0440(rotation, 0.001f)) return;
     HavokBodyMoveCommand command;
-    command.position = Load(position);
-    command.rotation = Load(rotation);
+    command.position = LoadRow(position);
+    command.rotation = LoadRow(rotation);
     command.seconds = seconds;
     command.world = this;
     command.body = body;
@@ -727,9 +729,9 @@ void HavokWorld::QueueUnknown8b30(MapBodyId body, unsigned char value) {
 void HavokWorld::QueueRotation(MapBodyId body, const MapVector4* rotation) {
     if (!sub_140ad18d0(rotation)) return;
     HavokBodyRowsCommand<3> command;
-    command.rows[0] = Load(rotation[0]);
-    command.rows[1] = Load(rotation[1]);
-    command.rows[2] = Load(rotation[2]);
+    command.rows[0] = LoadRow(rotation[0]);
+    command.rows[1] = LoadRow(rotation[1]);
+    command.rows[2] = LoadRow(rotation[2]);
     command.world = this;
     command.body = body;
     Queue(0xc, command);
@@ -738,10 +740,10 @@ void HavokWorld::QueueRotation(MapBodyId body, const MapVector4* rotation) {
 void HavokWorld::QueueTransform(MapBodyId body, const MapVector4* transform) {
     if (!sub_140ace750(transform)) return;
     HavokBodyRowsCommand<4> command;
-    command.rows[0] = Load(transform[0]);
-    command.rows[1] = Load(transform[1]);
-    command.rows[2] = Load(transform[2]);
-    command.rows[3] = Load(transform[3]);
+    command.rows[0] = LoadRow(transform[0]);
+    command.rows[1] = LoadRow(transform[1]);
+    command.rows[2] = LoadRow(transform[2]);
+    command.rows[3] = LoadRow(transform[3]);
     command.world = this;
     command.body = body;
     Queue(0xe, command);
@@ -751,14 +753,14 @@ void HavokWorld::QueueTransformAndVelocities(MapBodyId body, const MapVector4* t
                                              const MapVector4& angular) {
     if (!sub_140ace750(transform)) return;
     HavokBodyTransformCommand command;
-    command.linear = Load(linear);
+    command.linear = LoadRow(linear);
     if (!IsNumber(command.linear)) return;
-    command.angular = Load(angular);
+    command.angular = LoadRow(angular);
     if (!IsNumber(command.angular)) return;
-    command.rows[0] = Load(transform[0]);
-    command.rows[1] = Load(transform[1]);
-    command.rows[2] = Load(transform[2]);
-    command.rows[3] = Load(transform[3]);
+    command.rows[0] = LoadRow(transform[0]);
+    command.rows[1] = LoadRow(transform[1]);
+    command.rows[2] = LoadRow(transform[2]);
+    command.rows[3] = LoadRow(transform[3]);
     command.world = this;
     command.body = body;
     Queue(0x12, command);
