@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Common/CmnDemoListFactory.h"
 #include "Game/Common/Procedure/Single.h"
 #include "Game/Quest/ArchiveFlow.h"
 #include <vector>
@@ -7,37 +8,6 @@ namespace XG {
 namespace Eva { class EmDrawContext; }
 namespace Game {
 namespace Battle { class CharacterFileHandle; }
-namespace Common {
-// GUESS: all names. One demo that can be watched again; only its size and the
-// functions that the menu of the archive calls are known here.
-class CmnDemoEntry {
-public:
-    CmnDemoEntry();
-    ~CmnDemoEntry();            // 0x1402b6670
-
-    const void* GetSetting();   // 0x1402b71b0
-    void Clear();               // 0x1402b7390
-
-private:
-    void* m_unknown00[0x1f];
-};
-static_assert(sizeof(CmnDemoEntry) == 0xf8, "stride in the list of the archive");
-
-// The list of the demos. RTTI names the class. GUESS: method names.
-class CmnDemoListFactory {
-public:
-    CmnDemoListFactory();            // 0x1402b6560
-    virtual ~CmnDemoListFactory();   // 0x1402b6710
-
-    int IsLoaded();                  // 0x1402b7260
-    void Request();                  // 0x1402b7350
-    void Release();                  // 0x1402b7470
-
-private:
-    void* m_unknown08[0xa];
-};
-static_assert(sizeof(CmnDemoListFactory) == 0x58, "end of the member of the archive");
-}  // namespace Common
 namespace Menu {
 class ButtonGuide;
 class CmnList;
