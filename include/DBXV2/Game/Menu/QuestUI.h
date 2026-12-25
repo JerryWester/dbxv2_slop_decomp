@@ -21,6 +21,16 @@ public:
 
     QuestUI();                             // 0x1405a8e50
     ~QuestUI() override;                   // 0x1405a8ec0
+    void vf09(float elapsed) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf09(elapsed);
+        }
+    }
+    void vf11(Eva::EmDrawContext* ctx) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf11(ctx);
+        }
+    }
 
     // Starts the movie again and builds the page of the kind. GUESS: the meaning of value.
     void Build(int value);                 // 0x1405a9000
