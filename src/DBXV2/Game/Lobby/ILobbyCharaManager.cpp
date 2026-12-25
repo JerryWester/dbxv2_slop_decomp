@@ -6,6 +6,10 @@
 #include "Game/Lobby/CConfig.h"
 #include "XG/Heap.h"
 
+namespace std {
+extern template void vector<int>::_Tidy();  // 0x1400577f0
+}
+
 namespace XG {
 namespace Game {
 namespace Lobby {
