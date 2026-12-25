@@ -10799,6 +10799,16 @@ complete = true
 functions = ["0x14061f800", "0x14061f990", "0x14061fa30", "0x14061fb50", "0x14061fcb0", "0x14061fed0"]
 
 [[unit]]
+name = "Game/Menu/WaitInstall"
+complete = true
+inline_level = 2
+functions = [
+  "0x14062bb20", "0x14062bc10", "0x14062bd70", "0x14062bdf0",
+  "0x14062be80", "0x14062bea0", "0x14062c070", "0x14062c0f0",
+  "0x14062c150",
+]
+
+[[unit]]
 name = "Game/Menu/XV1Kokuzouko"
 complete = true
 functions = ["0x140550470", "0x140550770", "0x140550b90", "0x140550bd0", "0x140550c20", "0x140550ca0", "0x140551120", "0x1405511b0", "0x1405515c0"]

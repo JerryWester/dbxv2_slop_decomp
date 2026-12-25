@@ -20201,6 +20201,21 @@ discoveries = ["Claim #878: in one function retail expands wstring::append(const
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/WaitInstall"
+band = 2
+reason = "Issue #2555: the twin of Game/Menu/TitlePV; the largest function has 457 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All functions of the class with its job registration 0x14062bb20. Update, Draw and IsFinished are folded with those of other classes. The deleting destructor of Procedure::Single at 0x14062bd20 is template code."
+scope_functions = ["0x14062bb20", "0x14062bc10", "0x14062bd70", "0x14062bdf0", "0x14062be80", "0x14062bea0", "0x14062c070", "0x14062c0f0", "0x14062c150"]
+class_recovery = "partial"
+recovery_notes = "9/9 exact. The method and member names are guesses."
+behavior = "Plays the demo scene A00_01/A00_01 once it is loaded and ends with the scene, with the confirm button of a pad, or with Enter or Space. It asks nothing about the installation itself."
+elapsed_hours = 0.4
+iterations = 1
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/XV1Kokuzouko"
 band = 4
 reason = "Issue #493: DBXV2 prospective exploration rank 1165 (band 4, effort 20.79, low confidence). Twin of Game/Menu/Kokuzouko (#492); both listed destructor functions match 100% exact (2/2, 1110/1110 bytes, 42/42 relocations verified) in 3 compiles."
