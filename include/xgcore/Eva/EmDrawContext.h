@@ -1,4 +1,5 @@
 #pragma once
+#include <string.h>
 #include "XG/Api.h"
 #include "Eva/EmCamera.h"
 #include "GE/Device.h"
@@ -237,6 +238,12 @@ inline void EmGeDeviceContext::DrawPrimitiveDirect(EmPrimitiveType type, unsigne
     cmd[3] = 0;
     cmd[4] = stride;
     cmd[5] = reinterpret_cast<unsigned long long>(data);
+}
+
+// Copies the state in front of the resource buffer. The game has it on its own
+// at 0x180019600 and expands it in EmDrawContext::CopyContext at 0x18001ad20.
+inline void EmGeDeviceContext::CopyContext(const EmGeDeviceContext& src) {
+    memcpy(this, &src, 0x1b8);
 }
 
 #endif

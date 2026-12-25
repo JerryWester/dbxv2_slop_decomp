@@ -234,5 +234,17 @@ public:
     mutable float m_far;                  // 0x7f4
 };
 
+#ifdef XGCORE_EXPORTS
+// Takes over everything but the devices. The game has it on its own at
+// 0x180061d20 and expands it in EmDrawContext::CopyContext at 0x18001ad20.
+inline void EmShaderContext::CopyContext(const EmShaderContext& other) {
+    GE::DeviceBase* device = m_device;
+    EmGeDeviceContext* context = m_ge_device_context;
+    *this = other;
+    m_device = device;
+    m_ge_device_context = context;
+}
+#endif
+
 }  // namespace Eva
 }  // namespace XG

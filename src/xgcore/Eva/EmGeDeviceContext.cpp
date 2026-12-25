@@ -713,10 +713,6 @@ void EmGeDeviceContext::ResetContextStateCommand() {
 }
 
 // The render state part of the context (everything before the resource buffer).
-void EmGeDeviceContext::CopyContext(const EmGeDeviceContext& src) {
-    memcpy(this, &src, 0x1b8);
-}
-
 void EmGeDeviceContext::Create() {
     GE::SharedCmdUnit* unit = reinterpret_cast<GE::SharedCmdUnit*>(m_cmd_unit);
     if (unit->Create() == 0) {

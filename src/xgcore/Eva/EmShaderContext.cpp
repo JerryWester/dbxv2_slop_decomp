@@ -616,14 +616,6 @@ void EmShaderContext::ResetContext(unsigned int width, unsigned int height) {
     m_far = 1000.0f;
 }
 
-void EmShaderContext::CopyContext(const EmShaderContext& other) {
-    GE::DeviceBase* device = m_device;
-    EmGeDeviceContext* context = m_ge_device_context;
-    *this = other;
-    m_ge_device_context = context;
-    m_device = device;
-}
-
 void EmShaderContext::ApplyInitialShaderParameter() {
     m_skinning_enable = 0;
     ApplySkinningEnable();

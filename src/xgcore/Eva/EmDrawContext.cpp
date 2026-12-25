@@ -194,12 +194,8 @@ void EmDrawContext::ApplyCommonMaterial(unsigned int flags) {
 }
 
 void EmDrawContext::CopyContext(const EmDrawContext& src) {
-    GE::DeviceBase* device = m_shader_context.m_device;
-    EmGeDeviceContext* ge_device_context = m_shader_context.m_ge_device_context;
-    m_shader_context = src.m_shader_context;
-    m_shader_context.m_device = device;
-    m_shader_context.m_ge_device_context = ge_device_context;
-    memcpy(&m_ge_device_context, &src.m_ge_device_context, 0x1b8);
+    m_shader_context.CopyContext(src.m_shader_context);
+    m_ge_device_context.CopyContext(src.m_ge_device_context);
     m_state = src.m_state;
 }
 
