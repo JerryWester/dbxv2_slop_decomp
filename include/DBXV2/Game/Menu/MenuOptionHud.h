@@ -19,6 +19,7 @@ struct OptionHudStr {
 };
 
 struct OptionKeyConfig;
+class MenuOptionHud;
 
 // The page of the controller, see OptionKeyConfig.h.
 struct OptionHudSub458 {
@@ -55,21 +56,17 @@ struct OptionValues {
 };
 static_assert(sizeof(OptionValues) == 0x3c, "copied as one block");
 
+struct OptionDisplayConfig;
+
+// The page of the display settings, see OptionDisplayConfig.h.
 struct OptionHudSub460 {
-    ~OptionHudSub460();  // sub_14069c160
-    bool sub_14069c610();
+    explicit OptionHudSub460(MenuOptionHud* owner);  // 0x14069c070
+    ~OptionHudSub460();                              // 0x14069c160
+    // GUESS: names.
+    bool IsChanged() const;                          // 0x14069c610
+    void Update();                                   // 0x14069f500
     void sub_14069cb20();
-    // GUESS: name.
-    void SetValues(const OptionValues& values) {
-        m_values0c[0] = values.values00[0];
-        m_values0c[1] = values.values00[1];
-        m_values0c[2] = values.values00[2];
-        m_values0c[3] = values.values00[3];
-        m_value08 = values.value22;
-    }
-    int m_unknown00[2];
-    int m_value08;
-    short m_values0c[4];
+    OptionDisplayConfig* m_config;
 };
 
 // The rows of an OptionListContents, a std::vector<OptionListItem>.
@@ -138,6 +135,7 @@ class MenuOption;
 class MenuOptionHud : public OggyBaseSe {
     friend struct OptionKeyConfig;
     friend struct OptionHudSub458;
+    friend struct OptionDisplayConfig;
 
 public:
     // Inferred constructor ABI from MenuOption allocation; source spelling unknown.
@@ -204,6 +202,8 @@ private:
     OptionValues m_defaults41c;     // +0x41c
     OptionHudSub458 m_sub458;       // +0x458
     OptionHudSub460 m_sub460;       // +0x460
+    int m_value468;                 // +0x468, both from SetValues
+    short m_values46c[4];           // +0x46c
     int m_unk474;                   // +0x474, where the menu runs: 0 in the lobby, 1 in a battle
     unsigned char m_pad478[0x118];  // +0x478
     std::wstring m_text_key590;     // +0x590, see MakeTextKey

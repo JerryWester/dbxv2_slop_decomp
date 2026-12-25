@@ -245,7 +245,7 @@ int MenuOptionHud::IsDecided() const { return g_menu_opt_state_cf0c == kStateDec
 
 int MenuOptionHud::IsCanceled() const { return g_menu_opt_state_cf0c == kStateCanceled; }
 
-int MenuOptionHud::IsControllerChanged() { return m_sub460.sub_14069c610(); }
+int MenuOptionHud::IsControllerChanged() { return m_sub460.IsChanged(); }
 
 int MenuOptionHud::IsWaiting() const {
     int is_waiting = g_menu_opt_state_cf0c == kStateChanged;
@@ -285,7 +285,11 @@ void MenuOptionHud::ApplySettings() {
 
 void MenuOptionHud::SetValues(const OptionValues& values) {
     m_values = values;
-    m_sub460.SetValues(values);
+    m_values46c[0] = values.values00[0];
+    m_values46c[1] = values.values00[1];
+    m_values46c[2] = values.values00[2];
+    m_values46c[3] = values.values00[3];
+    m_value468 = values.value22;
 }
 
 void MenuOptionHud::SetButtonGuide(ButtonGuide* guide) { m_guide6f8 = guide; }

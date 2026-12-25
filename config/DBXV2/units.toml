@@ -972,6 +972,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/OptionDisplayConfig"
+complete = false
+functions = [
+  "0x14069c070", "0x14069c160", "0x14069c610", "0x14069c690", "0x14069c6d0", "0x14069cde0",
+  "0x14069d050", "0x14069d3a0", "0x14069d4c0", "0x14069d7a0", "0x14069efb0", "0x14069f330",
+  "0x14069f500",
+]
+
+[[unit]]
 name = "Game/Menu/OptionKeyConfig"
 complete = false
 functions = [
