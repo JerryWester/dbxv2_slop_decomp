@@ -13788,6 +13788,20 @@ discoveries = ["Claim #389 matched 2/3 functions (109/503 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyScriptFileLoader"
+band = 2
+reason = "Claim #2556: the constructor and the deleting destructor of a class with two strings and a file."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All functions of the class: RTTI gives no parent and its vtable holds only the destructor. Its callers read the fields themselves and are not read."
+scope_functions = ["0x14042c950", "0x14042cf20"]
+class_recovery = "partial"
+recovery_notes = "RTTI names the class; the member names are guesses. Open: the string at +0x28, +0x48 and what the second argument is."
+behavior = "Puts the path of a script together from the folder and the name in the script's data and keeps the id; releases the file at the end."
+iterations = 1
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CLobbySound"
 band = 4
 reason = "Issue #1876: the sounds, the music and the sound banks of the lobby. 32 of 34 listed functions exact; Release and Update stay open."

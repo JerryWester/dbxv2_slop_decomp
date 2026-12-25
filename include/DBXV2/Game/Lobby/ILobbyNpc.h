@@ -8,6 +8,10 @@ struct HandlePrefix;
 }
 
 namespace Game {
+namespace Battle {
+class CharacterFileHandle;
+}
+
 namespace Lobby {
 
 class ILobbyNpcOwnedBase {
@@ -23,7 +27,12 @@ public:
     virtual ~CLobbyScriptFileLoader();                             // deleting 0x14042cf20
 
 private:
-    unsigned char m_pad08[0x58];
+    std::string m_path08;                   // the folder and the name of the script
+    std::string m_unk28;
+    int m_unk48;
+    int m_id4c;                             // the script id
+    Battle::CharacterFileHandle* m_file50;
+    const void* m_unk58;                    // arg2
 };
 static_assert(sizeof(CLobbyScriptFileLoader) == 0x60, "CLobbyScriptFileLoader size");
 

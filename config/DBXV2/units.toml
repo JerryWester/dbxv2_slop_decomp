@@ -6672,6 +6672,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyScriptFileLoader"
+complete = false
+inline_level = 2
+functions = [
+  "0x14042c950", "0x14042cf20",
+]
+
+[[unit]]
 name = "Game/Lobby/CLobbySound"
 inline_level = 2
 functions = [
