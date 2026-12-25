@@ -141,7 +141,7 @@ enum { MODE_DRAW, MODE_DISPATCH };
 struct StateDX11 {
     StateDX11() : fill_mode(3), cull_face(2), depth_bias(0), slope_bias(0) {}  // sub_1800fbf60
 
-    void Reset();  // sub_1800fb3a0
+    void Reset();  // to values that no wanted state has, so that everything is bound again
 
     unsigned int fill_mode;                                       // 0x0000
     unsigned int cull_face;                                       // 0x0004

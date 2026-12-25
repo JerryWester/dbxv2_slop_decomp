@@ -1171,7 +1171,7 @@ functions = [
 name = "GE/EngineDX11"
 complete = false
 functions = [
-  "0x1800fb520", "0x1800fb760", "0x1800fb8d0", "0x1800fb940",
+  "0x1800fb3a0", "0x1800fb520", "0x1800fb760", "0x1800fb8d0", "0x1800fb940",
   "0x1800fba90", "0x1800fbb70", "0x1800fbcc0", "0x1800fbd10",
   "0x1800fbf60", "0x1800fc130", "0x1800fc140", "0x1800fc860",
   "0x1800fc950", "0x1800fc9e0", "0x1800fca70", "0x1800fccd0",

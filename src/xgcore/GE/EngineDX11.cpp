@@ -239,6 +239,34 @@ void DynamicBuffersDX11::ReleaseOld() {
     released.clear();
 }
 
+// What is bound ---------------------------------------------------------------------------
+
+void StateDX11::Reset() {
+    memset(&fill_mode, 0xab, offsetof(StateDX11, output));
+    memset(&output, 0xab, sizeof(output));
+    memset(&depth, 0xab, sizeof(depth));
+    memset(&stencil, 0xab, sizeof(stencil));
+    memset(samplers, 0xab, sizeof(samplers));
+    memset(resources, 0, sizeof(resources) + sizeof(access));
+    memset(access_counts, -1, sizeof(access_counts));
+    memset(vertex_buffers, 0, sizeof(vertex_buffers) + sizeof(vertex_offsets) + sizeof(vertex_strides));
+    index_buffer = nullptr;
+    index_format = 0;
+    input_layout = nullptr;
+    vertex_shader = nullptr;
+    pixel_shader = nullptr;
+    compute_shader = nullptr;
+    memset(color_surfaces, 0, sizeof(color_surfaces));
+    depth_stencil_surface = nullptr;
+    memset(targets, 0, sizeof(targets));
+    depth_view = nullptr;
+    memset(constants, 0, sizeof(constants) + sizeof(bools) + sizeof(constant_buffers));
+    vertex_buffer_count = 0;
+    rebind_resources = 0;
+    rebind_access = 0;
+    mode = 0;
+}
+
 // Caches of the state objects ---------------------------------------------------------
 
 ObjectCachesDX11::ObjectCachesDX11() {}
