@@ -10753,7 +10753,6 @@ functions = [
 [[unit]]
 name = "Game/Menu/RecordMain"
 complete = false
-inline_level = 2
 functions = [
   "0x1405bab70", "0x1405badf0", "0x1405bae30", "0x1405baf50",
   "0x1405bb110", "0x1405bb1f0", "0x1405bb350", "0x1405bb7b0",

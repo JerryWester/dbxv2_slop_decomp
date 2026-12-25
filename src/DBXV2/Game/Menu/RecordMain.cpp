@@ -153,6 +153,18 @@ extern const RecordDialogEntry g_record_dialogs_1410c8670[];
 extern const int g_record_sounds_1410c8d28[];
 extern const int g_menu_event_cues_1410e0b28[];
 
+// The bodies of IsConnected and RemoveListener. The game has them in place in most functions here and calls
+// them from others.
+inline int RecordMain::HasConnection() {
+    SessionLock lock;
+    return g_14158d110->sub_140730d10();
+}
+
+inline void RecordMain::DropListener() {
+    SessionLock lock;
+    g_14158d110->listeners7ca8.sub_1406b70c0(this);
+}
+
 RecordMain::~RecordMain() {
     SetState(nullptr);
     m_page340 = nullptr;
@@ -209,7 +221,7 @@ RecordMain::~RecordMain() {
         delete m_favorite3a8;
         m_favorite3a8 = nullptr;
     }
-    RemoveListener();
+    DropListener();
     Battle::ReleaseCharacterFiles(&m_files3c8);
     Common::ScrFade* fade = g_141568230;
     sub_14017ab80(fade, m_fade_scene240);
@@ -266,7 +278,7 @@ void RecordMain::vf06(int is_done) {
         System::UserLog::Send(11, was_favorite ? 6 : 5, 0, 0);
     }
     UpdateButtonGuide();
-    RemoveListener();
+    DropListener();
 }
 
 void RecordMain::vf05(const std::vector<SearchSource1ce0>& found) {
@@ -276,12 +288,12 @@ void RecordMain::vf05(const std::vector<SearchSource1ce0>& found) {
         if (entry.id == m_target_id250) m_is_favorite200 = 1;
     }
     m_is_favorites_full208 = found.size() >= 50;
-    if (!m_has_first_reply20c && IsConnected()) {
+    if (!m_has_first_reply20c && HasConnection()) {
         m_has_first_reply20c = 1;
         return;
     }
     m_dialog398->Close();
-    RemoveListener();
+    DropListener();
 }
 
 void RecordMain::vf00(const RecordPlayerInfo* player, int is_found) {
@@ -301,7 +313,7 @@ void RecordMain::vf00(const RecordPlayerInfo* player, int is_found) {
         RecordStatsData stats(player->stats164);
         m_stats358 = new (nullptr, -1, nullptr) RecordStats(&stats);
         m_master368 = new (nullptr, -1, nullptr) RecordMaster(&stats);
-        if (IsConnected()) m_tenkaichi360 = new (nullptr, -1, nullptr) RecordTenkaichi(&stats, player);
+        if (HasConnection()) m_tenkaichi360 = new (nullptr, -1, nullptr) RecordTenkaichi(&stats, player);
         TTLRecordData ttl_data(player->ttl_stats66c);
         TTLRecordRank ttl_rank(&player->ttl_rank162);
         if (static_cast<unsigned int>(sub_1402b9970()) >= 8) {
@@ -316,13 +328,13 @@ void RecordMain::vf00(const RecordPlayerInfo* player, int is_found) {
         m_favorite3a8->sub_140727660(player);
     }
     sub_1405bc290(m_target_type258, m_value210, player);
-    if (!m_has_first_reply20c && IsConnected()) {
+    if (!m_has_first_reply20c && HasConnection()) {
         m_has_first_reply20c = 1;
         return;
     }
     m_has_first_reply20c = 1;
     m_dialog398->Close();
-    RemoveListener();
+    DropListener();
 }
 
 // Does nothing while the screen closes.
@@ -373,7 +385,7 @@ void RecordMain::OpenDialog(int id) {
     }
     m_dialog398 = new (nullptr, -1, nullptr) CmnDialog();
     const RecordDialogEntry& entry = g_record_dialogs_1410c8670[id];
-    if (!IsConnected() && id == kDialogWait) {
+    if (!HasConnection() && id == kDialogWait) {
         m_dialog398->Close();
         m_dialog398->vf12();
     } else {
@@ -434,10 +446,7 @@ void RecordMain::ClosePages() {
     if (m_is_own1f8 && (m_values338[0] || m_values338[1])) sub_1402d6fc0()->vf13();
 }
 
-int RecordMain::IsConnected() {
-    SessionLock lock;
-    return g_14158d110->sub_140730d10();
-}
+int RecordMain::IsConnected() { return HasConnection(); }
 
 int RecordMain::ArePagesClosed() {
     if (m_status348 && !m_status348->IsSuspended()) return 0;
@@ -468,10 +477,7 @@ void RecordMain::PlaySound(int kind) {
         ->PlayCue(g_menu_event_cues_1410e0b28[g_record_sounds_1410c8d28[kind]], 0, 0, 0, 0);
 }
 
-void RecordMain::RemoveListener() {
-    SessionLock lock;
-    g_14158d110->listeners7ca8.sub_1406b70c0(this);
-}
+void RecordMain::RemoveListener() { DropListener(); }
 
 // Selects the button help for the open page and the available choice.
 void RecordMain::UpdateButtonGuide() {
@@ -696,21 +702,21 @@ inline void RecordMain::AskRemoveFavorite(State page) {
     m_state308 = page;
 }
 
-int RecordMain::AddFavorite(SearchSource1ce0 favorite) {
+inline int RecordMain::AddFavorite(SearchSource1ce0 favorite) {
     SessionLock lock;
     if (!g_14158d110->sub_140731200(&favorite)) return 0;
     g_14158d110->listeners7ca8.sub_1406b52f0(this);
     return 1;
 }
 
-int RecordMain::RemoveFavorite(SearchSource1ce0 favorite) {
+inline int RecordMain::RemoveFavorite(SearchSource1ce0 favorite) {
     SessionLock lock;
     if (!g_14158d110->sub_140732970(favorite.id)) return 0;
     g_14158d110->listeners7ca8.sub_1406b52f0(this);
     return 1;
 }
 
-int RecordMain::ToggleFavorite(SearchSource1ce0 favorite, int is_favorite) {
+inline int RecordMain::ToggleFavorite(SearchSource1ce0 favorite, int is_favorite) {
     return is_favorite ? RemoveFavorite(favorite) : AddFavorite(favorite);
 }
 
@@ -762,14 +768,14 @@ void RecordMain::StateLoad() {
     }
 }
 
-int RecordMain::RequestRecord() {
+inline int RecordMain::RequestRecord() {
     SessionLock lock;
     if (!g_14158d110->sub_140732550(m_target_id250)) return 0;
     g_14158d110->listeners7ca8.sub_1406b52f0(this);
     return 1;
 }
 
-int RecordMain::RequestFavorites() {
+inline int RecordMain::RequestFavorites() {
     SessionLock lock;
     if (!g_14158d110->sub_140731a30()) return 0;
     g_14158d110->listeners7ca8.sub_1406b52f0(this);
@@ -777,7 +783,7 @@ int RecordMain::RequestFavorites() {
 }
 
 void RecordMain::StateRequest() {
-    if (!RequestRecord() || (IsConnected() && !RequestFavorites())) {
+    if (!RequestRecord() || (HasConnection() && !RequestFavorites())) {
         OpenDialog(kDialogRequestFailed);
         SetState(&RecordMain::StateWaitFailed);
     } else {

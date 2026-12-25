@@ -90,6 +90,8 @@ private:
     void ClosePages();
     void sub_1405bc290(int target_type, int value210, const RecordPlayerInfo* player);
     int IsConnected();
+    int HasConnection();  // inline, in the source file, as is DropListener
+    void DropListener();
     int ArePagesClosed();
     static void OnXvsValue(int first, int second, int third, int fourth, RecordMain* self);
     static void OnFigureMotion(int motion, RecordMain* self);
