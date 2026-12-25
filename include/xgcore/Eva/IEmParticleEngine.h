@@ -46,8 +46,41 @@ struct ParticleCounts {
 
 // GUESS: 16-byte particle engine stats block at +0x388.
 struct ParticleStats {
-    unsigned long long stat0;
-    unsigned long long stat1;
+    ParticleStats() : stat2(0), stat3(0) {}
+
+    void AddDraw(unsigned int primitives, unsigned int vertices) {
+        ++draw_count;
+        if (draw_count > max_draw_count) max_draw_count = draw_count;
+        primitive_count += primitives;
+        if (primitive_count > max_primitive_count) max_primitive_count = primitive_count;
+        vertex_count += vertices;
+        if (vertex_count > max_vertex_count) max_vertex_count = vertex_count;
+    }
+
+    union {
+        struct {
+            unsigned long long stat0;
+            unsigned long long stat1;
+        };
+        struct {
+            unsigned int draw_count;       // 0x00 of the current frame
+            unsigned int primitive_count;  // 0x04
+            unsigned int vertex_count;     // 0x08
+            unsigned int unk0c;
+        };
+    };
+    union {
+        struct {
+            unsigned long long stat2;
+            unsigned long long stat3;
+        };
+        struct {
+            unsigned int max_draw_count;       // 0x10 the greatest values since the start
+            unsigned int max_primitive_count;  // 0x14
+            unsigned int max_vertex_count;     // 0x18
+            unsigned int unk1c;
+        };
+    };
 };
 
 // GUESS: particle instance interface (observed from DBXV2 Game/Vfx/Particle).

@@ -379,6 +379,67 @@ struct EmParticleDrawContext {
     EmParticleSamplersArray* samplers; // 0x58
 };
 
+struct EmFloat3 {
+    EmFloat3() {}
+    EmFloat3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
+    float x, y, z;
+};
+
+struct EmTextureCoord {
+    float u, v;
+};
+
+// Vertices of the elements, by what they hold: position, normal, color, texture
+// coordinate, tangent. The numbers are the declarations in EmVsDeclContainer.
+struct EmParticleVertexP {
+    enum { DECLARATION = 0 };
+
+    EmFloat3 position;  // 0x00
+};
+
+struct EmParticleVertexPC {
+    enum { DECLARATION = 1 };
+
+    EmFloat3 position;   // 0x00
+    unsigned int color;  // 0x0c
+};
+
+struct EmParticleVertexPCT {
+    enum { DECLARATION = 4 };
+
+    EmFloat3 position;     // 0x00
+    unsigned int color;    // 0x0c
+    EmTextureCoord coord;  // 0x10
+};
+
+struct EmParticleVertexPNC {
+    enum { DECLARATION = 12 };
+
+    EmFloat3 position;   // 0x00
+    EmFloat3 normal;     // 0x0c
+    unsigned int color;  // 0x18
+};
+
+struct EmParticleVertexPNCT {
+    enum { DECLARATION = 15 };
+
+    EmFloat3 position;     // 0x00
+    EmFloat3 normal;       // 0x0c
+    unsigned int color;    // 0x18
+    EmTextureCoord coord;  // 0x1c
+};
+
+struct EmParticleVertexPNCTT {
+    enum { DECLARATION = 21 };
+
+    EmFloat3 position;     // 0x00
+    EmFloat3 normal;       // 0x0c
+    unsigned int color;    // 0x18
+    EmTextureCoord coord;  // 0x1c
+    EmFloat3 tangent;      // 0x24
+};
+
 class EmParticle;
 class EmParticleBatch;
 class EmParticlePools;
@@ -469,13 +530,6 @@ struct EmParticleCreateContext {
     EmList<EmParticleBatch>* batches; // 0x80
 };
 
-struct EmFloat3 {
-    EmFloat3() {}
-    EmFloat3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-
-    float x, y, z;
-};
-
 // Four floats without the alignment of an EmVector.
 struct EmFloat4 {
     EmFloat4() {}
@@ -495,6 +549,9 @@ public:
 
     // Draws with the material *material names, or replaces it. sub_180058430
     void Draw(EmParticleDrawContext* context, short* material);
+    // The same for the elements that all have vertices of one kind.
+    template <class Vertex>
+    void DrawElements(EmParticleDrawContext* context, short* material);
 
     // Defined behind the emitters.
     unsigned int GetOrder() const;
@@ -544,10 +601,6 @@ struct EMP_TEXTURE {
         struct { float scroll_x, scroll_y; };  // 0x0c a part that moves, for each frame
         EMP_TEXTURE_FRAMES frames;          // 0x0c a flip book
     };
-};
-
-struct EmTextureCoord {
-    float u, v;
 };
 
 // Texture of a node with the part of it that is shown.
@@ -827,12 +880,19 @@ public:
     void vf04(const EmParticleUpdateContext* context) override;
     void Reset(const EmParticleUpdateContext* context) override;
     virtual unsigned int GetVertexCount() const;  // [9]
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
+    // Slots 15 to 10: the vertices of one copy of the node.
+    virtual void SetVertices(EmParticleVertexP* out, const EmParticleDrawContext* context,
+                             const EmParticleInstance* instance);
+    virtual void SetVertices(EmParticleVertexPC* out, const EmParticleDrawContext* context,
+                             const EmParticleInstance* instance);
+    virtual void SetVertices(EmParticleVertexPCT* out, const EmParticleDrawContext* context,
+                             const EmParticleInstance* instance);
+    virtual void SetVertices(EmParticleVertexPNC* out, const EmParticleDrawContext* context,
+                             const EmParticleInstance* instance);
+    virtual void SetVertices(EmParticleVertexPNCT* out, const EmParticleDrawContext* context,
+                             const EmParticleInstance* instance);
+    virtual void SetVertices(EmParticleVertexPNCTT* out, const EmParticleDrawContext* context,
+                             const EmParticleInstance* instance);
 
     // The values an animation can change, in the order of its parameters.
     EmVector m_local_position;    // 0x120
@@ -1000,9 +1060,18 @@ static_assert(sizeof(EmParticleEmitter) == 0x90, "EmParticleEmitter size");
 class EmParticleElementEmitter : public EmParticleEmitter {
 public:
     virtual int GetElementCount();  // [8]
-    virtual void vf09();
+    virtual unsigned int GetPrimitiveType();  // [9] a list or a strip of triangles
     virtual int IsApart();          // [10] nonzero: not in one batch with others
     virtual void vf11();
+
+    // Begins the material of the elements, returns 0 if there is nothing to draw.
+    // GUESS: the last argument. sub_18004ba50
+    int BeginMaterial(EmParticleDrawContext* context, short* material, int unk);
+    // Both write the vertices of all nodes that run and return the end of them.
+    template <class Vertex>
+    Vertex* SetTriangles(Vertex* out, const EmParticleDrawContext* context);
+    template <class Vertex>
+    Vertex* SetStrip(Vertex* out, const Vertex* first, const EmParticleDrawContext* context);
 };
 
 inline unsigned int EmParticleBatch::GetOrder() const {
@@ -1332,8 +1401,6 @@ private:
     std::string m_name;                        // 0x330
     ParticleDebugConfig m_debug_config;        // 0x350
     ParticleStats m_stats;                     // 0x388
-    void* m_unk398;                            // 0x398
-    void* m_unk3a0;                            // 0x3a0
 };
 static_assert(sizeof(EmParticleEngine) == 0x3a8, "EmParticleEngine size");
 

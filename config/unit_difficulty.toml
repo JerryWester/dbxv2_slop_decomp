@@ -11139,6 +11139,23 @@ discoveries = ["Claim #1664: compile rounds were not counted.", "The random numb
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmParticleDraw"
+band = 3
+reason = "Six instances of a function of about 0x300 bytes and their helpers. Claim #2602."
+deferred_reason = "#2602: DrawElements (85 to 92 percent, all six with the size of the game) differs in the registers of two or three variables only. SetStrip (50 to 62 percent) copies each vertex in the game piece by piece, a load and its store, and loads the source again for the second copy; cl knows that the vertices do not overlap, joins the loads and moves them forward. Assignment, memcpy, a copy as an array of bytes and packed structs gave the same code."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The drawing of the elements that a batch holds, with the vertices written to the command buffer: one instance for each of the six kinds of vertices, and two helpers of the emitter for each. The callers and the drawing of instances (0x18005a430-0x18005c060) are not in the unit yet."
+scope_functions = ["0x1800591a0", "0x1800594c0", "0x1800597c0", "0x180059ae0", "0x180059df0", "0x18005a110", "0x18005c060", "0x18005c110", "0x18005c230", "0x18005c2e0", "0x18005c3c0", "0x18005c470", "0x18005c590", "0x18005c640", "0x18005c770", "0x18005c820", "0x18005c950", "0x18005ca00"]
+class_recovery = "partial"
+recovery_notes = "All names are guesses. The kinds of vertices follow from the declaration number and the stride; the same numbers are in Eva/EmTraceVertex."
+behavior = "Looks for the first emitter with nodes, begins its material and asks it whether it makes triangles or strips; writes the vertices of all visible emitters, draws them and counts the draw, its primitives and vertices. Strips are joined by triangles without an area. A batch of 512 KB or more is not drawn."
+elapsed_hours = 0.12
+iterations = 6
+discoveries = ["#2602: the six functions SetVertices are the slots 10 to 15 of the nodes with elements, overloads that cl puts into the table in reverse order.", "#2602: ParticleStats has the values of the frame and the greatest ones behind them, which were two fields of the engine.", "#2602: the type of the primitives is an int; as an unsigned number it goes to another register."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmParticleNode1"
 band = 3
 reason = "#1836: 3/6 exact, 482 of 1983 bytes. The base of the particle nodes that start other nodes; the sibling of EmParticleNode2 (#1819)."

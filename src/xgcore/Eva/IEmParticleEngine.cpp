@@ -50,7 +50,7 @@ const EMP_NODE* EmParticleSiblingIterator::Next() {
 
 EmParticleEngine::EmParticleEngine()
     : m_frame_step(1.0f / 60.0f), m_mode(0), m_initialized(0), m_cs(0), m_samplers_used(0), m_resources(nullptr),
-      m_resource_allocator(nullptr), m_unk398(nullptr), m_unk3a0(nullptr) {
+      m_resource_allocator(nullptr) {
     m_debug_config.m_flags = 0x16;
     m_debug_config.m_data[0] = 0xffffffff;
     m_debug_config.m_data[1] = 0xffffffff;
