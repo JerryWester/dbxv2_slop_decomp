@@ -311,18 +311,28 @@ __declspec(noinline) void EmMaterial::copyMaterialParam(EmShaderDriverChain* cha
     case 14:
     case 15:
     case 16:
-    case 17:
+    case 17: {
         name -= 14;
         param->SetTextureFilterEnable(name, 1);
-        param->SetTextureFilter(name, (unsigned char)src->value.i);
+        // SetTextureFilter, which reads the old value before its argument here.
+        unsigned char old = param->m_texture_filter[(unsigned int)name];
+        unsigned char filter = (unsigned char)src->value.i;
+        param->m_texture_filter[(unsigned int)name] = filter;
+        if (old != filter) param->m_revision++;
         break;
+    }
     case 18:
     case 19:
     case 20:
-    case 21:
+    case 21: {
         param->SetMipMapLodEnable(name - 18, 1);
-        param->SetMipMapLod(name - 18, src->value.f);
+        // SetMipMapLod, the same.
+        float old = param->m_mip_map_lod[(unsigned int)(name - 18)];
+        float lod = src->value.f;
+        param->m_mip_map_lod[(unsigned int)(name - 18)] = lod;
+        if (old != lod) param->m_revision++;
         break;
+    }
     case 0: param->SetBackFaceEnable(src->value.i); break;
     case 1: param->SetTwoSidedRenderEnable(src->value.i); break;
     case 2:
@@ -394,9 +404,9 @@ void EmMaterial::ReflectMaterialOnSamplerDesc(GE::SamplerCreationDesc* desc, int
     }
     if (m_context_param.IsMipMapLod(sampler)) {
         float value = m_context_param.GetMipMapLod(sampler);
-        float lod = -1.0f;
-        if (value >= lod) lod = value < 1.0f ? value : 1.0f;
-        desc->mip_lod_bias = lod >= 0.0f ? lod * 15.96875f : lod * 16.0f;
+        float lod;
+        if (value < -1.0f) lod = -1.0f; else lod = value < 1.0f ? value : 1.0f;
+        desc->mip_lod_bias = lod * (lod < 0.0f ? 16.0f : 15.96875f);
     }
 }
 
