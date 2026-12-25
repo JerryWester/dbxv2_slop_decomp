@@ -17,6 +17,7 @@ class DynToonTextureSettingMCbFunctor : public Eva::IEmMaterialCallbackFunctor {
 public:
     explicit DynToonTextureSettingMCbFunctor(DynToonRUController* controller) : m_controller(controller) {}
 
+    virtual int vf01(Eva::EmMaterialCallbackId) const override { return 0; }
     virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id) {
         if (m_controller != nullptr && m_controller->IsPrepared()) {
             unsigned int block = 0xffffffff;
@@ -38,6 +39,7 @@ public:
     // identity matrix.
     DynToonLightApplyingMCbFunctor(const IDynToonLightSource* light, const Eva::EmMatrix& world);
 
+    virtual int vf01(Eva::EmMaterialCallbackId) const override { return 0; }
     virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id) {
         if (m_light != nullptr && m_light->IsApplicable()) {
             const DynToonRUController* controller = m_light->GetDynToonRUController();

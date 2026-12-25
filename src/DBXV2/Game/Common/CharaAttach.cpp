@@ -53,6 +53,7 @@ class DBLMaterialCallbackEnd : public Eva::IEmMaterialCallbackFunctor {
 public:
     explicit DBLMaterialCallbackEnd(const Eva::EmVector& color) : m_color(color) {}
 
+    int vf01(Eva::EmMaterialCallbackId) const override { return 0; }
     void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id) override {
         Eva::EmShaderDriverFlagSet flags;
         material->GetDriverFlag(flags);

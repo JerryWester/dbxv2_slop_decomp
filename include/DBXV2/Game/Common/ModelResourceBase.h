@@ -42,6 +42,7 @@ struct ToonFlags {
 class SceneMaterialParameterApplyingMCbFunctor : public Eva::IEmMaterialCallbackFunctor {
 public:
     SceneMaterialParameterApplyingMCbFunctor() : m_value(-1), m_index(-1) {}
+    virtual int vf01(Eva::EmMaterialCallbackId) const override { return 0; }
     virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id);
 
     int m_value;  // +0x08
@@ -54,6 +55,7 @@ class MaterialCallbackCaller : public Eva::IEmMaterialCallbackFunctor {
 public:
     MaterialCallbackCaller() {}                      // 0x14029d990
     virtual ~MaterialCallbackCaller() {}            // 0x14029dad0 leaves owned functors alone
+    virtual int vf01(Eva::EmMaterialCallbackId) const override { return 0; }
     virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id);
 
     void Add(Eva::IEmMaterialCallbackFunctor* functor, int owned) {  // 0x14029e090

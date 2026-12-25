@@ -317,6 +317,7 @@ class ColorFadeEngine;
 class ColorFadeMaterialCallback : public IEmMaterialCallbackFunctor {
 public:
     ColorFadeMaterialCallback() : m_engine(nullptr), m_flags(0) {}
+    int vf01(EmMaterialCallbackId) const override { return 0; }
     void Call(EmDrawContext* context, EmMaterial* material, EmMaterialCallbackId id) override;
 
     ColorFadeEngine* m_engine;  // 0x08

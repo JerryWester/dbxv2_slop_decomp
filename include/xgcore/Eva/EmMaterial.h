@@ -332,7 +332,7 @@ public:
     virtual ~IEmMaterialCallbackFunctor() {}
     // EmMaterial passes the EmMaterialCallbackId to both slots; so do the render
     // tasks that call a functor themselves. No override found so far reads it.
-    virtual int vf01(EmMaterialCallbackId id) const { return 0; }  // GUESS; the priority RegisterCallback sorts by
+    virtual int vf01(EmMaterialCallbackId id) const = 0;  // GUESS; the priority RegisterCallback sorts by
     virtual void Call(EmDrawContext* context, EmMaterial* material, EmMaterialCallbackId id) = 0;  // GUESS name
 };
 

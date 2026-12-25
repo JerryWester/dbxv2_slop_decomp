@@ -45,6 +45,7 @@ private:
     class EntranslucentMaterialCallback : public Eva::IEmMaterialCallbackFunctor {
     public:
         EntranslucentMaterialCallback() {}
+        virtual int vf01(Eva::EmMaterialCallbackId) const override { return 0; }
         virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id);
     };
 
@@ -52,6 +53,7 @@ private:
     class PreProfileSettingMaterialCallback : public Eva::IEmMaterialCallbackFunctor {
     public:
         PreProfileSettingMaterialCallback(unsigned int flags, unsigned int unk04) : m_flags(flags), m_unk0c(unk04) {}
+        virtual int vf01(Eva::EmMaterialCallbackId) const override { return 0; }
         virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id);
 
         unsigned int m_flags;  // +0x08
@@ -62,6 +64,7 @@ private:
     class PostProfileSettingMaterialCallback : public Eva::IEmMaterialCallbackFunctor {
     public:
         PostProfileSettingMaterialCallback() {}
+        virtual int vf01(Eva::EmMaterialCallbackId) const override { return 0; }
         virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id);
     };
 

@@ -12,6 +12,7 @@ namespace Common {
 class SceneMaskStencilTestMCbFunctor : public Eva::IEmMaterialCallbackFunctor {
 public:
     SceneMaskStencilTestMCbFunctor() {}
+    virtual int vf01(Eva::EmMaterialCallbackId) const override { return 0; }
     virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id) {
         Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
         context->SetStencilObjectModeEnable(1);
@@ -25,6 +26,7 @@ public:
 class SceneMaskStencilApplyingMCbFunctor : public Eva::IEmMaterialCallbackFunctor {
 public:
     explicit SceneMaskStencilApplyingMCbFunctor(int chara) : m_chara(chara) {}
+    virtual int vf01(Eva::EmMaterialCallbackId) const override { return 0; }
     virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id);  // sub_180024230
 
 private:
@@ -34,6 +36,7 @@ private:
 class SceneMaskStencilResetMCbFunctor : public Eva::IEmMaterialCallbackFunctor {
 public:
     SceneMaskStencilResetMCbFunctor() {}
+    virtual int vf01(Eva::EmMaterialCallbackId) const override { return 0; }
     virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id);  // sub_1800242d0
 };
 
