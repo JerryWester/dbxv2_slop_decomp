@@ -517,7 +517,7 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kCondNoticeClosed: {
+    case kCondDemoClosed: {
         EventVars* vars = context->m_vars;
         if (vars == nullptr) {
             result = 1;
@@ -526,7 +526,7 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
         CommandBattle* battle = g_1415681c0;
         if (battle->m_state4a80 != nullptr && battle->m_state4a80->m_value34 != 1) {
             if (battle->m_hud4a58 != nullptr) {
-                HideMessage(battle->m_hud4a58, vars->m_unk160);
+                SetHudParts(battle->m_hud4a58, vars->m_unk160);
                 vars->m_unk160 = 0;
             }
             g_1415681b8->SetFlag(0x8000, 0);
@@ -1190,7 +1190,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHideStart: {
+    case kActShowHud: {
         CommandBattle* battle = g_1415681c0;
         CommandQuest* quest = g_1415681b8;
         EventCast* host = quest->GetHost();
@@ -1199,7 +1199,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
             quest->m_talk940->GetCommonTalk()->SayRandom(8, 1, 0);
         }
         if (battle->m_hud4a58 != nullptr) {
-            HideMessage(battle->m_hud4a58, 0x5f);
+            SetHudParts(battle->m_hud4a58, 0x5f);
         }
         quest->SetFlag(0x20000, 0);
         break;
@@ -1209,7 +1209,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         CommandQuest* quest = g_1415681b8;
         quest->sub_1408138a0();
         Battle::HudCockpit* hud = g_1415681c0->m_hud4a58;
-        HideMessage(hud, 0x5f);
+        SetHudParts(hud, 0x5f);
         sub_1401b40d0(hud);
         CommandMob* subject = reinterpret_cast<CommandMob*>(Battle::CameraManager::GetInstancePtr()->GetSubject());
         if (subject != nullptr) {
@@ -1785,7 +1785,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         result = AllowSkill(script, context);
         break;
 
-    case kActSetValue404: {
+    case kActSetSightDistance: {
         const QuestArg* args = GetArgs(script, context);
         int value = static_cast<int>(args[1].f);
         EventCast* cast = QmlIdToEventCast(args[0].i);
@@ -2371,7 +2371,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHideMessage: {
+    case kActSetHudParts: {
         const QuestArg* args = GetArgs(script, context);
         if (args == nullptr) {
             break;
@@ -2387,10 +2387,10 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         hud->SetFlags23a44(1, args[1].i == 0);
         switch (kind) {
         case 0:
-            HideMessage(hud, 0x5f);
+            SetHudParts(hud, 0x5f);
             break;
         case 1:
-            HideMessage(hud, 3);
+            SetHudParts(hud, 3);
             break;
         }
         break;
@@ -2689,7 +2689,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActSetCrystalPlaces: {
+    case kActSetCrystalMission: {
         const QuestArg* args = GetArgs(script, context);
         if (args == nullptr) {
             break;
@@ -2702,18 +2702,18 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         if (crystals == nullptr) {
             break;
         }
-        CommandCrystalPlaces* places = &crystals->m_places1cd0;
-        if (places == nullptr) {
+        CommandCrystalMissions* missions = &crystals->m_missions1cd0;
+        if (missions == nullptr) {
             break;
         }
         switch (args[1].i) {
         case 0:
-            places->sub_1401a55c0(1, args[0].i, &args[2]);
-            places->sub_1401a55c0(2, args[0].i, &args[5]);
+            missions->sub_1401a55c0(1, args[0].i, reinterpret_cast<const char*>(&args[2]));
+            missions->sub_1401a55c0(2, args[0].i, reinterpret_cast<const char*>(&args[5]));
             break;
         case 1:
-            places->sub_1401a5680(1, args[0].i, &args[2]);
-            places->sub_1401a5680(2, args[0].i, &args[5]);
+            missions->sub_1401a5680(1, args[0].i, reinterpret_cast<const char*>(&args[2]));
+            missions->sub_1401a5680(2, args[0].i, reinterpret_cast<const char*>(&args[5]));
             break;
         }
         break;

@@ -238,7 +238,7 @@ int EndDemo(QuestScript* script, EventContext* context) {
     Battle::HudCockpit* hud = battle->m_hud4a58;
     if (hud != nullptr && args->m_show08 == 1) {
         hud->SetFlags23a44(1, 0);
-        HideMessage(hud, 0x5f);
+        SetHudParts(hud, 0x5f);
     }
     Common::GameRenderPass* render = Common::GameRenderPass::GetInstancePtr();
     if (render != nullptr && render->GetGRPStateMgr() != nullptr) {
@@ -429,7 +429,7 @@ int StartDemo(QuestScript* script, EventContext* context) {
     Battle::HudCockpit* hud = battle->m_hud4a58;
     if (hud != nullptr) {
         reinterpret_cast<CommandHudPart*>(reinterpret_cast<char*>(hud) + 0x1ba70)->sub_1401e0a00();
-        HideMessage(hud, 3);
+        SetHudParts(hud, 3);
     }
     Common::GameRenderPass* render = Common::GameRenderPass::GetInstancePtr();
     if (render != nullptr) {

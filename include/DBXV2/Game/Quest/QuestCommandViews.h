@@ -202,16 +202,17 @@ struct CommandBattleState {
     int m_value310;
     int m_value314;
 };
-struct CommandCrystalPlaces {
-    void sub_1401a55c0(int which, int id, const QuestArg* position);
-    void sub_1401a5680(int which, int id, const QuestArg* position);
+// Missions of the two sides, looked up by name (char[12]). GUESS: sides.
+struct CommandCrystalMissions {
+    void sub_1401a55c0(int side, int kind, const char* name);  // adds
+    void sub_1401a5680(int side, int kind, const char* name);  // removes
 };
 struct CommandCrystals {
     int GetValue(int item);  // 0x1401a1e80
     void sub_1401a0a80(int player, int value, int kind, int is_added, signed char a, signed char b);
 
     unsigned char m_unknown0000[0x1cd0];
-    CommandCrystalPlaces m_places1cd0;
+    CommandCrystalMissions m_missions1cd0;
 };
 struct CommandCombinations {
     void BreakAll(int hit);  // 0x14014c030
@@ -589,7 +590,7 @@ int IsPartner(int chara);                                                 // 0x1
 int IsErodeQuest();                                                       // 0x140818c30
 int IsRaidQuest();                                                        // 0x140818ca0
 int IsGiant(int cast);                                                    // 0x140818a20
-void HideMessage(Battle::HudCockpit* hud, int message);                   // 0x1401b4240
+void SetHudParts(Battle::HudCockpit* hud, int parts);                     // 0x1401b4240; 0x5f all usual ones, 3 messages
 int GetHudResult(Battle::HudCockpit* hud);                                // 0x1401b50d0
 // The conditions with a function of their own, in QuestCommandConditions.cpp.
 int TestCharaDefeats(QuestScript* script, EventContext* context);         // 0x1407f4af0
