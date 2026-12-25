@@ -271,6 +271,23 @@ discoveries = ["Both named methods use the handle at offset zero."]
 
 [[unit]]
 module = "xgcore"
+name = "Drv/GestureManager"
+band = 3
+reason = "#2674: area 8 of the xgcore survey, the touch gestures next to the module manager (11 functions)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The manager and the base, tap, drag and pinch gestures, 0x1800db2c0-0x1800dd780. Not listed: allocator callers 0x1800dc410, 0x1800dc540, 0x1800dcbe0 (Create), 0x1800dcda0 (Update of the manager), 0x1800dcff0, 0x1800dd6f0 (#267), and the STL between them, with vector<GesturePinchEvent>::push_back at 0x1800dd2f0."
+scope_functions = ["0x1800db2c0", "0x1800dc400", "0x1800dc4a0", "0x1800dc5d0", "0x1800dcb50", "0x1800dcd20", "0x1800dcf20", "0x1800dd080", "0x1800dd190", "0x1800dd650", "0x1800dd780"]
+class_recovery = "partial"
+recovery_notes = "5/11 exact: ~GestureManager, ~Gesture, and the three functions of the pinch. All layouts are known but for the last 8 bytes of a touch motion. Names are GUESSES apart from Create, Release and those of the events."
+behavior = "A tap is a finger that is up again within 500 ms and less than 10 pixels away. A drag gives an event for every motion of every finger, with the movement since the last one. A pinch follows the first two fingers; its scale is the square of their distance divided by that at the start, not the distance itself. A cancelled finger that the tap does not know is erased without a check."
+iterations = 4
+discoveries = ["With XG/Heap.h the nodes of a list are freed with an exception state; XG/HeapManager.h alone gives the frames of the game.", "The three gesture accessors had records without fields; Drv/GestureEvents.h has them now."]
+blockers = ["Update of tap and drag, Finalize and Release: retail calls std::_Deallocate(node, 1, size) at 0x180011560, cl expands it to operator delete (#193, #870).", "Constructors of tap and drag: LTCG dropped the unused receiver of the node allocator, one instruction."]
+deferred_reason = "All eleven bodies are complete. The six partials wait for what link-time code generation does to std::_Deallocate and to unused receivers. Update of the tap also expands push_back in retail and calls it here."
+
+[[unit]]
+module = "xgcore"
 name = "Drv/PinchGestureAccessor"
 band = 2
 reason = "Issue #178: selected at rank 185 (band 2, effort 0.77, low confidence). Both count and indexed event access match exactly; the observed vector offset is 0x40 and event stride is 0x34, with opaque payload fields. elapsed_hours is claim-to-verification wall time."

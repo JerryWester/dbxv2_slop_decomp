@@ -1,5 +1,6 @@
 #include "Drv/Drv.h"
 #include "Afx/IFramework.h"
+#include "Drv/GestureManager.h"
 #include "Drv/Pad/RemapManager.h"
 #include "XG/Heap.h"
 #include <string.h>

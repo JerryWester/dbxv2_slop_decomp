@@ -16,6 +16,7 @@ enum ModuleStatus { };
 
 class IActionMap;
 class Gesture;
+class GestureManager;  // Drv/GestureManager.h
 struct GestureCreationDesc;
 
 // Common part of the input modules (pad, keyboard, mouse, touch). GUESS:
@@ -288,12 +289,6 @@ public:
     void DeleteActionMap(const char* name);
     IActionMap& GetActionMap(const char* name);
     void CollectActionMap(std::vector<IActionMap*>& out);
-};
-
-class GestureManager {
-public:
-    Gesture* Create(const GestureCreationDesc& desc);
-    void Release(Gesture* gesture);
 };
 
 XGCORE_API ErrorCode Initialize(int flags);

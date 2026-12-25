@@ -801,6 +801,14 @@ complete = true
 functions = ["0x1800bb8c0", "0x1800d6890"]
 
 [[unit]]
+name = "Drv/GestureManager"
+functions = [
+  "0x1800db2c0", "0x1800dc400", "0x1800dc4a0", "0x1800dc5d0",
+  "0x1800dcb50", "0x1800dcd20", "0x1800dcf20", "0x1800dd080",
+  "0x1800dd190", "0x1800dd650", "0x1800dd780",
+]
+
+[[unit]]
 name = "Drv/PinchGestureAccessor"
 complete = true
 functions = ["0x1800dcee0", "0x1800dcf10"]
