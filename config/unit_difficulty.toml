@@ -10397,6 +10397,20 @@ discoveries = ["#2284: `number >= 1 && number <= 16` on an int with an unsigned 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyClosedPcManager"
+band = 2
+reason = "Claim #2536, from the member survey of 2026-12-25. Seven functions of 28 to 155 bytes: a child of ILobbyCharaManager like the managers of the statues and holograms."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All members but 0x1404a6d70, which creates a character through the closed 0x140488530 and is not read. The class adds no data to its two parents."
+scope_functions = ["0x1404a6c70", "0x1404a6cb0", "0x1404a6cf0", "0x1404a6e60", "0x1404a6e80", "0x1404a6f20", "0x1404a6f80"]
+class_recovery = "partial"
+recovery_notes = "RTTI names the class and its parents. Open: 0x1404a6d70 and the class ClosedPc, of which only the two functions the manager calls are declared (0x1404a68b0, 0x1404a68c0). FindIdByOwner and GetOwner are guessed names; the callers are not read."
+behavior = "Finds the character that belongs to a number of 64 bits, removes and deletes one or all characters."
+iterations = 5
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CLobbyCvaaVoice"
 band = 3
 reason = "Queue of voice requests with a map of the last line of each speaker, two sound handles (#2288)."

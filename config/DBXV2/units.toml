@@ -7056,6 +7056,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyClosedPcManager"
+complete = false
+functions = [
+  "0x1404a6c70", "0x1404a6cb0", "0x1404a6cf0", "0x1404a6e60",
+  "0x1404a6e80", "0x1404a6f20", "0x1404a6f80",
+]
+
+[[unit]]
 name = "Game/Lobby/CLobbyCvaaVoice"
 functions = [
     "0x1403ea890",
