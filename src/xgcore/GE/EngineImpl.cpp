@@ -1,7 +1,7 @@
 #define NOMINMAX
 #define XG_GE_CMDUNIT_EXPORT_NAMES
 #include "GE/EngineImpl.h"
-#include "GE/PA.h"
+#include "GE/PAImpl.h"
 #include "GE/StaticCmdUnit.h"
 #include "XG/ComPtr.h"
 #include <windows.h>
@@ -223,34 +223,36 @@ int EngineImpl::SetDisplayDesc(const Afx::DisplayDesc& wanted) {
     int sync_interval = syncIntervalOf(desc);
     int frame_count = intervalOf(desc);
     for (int i = 0; i < 4; ++i) {
-        Afx::WindowMode& window = desc.windows[i];
-        if (window.width == 0) window.width = desc.windows[0].width;
-        if (window.height == 0) window.height = desc.windows[0].height;
-        if (window.refresh_numerator == 0 || window.refresh_denominator == 0) {
-            window.refresh_numerator = desc.windows[0].refresh_numerator;
-            window.refresh_denominator = desc.windows[0].refresh_denominator;
+        if (desc.windows[i].width == 0) desc.windows[i].width = desc.windows[0].width;
+        if (desc.windows[i].height == 0) desc.windows[i].height = desc.windows[0].height;
+        if (desc.windows[i].refresh_numerator == 0 || desc.windows[i].refresh_denominator == 0) {
+            desc.windows[i].refresh_numerator = desc.windows[0].refresh_numerator;
+            desc.windows[i].refresh_denominator = desc.windows[0].refresh_denominator;
         }
     }
 
-    int timing = (desc.unk10 != m_display.unk10) | (desc.drop_frames != m_display.drop_frames) |
+    int timing = (desc.drop_frames != m_display.drop_frames) | (desc.unk10 != m_display.unk10) |
                  (m_frame_count != frame_count) | (desc.refresh_rate != m_display.refresh_rate);
     int gamma = desc.gamma != m_display.gamma;
     int sync = m_sync_interval != sync_interval;
-    int reset = desc.window_mode != m_display.window_mode;
+    int windows = desc.window_mode != m_display.window_mode;
     for (int i = 0; i < 4; ++i) {
-        reset |= (desc.windows[i].width != m_display.windows[i].width) |
-                 (desc.windows[i].height != m_display.windows[i].height) |
-                 (desc.windows[i].refresh_numerator != m_display.windows[i].refresh_numerator) |
-                 (desc.windows[i].refresh_denominator != m_display.windows[i].refresh_denominator);
+        windows |= (desc.windows[i].width != m_display.windows[i].width) |
+                   (desc.windows[i].height != m_display.windows[i].height) |
+                   (desc.windows[i].refresh_numerator != m_display.windows[i].refresh_numerator) |
+                   (desc.windows[i].refresh_denominator != m_display.windows[i].refresh_denominator);
     }
-    reset |= (desc.fullscreen != m_display.fullscreen) | (desc.has_size != m_display.has_size) |
-             (desc.vsync_threshold != m_display.vsync_threshold) |
-             (desc.multisample_quality != m_display.multisample_quality) |
-             (desc.multisample_count != m_display.multisample_count) | desc.unk74;
-    if (reset) {
+    int reset;
+    if ((desc.has_size != m_display.has_size) | (desc.fullscreen != m_display.fullscreen) |
+        (desc.vsync_threshold != m_display.vsync_threshold) |
+        (desc.multisample_quality != m_display.multisample_quality) |
+        (desc.multisample_count != m_display.multisample_count) | desc.unk74 | windows) {
+        reset = 1;
         timing = 1;
         gamma = 1;
         sync = 1;
+    } else {
+        reset = 0;
     }
     if (timing || gamma || sync) {
         m_sync_interval = sync_interval;
@@ -375,19 +377,24 @@ void EngineImpl::DropCommands(const CommandRange& range) {
 // Waits for the end of the frame, or decides that the next frame is dropped
 // because the last ones were late.
 void EngineImpl::SyncFrame(float elapsed) {
-    float frequency = static_cast<float>(performanceFrequency());
+    LARGE_INTEGER value;
+    QueryPerformanceFrequency(&value);
+    float frequency = static_cast<float>(static_cast<unsigned __int64>(value.QuadPart));
     unsigned __int64 last = m_frame_time_count;
-    m_frame_time_count = performanceCounter();
+    QueryPerformanceCounter(&value);
+    m_frame_time_count = value.QuadPart;
     float period = 1.0f / frequency;
     float time = static_cast<float>(m_frame_time_count - last) * period;
     if (m_frame_time > 0.0f) {
         if (m_delay <= m_delay_limit) {
             if (time < m_frame_time) {
-                do {
+                LARGE_INTEGER now;
+                while (time < m_frame_time) {
                     std::this_thread::sleep_for(std::chrono::microseconds(m_frame_time - time > 0.0011f ? 1000 : 100));
-                    m_frame_time_count = performanceCounter();
+                    QueryPerformanceCounter(&now);
+                    m_frame_time_count = now.QuadPart;
                     time = static_cast<float>(m_frame_time_count - last) * period;
-                } while (time < m_frame_time);
+                }
                 m_frame_time_count = last + static_cast<unsigned __int64>(frequency / m_display.frame_rate);
             }
             if (m_display.drop_frames > 0) {
