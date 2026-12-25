@@ -6361,10 +6361,10 @@
 0x1800e4f79 0x36 frag_1800e4f79 kind=frag
 0x1800e4fb0 0x116 ?MergeTagRuns@GE@XG@@YAXPEAUCmdTag@12@0_K11@Z kind=func  # #2066 guess
 0x1800e50f0 0x33 ??_GSharedCmdUnit@GE@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1800e5130 0x7e ?AddNewTag@SharedCmdUnitImpl@?A0xb2b86a49@GE@XG@@UEAAXI@Z kind=func
-0x1800e51b0 0x91 ?ReserveCommand@SharedCmdUnitImpl@?A0xb2b86a49@GE@XG@@UEAAPEA_K_K0@Z kind=func
-0x1800e5250 0xaa ?ReserveBuffer@SharedCmdUnitImpl@?A0xb2b86a49@GE@XG@@UEAAPEA_K_K0@Z kind=func
-0x1800e5300 0x9c ?NewSegment@SharedCmdUnitImpl@?A0xb2b86a49@GE@XG@@AEAAX_K@Z kind=func
+0x1800e5130 0x7e ?AddNewTag@SharedCmdUnitImpl@GE@XG@@UEAAXI@Z kind=func
+0x1800e51b0 0x91 ?ReserveCommand@SharedCmdUnitImpl@GE@XG@@UEAAPEA_K_K0@Z kind=func
+0x1800e5250 0xaa ?ReserveBuffer@SharedCmdUnitImpl@GE@XG@@UEAAPEA_K_K0@Z kind=func
+0x1800e5300 0x9c ?NewSegment@SharedCmdUnitImpl@GE@XG@@AEAAX_K@Z kind=func
 0x1800e53a0 0x16 ??0SharedCmdUnit@GE@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x1800e53c0 0x36 ??1SharedCmdUnit@GE@XG@@UEAA@XZ kind=func  # exact
 0x1800e5400 0xaa ?Create@SharedCmdUnit@GE@XG@@QEAA?AW4ErrorCode@3@XZ kind=func  # exact

@@ -9,8 +9,8 @@
 namespace XG {
 namespace GE {
 
-namespace {
-
+// Not in an unnamed namespace: its number in the symbol names depends on the
+// path of the checkout.
 class SharedCmdUnitImpl : public CmdUnit {
 public:
     SharedCmdUnitImpl() : m_stats(), m_pool(CmdPool::GetInstancePtr()), m_tags(nullptr), m_cursor(nullptr), m_end(nullptr) {}
@@ -101,8 +101,6 @@ void SharedCmdUnitImpl::NewSegment(unsigned __int64 qwords) {
     m_cursor = static_cast<unsigned long long*>(segment.begin);
     m_end = static_cast<unsigned long long*>(segment.end) - 2;  // leaves room for a jump
 }
-
-}  // namespace
 
 static_assert(sizeof(SharedCmdUnit) == 0x10, "SharedCmdUnit size");
 
