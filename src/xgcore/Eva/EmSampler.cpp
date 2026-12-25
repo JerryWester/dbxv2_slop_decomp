@@ -88,10 +88,10 @@ void EmSamplerMemoryPool::Release() {
 
 void EmSamplerMemoryPool::SetSampler(EmDrawContext* context, GE::ShaderStage stage, unsigned int slot,
                                      unsigned int handle) {
-    m_pool.Find(handle)->SetSampler(context, stage, slot);
+    GetSampler(handle)->SetSampler(context, stage, slot);
 }
 
-EmSampler* EmSamplerMemoryPool::GetSampler(unsigned int handle) { return m_pool.Find(handle); }
+EmSampler* EmSamplerMemoryPool::GetSampler(unsigned int handle) { return m_pool.Lookup(handle); }
 
 }  // namespace Eva
 }  // namespace XG
