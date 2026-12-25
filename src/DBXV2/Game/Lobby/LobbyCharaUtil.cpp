@@ -25,33 +25,33 @@ extern std::vector<int> g_lobby_avatar_ids;  // dat_14158b6e0
 namespace {
 
 // Angles are kept as multiples of 2 pi / 65536.
-__forceinline float FromSteps(float steps) {
+inline float FromSteps(float steps) {
     float rounded = steps >= 0.0f ? steps + 0.5f : steps - 0.49999994f;
     return static_cast<float>(static_cast<unsigned short>(static_cast<int>(static_cast<float>(static_cast<int>(rounded))))) *
            9.58738019e-05f;
 }
-__forceinline float LengthOf(const Eva::EmVector& v) { return std::sqrt(v.y * v.y + v.x * v.x + v.z * v.z); }
-__forceinline void MakeUnit(Eva::EmVector* v) {
+inline float LengthOf(const Eva::EmVector& v) { return std::sqrt(v.y * v.y + v.x * v.x + v.z * v.z); }
+inline void MakeUnit(Eva::EmVector* v) {
     float length = LengthOf(*v);
     if (length != 0.0f) {
         v->v = _mm_mul_ps(v->v, _mm_set1_ps(1.0f / length));
     }
 }
-__forceinline Eva::EmVector UnitOf(Eva::EmVector v) {
+inline Eva::EmVector UnitOf(Eva::EmVector v) {
     MakeUnit(&v);
     return v;
 }
-__forceinline void MakeLevelUnit(Eva::EmVector* v) {
+inline void MakeLevelUnit(Eva::EmVector* v) {
     float length = std::sqrt(v->z * v->z + v->x * v->x);
     if (length != 0.0f) {
         v->v = _mm_mul_ps(v->v, _mm_set1_ps(1.0f / length));
     }
 }
-__forceinline float DotOf(const Eva::EmVector& a, const Eva::EmVector& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-__forceinline Eva::EmVector Cross(const Eva::EmVector& a, const Eva::EmVector& b) {
+inline float DotOf(const Eva::EmVector& a, const Eva::EmVector& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+inline Eva::EmVector Cross(const Eva::EmVector& a, const Eva::EmVector& b) {
     return Eva::EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
 }
-__forceinline float ClampUnit(float value) {
+inline float ClampUnit(float value) {
     float clamped = -1.0f;
     if (value >= -1.0f) {
         clamped = value < 1.0f ? value : 1.0f;
@@ -59,7 +59,7 @@ __forceinline float ClampUnit(float value) {
     return clamped;
 }
 // The z axis of a matrix.
-__forceinline __m128 Forward(Eva::EmMatrix m) {
+inline __m128 Forward(Eva::EmMatrix m) {
     return _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(0.0f), m.r[1]), _mm_mul_ps(_mm_set1_ps(0.0f), m.r[0])),
                       _mm_mul_ps(_mm_set1_ps(1.0f), m.r[2]));
 }
