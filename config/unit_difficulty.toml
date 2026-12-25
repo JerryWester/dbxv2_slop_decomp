@@ -7767,11 +7767,11 @@ band = 4
 reason = "#2354: commands of the quest scripts that have a function of their own."
 scope_reviewed = true
 layout_known = true
-scope_notes = "#2354: read from start to end; gscan has no hits in them. 0x14016a070 and 0x1408124c0 reach the save system and are declared by address."
-scope_functions = ["0x1407e9a10", "0x1407f0ac0", "0x1407f0f00", "0x140815d10"]
+scope_notes = "#2354, #2372: read from start to end; gscan has no hits in them. 0x14016a070 and 0x1408124c0 reach the save system and are declared by address."
+scope_functions = ["0x1407e9a10", "0x1407efa10", "0x1407efa60", "0x1407efd30", "0x1407f0ac0", "0x1407f0f00", "0x1407f1250", "0x1407f1590", "0x1407f1f30", "0x1407f20b0", "0x1407f2410", "0x1407f2910", "0x1407f3fd0", "0x140815d10"]
 class_recovery = "partial"
-recovery_notes = "#2354: all names are guesses."
-behavior = "Changes the stage from a quest script with a fade and a loading screen, and puts the battle back after a cutscene."
+recovery_notes = "#2354: all names are guesses. #2372: the debug texts of the game call the actions 28 PlayEToolEvent, 54 and 83 ModelChangeDemo, 27, 44 and 45 Trespassing. PlayCastDemo differs in registers only; FadePicture, LoadDemo and AppearWithDemo have the same calls, the differences are registers, the choice of a colour and the filling of the tables on the stack."
+behavior = "Changes the stage from a quest script with a fade and a loading screen, loads and starts a cutscene and puts the battle back after it, fades the picture, lets casts come into the battle or change with a cutscene, and shows the theme of the quest."
 
 [[unit]]
 module = "DBXV2"

@@ -106,14 +106,17 @@ enum QuestCondition {
 // that is said.
 enum QuestAction {
     kActSetB0 = 1,          // no arguments: sets a number of the quest (+0xb0) to 1. GUESS: the mission has started
-    kActHelper2 = 2,        // function 0x1407f1f30 with 1, 3 the same with 0
-    kActHelper3 = 3,
+    kActFadeIn = 2,         // (float seconds; 0 white, else black; 0 hides the HUD, else shows it; int for vf29 of the
+                            // casts of the players, 1 hidden. GUESS): the picture comes back
+    kActFadeOut = 3,        // the same arguments: the picture goes. Does not wait for its
+                            // end, see condition 7
     kActPlayBgm = 4,        // (0 music of the quest, 1 bank 2; cue; int milliseconds to fade in); waits for the fade.
                             // Nothing when the player has chosen own music, the same for 5
     kActStopBgm = 5,        // (0 music, 1 cue 0x19a; not used; int milliseconds to fade out)
-    kActLoadDemo = 6,       // function 0x1407f1250: loads a cutscene, with the actors of 7
+    kActLoadDemo = 6,       // (char[20] name; loading screen 1 black, 2 none, 3 nothing, else white): loads the
+                            // cutscene "name/name" with the actors of 7; "TITLE_00" has no loading screen
     kActAddDemoActor = 7,   // (cast): the next actor of the cutscene, up to seven
-    kActStartDemo = 8,      // function 0x1407f1590: starts the cutscene that 6 has loaded
+    kActStartDemo = 8,      // no arguments: starts the cutscene that 6 has loaded; nothing while 116 plays
     kActEndDemo = 9,        // (not used; hidden; short show, short value): ends the cutscene and puts the battle
                             // back. hidden: goes to vf29 of all casts of the players; show 1: the HUD again.
                             // The last number goes to the setup of the stage
@@ -134,11 +137,14 @@ enum QuestAction {
     kActSetGate = 25,       // (stage, target stage, open, demo): opens (above 0) or closes a warp gate; with demo not 0
                             // a cutscene shows it. The result of the gate says when the action has ended
     kActTalk = 26,          // (conversation, priority, stage or -1): a line of dialogue, only if on this stage
-    kActAppear1 = 27,       // function 0x1407f3fd0 with 1, 44 with 2, 45 with 3: a cast appears, with a cutscene
-    kActLeaveDemo = 28,     // function 0x1407f2410: another cutscene of a cast. GUESS
+    kActTrespass = 27,      // (cast; camera; conversation, -1 none, -2 a remark; scene; stage, -1 or 72 for the one of
+                            // the cast; 1 no title): a cast comes into the battle. Title of the HUD and cutscene,
+                            // the gates of the stage are locked until its end
+    kActPlayCastDemo = 28,  // (cast, scene, conversation, camera): cutscene with a cast who speaks, only for players on
+                            // its stage. GUESS: camera, also for 27, 44, 45, 54 and 83
     kActShowResult = 29,    // (1 or other; 1 at once, else with a question): ends the mission with the result.
                             // GUESS: the first one is success
-    kActShowTheme = 30,     // function 0x1407f2910: stops the cutscene and shows the theme of the quest
+    kActShowTheme = 30,     // no arguments: holds the cutscene and shows the theme of the quest until it is closed
     kActSetSkin = 31,       // (cast, skin)
     kActSetValue3e8 = 32,   // (number): GUESS, stored with flag 2
     kActShowTitle = 33,     // (0-3): a title text, 1.6 seconds; 3 sets only a flag
@@ -151,8 +157,8 @@ enum QuestAction {
     kActSetGoal = 41,       // (cast; 0-6 kind; 1 for good): what the AI of the cast is after
     kActSetTarget = 42,     // (cast; target cast; 1 only this one): whom the AI of the cast fights
     kActSetActive = 43,     // (cast; 1 on, else off; 1 also resets its motion): lets the cast act. GUESS
-    kActAppear2 = 44,
-    kActAppear3 = 45,
+    kActTrespassTwo = 44,   // (2 casts, camera, conversation, stage, 1 no title): like 27, scene 14
+    kActTrespassThree = 45, // (3 casts, camera, conversation, stage, 1 no title): like 27, scene 15
     kActHelper46 = 46,      // function 0x1407f1c20
     kActSetNpcTalk = 47,    // (cast, number or below 0 for none): what the NPC says when spoken to. GUESS
     kActHelper48 = 48,      // (int, int, int, float): function 0x1407f58e0
@@ -162,7 +168,8 @@ enum QuestAction {
     kActSwapCast = 52,      // (char[24] name, cast): another character file for the cast; the local player
                             // loses the target
     kActSetMark = 53,       // (cast; 1 on, else off): mark of an object or NPC. GUESS
-    kActHelper54 = 54,      // function 0x1407f20b0 with 1, 83 with 0: a cutscene with speech of a cast. GUESS
+    kActChangeModel = 54,   // (cast, new cast, camera, conversation, scene): the new cast takes the place of the other,
+                            // with a cutscene; the first one speaks
     kActAppear = 55,        // (cast): appears, with those that belong to it; waits until they are there
     kActClearBit12 = 56,    // (cast): clears bit 12 of the flags of the cast
     kActWait = 57,          // (float seconds): waits
@@ -191,7 +198,7 @@ enum QuestAction {
     kActSetStatePair = 80,  // (number, number): two numbers in the state of the battle (+0x310)
     kActHelper81 = 81,      // (cast; 1 on, else off): function 0x1407efdb0
     kActTalkCast = 82,      // (conversation, priority, stage or -1, not used, cast): like 26 with the looks of the cast
-    kActHelper83 = 83,
+    kActChangeModel83 = 83, // the same arguments; the new one speaks
     kActSendEvent0 = 84,    // (number): sends event 0 to attachment 3 of the own cast. GUESS
     kActAddTime = 85,       // (0, float seconds): more time, shown by the HUD; other kinds do nothing
     kActShowPart9 = 86,     // (0 hide, else show; number): the score part of the HUD. GUESS

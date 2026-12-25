@@ -18,6 +18,8 @@ namespace XG {
 namespace Game {
 namespace Common {
 float GetFrameDelta();
+float GetNominalFrameDelta();
+float GetRenderFrameRate();
 int GetFirstSkillId(int category);
 extern ScrFade* g_141568230;
 }  // namespace Common
@@ -121,6 +123,11 @@ struct CommandMob {
                        float l);
     void sub_1400bb280();
 
+    void ClearTarget() {
+        m_targetKind2134 = -1;
+        m_target2020 = nullptr;
+        m_value2028 = 0;
+    }
     // The one it aims at.
     CommandMob* GetTarget() const { return m_targetKind2134 <= 1 ? m_target2020 : nullptr; }
 
@@ -152,7 +159,8 @@ struct CommandMob {
     CommandTargets m_targets1fd0;
     unsigned char m_unknown1fd1[0x2020 - 0x1fd1];
     CommandMob* m_target2020;
-    unsigned char m_unknown2028[0x2134 - 0x2028];
+    int m_value2028;
+    unsigned char m_unknown202c[0x2134 - 0x202c];
     unsigned int m_targetKind2134;
     unsigned char m_unknown2138[0x2300 - 0x2138];
     int m_cast2300;
@@ -204,6 +212,9 @@ struct CommandCrystals {
     unsigned char m_unknown0000[0x1cd0];
     CommandCrystalPlaces m_places1cd0;
 };
+struct CommandCombinations {
+    void BreakAll(int hit);  // 0x14014c030
+};
 struct CommandBattlePart {
     void sub_14016e2e0(int value);
 };
@@ -239,7 +250,9 @@ struct CommandBattle {
     CommandBalls* m_balls4a70;
     unsigned char m_unknown4a78[0x4a80 - 0x4a78];
     CommandBattleState* m_state4a80;
-    unsigned char m_unknown4a88[0x4ef0 - 0x4a88];
+    unsigned char m_unknown4a88[0x4dc8 - 0x4a88];
+    CommandCombinations m_combinations4dc8;
+    unsigned char m_unknown4dc9[0x4ef0 - 0x4dc9];
     CommandBattlePart m_part4ef0;
     unsigned char m_unknown4ef1[0x6f20 - 0x4ef1];
     int m_stage6f20;     // the present stage
@@ -267,6 +280,7 @@ struct CommandFlow {
     int GetCount();  // 0x140805db0
     int sub_1408064f0();
     int sub_140806580();
+    int sub_1408066b0(int flags, int a);  // whether all players are ready. GUESS
     void sub_140806f80(const CommandNotice* notice);  // the other players: not read
 };
 struct CommandBattleTalk {
@@ -274,6 +288,7 @@ struct CommandBattleTalk {
 };
 struct CommandCommonTalk {
     void SayRandom(int line, int a, int b);  // 0x1407ba490, a remark of any speaker
+    void Say(CommandMob* mob, int situation, int value30, int value28, int value50);  // 0x1407bac00
     void Set(int chara, int costume, int player, int line, int value, int value2);  // 0x1407b89a0
 };
 struct CommandSpeaker {
@@ -342,6 +357,7 @@ struct CommandHudPart {
     void sub_1401b2c70();
     void sub_1401b28c0(int value);
     void sub_1401c06e0();
+    void sub_1401e0a00();
     void sub_140248170(int value);
     void sub_140248360(int value);
     void sub_1402487a0();
@@ -440,6 +456,8 @@ struct CommandQuest {
     void sub_14080bb20(int id);
     void sub_1408138c0(int id);
     void sub_1408138a0();
+    void sub_1408123f0();
+    int sub_14080f6b0(int stage, int a);
     void sub_140810000();
     void sub_140810eb0();
     int SetGate(int stage, int target, int open, int demo, int message);  // 0x140810c10
@@ -574,7 +592,6 @@ struct CommandVoices {
     void Load();    // 0x1401729b0
 };
 extern CommandVoices* g_14157fa70;
-int IsEventDemoBusy();                       // 0x1407efa60
 int GetOperand(int kind, int value);         // 0x1408165f0
 void SetCastStat(int cast, int stat, int value, const char* text);  // 0x140819a90
 void SetVar(EventVars* vars, int index, const char* text);          // 0x1407e9600
@@ -598,13 +615,9 @@ int sub_1407f1810(QuestScript* script, EventContext* context);
 int sub_1407f1920(QuestScript* script, EventContext* context);
 int sub_1407f1b80(QuestScript* script, EventContext* context);
 int sub_1407f1c20(QuestScript* script, EventContext* context);
-int sub_1407f1f30(QuestScript* script, EventContext* context, int on);
 int sub_1407f0230(QuestScript* script, EventContext* context);
 int sub_1407f0d10(QuestScript* script, EventContext* context);
-int sub_1407f20b0(QuestScript* script, EventContext* context, int on);
-int sub_1407f2410(QuestScript* script, EventContext* context);
 int sub_1407f2620(QuestScript* script, EventContext* context);
-int sub_1407f2910(QuestScript* script, EventContext* context);
 int sub_1407f2ae0(QuestScript* script, EventContext* context);
 int sub_1407f2c60(QuestScript* script, EventContext* context);  // reaches the save data: not read
 int sub_1407f2df0(QuestScript* script, EventContext* context);
@@ -616,11 +629,19 @@ int sub_1407f4590(QuestScript* script, EventContext* context);
 int sub_1407f5550(QuestScript* script, int a, int b, int c, int d);
 int sub_1407f55d0(QuestScript* script, EventContext* context, int a, int b, int c, int d);
 int sub_1407f58e0(QuestScript* script, EventContext* context, int a, int b, int c, float d, int e);
-int LoadDemo(QuestScript* script, EventContext* context);                  // 0x1407f1250
-int StartDemo(QuestScript* script, EventContext* context);                 // 0x1407f1590
-int AppearWithDemo(QuestScript* script, EventContext* context, int kind);  // 0x1407f3fd0
 
 // Actions with a function of their own, in QuestCommandParts.cpp.
+int IsEventDemoBusy();                                                          // 0x1407efa60
+int IsPlayerOnStage(QuestScript* script, int stage);                            // 0x1407efa10
+void SayRemark(CommandQuest* quest, CommandMob* mob, int situation, int value30, int value28,
+               int value50);                                                    // 0x1407efd30
+int LoadDemo(QuestScript* script, EventContext* context);                       // 0x1407f1250
+int StartDemo(QuestScript* script, EventContext* context);                      // 0x1407f1590
+int FadePicture(QuestScript* script, EventContext* context, int is_in);         // 0x1407f1f30
+int ChangeModelWithDemo(QuestScript* script, EventContext* context, int first_speaks);  // 0x1407f20b0
+int PlayCastDemo(QuestScript* script, EventContext* context);                   // 0x1407f2410
+int ShowTheme(QuestScript* script, EventContext* context);                      // 0x1407f2910
+int AppearWithDemo(QuestScript* script, EventContext* context, int count);      // 0x1407f3fd0
 int EndDemo(QuestScript* script, EventContext* context);                  // 0x1407f0f00
 int ChangeStage(QuestScript* script, EventContext* context);              // 0x1407f0ac0
 void FadeOutForChange(QuestScript* script, int kind, char* name, int hold, int value);  // 0x1407e9a10

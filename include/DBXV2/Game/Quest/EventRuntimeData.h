@@ -10,6 +10,7 @@ namespace XG {
 namespace Game {
 namespace Menu {
 class OggyBase;
+class QTheme;
 }  // namespace Menu
 namespace Quest {
 
@@ -106,7 +107,7 @@ struct QuestScript {
     int m_pad0c;
     QedFile* m_file10;
     CommandPlayer* m_object18;  // what action 93 plays and 102 waits for
-    unsigned char m_unknown20[0x28 - 0x20];
+    Menu::QTheme* m_theme20;    // what action 30 shows
     Menu::OggyBase* m_menu28;  // the dialog that an action opened
     unsigned char m_unknown30[0x48 - 0x30];
     EventRuntimeData* m_runtime48;

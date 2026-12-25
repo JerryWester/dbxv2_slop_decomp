@@ -6690,7 +6690,9 @@ functions = [
 [[unit]]
 name = "Game/Quest/QuestCommandParts"
 functions = [
-  "0x1407e9a10", "0x1407f0ac0", "0x1407f0f00", "0x140815d10",
+  "0x1407e9a10", "0x1407efa10", "0x1407efa60", "0x1407efd30", "0x1407f0ac0", "0x1407f0f00",
+  "0x1407f1250", "0x1407f1590", "0x1407f1f30", "0x1407f20b0", "0x1407f2410", "0x1407f2910",
+  "0x1407f3fd0", "0x140815d10",
 ]
 
 [[unit]]

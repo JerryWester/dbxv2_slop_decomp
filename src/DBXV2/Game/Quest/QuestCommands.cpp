@@ -1028,12 +1028,12 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         g_1415681b8->m_valueb0 = 1;
         break;
 
-    case kActHelper2:
-        result = sub_1407f1f30(script, context, 1);
+    case kActFadeIn:
+        result = FadePicture(script, context, 1);
         break;
 
-    case kActHelper3:
-        result = sub_1407f1f30(script, context, 0);
+    case kActFadeOut:
+        result = FadePicture(script, context, 0);
         break;
 
     case kActPlayBgm: {
@@ -1241,12 +1241,12 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         RequestState(script, GetArgs(script, context)[0].i, context->m_index);
         break;
 
-    case kActAppear1:
+    case kActTrespass:
         result = AppearWithDemo(script, context, 1);
         break;
 
-    case kActLeaveDemo:
-        result = sub_1407f2410(script, context);
+    case kActPlayCastDemo:
+        result = PlayCastDemo(script, context);
         break;
 
     case kActShowResult: {
@@ -1292,7 +1292,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
     }
 
     case kActShowTheme:
-        result = sub_1407f2910(script, context);
+        result = ShowTheme(script, context);
         break;
 
     case kActSetSkin: {
@@ -1562,11 +1562,11 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActAppear2:
+    case kActTrespassTwo:
         result = AppearWithDemo(script, context, 2);
         break;
 
-    case kActAppear3:
+    case kActTrespassThree:
         result = AppearWithDemo(script, context, 3);
         break;
 
@@ -1671,8 +1671,8 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper54:
-        result = sub_1407f20b0(script, context, 1);
+    case kActChangeModel:
+        result = ChangeModelWithDemo(script, context, 1);
         break;
 
     case kActAppear: {
@@ -1988,8 +1988,8 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHelper83:
-        result = sub_1407f20b0(script, context, 0);
+    case kActChangeModel83:
+        result = ChangeModelWithDemo(script, context, 0);
         break;
 
     case kActSendEvent0: {
