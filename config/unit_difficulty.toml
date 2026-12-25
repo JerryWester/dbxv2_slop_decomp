@@ -6604,6 +6604,20 @@ discoveries = ["Claim #1303 (0.08h, 7 iterations). Replacing user0(nullptr), use
 blockers = ["buildDrawableDCUList (0x18004c810, 8.20%, 0x289 vs 0x28f bytes): equivalent reverse-iterator priority eviction loop; differs in register allocation (r14/r15) and inner-loop iterator tracking. Tested inline bitset checks (11.54%, 0x28f) and advancing outer it directly without a separate found iterator (1.10%, 0x296); both reverted (#1303)."]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Common/DemoLauncher"
+band = 2
+reason = "Issue #2571: 13 functions, all exact; the largest has 0x1b8 bytes with string temporaries."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Member of Event::Archive, which calls all public functions. Left out and unread: 0x1402b8ca0 (closed), 0x1402b8e30, and the setter 0x1402b1100 of CmnDemoPlayer, which is declared by address."
+scope_functions = ["0x1402b8670", "0x1402b8790", "0x1402b8820", "0x1402b8880", "0x1402b8920", "0x1402b8970", "0x1402b8990", "0x1402b89b0", "0x1402b89e0", "0x1402b8a70", "0x1402b8c30", "0x1402b8c50", "0x1402b8e00"]
+class_recovery = "partial"
+recovery_notes = "Size 0x68. The object begins with the CmnDemoSetting of the scene list. The two floats at +0x5c and +0x60 and the names are guesses."
+behavior = "Runs an event scene for the archive menu: creates and owns the CmnDemoPlayer, loads <name>/<name> with the stage of the setting, starts it together with its music when it is loaded, and tells when the screen is faded and the scene has ended."
+discoveries = ["Claim #2571: a chain of && over bits of one member is combined into one mask; separate early returns keep the single tests."]
+
+[[unit]]
 module = "render_pass_x64"
 name = "Game/Common/DynamicResolutionMgr"
 band = 3

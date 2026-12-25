@@ -1361,6 +1361,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/DemoLauncher"
+functions = [
+  "0x1402b8670", "0x1402b8790", "0x1402b8820", "0x1402b8880",
+  "0x1402b8920", "0x1402b8970", "0x1402b8990", "0x1402b89b0",
+  "0x1402b89e0", "0x1402b8a70", "0x1402b8c30", "0x1402b8c50",
+  "0x1402b8e00",
+]
+
+[[unit]]
 name = "Game/Common/EgcConverter"
 functions = [
   "0x1402da620", "0x1402da640", "0x1402da660", "0x1402da6a0",

@@ -46,6 +46,7 @@ public:
     int sub_1402b0fc0();                                          // demo-playing query
     void sub_1402b0fd0();                                         // start
     void sub_1402b1060(unsigned int slot, int entry, float value);  // factory; forwarded return contract unrecovered
+    void sub_1402b1100(int value);                                // not read
     void sub_1402b1180();                                         // stop
     void sub_1402b1540(float elapsed);                            // update
     int sub_1401d0e60();                                          // loaded; folded, unread

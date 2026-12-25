@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Common/DemoLauncher.h"
 #include "Game/Common/Procedure/Single.h"
 #include "Game/Common/ScrFade.h"
 #include "Game/Event/IPhase.h"
@@ -14,31 +15,6 @@ namespace Eva {
 class EmDrawContext;
 }
 namespace Game {
-namespace Common {
-
-// Runs one demo scene for a menu; owns the CmnDemoPlayer. GUESS: all names.
-class DemoLauncher {
-public:
-    DemoLauncher();   // 0x1402b8670
-    ~DemoLauncher();  // 0x1402b8790
-
-    void Release();              // 0x1402b8820
-    int IsReturned();            // 0x1402b8920
-    int IsPrepared();            // 0x1402b8970
-    int IsActive();              // 0x1402b8990
-    int IsFadedOut();            // 0x1402b89b0
-    void Play();                 // 0x1402b89e0
-    void Prepare();              // 0x1402b8a70
-    void SetSetting(int value);  // 0x1402b8c30
-    int Start(const void* demo, float fade_out, float fade_in);  // 0x1402b8ca0
-    void Finish();               // 0x1402b8e00
-    void Update();               // 0x1402b8e30
-
-    void* m_unk00[0xd];
-};
-
-}  // namespace Common
-
 namespace Event {
 
 // Phase of the archive in which the demos of the online scenarios can be
