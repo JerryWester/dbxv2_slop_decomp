@@ -415,6 +415,7 @@ struct EmDrawContextArray {
 class XGCORE_API EmDraw {
 public:
     EmDraw();
+    virtual void Uninstantiate() {}
     virtual ~EmDraw();
 
     static EmDraw* GetInstance();
