@@ -6,10 +6,6 @@ namespace Eva {
 
 static_assert(sizeof(EmSyncPoint) == 8, "thread-owned event extent");
 
-EmSyncPoint::EmSyncPoint() {
-    m_handle = CreateEventW(nullptr, TRUE, FALSE, nullptr);
-}
-
 void EmSyncPoint::Wait(unsigned int milliseconds) {
     if (WaitForSingleObject(m_handle, milliseconds) == WAIT_OBJECT_0) {
         ResetEvent(m_handle);

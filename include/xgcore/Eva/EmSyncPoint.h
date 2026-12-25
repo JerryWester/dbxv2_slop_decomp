@@ -9,7 +9,8 @@ namespace Eva {
 // Copy/assignment ownership and concurrency semantics remain unreviewed.
 class XGCORE_API EmSyncPoint {
 public:
-    EmSyncPoint();
+    // 0x1800bb890; expanded in the constructor of EmFileSystemImpl (0x180026710).
+    EmSyncPoint() { m_handle = CreateEventW(nullptr, TRUE, FALSE, nullptr); }
     void Wait() {
         if (WaitForSingleObject(m_handle, INFINITE) == WAIT_OBJECT_0) {
             ResetEvent(m_handle);
