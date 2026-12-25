@@ -16,6 +16,7 @@ public:
     ~RecordMaster() override;                            // inlined in ??_G 0x1405bfbf0
     void vf09(float elapsed) override;                   // 0x1405bfe10
     void vf11(Eva::EmDrawContext* context) override;     // 0x1405bfd10
+    void vf13(const OggyEventPrefix*) override { SetMenuFlagMask(1, 1); }
     void vf17(const OggyEventPrefix* event) override;    // 0x1405bfcd0
 
     void sub_1405bfd40();  // closes it
