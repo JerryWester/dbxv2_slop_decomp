@@ -129,17 +129,17 @@ void EmGenericBufferMemoryPool::Release() {
 }
 
 EmGenericBuffer* EmGenericBufferMemoryPool::GetGenericBuffer(unsigned int handle) {
-    return m_pool.Find(handle);
+    return m_pool.Lookup(handle);
 }
 
 void EmGenericBufferMemoryPool::ClearRWGenericBufferUint(EmDrawContext* context, unsigned int handle,
                                                          GE::GenericBufferType type, const unsigned int values[4]) {
-    m_pool.Find(handle)->ClearRWGenericBufferUint(context, type, values);
+    GetGenericBuffer(handle)->ClearRWGenericBufferUint(context, type, values);
 }
 
 void EmGenericBufferMemoryPool::ClearRWGenericBufferFloat(EmDrawContext* context, unsigned int handle,
                                                           GE::GenericBufferType type, const float values[4]) {
-    m_pool.Find(handle)->ClearRWGenericBufferFloat(context, type, values);
+    GetGenericBuffer(handle)->ClearRWGenericBufferFloat(context, type, values);
 }
 
 void EmGenericBufferMemoryPool::CopyStructureCount(EmDrawContext* context, unsigned int dst, unsigned int offset,
@@ -150,13 +150,13 @@ void EmGenericBufferMemoryPool::CopyStructureCount(EmDrawContext* context, unsig
 
 void EmGenericBufferMemoryPool::SetGenericBuffer(EmDrawContext* context, GE::ShaderStage stage, unsigned int slot,
                                                  GE::GenericBufferType type, unsigned int handle) {
-    m_pool.Find(handle)->SetGenericBuffer(context, stage, slot, type);
+    GetGenericBuffer(handle)->SetGenericBuffer(context, stage, slot, type);
 }
 
 void EmGenericBufferMemoryPool::SetRWGenericBuffer(EmDrawContext* context, GE::ShaderStage stage, unsigned int slot,
                                                    GE::GenericBufferType type, unsigned int handle,
                                                    unsigned int initial_count) {
-    m_pool.Find(handle)->SetRWGenericBuffer(context, stage, slot, type, initial_count);
+    GetGenericBuffer(handle)->SetRWGenericBuffer(context, stage, slot, type, initial_count);
 }
 
 unsigned int EmGenericBufferMemoryPool::GetByteSize() {
