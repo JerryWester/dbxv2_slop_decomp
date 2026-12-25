@@ -6,7 +6,7 @@ namespace XG { namespace Job {
 template<class T> class Functor : public IFunctor {
 public:
     typedef void (T::*Callback)(HandlePrefix*);
-    Functor(T* receiver, const Callback& callback)
+    Functor(T* receiver, Callback callback)
         : m_receiver(receiver), m_callback(callback) {}
     void Invoke(HandlePrefix* job) override {
         (m_receiver->*m_callback)(job);
