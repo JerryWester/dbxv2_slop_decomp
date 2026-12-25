@@ -1,3 +1,5 @@
+// The names of GE::CmdUnit as GE/EngineDX11.h needs them.
+#define XG_GE_CMDUNIT_EXPORT_NAMES
 #include "Eva/EmMoviePlayer.h"
 #include "Eva/EmMovieRenderer.h"
 #include "GE/Device.h"
