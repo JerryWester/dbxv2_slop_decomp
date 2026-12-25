@@ -3,6 +3,7 @@
 #include "Game/Event/BattleNormal.h"
 #include "Game/System/UserLog.h"
 #include "Game/Common/FrameTiming.h"
+#include "Game/Menu/BattleSpecManager.h"
 
 namespace XG {
 namespace Game {
@@ -171,7 +172,6 @@ extern BnMatchManager* g_1415681b8;
 extern void* g_141568230;
 extern BnBattleSystem* g_1415681c0;
 extern void* g_141568188;
-extern void* g_1415828c0;
 extern void* g_14157f0b0;
 extern void* g_141581a78;
 extern BnSaveRoot* g_14158d110;
@@ -218,7 +218,6 @@ void sub_140278520(void* training);
 void sub_1402787a0(void* training);
 int sub_140092960(void* quest);
 unsigned int sub_1400433e0(void* quest);
-void* sub_1401074d0(void* obj);
 void sub_140092370(void* obj);
 int sub_14057fef0(Menu::MatchingDialog* dialog);
 void sub_14057fa80(Menu::MatchingDialog* dialog);
@@ -747,7 +746,7 @@ void BattleNormal::vf39(float dt) {
     if (!m_unk40) {
         m_unk08 &= ~1u;
         m_unk10 = 7;
-        sub_140092370(sub_1401074d0(g_1415828c0));
+        sub_140092370(Menu::BattleSpecManager::GetInstancePtr()->GetSession());
         return;
     }
     if (m_unk58 > 6.0f && !sub_14057fef0(m_unk40)) {
