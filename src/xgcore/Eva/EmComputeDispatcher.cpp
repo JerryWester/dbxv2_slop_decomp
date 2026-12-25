@@ -2,7 +2,7 @@
 #include <string.h>
 #include "Eva/EmCompute.h"
 #include "Eva/EmDrawContext.h"
-#include "Eva/EmCanvas.h"
+#include "Eva/EmCanvasImpl.h"
 #include "Eva/EmTexture.h"
 #include "Eva/EmSampler.h"
 #include "Eva/EmVertexBuffer.h"
@@ -37,7 +37,7 @@ inline GE::DeviceBase& deviceOf(EmDrawContext* context) { return context->m_ge_d
 // EmCanvasPortfolio::GetCanvas, inlined by LTCG (the portfolio itself is unused).
 inline const EmCanvas* findCanvas(unsigned int handle) {
     EmCanvasPortfolio::GetInstance();
-    return static_cast<const EmCanvasMemoryPool*>(EmCanvasMemoryPool::m_pInstance)->GetData(handle);
+    return static_cast<const EmCanvasMemoryPool*>(canvasPool())->GetData(handle);
 }
 
 inline unsigned long long* newCommand(GE::DeviceBase* device, unsigned int id, unsigned int qwords) {

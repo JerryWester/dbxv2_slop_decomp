@@ -154,9 +154,12 @@ public:
     EmHandlePool<EmCanvasNode> m_pool; // 0x18
     unsigned int m_magic;              // 0x80
 
+private:
+    friend class EmCanvasPortfolio;
+    friend class EmDrawContext;
+    friend EmCanvasMemoryPool* canvasPool();  // LTCG inlined GetInstance
     static EmCanvasMemoryPool* m_pInstance;
 
-private:
     __declspec(noinline) unsigned int allocCanvas();
     __declspec(noinline) void freeCanvas(unsigned int handle);
 };
