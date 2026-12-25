@@ -21,6 +21,16 @@ class TtlMenuQuestBattleUI : public OggyBaseSe {
 public:
     TtlMenuQuestBattleUI();                // 0x1408c7d70
     ~TtlMenuQuestBattleUI() override;      // 0x1408c7e10, ??_G 0x1408c7eb0
+    void vf09(float elapsed) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf09(elapsed);
+        }
+    }
+    void vf11(Eva::EmDrawContext* ctx) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf11(ctx);
+        }
+    }
 
     int IsLoaded();                        // 0x1408c7f70
     // Starts the movie again. GUESS: the meaning of value.
