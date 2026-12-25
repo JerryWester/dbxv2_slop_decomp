@@ -8701,24 +8701,6 @@ deferred_reason = "Land 1/9 exact (Finalize, 75/1490 bytes) and release #337. Re
 
 [[unit]]
 module = "xgcore"
-name = "GE/ResourceManager"
-band = 3
-reason = "Issue #339: untouched prospective exploration candidate in xgcore GE (12 functions, 1370 bytes). 7/12 functions (827/1370 bytes) match 100% exact with v140: Finalize, Collect, LostDevice, ResetDevice, Add, Release, and GetNext."
-blockers = ["#267"]
-scope_reviewed = true
-layout_known = true
-scope_notes = "All 12 XG::GE::ResourceManager functions reviewed (0x1800ebc00..0x1800f0840). ResourceManager inherits XG::Singleton<ResourceManager> and is 0x58 bytes: vptr (+0x00), Monitor/CRITICAL_SECTION m_cs (+0x08..+0x2f), Resource* m_head (+0x30), Resource* m_tail (+0x38), Resource* m_released (+0x40), int m_count (+0x48), and PlatformResourceManager* m_platform (+0x50, 0x30 bytes: CRITICAL_SECTION + PlatformResourcePool*). Also recovered Resource intrusive doubly-linked list fields m_next (+0x18) and m_prev (+0x20) and virtual slots [5] OnLostDevice (+0x28) and [6] OnResetDevice (+0x30)."
-scope_functions = ["0x1800ebc00", "0x1800ebc80", "0x1800ebd20", "0x1800ebd90", "0x1800ebe00", "0x1800ebe80", "0x1800ebf40", "0x1800ebfc0", "0x1800ec050", "0x1800ec0c0", "0x1800ec160", "0x1800f0840"]
-class_recovery = "partial"
-recovery_notes = "7/12 listed functions (827/1370 bytes) match 100% exact with verified relocation targets (__imp_EnterCriticalSection, __imp_LeaveCriticalSection, ResourceManager::Collect, sub_1800ead30, sub_1800eac90): Finalize (115), Collect (184), LostDevice (123), ResetDevice (133), Add (99), Release (158), and GetNext (15). Remaining 5 functions (ctor, dtor, deleting dtors, Initialize) depend on #267 (XG::g_heap.Alloc/Free LTCG dropped-this ABI)."
-behavior = "Singleton manager tracking all live GE::Resource instances in an intrusive doubly-linked list (m_head/m_tail) and deferred deletions in a singly-linked list (m_released), synchronized by a critical section: Add appends to active list; Release unlinks from active list and pushes to m_released; Collect drains m_released calling ReleaseResource() and deleting each resource; LostDevice/ResetDevice notify all active resources via virtual slots [5]/[6]; Finalize flushes platform pool, collects, and destroys remaining active resources; GetNext iterates the active list."
-elapsed_hours = 0.08
-iterations = 4
-deferred_reason = "Land 7/12 exact (827/1370 bytes) and release #339. Remaining 5 functions depend on #267 (XG::g_heap.Alloc/Free ABI)."
-discoveries = ["Claim #339 matched 7/12 functions (827/1370 bytes) across 4 attempts with v140: Finalize (115), Collect (184), LostDevice (123), ResetDevice (133), Add (99), Release (158), and GetNext (15). Elapsed is claim-to-verification wall time, not active labor.", "Recovered GE::Resource intrusive doubly-linked list pointers m_next (+0x18) and m_prev (+0x20), replacing the 16-byte m_unk18 padding across Texture2D/VertexBuffer/IndexBuffer/ConstantBuffer/GenericBuffer/InputLayout, plus virtual slots [5] OnLostDevice and [6] OnResetDevice.", "Claim #1721 (released after triage): the 15 exported GE::Create functions 0x1800ec170 to 0x1800eccc0 are one pattern: allocate 0x30 bytes from the heap (alignment 16), construct, Create, then ResourceManager::Add or delete, and return kErrorCode_Success or -6. All of them are blocked by the heap receiver (#267): retail calls 0x1800d17f0 without loading rcx. The vertex and index buffer versions inline Create; CreateSampler first looks up an equal sampler in the pool of the platform manager under its lock. Worth writing together once #267 is resolved."]
-
-[[unit]]
-module = "xgcore"
 name = "Eva/IEmFile"
 band = 2
 reason = "Issue #341: untouched prospective exploration candidate in xgcore Eva (9 functions, 733 bytes). 6/9 functions (180/733 bytes) match 100% exact with v140 on attempt 1: TryOpen, IsError, Uninstantiate, ~IEmFile, IEmFile, and IsComplete."
@@ -10584,6 +10566,24 @@ elapsed_hours = 0.03
 iterations = 1
 deferred_reason = "Land 1/4 exact (32/321 bytes) and release #371. Remaining 3 functions (ctor, dtor, ReleaseResource) depend on #267 (XG::g_heap.Alloc/Free dropped-this ABI)."
 discoveries = ["Claim #371 matched 1/4 functions (32/321 bytes) on attempt 1 with v140: Create (32). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/ResourceManager"
+band = 3
+reason = "Issue #339: untouched prospective exploration candidate in xgcore GE (12 functions, 1370 bytes). 7/12 functions (827/1370 bytes) match 100% exact with v140: Finalize, Collect, LostDevice, ResetDevice, Add, Release, and GetNext."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 12 XG::GE::ResourceManager functions reviewed (0x1800ebc00..0x1800f0840). ResourceManager inherits XG::Singleton<ResourceManager> and is 0x58 bytes: vptr (+0x00), Monitor/CRITICAL_SECTION m_cs (+0x08..+0x2f), Resource* m_head (+0x30), Resource* m_tail (+0x38), Resource* m_released (+0x40), int m_count (+0x48), and PlatformResourceManager* m_platform (+0x50, 0x30 bytes: CRITICAL_SECTION + PlatformResourcePool*). Also recovered Resource intrusive doubly-linked list fields m_next (+0x18) and m_prev (+0x20) and virtual slots [5] OnLostDevice (+0x28) and [6] OnResetDevice (+0x30)."
+scope_functions = ["0x1800ebc00", "0x1800ebc80", "0x1800ebd20", "0x1800ebd90", "0x1800ebe00", "0x1800ebe80", "0x1800ebf40", "0x1800ebfc0", "0x1800ec050", "0x1800ec0c0", "0x1800ec160", "0x1800f0840", "0x1800c37d0", "0x1800c37e0", "0x1800c37f0", "0x1800c3810"]
+class_recovery = "partial"
+recovery_notes = "7/12 listed functions (827/1370 bytes) match 100% exact with verified relocation targets (__imp_EnterCriticalSection, __imp_LeaveCriticalSection, ResourceManager::Collect, sub_1800ead30, sub_1800eac90): Finalize (115), Collect (184), LostDevice (123), ResetDevice (133), Add (99), Release (158), and GetNext (15). Remaining 5 functions (ctor, dtor, deleting dtors, Initialize) depend on #267 (XG::g_heap.Alloc/Free LTCG dropped-this ABI)."
+behavior = "Singleton manager tracking all live GE::Resource instances in an intrusive doubly-linked list (m_head/m_tail) and deferred deletions in a singly-linked list (m_released), synchronized by a critical section: Add appends to active list; Release unlinks from active list and pushes to m_released; Collect drains m_released calling ReleaseResource() and deleting each resource; LostDevice/ResetDevice notify all active resources via virtual slots [5]/[6]; Finalize flushes platform pool, collects, and destroys remaining active resources; GetNext iterates the active list."
+elapsed_hours = 0.08
+iterations = 4
+discoveries = ["Claim #339 matched 7/12 functions (827/1370 bytes) across 4 attempts with v140: Finalize (115), Collect (184), LostDevice (123), ResetDevice (133), Add (99), Release (158), and GetNext (15). Elapsed is claim-to-verification wall time, not active labor.", "Recovered GE::Resource intrusive doubly-linked list pointers m_next (+0x18) and m_prev (+0x20), replacing the 16-byte m_unk18 padding across Texture2D/VertexBuffer/IndexBuffer/ConstantBuffer/GenericBuffer/InputLayout, plus virtual slots [5] OnLostDevice and [6] OnResetDevice.", "Claim #1721 (released after triage): the 15 exported GE::Create functions 0x1800ec170 to 0x1800eccc0 are one pattern: allocate 0x30 bytes from the heap (alignment 16), construct, Create, then ResourceManager::Add or delete, and return kErrorCode_Success or -6. All of them are blocked by the heap receiver (#267): retail calls 0x1800d17f0 without loading rcx. The vertex and index buffer versions inline Create; CreateSampler first looks up an equal sampler in the pool of the platform manager under its lock. Worth writing together once #267 is resolved.", "Claim #2440 (listing only, no new source): 0x1800c37d0, 0x1800c37e0, 0x1800c37f0, 0x1800c3810 already had an exact body in the object of this unit and were listed nowhere. 11/16 exact now."]
+blockers = ["#267"]
+deferred_reason = "Land 7/12 exact (827/1370 bytes) and release #339. Remaining 5 functions depend on #267 (XG::g_heap.Alloc/Free ABI)."
 
 [[unit]]
 module = "xgcore"
