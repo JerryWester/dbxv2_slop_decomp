@@ -5363,7 +5363,7 @@
 0x1800bc1b0 0x12 ??0ProfileStream@Afx@XG@@QEAA@AEAVProfile@12@@Z kind=leaf  # exact (export)
 0x1800bc1d0 0xb ??1ProfileStream@Afx@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x1800bc1e0 0x16 ??0ProfileStream@Afx@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
-0x1800bc200 0x7b ??_GProfileStream@Afx@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800bc200 0x7b ??_EProfileStream@Afx@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800bc280 0x65 ?LoadEvaCoreModule@XG@@YAXXZ kind=func  # exact
 0x1800bc2f0 0x28c XG::Afx::ProfileStream::vf03 kind=func  # guess
 0x1800bc580 0x41a XG::Afx::ProfileStream::vf04 kind=func  # guess
