@@ -1,6 +1,7 @@
 #include "Drv/Drv.h"
 #include "Afx/IFramework.h"
 #include "Drv/GestureManager.h"
+#include "Drv/ModuleManager.h"
 #include "Drv/Pad/RemapManager.h"
 #include "XG/Heap.h"
 #include <string.h>
@@ -11,7 +12,6 @@ namespace Drv {
 // Modules indexed by ModuleType, and the window each device listens to.
 extern ModuleInterface* g_modules[MODULE_COUNT];
 extern HWND g_window_handles[];
-extern ModuleManager g_module_manager;
 extern GestureManager* g_gesture_manager;
 
 static inline Pad::ModuleBase& pad() { return *static_cast<Pad::ModuleBase*>(g_modules[MODULE_PAD]); }

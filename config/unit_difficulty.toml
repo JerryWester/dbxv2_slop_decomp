@@ -288,6 +288,23 @@ deferred_reason = "All eleven bodies are complete. The six partials wait for wha
 
 [[unit]]
 module = "xgcore"
+name = "Drv/ModuleManager"
+band = 3
+reason = "#2672: area 8 of the xgcore survey, the module manager behind the functions of Drv/Drv.h (13 functions)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The manager, its default modules and the two own functions of the touch module without a device, 0x1800db360-0x1800dc3f0. Not listed: CreateActionMap 0x1800dbb20 (allocator, #267) and the STL between them. The destructor of the base gesture, 0x1800dc400, is in Drv/GestureManager."
+scope_functions = ["0x1800db360", "0x1800db400", "0x1800db5a0", "0x1800db6a0", "0x1800db760", "0x1800db8e0", "0x1800dba00", "0x1800dbac0", "0x1800dbd50", "0x1800dbea0", "0x1800dc050", "0x1800dc3e0", "0x1800dc3f0"]
+class_recovery = "partial"
+recovery_notes = "4/13 exact: the constructor of the default modules, StopModule, and GetData and GetMotion of the touch module. The layout of the manager is complete (0x470 bytes); only the size of Touch::Data is unknown. All names are GUESSES."
+behavior = "One object holds the four active input modules, the named action maps, the gestures, a frame timer and the pad remaps. A module that is stopped or does not start is replaced by a built-in one without input; error -2 from its start counts as success. Sync does nothing while the application is not active; it updates the modules, the action maps and the gestures. It notes the first error of the modules but returns the result of the last one. GetActionMap gives the map with the empty name for an unknown name."
+iterations = 4
+discoveries = ["The game has one instance at 0x1805d3780, and the linker put its address into these methods, which ignore `this` (probably LTCG): Initialize, Finalize, Sync, StartModule, StopModule, DeleteActionMap, GetActionMap, CollectActionMap. They are written with g_module_manager. The constructor and the destructor have the address too but are written with members, as a constructor cannot name its object in the initializer list. The constructor of the default modules uses `this` in the game.", "inline_level = 1 keeps the call of StopModule in StartModule but makes nothing exact and stops the expansion that the game has in Finalize, so the unit does not use it.", "The table 0x180355c08 gave the slots that Drv/Pad/PadModule.h did not declare; each returns 0 or does nothing."]
+blockers = ["LTCG: fixed address in the constructor and destructor; no receiver in the calls of CreateActionMap and StopModule; a local in the stack slot of the unused `this` (Initialize, CollectActionMap).", "std::_Deallocate stays a call in the game (#193, #870): DeleteActionMap, GetActionMap, destructor.", "RemapManager::Finalize belongs to Drv/Pad/RemapManager; the game expands it in Finalize."]
+deferred_reason = "All thirteen bodies are complete. CollectActionMap has the size and the instructions of the game and differs in two stack slots and one stored register. In Sync the loop over the modules compares with the end address in the game and counts down here; two forms were tried."
+
+[[unit]]
+module = "xgcore"
 name = "Drv/PinchGestureAccessor"
 band = 2
 reason = "Issue #178: selected at rank 185 (band 2, effort 0.77, low confidence). Both count and indexed event access match exactly; the observed vector offset is 0x40 and event stride is 0x34, with opaque payload fields. elapsed_hours is claim-to-verification wall time."

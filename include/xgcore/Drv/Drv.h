@@ -16,6 +16,7 @@ enum ModuleStatus { };
 
 class IActionMap;
 class Gesture;
+class ModuleManager;   // Drv/ModuleManager.h
 class GestureManager;  // Drv/GestureManager.h
 struct GestureCreationDesc;
 
@@ -226,15 +227,15 @@ public:
     virtual const Capabilities& GetCapabilities(unsigned int device) = 0;  // [11]
     // GUESS: 1 is the remapped input, 2 the raw one.
     virtual const Input& GetInput(unsigned int device, int kind) = 0;   // [12]
-    virtual void vf13() = 0;
+    virtual void vf13(unsigned int device, const Input& input) = 0;     // replaces input 1
     virtual const Vibration& GetVibration(unsigned int device) = 0;     // [14]
     virtual int IsEnableVibration(unsigned int device) = 0;             // [15]
     virtual void EnableVibration(unsigned int device, int enable) = 0;  // [16]
     virtual void SetVibration(unsigned int device, const Vibration& vibration) = 0;  // [17]
-    virtual void vf18() = 0;
+    virtual void vf18(unsigned int device, int dead_zone) = 0;
     virtual void vf19(void* unk0, void* unk1) = 0;
     virtual const char* GetDeviceName(unsigned int device) = 0;         // [20]
-    virtual void vf21() = 0;
+    virtual const char* vf21(unsigned int device) = 0;                  // the instance GUID as text
     virtual void SetRemap(unsigned int device, const Remap* remap) = 0;  // [22]
 };
 
@@ -274,22 +275,6 @@ XGCORE_API const Data& GetData(unsigned int device);
 XGCORE_API int GetMotionNum(unsigned int device);
 XGCORE_API const Motion& GetMotion(unsigned int device, int index);
 }  // namespace Touch
-
-// Owner of the active modules and the action maps. GUESS: all names. Its
-// module table is what Drv.cpp reads as g_modules, so there is one global
-// instance; LTCG dropped the unused `this` at every call to it.
-class ModuleManager {
-public:
-    ErrorCode Initialize(int flags);
-    void Finalize();
-    ErrorCode Sync();
-    ErrorCode StartModule(ModuleInterface* module, int param);
-    void StopModule(ModuleType type);
-    IActionMap& CreateActionMap(const char* name);
-    void DeleteActionMap(const char* name);
-    IActionMap& GetActionMap(const char* name);
-    void CollectActionMap(std::vector<IActionMap*>& out);
-};
 
 XGCORE_API ErrorCode Initialize(int flags);
 XGCORE_API void Finalize();

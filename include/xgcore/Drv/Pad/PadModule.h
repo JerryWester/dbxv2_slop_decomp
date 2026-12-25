@@ -59,16 +59,28 @@ public:
 
     PadModule();
     virtual ~PadModule() {}
+    virtual ErrorCode vf01(int) { return kErrorCode_Success; }
     virtual void vf02();
     virtual ErrorCode vf03(float seconds);
+    virtual ModuleType GetModuleType() { return MODULE_PAD; }
     virtual ModuleStatus GetModuleStatus() { return m_status; }
     virtual int GetDeviceNum() { return m_device_num; }
+    virtual LRESULT HookWindowMessage(HWND, UINT, WPARAM, LPARAM) { return 0; }
     virtual int GetConnectedDeviceCount();
     virtual int GetMaxDeviceCount() { return MAX_DEVICES; }
+    virtual DeviceStatus GetStatus(unsigned int) { return DeviceStatus(); }
     virtual const Capabilities& GetCapabilities(unsigned int device);
     virtual const Input& GetInput(unsigned int device, int kind);
+    virtual void vf13(unsigned int, const Input&) {}
     virtual const Vibration& GetVibration(unsigned int device);
+    virtual int IsEnableVibration(unsigned int) { return 0; }
+    virtual void EnableVibration(unsigned int, int) {}
+    virtual void SetVibration(unsigned int, const Vibration&) {}
+    virtual void vf18(unsigned int, int) {}
     virtual void vf19(void* unk0, void* unk1);
+    virtual const char* GetDeviceName(unsigned int) { return nullptr; }
+    virtual const char* vf21(unsigned int) { return nullptr; }
+    virtual void SetRemap(unsigned int, const Remap*) {}
     // All devices together.
     virtual const Input& GetMergedInput(int kind);  // [23]
     // Whether any device has one of the buttons; stores the first one.

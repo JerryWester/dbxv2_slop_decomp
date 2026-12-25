@@ -809,6 +809,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Drv/ModuleManager"
+functions = [
+  "0x1800db360", "0x1800db400", "0x1800db5a0", "0x1800db6a0",
+  "0x1800db760", "0x1800db8e0", "0x1800dba00", "0x1800dbac0",
+  "0x1800dbd50", "0x1800dbea0", "0x1800dc050", "0x1800dc3e0",
+  "0x1800dc3f0",
+]
+
+[[unit]]
 name = "Drv/PinchGestureAccessor"
 complete = true
 functions = ["0x1800dcee0", "0x1800dcf10"]
