@@ -26,11 +26,8 @@ void SingleBase::Update() {
         m_start18 = now;
         m_restart20 = 0;
     } else {
-        const unsigned __int64 start = m_start18;
-        const unsigned __int64 delta = now - start;
-        const unsigned int low_delta = static_cast<unsigned int>(now) -
-                                       static_cast<unsigned int>(start);
-        elapsed = delta <= limit ? low_delta : limit;
+        const unsigned int low_start = static_cast<unsigned int>(m_start18);
+        elapsed = now - m_start18 <= limit ? static_cast<unsigned int>(now) - low_start : limit;
     }
     m_elapsed0c = elapsed;
     vf01();
