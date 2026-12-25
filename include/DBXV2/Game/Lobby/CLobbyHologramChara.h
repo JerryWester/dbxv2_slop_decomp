@@ -25,6 +25,10 @@ public:
     virtual void vf20() override;                         // 0x1404a77c0 called when the model is there
     virtual void vf35(Eva::EmDrawContext* context) override;  // 0x1404a72b0 draws the model
 
+    virtual void vf36(Eva::EmDrawContext*) override {}
+    virtual void vf38(Eva::EmDrawContext*) override {}
+    virtual const Eva::EmVector* vf52() override;         // 0x1404a7300
+
     static void operator delete(void* p) { XG::HeapFree(p); }
 
     void UpdateJob(Job::HandlePrefix* job);               // 0x1404a79c0 GUESS: name, the job of the update

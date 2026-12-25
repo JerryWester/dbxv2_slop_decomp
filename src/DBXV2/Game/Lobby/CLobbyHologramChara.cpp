@@ -35,6 +35,10 @@ void CLobbyHologramChara::vf35(Eva::EmDrawContext* context) {
     }
 }
 
+const Eva::EmVector* CLobbyHologramChara::vf52() {
+    return reinterpret_cast<const Eva::EmVector*>(&m_unkbec);
+}
+
 void CLobbyHologramChara::vf20() {
     sub_14048f1f0();
     if (m_unk5a8 != nullptr) {

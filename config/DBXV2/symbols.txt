@@ -22127,6 +22127,7 @@
 0x1404a71f0 0x64 ??0CLobbyHologramChara@Lobby@Game@XG@@QEAA@XZ kind=func
 0x1404a7260 0x4f ??_GCLobbyHologramChara@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404a72b0 0x42 ?vf35@CLobbyHologramChara@Lobby@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func
+0x1404a7300 0x8 ?vf52@CLobbyHologramChara@Lobby@Game@XG@@UEAAPEBUEmVector@Eva@4@XZ kind=leaf  # vtable slot 52
 0x1404a7310 0x1bf sub_1404a7310 kind=func
 0x1404a74d0 0x1db shared_vfunc_1404A74D0 kind=func  # guess
 0x1404a76b0 0x107 sub_1404a76b0 kind=func
