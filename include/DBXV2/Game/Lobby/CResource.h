@@ -53,12 +53,14 @@ public:
     int AreAnimationFilesReady() const;                // 0x140414370
     int IsSystemReady();                               // 0x140414390
     void RequestChara(CharaResourceEntry* entry, int id, const LobbyCharaRequest* request, bool flag);  // 0x1404143f0
+    void RequestSystem();                              // 0x140414490
     void SetExtraFiles(int extra);                     // 0x140414680
     void RequestActionFiles();                         // 0x140414690
     void RequestAnimationFiles();                      // 0x140415040
     void LoadEventMaps();                              // 0x140415ae0
     void LoadMaps(int area);                           // 0x140415bb0
-    void Finalize();                                   // 0x140415fe0, not written
+    void Finalize();                                   // 0x140415fe0
+    void UpdateCharas();                               // 0x1404164c0
     void ReleaseMaps(int lobby, int stages, int extras, int events);  // 0x1404161e0
 
 private:
@@ -70,6 +72,7 @@ private:
     };
 
     const void* GetLobbyText() const;
+    void LoadCharas();  // 0x1404164d0 GUESS: name
 
     MapEntry m_maps20[1 + STAGE_COUNT];           // +0x020, the lobby and its stages
     MapEntry m_event_maps130[STAGE_COUNT];        // +0x130
@@ -83,9 +86,9 @@ private:
     int m_lobby_text_index2c4;                    // indices in m_text260
     int m_log_view_text_index2c8;
     int m_template_index2cc;                      // index in m_stage268
-    int m_unknown2d0;
+    float m_load_time2d0;                         // since characters were taken from the queue
     int m_charas_active2d4;
-    int m_unknown2d8;
+    float m_drop_time2d8;                         // until more characters may be dropped
     std::unordered_map<int, CharaResourceEntry> m_charas2e0;
     mutable Monitor m_monitor320;                 // +0x320
     Common::Message::File* m_message348;          // +0x348

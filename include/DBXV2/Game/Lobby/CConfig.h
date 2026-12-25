@@ -104,12 +104,12 @@ public:
     float m_lod_distances[kLodNum];  // +0xf0
     int m_chara_limit;        // +0xf8, characters drawn at once
     int m_unkfc;
-    int m_unk100;
-    int m_unk104;
+    float m_unk100;           // +0x100 time between two looks at the characters to load
+    unsigned int m_unk104;    // +0x104 characters that load at once
     float m_view_distance;    // +0x108
     float m_view_cosine;      // +0x10c
-    int m_unk110;
-    int m_unk114;
+    unsigned int m_unk110;    // +0x110 characters that are dropped at once
+    float m_unk114;           // +0x114 time until more are dropped
     int m_unk118;
     unsigned char m_unk11c;
     int m_unk120;

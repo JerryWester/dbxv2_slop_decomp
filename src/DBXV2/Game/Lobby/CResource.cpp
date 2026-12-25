@@ -1,6 +1,16 @@
 #include "Game/Lobby/CResource.h"
 #include "Game/Battle/CharacterFileHandle.h"
+#include "Game/Battle/MobCharacterFiles.h"
+#include "Game/Common/AvatarDataManager.h"
+#include "Game/Common/Chara.h"
+#include "Game/Lobby/CConfig.h"
+#include <algorithm>
 #include <cstring>
+#include <vector>
+
+namespace std {
+extern template void vector<int>::_Tidy();  // 0x1400577f0
+}
 
 // Observed inline cleanup: the active flag is not cleared, only the jobs.
 inline XG::Job::Helper::~Helper() {
@@ -19,6 +29,13 @@ struct PathBuffer {
     char m_text[N];
 };
 template <> PathBuffer<0x80>::PathBuffer(const char* format, ...);  // 0x1403c6470
+template <> PathBuffer<0x100>::PathBuffer(const char* format, ...);  // 0x140410570
+
+int IsAvatar(int chara);
+const char* sub_1402b9940();  // language suffix
+namespace Common { float GetFrameDelta(); }
+extern Battle::MobCharacterFiles* g_141568238;
+extern Common::AvatarDataManager* g_141568240;
 
 void sub_140195c70(const void* data);
 
@@ -30,6 +47,7 @@ struct StageFiles {
 };
 extern StageFiles* g_141582828;
 
+extern const char* g_1414b8750[19];  // paths of the system files
 extern const char* g_1414b87f0[16];  // stage names of the maps
 extern const char* g_1414b8870[16];  // stage names of the event maps
 extern const char* g_1414b88f0[2];   // names of the extra maps
@@ -44,12 +62,10 @@ extern const unsigned int dat_14108cd30[13];  // the stages of each area, a bit 
 extern const int dat_14108cd70[16];           // the numbers of the stages
 extern const unsigned int dat_14108cdb0[13];  // the extra maps of each area, a bit each
 
-// Only the member that is set here is known.
-class LobbyCharaResourceBase {
-public:
-    unsigned char m_unk00[0xc8];
-    int m_unkc8;  // +0xc8
-};
+// The class adds nothing that is known.
+class LobbyCharaResourceBase : public Common::CharaResourceBase {};
+
+int sub_1404a58e0(int id);  // 0x1404a58e0
 
 // GUESS: name. What a character of the lobby wants to be loaded.
 struct LobbyCharaRequest {
@@ -65,7 +81,7 @@ CResource::CResource() : m_monitor320(0) {
     m_text260 = nullptr;
     m_stage268 = nullptr;
     m_actions270 = nullptr;
-    m_unknown2d0 = 0;
+    m_load_time2d0 = 0;
     m_charas_active2d4 = 0;
     std::memset(m_maps20, 0, sizeof(m_maps20));
     std::memset(m_event_maps130, 0, sizeof(m_event_maps130));
@@ -73,7 +89,7 @@ CResource::CResource() : m_monitor320(0) {
     m_charas2e0.clear();
     m_message348 = nullptr;
     m_extra_files450 = 0;
-    m_unknown2d8 = 0;
+    m_drop_time2d8 = 0;
     Finalize();
 }
 
@@ -305,11 +321,34 @@ void CResource::RequestChara(CharaResourceEntry* entry, int id, const LobbyChara
         entry->sub_140416d50();
         entry->m_unknown20 = flag;
         entry->m_unknown1c = id;
-        entry->m_unknown22 = request->m_unk0c;
+        entry->m_costume22 = request->m_unk0c;
         entry->m_state04 = 1;
     } else if (entry->m_state04 == 1) {
         entry->m_unknown20 = flag;
     }
+}
+
+void CResource::RequestSystem() {
+    if (m_text260 != nullptr) {
+        delete m_text260;
+        m_text260 = nullptr;
+    }
+    m_text260 = XG_NEW Battle::CharacterFileTable(2);
+    m_lobby_text_index2c4 = Battle::AppendCharacterFile(
+        m_text260, PathBuffer<0x100>("data/msg/lobby_text_%s.msg", sub_1402b9940()), 1, 0x80);
+    m_log_view_text_index2c8 = Battle::AppendCharacterFile(
+        m_text260, PathBuffer<0x100>("data/msg/LogView_text_%s.msg", sub_1402b9940()), 1, 0x80);
+    Battle::RequestCharacterFiles(m_text260);
+    if (m_system250 != nullptr) {
+        delete m_system250;
+        m_system250 = nullptr;
+    }
+    m_system250 = XG_NEW Battle::CharacterFileTable(SYSTEM_FILE_COUNT);
+    for (unsigned int i = 0; i < SYSTEM_FILE_COUNT; ++i) {
+        m_system_index278[i] = Battle::AppendCharacterFile(m_system250, g_1414b8750[i], 1, 0x80);
+    }
+    Battle::RequestCharacterFiles(m_system250);
+    m_tables350.Request();
 }
 
 void CResource::SetExtraFiles(int extra) {
@@ -531,6 +570,216 @@ void CResource::LoadMaps(int area) {
 
 // Each argument asks for one group. The shared maps are taken out of the stage
 // files first, so that no entry keeps a deleted file.
+void CResource::Finalize() {
+    if (m_message348 != nullptr) {
+        delete m_message348;
+        m_message348 = nullptr;
+    }
+    if (m_system250 != nullptr) {
+        delete m_system250;
+        m_system250 = nullptr;
+    }
+    if (m_animations258 != nullptr) {
+        delete m_animations258;
+        m_animations258 = nullptr;
+    }
+    if (m_text260 != nullptr) {
+        delete m_text260;
+        m_text260 = nullptr;
+    }
+    if (m_stage268 != nullptr) {
+        delete m_stage268;
+        m_stage268 = nullptr;
+    }
+    if (m_actions270 != nullptr) {
+        delete m_actions270;
+        m_actions270 = nullptr;
+    }
+    m_lobby_text_index2c4 = -1;
+    m_log_view_text_index2c8 = -1;
+    m_template_index2cc = -1;
+    m_extra_files450 = 0;
+    for (auto it = m_charas2e0.begin(), end = m_charas2e0.end(); it != end; ++it) {
+        if (it->second.m_state04 != 0) {
+            it->second.Release();
+        }
+        LoadCharas();
+    }
+    m_charas2e0.clear();
+    for (int i = 0; i < sizeof(m_maps20) / sizeof(m_maps20[0]); ++i) {
+        if (!m_maps20[i].m_shared && m_maps20[i].m_file != nullptr) {
+            delete m_maps20[i].m_file;
+            m_maps20[i].m_file = nullptr;
+        }
+    }
+    for (int i = 0; i < sizeof(m_extra_maps230) / sizeof(m_extra_maps230[0]); ++i) {
+        if (!m_extra_maps230[i].m_shared && m_extra_maps230[i].m_file != nullptr) {
+            delete m_extra_maps230[i].m_file;
+            m_extra_maps230[i].m_file = nullptr;
+        }
+    }
+    for (int i = 0; i < sizeof(m_event_maps130) / sizeof(m_event_maps130[0]); ++i) {
+        if (!m_event_maps130[i].m_shared && m_event_maps130[i].m_file != nullptr) {
+            delete m_event_maps130[i].m_file;
+            m_event_maps130[i].m_file = nullptr;
+        }
+    }
+    m_tables350.Clear();
+}
+
+void CResource::UpdateCharas() {
+    if (m_charas_active2d4) {
+        LoadCharas();
+    }
+}
+
+// Follows the characters that load, picks those that have to make room for
+// others, and starts to load the ones that are wanted.
+void CResource::LoadCharas() {
+    CConfig* config = CConfig::GetInstance();
+    m_load_time2d0 += Common::GetFrameDelta();
+    if (g_141568238->GetFile(0) == nullptr) {
+        return;
+    }
+    const auto end = m_charas2e0.end();
+    std::vector<CharaResourceEntry*> loaded;
+    std::vector<CharaResourceEntry*> wanted;
+    unsigned int loading = 0;
+    unsigned int active = 0;
+    loaded.clear();
+    wanted.clear();
+    for (auto it = m_charas2e0.begin(); it != end; ++it) {
+        CharaResourceEntry* entry = &it->second;
+        entry->m_is_dropped14 = 0;
+        const int state = entry->m_state04;
+        switch (entry->m_state04) {
+        case 1:
+            if (entry->m_priority10 <= 0) {
+                continue;
+            }
+            break;
+        case 2:
+        case 4:
+            break;
+        case 3: {
+            LobbyCharaResourceBase* resource = entry->m_resource08;
+            resource->Poll();
+            if (resource->m_state16c == Common::CharaResourceBase::STATE_LOADED) {
+                entry->m_state04 = 4;
+                entry->Release();
+            } else {
+                entry->m_time18 += Common::GetFrameDelta();
+                if (entry->m_time18 > 6.0f) {
+                    entry->sub_140416da0();
+                    entry->sub_140416c00();
+                }
+            }
+            continue;
+        }
+        case 5:
+            entry->sub_140416da0();
+            entry->sub_140416c00();
+            continue;
+        default:
+            continue;
+        }
+        if (state == 2) {
+            LobbyCharaResourceBase* resource = entry->m_resource08;
+            resource->Poll();
+            if (resource->m_state16c == Common::CharaResourceBase::STATE_LOADED) {
+                entry->m_state04 = 4;
+            }
+        }
+        if (entry->m_state04 == 4) {
+            ++entry->m_priority10;
+        }
+        if (state == 4) {
+            if (entry->m_priority10 <= -10000) {
+                entry->m_is_dropped14 = 1;
+            } else {
+                ++active;
+                loaded.push_back(entry);
+            }
+        } else if (state == 2) {
+            ++loading;
+            ++active;
+        } else if (state == 1) {
+            if (entry->m_priority10 <= -10000) {
+                entry->m_is_dropped14 = 1;
+            } else {
+                wanted.push_back(entry);
+            }
+        }
+    }
+
+    int is_sorted = 0;
+    if (m_drop_time2d8 > 0.0f) {
+        m_drop_time2d8 -= Common::GetFrameDelta();
+    } else if (active >= config->m_unk74) {
+        unsigned int dropped = 0;
+        const unsigned int drop_max = config->m_unk110;
+        const int loaded_count = static_cast<int>(loaded.size());
+        const int wanted_count = static_cast<int>(wanted.size());
+        const int count = loaded_count > wanted_count ? wanted_count : loaded_count;
+        std::sort(loaded.begin(), loaded.end(), CharaResourceEntry::IsLower);
+        std::sort(wanted.begin(), wanted.end(), CharaResourceEntry::IsHigher);
+        is_sorted = 1;
+        for (int i = 0; i < count; ++i) {
+            const int priority = loaded[i]->m_priority10;
+            if (priority >= wanted[i]->m_priority10) {
+                break;
+            }
+            loaded[i]->m_is_dropped14 = 1;
+            if (++dropped >= drop_max) {
+                break;
+            }
+        }
+        m_drop_time2d8 = config->m_unk114;
+    }
+
+    if (m_load_time2d0 >= config->m_unk100 && loading < config->m_unk104 && active < config->m_unk74) {
+        if (!is_sorted) {
+            std::sort(wanted.begin(), wanted.end(), CharaResourceEntry::IsHigher);
+        }
+        unsigned int started = 0;
+        for (auto it = wanted.begin(); it != wanted.end(); ++it) {
+            if ((*it)->m_state04 != 1) {
+                continue;
+            }
+            LobbyCharaResourceBase* resource = (*it)->m_resource08;
+            const int id = resource->m_unkc8;
+            LobbyCharaEntry avatar;
+            g_141568240->GetEntry(avatar, id);
+            const int chara = avatar.m_block00.m_unknown00[0];
+            Common::CharaResourceParam param(chara);
+            if (!IsAvatar(chara)) {
+                param.m_costume04 = (*it)->m_costume22;
+            }
+            int quality = 0;
+            param.m_unk08 = 0x100;
+            switch ((*it)->m_unknown20) {
+            case 0: quality = 8; break;
+            case 1: quality = 4; break;
+            case 2: quality = 2; break;
+            }
+            param.m_unk0c = 0x40;
+            if (sub_1404a58e0(chara) != 0) {
+                param.m_unk08 = quality | 0x100;
+            }
+            if (IsAvatar(avatar.m_block00.m_unknown00[0])) {
+                param.m_unk2c = 1;
+            }
+            resource->Setup(&param);
+            (*it)->m_state04 = 2;
+            ++started;
+            if (loading + started >= config->m_unk104 || active + started >= config->m_unk74) {
+                break;
+            }
+        }
+        m_load_time2d0 = 0.0f;
+    }
+}
+
 void CResource::ReleaseMaps(int lobby, int stages, int extras, int events) {
     if (lobby) {
         StageFiles* files = g_141582828;
