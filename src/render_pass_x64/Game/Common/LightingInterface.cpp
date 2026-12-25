@@ -125,6 +125,14 @@ void LightingInterface::Apply(Eva::EmDrawContext* context, int group, const Eva:
     }
 }
 
+namespace {
+// Empties a container and gives its memory back.
+template <class T>
+inline void releaseContainer(T& container) {
+    T().swap(container);
+}
+}  // namespace
+
 void LightingInterface::End() {
     SceneDynToonLightManager::GetInstancePtr()->ReleaseUnlitLightSource();
     DynToon::DynToonUtil::ReleasePropertyBundle(m_unlit_bundle);
@@ -133,7 +141,7 @@ void LightingInterface::End() {
     for (unsigned int i = 0; i < m_chara_light_ids.size(); ++i) {
         SceneDynToonLightManager::GetInstancePtr()->RemoveLightSource(m_chara_light_ids[i]);
     }
-    std::vector<int>().swap(m_chara_light_ids);
+    releaseContainer(m_chara_light_ids);
 
     SceneSSPLManager* sspl = SceneSSPLManager::GetInstancePtr();
     if (sspl != nullptr) {
@@ -143,7 +151,7 @@ void LightingInterface::End() {
             }
         }
     }
-    std::list<SSPLEntry>().swap(m_sspl_list);
+    releaseContainer(m_sspl_list);
 
     DynToon::DynToonUtil::ReleasePropertyBundle(m_chara_bundle);
     m_chara_bundle = nullptr;
