@@ -23,6 +23,7 @@ public:
     explicit CharaBg(const CharaBgParam& param);  // 0x14065a2b0
     ~CharaBg() override;                          // expanded in ??_G 0x14065a390
     void vf09(float elapsed) override;            // 0x14065a4f0
+    void vf11(Eva::EmDrawContext*) override {}
 
     int IsLoaded() const;     // 0x14065a460
     void Close();             // 0x14065a4a0
