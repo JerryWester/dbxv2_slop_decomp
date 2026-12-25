@@ -2286,7 +2286,7 @@
 0x18006d380 0xb4f ?applyYebisPfxState@PostFxInterface@PostFx@XG@@KAXPEAVIPfxContext_Dx11@PPFX@@AEBUPostFxInitConfig@23@AEBUPostFxState_Yebis@23@AEBUPostFxColorFilterState_Yebis@23@2AEBUPostFxCameraState@23@AEBUPostFxRuntimeState_Yebis@23@@Z kind=func  # exact
 0x18006ded0 0x48 ?calcDepthFactorRangeNear@PostFxInterface@PostFx@XG@@KAMAEBUPostFxCameraState@23@AEBUPostFxState_Yebis@23@@Z kind=leaf  # exact (export)
 0x18006df20 0x51 ?calcDepthMapDepthFactorShaderConstant@PostFxInterface@PostFx@XG@@KAXPEAUPostFxDepthFactorShaderConstant@23@PEAVIPfxContext_Dx11@PPFX@@@Z kind=func  # exact
-0x18006df80 0xb1 sub_18006df80 kind=func
+0x18006df80 0xb1 ?setColorFadeMatrix@PostFx@XG@@YAXPEAVIPfxContext_Dx11@PPFX@@HMMMM@Z kind=func  # GUESS: name
 0x18006e040 0x52 ?checkAndResetFinalizeRequested@PostFxInterface@PostFx@XG@@IEAAHXZ kind=func  # exact
 0x18006e0a0 0x92 ?convertToClipCoordinate@PostFxInterface@PostFx@XG@@KAXAEAUEmVector@Eva@3@AEBU453@W4PfxCoordinateSys@123@AEBUPostFxCameraState@23@@Z kind=func  # exact
 0x18006e132 0x1b8 frag_18006e132 kind=frag

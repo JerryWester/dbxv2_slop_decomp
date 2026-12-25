@@ -10,6 +10,9 @@
 #include "GE/Device.h"
 #include "RenderPass/RenderPass.h"
 #include "Game/Common/System/RenderSettings.h"
+#include "XG/Timer.h"
+#include <algorithm>
+#include <cfloat>
 #include <cmath>
 #include <new>
 #include <cstring>
@@ -35,6 +38,73 @@ extern "C" void sub_18007d220(PPFX::IPfxContext_Dx11* ctx, void* tex, unsigned i
 extern "C" void sub_18007d2f0(PPFX::IPfxContext_Dx11* ctx, void* tex, unsigned int w, unsigned int h, unsigned int fmt);
 extern "C" void sub_18007d400(PPFX::IPfxContext_Dx11* ctx, int slot, void* tex, unsigned int w, unsigned int h, unsigned int fmt, int a, float b, float c);
 extern "C" void sub_18007cc70(PPFX::IPfxContext_Dx11* ctx, int slot, void* tex, unsigned int w, unsigned int h, unsigned int fmt, int a, const void* b, unsigned char c);
+extern "C" void sub_18007b0f0(PPFX::IPfxContext_Dx11* ctx, int a);
+extern "C" void sub_18007b430(PPFX::IPfxContext_Dx11* ctx, float near_clip, float far_clip, float fovy);
+extern "C" void sub_18007b470(PPFX::IPfxContext_Dx11* ctx, float near_clip, float far_clip, float fovy);
+extern "C" void sub_18007b590(PPFX::IPfxContext_Dx11* ctx, const void* matrix, bool a);
+extern "C" void sub_18007b5d0(PPFX::IPfxContext_Dx11* ctx, const void* matrix, bool a);
+extern "C" void sub_18007b650(PPFX::IPfxContext_Dx11* ctx, float a, float b, int c, float d);
+extern "C" void sub_18007b670(PPFX::IPfxContext_Dx11* ctx, int a);
+extern "C" void sub_18007b750(PPFX::IPfxContext_Dx11* ctx, bool enable);
+extern "C" void sub_18007b7b0(PPFX::IPfxContext_Dx11* ctx, const void* color, float a, float b, float c, int d, float e, float f, float g);
+extern "C" void sub_18007b7f0(PPFX::IPfxContext_Dx11* ctx, float a, float b, float c, float d, const void* color);
+extern "C" void sub_18007b870(PPFX::IPfxContext_Dx11* ctx, float x, float y);
+extern "C" void sub_18007b8d0(PPFX::IPfxContext_Dx11* ctx, bool enable);
+extern "C" void sub_18007b910(PPFX::IPfxContext_Dx11* ctx, float distance, float a, float b);
+extern "C" void sub_18007c100(PPFX::IPfxContext_Dx11* ctx, int a, bool enable);
+extern "C" bool sub_18007c120(PPFX::IPfxContext_Dx11* ctx, int a);
+extern "C" float sub_18007c150(PPFX::IPfxContext_Dx11* ctx, int a);
+extern "C" void sub_18007c1e0(PPFX::IPfxContext_Dx11* ctx, int a, float b, float c);
+extern "C" void sub_18007c200(PPFX::IPfxContext_Dx11* ctx, int a, int b, float c);
+extern "C" void sub_18007c220(PPFX::IPfxContext_Dx11* ctx, int a, float b, float c, float d, float e, float f, float g, float h);
+extern "C" void sub_18007c2a0(PPFX::IPfxContext_Dx11* ctx, int a, bool enable);
+extern "C" bool sub_18007c2c0(PPFX::IPfxContext_Dx11* ctx, int a);
+extern "C" float sub_18007c2f0(PPFX::IPfxContext_Dx11* ctx, int a);
+extern "C" void sub_18007c3c0(PPFX::IPfxContext_Dx11* ctx, int a, int b, float c);
+extern "C" void sub_18007c3e0(PPFX::IPfxContext_Dx11* ctx, int a, int b, float c, float d);
+extern "C" void sub_18007c400(PPFX::IPfxContext_Dx11* ctx, int a, float b, float c);
+extern "C" void sub_18007c420(PPFX::IPfxContext_Dx11* ctx, bool enable);
+extern "C" void sub_18007c440(PPFX::IPfxContext_Dx11* ctx, float a, float b, float c);
+extern "C" void sub_18007c460(PPFX::IPfxContext_Dx11* ctx, float a);
+extern "C" void sub_18007c4c0(PPFX::IPfxContext_Dx11* ctx, float a, float b, int c, float d, float e);
+extern "C" void sub_18007c4e0(PPFX::IPfxContext_Dx11* ctx, float a);
+extern "C" void sub_18007c500(PPFX::IPfxContext_Dx11* ctx, int a, float b);
+extern "C" void sub_18007c520(PPFX::IPfxContext_Dx11* ctx, float a, float b);
+extern "C" void sub_18007c730(PPFX::IPfxContext_Dx11* ctx, float a, float b);
+extern "C" void sub_18007c7f0(PPFX::IPfxContext_Dx11* ctx, bool enable);
+extern "C" void sub_18007c830(PPFX::IPfxContext_Dx11* ctx, float a, float fovy);
+extern "C" void sub_18007c8d0(PPFX::IPfxContext_Dx11* ctx, bool enable);
+extern "C" void sub_18007c910(PPFX::IPfxContext_Dx11* ctx, float a, float b, float c, float d, float e);
+extern "C" void sub_18007c930(PPFX::IPfxContext_Dx11* ctx, bool enable);
+extern "C" void sub_18007c970(PPFX::IPfxContext_Dx11* ctx, int a, const void* b, const void* c, const void* d);
+extern "C" void sub_18007ca20(PPFX::IPfxContext_Dx11* ctx, bool enable);
+extern "C" void sub_18007ca80(PPFX::IPfxContext_Dx11* ctx, bool enable);
+extern "C" void sub_18007cac0(PPFX::IPfxContext_Dx11* ctx, const void* color, float a, bool b, bool c);
+extern "C" void sub_18007cae0(PPFX::IPfxContext_Dx11* ctx, int a);
+extern "C" void sub_18007cb00(PPFX::IPfxContext_Dx11* ctx, bool enable);
+extern "C" void sub_18007cb40(PPFX::IPfxContext_Dx11* ctx, int a);
+extern "C" void sub_18007cbc0(PPFX::IPfxContext_Dx11* ctx, float a, float b, int c, int d, float e);
+extern "C" void sub_18007cbe0(PPFX::IPfxContext_Dx11* ctx, float a, float b);
+extern "C" void sub_18007cc00(PPFX::IPfxContext_Dx11* ctx, float a, float b, int c);
+extern "C" void sub_18007cc90(PPFX::IPfxContext_Dx11* ctx, float a, float b, float c);
+extern "C" void sub_18007cf30(PPFX::IPfxContext_Dx11* ctx, bool enable);
+extern "C" void sub_18007cf70(PPFX::IPfxContext_Dx11* ctx, int num, const void* data, bool a);
+extern "C" void sub_18007cfa0(PPFX::IPfxContext_Dx11* ctx, float a, float b, const void* color, const void* c, const void* d);
+extern "C" void sub_18007d000(PPFX::IPfxContext_Dx11* ctx, int a, float b, float c);
+extern "C" void sub_18007d030(PPFX::IPfxContext_Dx11* ctx, float a, float b, int c);
+extern "C" void sub_18007d050(PPFX::IPfxContext_Dx11* ctx, float r, float g, float b);
+extern "C" void sub_18007d080(PPFX::IPfxContext_Dx11* ctx, unsigned char enable, float a);
+extern "C" void sub_18007d0a0(PPFX::IPfxContext_Dx11* ctx, float a, float b);
+extern "C" void sub_18007d4b0(PPFX::IPfxContext_Dx11* ctx, int a, int b);
+extern "C" int sub_18007d4f0(PPFX::IPfxContext_Dx11* ctx, int slot, void* tex, unsigned int w, unsigned int h, unsigned int fmt);
+extern "C" void sub_18007d6f0(PPFX::IPfxContext_Dx11* ctx, int a);
+extern "C" void sub_18007d730(PPFX::IPfxContext_Dx11* ctx, int a, int b);
+extern "C" void sub_18007ddb0(PPFX::IPfxContext_Dx11* ctx, int a);
+extern "C" void sub_18007de40(PPFX::IPfxContext_Dx11* ctx, int a, const void* matrix);
+// Applies the color filter of the frame; not listed yet.
+extern "C" void sub_1800706d0(PPFX::IPfxContext_Dx11* ctx, const XG::PostFx::PostFxState_Yebis* state,
+                              const XG::PostFx::PostFxColorFilterState_Yebis* color_filter,
+                              const XG::PostFx::PostFxInitConfig* config);
 extern "C" PPFX::IPfxContext_Dx11* sub_18007ec20();  // opaque YEBIS context creator
 
 namespace XG {
@@ -833,22 +903,16 @@ void PostFxInterface::renderSyncFinalOutputAndAdditionalOutput(Eva::EmTask& task
     RenderPass::EndRender(dc, work);
 }
 
-float PostFxInterface::calcDepthFactorRangeNear(const PostFxCameraState& camera, const PostFxState_Yebis& state) {
-    if (state.u02 == 0) {
-        return 0.0f;
+inline float PostFxInterface::calcDepthFactorRangeNear(const PostFxCameraState& camera, const PostFxState_Yebis& state) {
+    if (state.u02 != 0) {
+        int flag = (state.u0e != 0) ? 1 : 0;
+        if (state.u03 != 0 && state.u04 == 0) flag = 1;
+        if ((state.u0f != 0 || flag != 0) && state.depth_factor_mode == 0) {
+            float v = camera.near_clip * 10.0f;
+            return (v < state.depth_factor_range_near) ? v : state.depth_factor_range_near;
+        }
     }
-    int flag = (state.u0e != 0) ? 1 : 0;
-    if (state.u03 != 0 && state.u04 == 0) {
-        flag = 1;
-    }
-    if (state.u0f == 0 && flag == 0) {
-        return 0.0f;
-    }
-    if (state.depth_factor_mode != 0) {
-        return 0.0f;
-    }
-    float v = camera.near_clip * 10.0f;
-    return (v < state.depth_factor_range_near) ? v : state.depth_factor_range_near;
+    return 0.0f;
 }
 
 // a * b, reading the elements of a one by one.
@@ -893,6 +957,308 @@ void PostFxInterface::convertToClipCoordinate(Eva::EmVector& out, const Eva::EmV
     out.y = y / w;
     out.z = z / w;
     out.w = w / w;
+}
+
+namespace {
+
+struct Param2 {
+    explicit Param2(float value) { x = y = value; }
+    Param2(float x_, float y_) : x(x_), y(y_) {}
+    float x, y;
+};
+
+struct Param3 {
+    explicit Param3(float value) { x = y = z = value; }
+    float x, y, z;
+};
+
+struct Param4 {
+    explicit Param4(float value) { x = y = z = w = value; }
+    Param4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
+    float x, y, z, w;
+};
+
+inline float vectorLength(const Eva::EmVector& v) { return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z); }
+
+inline void normalize(Eva::EmVector& v) {
+    float length = vectorLength(v);
+    if (length != 0.0f) v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
+}
+
+// The product of the first three parts; w comes from a.
+inline Eva::EmVector cross(const Eva::EmVector& a, const Eva::EmVector& b) {
+    return Eva::EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
+}
+
+inline void copyRows(Eva::EmMatrix& m, const Eva::EmMatrix& src) {
+    m.Row(0) = src.Row(0);
+    m.Row(1) = src.Row(1);
+    m.Row(2) = src.Row(2);
+    m.Row(3) = src.Row(3);
+}
+
+// The rotation that q describes.
+inline void matrixFromQuat(Eva::EmMatrix& m, const Eva::EmQuat& q) {
+    float x2 = q.x * 2.0f, y2 = q.y * 2.0f, z2 = q.z * 2.0f;
+    float xx = q.x * x2, yy = q.y * y2, zz = q.z * z2;
+    float xy = q.x * y2, xz = q.x * z2, yz = q.y * z2;
+    float wx = q.w * x2, wy = q.w * y2, wz = q.w * z2;
+    m.m[0][0] = 1.0f - (yy + zz);
+    m.m[0][1] = xy + wz;
+    m.m[0][2] = xz - wy;
+    m.m[0][3] = 0.0f;
+    m.m[1][0] = xy - wz;
+    m.m[1][1] = 1.0f - (xx + zz);
+    m.m[1][2] = yz + wx;
+    m.m[1][3] = 0.0f;
+    m.m[2][0] = xz + wy;
+    m.m[2][1] = yz - wx;
+    m.m[2][2] = 1.0f - (xx + yy);
+    m.m[2][3] = 0.0f;
+    m.m[3][0] = 0.0f;
+    m.m[3][1] = 0.0f;
+    m.m[3][2] = 0.0f;
+    m.m[3][3] = 1.0f;
+}
+
+// The point p (w is 1) times m.
+inline Eva::EmVector transformPoint(const Eva::EmVector& p, const Eva::EmMatrix& m) {
+    __m128 x = _mm_shuffle_ps(p.v, p.v, _MM_SHUFFLE(0, 0, 0, 0));
+    __m128 y = _mm_shuffle_ps(p.v, p.v, _MM_SHUFFLE(1, 1, 1, 1));
+    __m128 z = _mm_shuffle_ps(p.v, p.v, _MM_SHUFFLE(2, 2, 2, 2));
+    Eva::EmVector out;
+    out.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(y, m.r[1]), _mm_mul_ps(x, m.r[0])), _mm_mul_ps(z, m.r[2])),
+                       m.r[3]);
+    return out;
+}
+
+// row * m
+inline __m128 transformRow(__m128 row, const Eva::EmMatrix& m) {
+    __m128 x = _mm_shuffle_ps(row, row, _MM_SHUFFLE(0, 0, 0, 0));
+    __m128 y = _mm_shuffle_ps(row, row, _MM_SHUFFLE(1, 1, 1, 1));
+    __m128 z = _mm_shuffle_ps(row, row, _MM_SHUFFLE(2, 2, 2, 2));
+    __m128 w = _mm_shuffle_ps(row, row, _MM_SHUFFLE(3, 3, 3, 3));
+    return _mm_add_ps(_mm_add_ps(_mm_mul_ps(w, m.r[3]), _mm_mul_ps(z, m.r[2])),
+                      _mm_add_ps(_mm_mul_ps(y, m.r[1]), _mm_mul_ps(x, m.r[0])));
+}
+
+}  // namespace
+
+// Blurs away from a point on the screen: YEBIS gets a previous camera that is
+// turned a little and has a narrower view, and blurs by the difference.
+void PostFxInterface::setRadialBlurParam(PPFX::IPfxContext_Dx11* context, PfxRadialBlurCoordinateSys coord_sys,
+                                         const Eva::EmVector& center, float angle, const PostFxCameraState& camera) {
+    sub_18007cb00(context, true);
+    sub_18007cb40(context, 1);
+    sub_18007cbc0(context, 1.0f, 0.1f, -1, -1, 1.0f);
+    sub_18007cbe0(context, 0.0f, 0.0f);
+    sub_18007cc00(context, 0.0f, 0.0f, 0);
+    sub_18007cc90(context, 0.15f, -0.01f, 0.0f);
+
+    float blur_half_fovx = atanf(tanf(angle * 0.5f) * camera.aspect);
+    float prev_fovy = camera.fovy - angle;
+    float half_fovx = atanf(tanf(camera.fovy * 0.5f) * camera.aspect);
+
+    // One vector for all steps.
+    Eva::EmVector v;
+    PfxCoordinateSys coord_systems[] = { PFX_COORD_WORLD, PFX_COORD_VIEW, PFX_COORD_CLIP };
+    convertToClipCoordinate(v, center, coord_systems[coord_sys], camera);
+
+    // The point on the near plane, and its angles from the middle.
+    float near_clip = fabsf(camera.near_clip);
+    float half_fovy = camera.fovy * 0.5f;
+    float height = tanf(half_fovy) * (near_clip + near_clip);
+    float width = height * camera.aspect;
+    v = Eva::EmVector(width * 0.5f * v.x, height * 0.5f * v.y, near_clip, 0.0f);
+    const Eva::EmVector position = v;
+    const Eva::EmVector forward(0.0f, 0.0f, 1.0f, 0.0f);
+
+    v.x = 0.0f;
+    normalize(v);
+    v = cross(forward, v);
+    float sine = vectorLength(v);
+    if (v.x > 0.0f) sine = -sine;
+    float rate_y = asinf(sine) / half_fovy;
+
+    v = position;
+    v.y = 0.0f;
+    normalize(v);
+    v = cross(forward, v);
+    sine = vectorLength(v);
+    if (!(v.y > 0.0f)) sine = -sine;
+    float rate_x = asinf(sine) / half_fovx;
+
+    float x = tanf(rate_x * blur_half_fovx) * near_clip;
+    float y = tanf(angle * rate_y * 0.5f) * near_clip;
+    v = Eva::EmVector(x, y, near_clip, 0.0f);
+    v.x *= 0.85f;
+    normalize(v);
+
+    // The turn from the middle to that direction, then its inverse.
+    v = forward + v;
+    normalize(v);
+    Eva::EmQuat turn;
+    turn.v = _mm_setr_ps(forward.y * v.z - forward.z * v.y, forward.z * v.x - forward.x * v.z,
+                         forward.x * v.y - forward.y * v.x,
+                         forward.x * v.x + forward.y * v.y + forward.z * v.z);
+    float norm = turn.x * turn.x + turn.y * turn.y + turn.z * turn.z + turn.w * turn.w;
+    if (norm == 0.0f) {
+        turn = Eva::EmMathConst::qIdentity;
+    } else {
+        turn.v = _mm_div_ps(_mm_setr_ps(-turn.x, -turn.y, -turn.z, turn.w), _mm_set1_ps(norm));
+    }
+    Eva::EmMatrix rotation;
+    matrixFromQuat(rotation, turn);
+    Eva::EmMatrix prev_view;
+    prev_view.r[0] = transformRow(camera.view_matrix.r[0], rotation);
+    prev_view.r[1] = transformRow(camera.view_matrix.r[1], rotation);
+    prev_view.r[2] = transformRow(camera.view_matrix.r[2], rotation);
+    prev_view.r[3] = transformRow(camera.view_matrix.r[3], rotation);
+    sub_18007b470(context, camera.near_clip, camera.far_clip, (std::max)(prev_fovy, 0.000001f));
+    sub_18007b5d0(context, &prev_view, true);
+}
+
+// Hands the state of the frame to YEBIS.
+void PostFxInterface::applyYebisPfxState(PPFX::IPfxContext_Dx11* context, const PostFxInitConfig& config,
+                                         const PostFxState_Yebis& cur_state,
+                                         const PostFxColorFilterState_Yebis& color_filter,
+                                         const PostFxState_Yebis&, const PostFxCameraState& camera_state,
+                                         const PostFxRuntimeState_Yebis& runtime_state) {
+    sub_18007b5f0(context, 1.0f / runtime_state.frame_per_sec);
+    sub_18007b430(context, camera_state.near_clip, camera_state.far_clip, camera_state.fovy);
+    sub_18007b470(context, camera_state.prev_near_clip, camera_state.prev_far_clip, camera_state.prev_fovy);
+    sub_18007b590(context, &camera_state.view_matrix, true);
+    sub_18007b5d0(context, &camera_state.prev_view_matrix, true);
+    sub_18007d0a0(context, calcDepthFactorRangeNear(camera_state, cur_state), 0.0f);
+
+    int mode = 0;
+    if (cur_state.enables[0]) mode = cur_state.u20;
+    sub_18007b650(context, cur_state.u14, cur_state.u18, 1, (std::max)(cur_state.u1c, FLT_MIN));
+    sub_18007b670(context, mode);
+    if (!cur_state.unk24_enable || !runtime_state.tex_buf ||
+        sub_18007d4f0(context, 5, runtime_state.tex_buf, runtime_state.tex_width, runtime_state.tex_height, 0x57) != 0) {
+        sub_18007d4b0(context, 0, 0);
+    }
+
+    sub_18007c2a0(context, 0, cur_state.enables[1]);
+    sub_18007c3e0(context, 0, 0, 0.5f, 1.0f);
+    sub_18007c3c0(context, 0, 0, -1.0f);
+    sub_18007c400(context, 0, 0.5f, 0.5f);
+
+    // Depth of field.
+    sub_18007b8d0(context, cur_state.enables[2]);
+    sub_18007d6f0(context, 0);
+    float focus = camera_state.near_clip;
+    if (cur_state.depth_factor_range_near >= focus) {
+        focus = (std::min)(cur_state.depth_factor_range_near, camera_state.far_clip);
+    }
+    if (sub_18007c2c0(context, 0)) focus = sub_18007c2f0(context, -1);
+    sub_18007b910(context, focus, cur_state.u2c, 0.024f);
+    sub_18007d730(context, cur_state.depth_factor_mode, cur_state.u34);
+
+    // Motion blur.
+    sub_18007cb00(context, cur_state.enables[3]);
+    sub_18007cb40(context, 2);
+    float elapsed = Afx::IFramework::GetInstance()->DoGetTimer()->GetElapsedTime();
+    sub_18007cbc0(context, cur_state.u3c / (elapsed * 60.0f), 0.1f, -1, -1, 1.0f);
+    sub_18007cbe0(context, 0.0f, 0.0f);
+    sub_18007cc00(context, 0.0f, 0.0f, 0);
+    sub_18007cc90(context, cur_state.u40, -0.01f, 0.0f);
+    if (cur_state.enables[4]) {
+        setRadialBlurParam(context, static_cast<PfxRadialBlurCoordinateSys>(cur_state.u48), cur_state.u50,
+                           cur_state.u60, camera_state);
+    }
+
+    // Exposure.
+    sub_18007c100(context, 0, cur_state.enables[6]);
+    sub_18007c1e0(context, 0, cur_state.u6c, 1.0f);
+    sub_18007c220(context, 0, 0.5f, 0.85f, 7.0f, -1.0f, -1.0f, 1.0f, 1.0f);
+    sub_18007c200(context, 0, 0, -1.0f);
+    float exposure = cur_state.u64;
+    if (sub_18007c120(context, 0)) exposure = sub_18007c150(context, -1);
+    sub_18007c4e0(context, exposure);
+    sub_18007c500(context, 0x30003, cur_state.u68);
+    if (!cur_state.enables[5]) sub_18007c4c0(context, 1.0f, 1.0f, -1, 32.0f, -FLT_MAX);
+
+    sub_1800706d0(context, &cur_state, &color_filter, &config);
+    if (!cur_state.enables[7]) sub_18007ddb0(context, 0);
+    sub_18007c520(context, cur_state.enables[8] ? cur_state.uc0 : 1.0f, -FLT_MAX);
+    sub_18007c930(context, cur_state.enables[9]);
+    sub_18007c970(context, 3, &Param2(0.0f, 0.0f), &Param2(0.0f, 0.0f), &Param2(0.0f, 0.0f));
+    sub_18007c970(context, 3, &Param2(0.02f, 0.02f), &Param2(0.0f, 0.0f), &Param2(0.0f, 0.0f));
+    sub_18007ca20(context, cur_state.enables[10]);
+    sub_18007b0f0(context, !cur_state.enables[11] ? 3 : 0);
+    sub_18007c7f0(context, cur_state.enables[12]);
+    sub_18007c830(context, cur_state.uc4, camera_state.fovy);
+    sub_18007c420(context, cur_state.enables[13]);
+    sub_18007c440(context, cur_state.uc8, cur_state.ucc, cur_state.ud0);
+    sub_18007c460(context, 0.0f);
+    sub_18007ddb0(context, 3);
+    sub_18007ddb0(context, 2);
+
+    // Light shafts: the place of the light on the screen.
+    sub_18007b750(context, cur_state.enables[14]);
+    {
+        const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
+        Eva::EmMatrix view;
+        copyRows(view, identity);
+        Game::Common::mulMatrix(view, camera_state.view_matrix);
+        Eva::EmMatrix proj;
+        copyRows(proj, identity);
+        float ys = 1.0f / tanf(camera_state.fovy * 0.5f);
+        float xs = ys / camera_state.aspect;
+        float inv_range = 1.0f / (camera_state.far_clip - camera_state.near_clip);
+        proj.m[0][0] = xs;
+        proj.m[1][1] = ys;
+        proj.m[2][2] = camera_state.far_clip * inv_range;
+        proj.m[2][3] = 1.0f;
+        proj.m[3][2] = -(camera_state.near_clip * camera_state.far_clip * inv_range);
+        proj.m[3][3] = 0.0f;
+        const Eva::EmMatrix view_proj = mulProj(view, proj);
+        Eva::EmVector clip = transformPoint(cur_state.light_shaft_source_pos, view_proj);
+        clip.v = _mm_div_ps(clip.v, _mm_shuffle_ps(clip.v, clip.v, _MM_SHUFFLE(3, 3, 3, 3)));
+        sub_18007b870(context, (clip.x + 1.0f) * 0.5f, 0.5f - clip.y * 0.5f);
+        float depth = cur_state.uf0 ? 0.0f : clip.z;
+        Game::Common::System::RenderSettingDesc settings;
+        Game::Common::System::RenderSettings::GetDesc(settings);
+        float scale = 1.0f;
+        if (settings.unk14 == 2) scale = 0.5f;
+        float strength = cur_state.u110;
+        sub_18007b7b0(context,
+                      &Param4(strength * cur_state.u100.r * scale, strength * cur_state.u100.g * scale,
+                              strength * cur_state.u100.b * scale, cur_state.u100.a),
+                      cur_state.u114, cur_state.u118, depth, 0, cur_state.u11c, cur_state.u120, cur_state.u124);
+    }
+    sub_18007b7f0(context, 0.5f, 0.261799395f, 0.5f, 1.0f, &Param4(1.0f));
+
+    sub_18007cf30(context, cur_state.enables[15]);
+    sub_18007cfa0(context, 1.0f, 1.0f, &Param4(1.0f), &Param2(1.0f), &Param3(0.0f));
+    sub_18007d000(context, 3, 2.7f, 0.28f);
+    sub_18007d030(context, cur_state.u128, cur_state.u12c, 0);
+    sub_18007d050(context, cur_state.u130.r, cur_state.u130.g, cur_state.u130.b);
+    sub_18007d080(context, cur_state.u140, cur_state.u144);
+    int num = runtime_state.ctrlr_data.num;
+    const PostFxData_Yebis* data = nullptr;
+    if (num > 0) data = runtime_state.ctrlr_data.data;
+    sub_18007cf70(context, num > 0 ? num : 0, data, true);
+
+    sub_18007c8d0(context, cur_state.enables[16]);
+    sub_18007c910(context, cur_state.u148, cur_state.u14c, cur_state.u150, cur_state.u154, cur_state.u158);
+    sub_18007c730(context, cur_state.enables[17] ? cur_state.u15c : 0.0f, 0.05f);
+    sub_18007ca80(context, cur_state.full_screen_blur_enable);
+    sub_18007cac0(context, &Param4(cur_state.full_screen_blur_strength), 0.005f, true, true);
+    sub_18007cae0(context, -1);
+}
+
+// Fades the picture to a color: all of it at rate 1. GUESS: name.
+void setColorFadeMatrix(PPFX::IPfxContext_Dx11* context, int index, float r, float g, float b, float rate) {
+    float matrix[4][4] = {
+        { 1.0f - rate, 0.0f, 0.0f, 0.0f },
+        { 0.0f, 1.0f - rate, 0.0f, 0.0f },
+        { 0.0f, 0.0f, 1.0f - rate, 0.0f },
+        { r * rate, g * rate, b * rate, 1.0f },
+    };
+    sub_18007de40(context, index, matrix);
 }
 
 int PostFxInterface::UsesVelocity() const {

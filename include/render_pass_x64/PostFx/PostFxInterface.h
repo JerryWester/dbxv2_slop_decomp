@@ -291,6 +291,13 @@ struct __declspec(align(16)) PostFxStateBufferAligned {
 };
 static_assert(sizeof(PostFxStateBufferAligned) == 0x4d0, "PostFxStateBufferAligned");
 
+// GUESS: the values, from the coordinates they are mapped to.
+enum PfxRadialBlurCoordinateSys {
+    PFX_RADIAL_BLUR_COORD_WORLD = 0,
+    PFX_RADIAL_BLUR_COORD_VIEW = 1,
+    PFX_RADIAL_BLUR_COORD_CLIP = 2,
+};
+
 class RENDERPASS_API PostFxInterface : public Singleton<PostFxInterface>, public PostFxInterfaceLayoutFixer {
 public:
     enum PfxContextInitPhase {
@@ -415,6 +422,8 @@ protected:
                                                       PPFX::IPfxContext_Dx11* context);
     static void convertToClipCoordinate(Eva::EmVector& out, const Eva::EmVector& in, PfxCoordinateSys coord_sys,
                                         const PostFxCameraState& camera);
+    static void setRadialBlurParam(PPFX::IPfxContext_Dx11* context, PfxRadialBlurCoordinateSys coord_sys,
+                                   const Eva::EmVector& center, float angle, const PostFxCameraState& camera);
     static void initializeContext(PPFX::IPfxContext_Dx11* context, const PostFxContextInitDescAligned& desc);
     static void applyYebisPfxState(PPFX::IPfxContext_Dx11* context, const PostFxInitConfig& config,
                                    const PostFxState_Yebis& cur_state,
