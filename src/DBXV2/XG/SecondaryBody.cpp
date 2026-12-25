@@ -279,7 +279,7 @@ inline bool IsBodyValid(const MapPhysicsWorld* world, BodyHandle id) {
     return (body.m_flags & 3) && body.m_id == id.value;
 }
 inline bool IsBodyAdded(const MapPhysicsWorld* world, BodyHandle id) {
-    return IsBodyValid(world, id) && world->m_bodies[id.value & 0xffffff].m_unknown78 != -1;
+    return IsBodyValid(world, id) && world->m_bodies[id.value & 0xffffff].m_unknown78 + 1 != 0;
 }
 inline bool IsBody(const MapPhysicsWorld* world, BodyHandle id) { return id.IsValid() && IsBodyValid(world, id); }
 
