@@ -42,13 +42,5 @@ int Profile::ExistKey(const char* name) const {
     return m_impl->ExistKey(name);
 }
 
-IProfileKey& Profile::operator[](const char* name) {
-    return m_impl->FindKey(name);
-}
-
-const IProfileKey& Profile::operator[](const char* name) const {
-    return m_impl->FindKey(name);
-}
-
 }  // namespace Afx
 }  // namespace XG

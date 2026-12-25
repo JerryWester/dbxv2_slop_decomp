@@ -107,5 +107,11 @@ static_assert(sizeof(FloatProfileKey) == 0x40, "FloatProfileKey size");
 static_assert(sizeof(ListProfileKey) == 0x40, "ListProfileKey size");
 static_assert(sizeof(Profile::Impl) == 0x48, "Profile::Impl size");
 
+// Exported (0x1800c6810, both forms folded) and expanded in EmShaderUtil
+// (0x18005ffd4, 0x180060124 and the calls behind them).
+inline IProfileKey& Profile::operator[](const char* name) { return m_impl->FindKey(name); }
+
+inline const IProfileKey& Profile::operator[](const char* name) const { return m_impl->FindKey(name); }
+
 }  // namespace Afx
 }  // namespace XG
