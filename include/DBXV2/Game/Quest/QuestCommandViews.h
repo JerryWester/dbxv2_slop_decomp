@@ -9,6 +9,7 @@
 #include "Game/Quest/AreaChange.h"
 #include "Game/Quest/Cast/CastViews.h"
 #include "Game/Quest/QuestCommands.h"
+#include "Game/Quest/Style/StyleHypnoBattle.h"
 #include "Game/Quest/Style/StyleShenronBattle.h"
 #include "XG/Monitor.h"
 
@@ -322,6 +323,8 @@ struct CommandCasts : Cast::CastList {
     void SetStage(int from, int to);        // 0x1407e42a0
     EventCast* GetMob(unsigned int index);  // 0x1407e3000
     unsigned int GetMobCount();             // 0x1407e3080
+    EventCast* GetCast3(unsigned int index);  // 0x1407e3190, a list between GetCast and GetMob
+    unsigned int GetCast3Count();             // 0x1407e3210
     EventCast* sub_1407e32f0();
     void sub_1407e3e30(int value);
     void sub_1407e3fe0(int index, int value);
@@ -383,6 +386,8 @@ struct CommandPlayer {
 struct CommandStyle {
     int IsRunning();  // 0x14081e530
     void Start(int a, int b, int c, int d, EventCommandWork* work);  // 0x14081e550
+    int GetStage();   // 0x14017aae0, folded: the stage of the main group. GUESS
+    EventCast* FindLeader(int stage);  // 0x14081da10
 };
 struct CommandNpc {
     void SetCastValue(int value);  // 0x1407c2910
@@ -429,6 +434,15 @@ struct CommandLists {
     std::vector<CommandPair> m_first08;
     std::vector<CommandPair> m_second20;
 };
+// What the category (QuestCateInterface) and the style (QuestStyleInterface) of
+// a quest have in common: bits that say how the boss is.
+struct CommandCate {
+    void* m_vtable00;
+    unsigned int m_isDown08 : 1;        // the boss is down
+    unsigned int m_isTransformed08 : 1;
+    unsigned int m_wasDown08 : 1;
+    unsigned int m_hasHealth08 : 1;
+};
 // Style::StyleShenronBattle with its private members.
 struct CommandShenron {
     int GetErodeState();  // 0x140821330
@@ -465,6 +479,7 @@ struct CommandQuest {
     void sub_1408124c0(const char* name, int a, int kind, int b);  // reaches the save data: not read
     void* FindNear(int id);                               // 0x140813f80
     int IsDemoRunning();                                  // 0x140155da0
+    int GetStyleStage();                                  // 0x14080dfb0
 
     int GetKind() const { return m_kinda0 >= 0x13 ? 0x12 : m_kinda0; }
     int GetCastCount() { return m_casts960 != nullptr ? m_casts960->GetCount() : 0; }
@@ -485,6 +500,11 @@ struct CommandQuest {
         EventCast* host = GetHost();
         return host != nullptr ? host->GetPlayerIndex() : -1;
     }
+    // The three lists that condition 28 counts. Cast::CastList has the first one as GetCast.
+    unsigned int GetSideCount() { return m_casts960 != nullptr ? m_casts960->GetCastCount() : 0; }
+    EventCast* GetSideCast(unsigned int index) { return m_casts960 != nullptr ? m_casts960->GetCast(index) : nullptr; }
+    unsigned int GetCast3Count() { return m_casts960 != nullptr ? m_casts960->GetCast3Count() : 0; }
+    EventCast* GetCast3(unsigned int index) { return m_casts960 != nullptr ? m_casts960->GetCast3(index) : nullptr; }
     unsigned int GetMobCount() { return m_casts960 != nullptr ? m_casts960->GetMobCount() : 0; }
     EventCast* GetMob(unsigned int index) { return m_casts960 != nullptr ? m_casts960->GetMob(index) : nullptr; }
     int HasState(int bit) const { return static_cast<int>(m_flagsc8 >> bit) & 1; }
@@ -520,16 +540,17 @@ struct CommandQuest {
     QuestBGM* m_bgm950;
     Vfx::IVfxOwner* m_vfxOwner958;
     CommandCasts* m_casts960;
-    unsigned char m_unknown968[0xa00 - 0x968];
+    CommandCate* m_cate968;
+    unsigned char m_unknown970[0xa00 - 0x970];
     QuestStyleInterface* m_stylea00;
-    unsigned char m_unknowna08[0xa10 - 0xa08];
+    Style::StyleHypnoBattle* m_stylea08;
     CommandStyle* m_stylea10;
     CommandShenron* m_shenrona18;
 };
 extern CommandQuest* g_1415681b8;
 
 struct CommandStatsEntry {
-    int m_value00;
+    int m_value00;    // how often it was defeated, see 0x1407fa5d0
     int m_defeats04;
 };
 struct CommandStats {
@@ -568,11 +589,12 @@ int IsRaidQuest();                                                        // 0x1
 int IsGiant(int cast);                                                    // 0x140818a20
 void HideMessage(Battle::HudCockpit* hud, int message);                   // 0x1401b4240
 int GetHudResult(Battle::HudCockpit* hud);                                // 0x1401b50d0
-int TestCastNumbers(QuestScript* script, EventContext* context);          // 0x1407f4af0
-int TestCondition28(QuestScript* script, EventContext* context);          // 0x1407f5340
+// The conditions with a function of their own, in QuestCommandConditions.cpp.
+int TestCharaDefeats(QuestScript* script, EventContext* context);         // 0x1407f4af0
+int TestTeamDefeats(QuestScript* script, EventContext* context);          // 0x1407f5340
 int TestCastOnScreen(QuestScript* script, EventContext* context);         // 0x1407f5090
 int TestCastStatus(QuestScript* script, EventContext* context);           // 0x1407f4c50
-int TestStatsNumbers(QuestScript* script, EventContext* context);         // 0x1407f4770
+int TestCastsDefeats(QuestScript* script, EventContext* context);         // 0x1407f4770
 // A line of dialogue: the table, the number of the line, how important it is,
 // who speaks, how (talk state) and with which looks. -1: from the file.
 void RequestTalk(int table, int talk, int priority, int chara, int state, int value, int wait, int costume, int face,

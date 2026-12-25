@@ -54,17 +54,17 @@ void sub_140819930(int table, int line, int priority, int speaker, int state, in
                    int face, int cast, int value);
 void UnlockQuestGoal(int goal, int player, int on);  // 0x1408198e0
 
-// Questions about the quest. What they ask for is not known.
-int sub_140817a60();
+// Questions about the quest; those with a name are in QuestCommandConditions.cpp.
+int IsBossDown();
 int sub_140817ad0(int changed);
-int sub_140817b60();
+int IsBossTransformed();
 int sub_140817be0();
 int sub_140817c60(int changed);
 int sub_140817d00(int changed);
-int sub_140819760();
+int IsStyleBossUp();
 int sub_1408197e0(int changed);
 int sub_140814740();  // a stage
-int sub_140818f60(int stage);
+int IsLeaderActive(int stage);
 int sub_140818fc0(int stage, int changed);
 
 // Conditions that do not depend on a member: they are tested once, on the player.
@@ -378,10 +378,10 @@ int QuestAutoTalk::TestCount(const Condition& condition, int act, int more) {
                 holds = cast->m_flags2fc.b12;
                 break;
             case kQuest5:
-                holds = sub_140817a60();
+                holds = IsBossDown();
                 break;
             case kQuest7:
-                holds = sub_140817b60();
+                holds = IsBossTransformed();
                 break;
             case kQuest10:
                 holds = sub_140817be0();
@@ -394,14 +394,14 @@ int QuestAutoTalk::TestCount(const Condition& condition, int act, int more) {
                 break;
             case kQuestStage:
                 holds = 0;
-                if (!sub_140819760()) {
+                if (!IsStyleBossUp()) {
                     const int stage = cast->GetCharaCode();
                     holds = sub_140814740() == stage;
                 }
                 break;
             case kQuestOtherStage:
                 holds = 0;
-                if (!sub_140819760()) {
+                if (!IsStyleBossUp()) {
                     const int stage = cast->GetCharaCode();
                     holds = sub_140814740() != stage;
                 }
@@ -410,7 +410,7 @@ int QuestAutoTalk::TestCount(const Condition& condition, int act, int more) {
                 holds = cast->m_flags2fc.b17;
                 break;
             case kStageState:
-                holds = sub_140818f60(cast->GetCharaCode());
+                holds = IsLeaderActive(cast->GetCharaCode());
                 break;
             case kOnStage:
                 holds = cast->GetCharaCode() == condition.stage;

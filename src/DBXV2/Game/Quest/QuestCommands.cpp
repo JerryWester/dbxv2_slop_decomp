@@ -212,9 +212,9 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kCondHelper10:
-    case kCondHelper13:
-        result = TestCastNumbers(script, context);
+    case kCondCharaDefeats:
+    case kCondCharaDefeats13:
+        result = TestCharaDefeats(script, context);
         break;
 
     case kCondCastOnStage: {
@@ -479,8 +479,8 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kCondHelper28:
-        result = TestCondition28(script, context);
+    case kCondTeamDefeats:
+        result = TestTeamDefeats(script, context);
         break;
 
     case kCondPlayerTargets: {
@@ -732,7 +732,7 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kCondHelper50:
+    case kCondCastOnScreen:
         result = TestCastOnScreen(script, context);
         break;
 
@@ -1005,8 +1005,8 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kCondHelper72:
-        result = TestStatsNumbers(script, context);
+    case kCondCastsDefeats:
+        result = TestCastsDefeats(script, context);
         break;
     }
     return result;

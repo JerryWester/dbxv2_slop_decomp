@@ -36,10 +36,11 @@ enum QuestCondition {
     kCondFade = 7,             // (in): the screen has finished to fade out (0) or in (1)
     kCondBattleTime = 8,       // (below, float seconds): the clock of the battle
     kCondCastLife = 9,         // (below, cast, float percent)
-    kCondHelper10 = 10,        // helper 0x1407f4af0 (not read): a cast and its numbers in the statistics; also 13
+    kCondCharaDefeats = 10,    // (char[4] character; count; costume, below 0 any): the casts with this character were
+                               // defeated at least so often together; 13 is the same
     kCondCastOnStage = 11,     // (cast, 0 for the own one; stage; 1 also waits for the end of a demo): it has arrived
     kCondChance = 12,          // (percent): drawn once when the script is loaded
-    kCondHelper13 = 13,
+    kCondCharaDefeats13 = 13,
     kCondEnemiesOut = 14,      // (count): at least so many casts of side 2 are out
     kCondOtherEventRan = 15,   // no arguments: see EventTable::IsOtherEventRun
     kCondOwnLife = 16,         // (below, float percent): the cast of the player
@@ -54,7 +55,8 @@ enum QuestCondition {
     kCondCastSkillUsed = 25,   // (cast, type, index): GUESS, then forgets it
     kCondCastUseSkill = 26,    // (cast, type, index): makes the cast use the skill and waits for the end. GUESS
     kCondTalkFinished = 27,    // (conversation): a conversation is over
-    kCondHelper28 = 28,        // helper 0x1407f5340
+    kCondTeamDefeats = 28,     // (count; 0 all, 1 own side, 2 enemies; stage or -1): the casts of the side that are on
+                               // the stage now were defeated at least so often together
     kCondAlways29 = 29,
     kCondPlayerTargets = 30,   // (cast): a player character is aiming at the cast. GUESS
     kCondAlways31 = 31,
@@ -75,12 +77,12 @@ enum QuestCondition {
     kCondBallHolder = 47,      // (side): a player holds a dragon ball: 0 anyone, 1 or 2 same side, 3 other side
     kCondTimeLeft = 48,        // (below, float seconds): the time that is left in the battle
     kCondCastRevived = 49,     // (cast): it is in state 7; holds also when there is no such cast
-    kCondHelper50 = 50,        // helper 0x1407f5090. GUESS: a cast is on the screen
+    kCondCastOnScreen = 50,    // (cast): inside the picture and in front of the camera; only with camera 1 in use
     kCondHud34Done = 51,       // no arguments: the display HudSub_34 has ended
     kCondBattlePhase = 52,     // (number of 0x140181ba0)
     kCondPlayerInput = 53,     // (three numbers for 0x140101360, one for 0x14007d6e0)
     kCondHudResult = 54,       // (number of 0x1401b50d0): the answer of the display, taken once
-    kCondCastStatus = 55,      // helper 0x1407f4c50: one of many questions about a cast
+    kCondCastStatus = 55,      // (cast; question, see CastQuestion; not 0 for the opposite)
     kCondVoiceFinished = 56,   // (line): a stock line of a character is over
     kCondCastDamage = 57,      // (cast, points): lost life, by the life of the giant or erosion where there is one
     kCondFlag23Clear = 58,     // no arguments: bit 23 of the flags of the quest is clear
@@ -97,8 +99,32 @@ enum QuestCondition {
     kCondAsyncDone = 69,       // no arguments: a request of an action was answered, taken once
     kCondShenronStep = 70,     // (step): StyleShenronBattle +0x14
     kCondBattleValue24 = 71,   // (number): state of the battle +0x24
-    kCondHelper72 = 72,        // helper 0x1407f4770. GUESS: numbers of the statistics of several casts
+    kCondCastsDefeats = 72,    // (15 casts, count; each one byte): these casts were defeated at least so often
+                               // together; a cast that is named twice counts once
     kCondValue = 73,           // (value 0-127, number): one of the numbers of the quest is this
+};
+
+// What condition 55 asks about a cast. Holds when there is no such cast. When a
+// quest is not of the kind that a question needs, the answer is no, also for the
+// opposite. "Boss quest": kinds 4, 5, 12, 13, 14 and 16. GUESS: names.
+enum CastQuestion {
+    kCastEntersStyleStage = 0,  // it has come to the stage of the battle style; opposite: it has left that stage.
+                               // Holds until its next change of stage. Styles 3 to 5, not during a cutscene
+    kCastHypnoStarts = 1,      // style 3: it is being hypnotized (state 0x30)
+    kCastHypnoEnds = 2,        // style 3: it recovers from the hypnosis (state 0x32)
+    kCastHypnotized = 3,       // style 3
+    kCastBossDown = 4,         // boss quest: the boss is down; the cast does not matter
+    kCastReceives = 5,         // boss quest: its fighter is in the state 0x18 (MOB_STATE_RECEIVE)
+    kCastBossTransformed = 6,  // boss quest: the boss has transformed; the cast does not matter
+    kCastLeaderActive = 7,     // styles 4 and 5: the leader on its stage is still in the battle. GUESS: with one,
+                               // slot 67 of the cast decides for both forms
+    kCastWayOpen = 8,          // styles 4 and 5, boss down: no leader on its stage and the gate from there to the
+                               // stage of the style is open; opposite: there is a leader
+    kCastBossGone = 9,         // styles 4 and 5, boss down: it has no health left or has transformed; the cast does
+                               // not matter. GUESS
+    kCastCombiStarter = 10,    // it has started a combination skill; 10 to 12 have no opposite
+    kCastCombiPartner = 11,    // it is the partner in one
+    kCastCombiEnded = 12       // it was in one and is no longer
 };
 
 // The actions of a quest script. GUESS marks names and arguments that are not

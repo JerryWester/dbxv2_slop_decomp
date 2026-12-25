@@ -6708,6 +6708,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QuestCommandConditions"
+functions = [
+  "0x1407f4770", "0x1407f4af0", "0x1407f4c50", "0x1407f5090",
+  "0x1407f5340", "0x14080dfb0", "0x140816f80", "0x140817a60",
+  "0x140817b60", "0x140818d80", "0x140818f60", "0x140819760",
+]
+
+[[unit]]
 name = "Game/Quest/QuestCommandParts"
 functions = [
   "0x1407e9a10", "0x1407efa10", "0x1407efa60", "0x1407efd30", "0x1407f0ac0", "0x1407f0f00",

@@ -29,19 +29,19 @@ public:
     enum Test { kTestBecameTrue, kTestBecameFalse, kTestMore, kTestLess, kTestNum };
     enum ConditionKind {
         kAlways,        // only counted
-        kFlag1,         // bit 1 of the first flag word of the cast
-        kFlag14,        // bits 12 to 17: of the second word
-        kFlag19,
-        kFlag12,        // became false: bit 13 is set
-        kQuest5,        // 5, 7 and 10: asked of the quest
+        kFlag1,         // bit 1 of the first flag word of the cast: it is out
+        kFlag14,        // bits 12 to 17: of the second word. Bit 14: stamina break
+        kFlag19,        // it is hypnotized
+        kFlag12,        // it is being hypnotized; became false: bit 13, it recovers from that
+        kQuest5,        // the boss is down, see IsBossDown
         kOnStage,       // the member is on the stage of the condition
-        kQuest7,
+        kQuest7,        // the boss has transformed
         kFlag16,
         kNotFlag19,
-        kQuest10,
+        kQuest10,       // asked of the quest
         kQuestStage,    // 11 and 12: of the quest, for members on its stage or on others
         kQuestOtherStage,
-        kStageState,    // asked of the quest for the stage of the member
+        kStageState,    // the leader of the group on the stage of the member is in the battle
         kFlag17,
         kConditionNum,
     };
