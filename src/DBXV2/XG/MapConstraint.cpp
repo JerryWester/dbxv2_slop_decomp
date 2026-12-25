@@ -231,12 +231,17 @@ static inline void Normalize(EmVector& v) {
 static inline bool IsEqual(const EmVector& a, const EmVector& b) {
     return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
 }
+// A row of a matrix, scaled. The copy of the row keeps the order of the sums.
+static inline EmVector Scale(const EmVector& row, float scale) {
+    EmVector result = row;
+    result.v = _mm_mul_ps(result.v, _mm_set1_ps(scale));
+    return result;
+}
 static inline EmVector TransformPoint(const EmVector& point, const EmMatrix& matrix) {
     EmVector result;
-    result.v = _mm_mul_ps(_mm_set1_ps(point.x), matrix.r[0]);
-    result.v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(point.y), matrix.r[1]), result.v);
-    result.v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(point.z), matrix.r[2]), result.v);
-    result.v = _mm_add_ps(matrix.r[3], result.v);
+    result.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(Scale(matrix.Row(0), point.x).v, Scale(matrix.Row(1), point.y).v),
+                                     Scale(matrix.Row(2), point.z).v),
+                          matrix.r[3]);
     return result;
 }
 
@@ -455,7 +460,8 @@ int MapConstraint::GetBodies(MapNode** node_a, MapNode** node_b, MapBodyId* body
     if (!(*node_b)->IsShown()) return 0;
     *body_b = (*node_b)->m_body;
     if (!body_b->IsValid() || (*node_b)->m_breakable) *body_b = (*node_b)->m_break_body;
-    return body_b->IsValid();
+    if (!body_b->IsValid()) return 0;
+    return 1;
 }
 
 void MapConstraint::QueueDelete() {
