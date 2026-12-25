@@ -229,7 +229,7 @@ void CmnBg::Load(int kind) {
     Battle::RequestCharacterFiles(&m_files);
 }
 
-void CmnBg::Update() {
+void CmnBg::Update(float) {
     if (m_kind == kNone) {
         return;
     }

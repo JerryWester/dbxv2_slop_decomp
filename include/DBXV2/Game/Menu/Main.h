@@ -22,6 +22,10 @@ struct HandlePrefix;
 namespace Game {
 
 namespace Menu {
+class Character;
+class CmnBg;
+class TitleCmn;
+class TtlMenuCommonTitle;
 
 class MenuListenerList {
 public:
@@ -55,23 +59,21 @@ struct MenuSub5E0 {
     unsigned char m_data[0x670];
 };
 
-class MenuObj5E8 {
-public:
-    virtual ~MenuObj5E8() {}
-    void Finalize();  // sub_140660fb0
-};
-
-struct MenuSub5B0 {
-    ~MenuSub5B0();  // sub_14065b120
-};
-
 class MenuRefObj {
 public:
     virtual void Release() = 0;  // [0] +0x00 (no edx=1)
 };
 
+// The title bar of the title screen's menus with its texts. Only declared. GUESS: all names.
 struct MenuSub630 {
-    ~MenuSub630();  // sub_1408d44b0
+    MenuSub630();                                      // 0x1408d4290
+    ~MenuSub630();                                     // 0x1408d44b0
+    TtlMenuCommonTitle* GetTitle();                    // 0x1408d4540
+    void* sub_1408d4570();
+    const wchar_t* GetText(const wchar_t* key, int flags);  // 0x1408d45a0
+    void Update(float delta);                          // 0x1408d4830
+
+    unsigned char m_data[0x58];
 };
 
 // GUESS: names. Twenty words at Main+0xe0, cleared by a loop in their
@@ -88,19 +90,57 @@ public:
     Main();
     virtual ~Main();
 
+    // GUESS: all names.
+    void DeleteCharacter(int entry);                       // 0x140668580
+    void DeleteCharacters();                               // 0x140668640
+    void DeleteBackground();                               // 0x140668700
+    void DeleteTitle();                                    // 0x140668b90
+    void DeleteTtlTitle();                                 // 0x140668bc0
+    Character* GetCharacter(int index);                    // 0x140668c10
+    int GetCharacterNum();                                 // 0x140668c40
+    CmnBg* GetBackground();                                // 0x140668c60
+    void GetOffset(float* x, float* y, float* duration);   // 0x140668c70, the values it moves to
+    MenuRefObj* GetRef660();                               // 0x140668c90
+    MenuRefObj* GetRef658();                               // 0x140668ca0
+    MenuSub5E0* GetTexts();                                // 0x140668cb0
+    TitleCmn* GetTitle();                                  // 0x140668cc0
+    TtlMenuCommonTitle* GetTtlTitle();                     // 0x140668cd0
+    void* sub_140668cf0();
+    const wchar_t* GetTtlText(const wchar_t* key, int flags);  // 0x140668d10
+    void CreateBackground();                               // 0x140668d30
+    void CreateTitle();                                    // 0x1406692a0
+    void CreateTtlTitle();                                 // 0x140669300
+    int IsBackgroundPlaying();                             // 0x140669350
+    int IsOffsetReached();                                 // 0x140669370
+    int GetUnk28();                                        // 0x1406694b0
+    void FinalizeBackground();                             // 0x140669570
+    void LoadBackground(int kind, int unk2c);              // 0x1406695e0
+    int FindCharacter(int entry);                          // 0x140669670, -1: none
+    // Moves the picture of the scene sideways within a number of frames.
+    void SetOffset(float x, float y, float frames);        // 0x140669700
+    void sub_140669800();
+    void UpdateTitle();                                    // 0x140669820
+    void UpdateTtlTitle();                                 // 0x140669860
+
 private:
     void CleanupBootAndCamera();  // 0x140668790
+    void sub_14066a270();
+    void DrawBackground(Job::HandlePrefix* job);    // 0x140669ce0, section 0x17
+    void UpdateBackground(Job::HandlePrefix* job);  // 0x140669dd0, section 0x14
+    void WaitBackground(Job::HandlePrefix* job);    // 0x14066a0c0, section 0x14, until the files are there
 
-    void* m_unk20;                               // +0x020
+    int m_unk20;                                 // +0x020 not 0: the background is drawn only if m_unk28 is set
+    int m_unk24;                                 // +0x024
     int m_unk28;                                 // +0x028
-    int m_unk2c;                                 // +0x02c
+    int m_unk2c;                                 // +0x02c not 0: the background is not drawn while m_unk20 is 0
     int m_unk30;                                 // +0x030
     int m_unk34;                                 // +0x034
     int m_unk38;                                 // +0x038
     int m_unk3c;                                 // +0x03c
     int m_unk40;                                 // +0x040
     int m_pad44;                                 // +0x044
-    void* m_unk48;                               // +0x048
+    int m_unk48;                                 // +0x048
+    int m_unk4c;                                 // +0x04c
     void* m_unk50;                               // +0x050
     void* m_unk58;                               // +0x058
     int m_unk60;                                 // +0x060
@@ -124,19 +164,20 @@ private:
     void* m_unk180;                              // +0x180
     Battle::CharacterFileTable m_chara_files188; // +0x188 (0x20B)
     Common::SceneResourceManager m_scene_res;    // +0x1a8 (0x408B)
-    std::vector<MenuSub5B0*> m_vec5b0;           // +0x5b0 (0x18B)
+    std::vector<Character*> m_vec5b0;            // +0x5b0 (0x18B)
     int m_unk5c8;                                // +0x5c8
     int m_pad5cc;                                // +0x5cc
     void* m_unk5d0;                              // +0x5d0
     void* m_unk5d8;                              // +0x5d8
     MenuSub5E0* m_sub5e0;                        // +0x5e0
-    MenuObj5E8* m_obj5e8;                        // +0x5e8
-    void* m_listener5f0;                         // +0x5f0
-    void* m_listener5f8;                         // +0x5f8
-    Eva::EmVector m_vec600;                      // +0x600
-    Eva::EmVector m_vec610;                      // +0x610
-    void* m_unk620;                              // +0x620
-    void* m_unk628;                              // +0x628
+    CmnBg* m_obj5e8;                             // +0x5e8
+    Job::HandlePrefix* m_listener5f0;            // +0x5f0 updates the background
+    Job::HandlePrefix* m_listener5f8;            // +0x5f8 draws it
+    Eva::EmVector m_vec600;                      // +0x600 offset of the scene: where the move starts
+    Eva::EmVector m_vec610;                      // +0x610 and ends
+    float m_offset_duration620;                  // +0x620
+    float m_offset_time624;                      // +0x624
+    TitleCmn* m_unk628;                          // +0x628
     MenuSub630* m_sub630;                        // +0x630
     Battle::CharacterFileTable m_chara_files638; // +0x638 (0x20B)
     MenuRefObj* m_ref658;                        // +0x658

@@ -48,7 +48,8 @@ public:
     void SetNode(int layer, int sprite, int node);     // 0x140661190
     void Play();                                       // 0x1406611b0
     void Load(int kind);                               // 0x140661250
-    void Update();                                     // 0x1406612f0
+    void Update(float delta);                          // 0x1406612f0, the time is not used
+    int GetKind() const;                               // shares 0x140046ee0
 
 private:
     struct Layer {
