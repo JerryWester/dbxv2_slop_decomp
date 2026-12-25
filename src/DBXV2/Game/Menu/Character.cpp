@@ -72,16 +72,10 @@ inline Eva::EmVector GetGray(float value) {
     return gray;
 }
 
-template <int I>
-inline __m128 Splat(__m128 value) {
-    return _mm_set1_ps(_mm_cvtss_f32(_mm_shuffle_ps(value, value, _MM_SHUFFLE(I, I, I, I))));
-}
-
-inline __m128 Transform(const Eva::EmVector& position, const Eva::EmMatrix& matrix) {
-    const __m128 point = _mm_loadu_ps(&position.x);
-    return _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(Splat<1>(point), matrix.r[1]), _mm_mul_ps(Splat<0>(point), matrix.r[0])),
-                                 _mm_mul_ps(Splat<2>(point), matrix.r[2])),
-                      matrix.r[3]);
+inline void TransformPosition(Eva::EmTuple* v, const Eva::EmMatrix& m) {
+    v->v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v->x), m.r[0]), _mm_mul_ps(_mm_set1_ps(v->y), m.r[1])),
+                                 _mm_mul_ps(_mm_set1_ps(v->z), m.r[2])),
+                      m.r[3]);
 }
 
 }  // namespace
@@ -629,7 +623,8 @@ void Character::UpdateAnimation(Job::HandlePrefix* job) {
         m_is_center_unknown140 = 0;
         Eva::EmMatrix node;
         m_chara_b8->vf72(node, 2);
-        m_center150.v = Transform(Eva::EmMathConst::vZero, node);
+        m_center150.v = _mm_loadu_ps(&Eva::EmMathConst::vZero.x);
+        TransformPosition(&m_center150, node);
     }
 }
 
