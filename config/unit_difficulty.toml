@@ -16519,7 +16519,7 @@ recovery_notes = "Size 0x558, no own members. The names Create and sub_140497950
 behavior = "Create makes a CLobbyNpc, adds it to the manager and puts it at a place, 0.1 higher if it has an AI; without room it deletes it and returns -1. Remove deletes the character after the base has dropped it."
 elapsed_hours = 0.15
 iterations = 5
-discoveries = ["#2169: Create (0x1404aa1a0) differs in one register: retail loads its last argument through ecx, here through eax. Tried: the comparison as a local, as a temporary in the call, and with exchanged sides.", "#2169: with an operator delete in the class cl leaves out the cleanup of a new expression that uses the global placement form; the store of the new pointer to the stack is missing then."]
+discoveries = ["#2169: Create (0x1404aa1a0) differs in one register: retail loads its last argument through ecx, here through eax. Tried: the comparison as a local, as a temporary in the call, and with exchanged sides.", "#2169: with an operator delete in the class cl leaves out the cleanup of a new expression that uses the global placement form; the store of the new pointer to the stack is missing then.", "#2418: Create, same code as before: the last argument cast to unsigned or copied to a local before the comparison, and the comparison as a conditional expression. Setting the flag in an if changes the whole frame (2 percent)."]
 
 [[unit]]
 module = "DBXV2"
