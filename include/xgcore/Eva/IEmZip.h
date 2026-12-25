@@ -9,15 +9,16 @@ public:
     IEmZip();
     virtual void Uninstantiate();   // [0] +0x00
     virtual ~IEmZip();              // [1] +0x08
-    virtual void vf10() = 0;        // [2] +0x10
-    virtual void vf18() = 0;        // [3] +0x18
-    virtual int GetStatus() const = 0;  // [4] +0x20
-    virtual void vf28() = 0;        // [5] +0x28
-    virtual void vf30() = 0;        // [6] +0x30
-    virtual void vf38() = 0;        // [7] +0x38
-    virtual void vf40() = 0;        // [8] +0x40
-    virtual void vf48() = 0;        // [9] +0x48
-    virtual void vf50() = 0;        // [10] +0x50
+    // GUESS: the names of the slots, except GetStatus. 0 or -1.
+    virtual int Compress(const void* data, int size, unsigned int flags) = 0;    // [2] +0x10
+    virtual int Decompress(const void* data, int size, unsigned int flags) = 0;  // [3] +0x18
+    virtual int GetStatus() const = 0;         // [4] +0x20
+    virtual const void* GetOutput() const = 0;  // [5], [6] the same function
+    virtual void* GetOutput() = 0;
+    virtual int GetOutputSize() const = 0;     // [7] +0x38
+    virtual int GetMode() const = 0;           // [8] +0x40
+    virtual int GetSize() const = 0;           // [9] +0x48
+    virtual int GetProcessedSize() const = 0;  // [10] +0x50
 
     int IsComplete() const;
     int IsError() const;

@@ -10,6 +10,7 @@ class IEmZip;
 class XGCORE_API IEmZipSystem {
 public:
     IEmZipSystem();
+    virtual void Uninstantiate();
 
     static EmResult Initialize();
     static IEmZip* CreateJob();
