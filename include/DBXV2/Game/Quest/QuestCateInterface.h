@@ -38,7 +38,18 @@ public:
     virtual void vf17() {}
 
 protected:
-    int m_unknown08;    // +0x08
+    // GUESS: names of the bits. The quests with a raid boss keep them
+    // (QuestHighLevelCategory::UpdateTarget).
+    struct BossState {
+        unsigned int m_isDown : 1;         // the boss is down
+        unsigned int m_isTransformed : 1;
+        unsigned int m_wasDown : 1;        // the boss is up again after it was down
+        unsigned int m_hasHealth : 1;
+    };
+    union {
+        int m_unknown08;  // +0x08
+        BossState m_state08;
+    };
     int m_unknown0c;    // +0x0c
     int m_type10;       // +0x10: the quest's sub-type
 };

@@ -1,37 +1,11 @@
 #pragma once
+#include <vector>
 #include "Game/Quest/QuestCateInterface.h"
 
 namespace XG {
 namespace Game {
 namespace Quest {
 namespace Cate {
-
-// GUESS: name. A vector of ints (cast indices); retail calls its release
-// (free and clear, 0x1400577f0) and reallocation out of line, so they are
-// declared rather than std::vector's.
-struct HighLevelBossList {
-    HighLevelBossList() : m_begin(nullptr), m_end(nullptr), m_capacity(nullptr) {}
-    ~HighLevelBossList() { Release(); }
-    void Release();                                        // 0x1400577f0
-    int* EmplaceReallocate(int* where, const int& value);  // 0x14004bce0
-
-    int* begin() { return m_begin; }
-    int* end() { return m_end; }
-    bool empty() const { return m_begin == m_end; }
-    void clear() { m_end = m_begin; }
-    void push_back(const int& value) {
-        if (m_capacity != m_end) {
-            *m_end = value;
-            ++m_end;
-        } else {
-            EmplaceReallocate(m_end, value);
-        }
-    }
-
-    int* m_begin;
-    int* m_end;
-    int* m_capacity;
-};
 
 // RTTI QuestHighLevelCategory (vtable dat_14110a9e8; base
 // QuestCateInterface; derived QuestRaidCategory and QuestRaidWCategory). The
@@ -56,10 +30,10 @@ public:
 
 protected:
     void ScaleCastsToBosses();  // 0x1407c54a0
+    int IsBossDown() const { return m_state08.m_isDown; }
 
-    // m_unknown08 holds the state bits: 1 the boss is down, 2 the boss
-    // transformed, 4 the boss was down before, 8 the boss has health left.
-    HighLevelBossList m_bosses18;  // +0x18: the bosses' cast indices
+    // The state of the boss is in m_state08 of the interface.
+    std::vector<int> m_bosses18;  // +0x18: the bosses' cast indices
     int m_target30;               // +0x30: the targeted boss's id, or -1
 };
 
