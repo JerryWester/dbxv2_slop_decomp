@@ -186,7 +186,12 @@ const wchar_t* GetPartnerName(int index) {
 
 // GetPartnerName of GetPartnerOfMaster, both in place.
 const wchar_t* GetMasterName(int master) {
-    int index = master < 0 || master >= MASTER_NUM || !TestPartner(master) ? -1 : master;
+    int index = master;
+    if (master < 0 || master >= MASTER_NUM) {
+        index = -1;
+    } else if (!TestPartner(index)) {
+        index = -1;
+    }
     if (TestPartner(index)) {
         Menu::Main* menu = Menu::g_menu_main;
         if (menu != nullptr) {
