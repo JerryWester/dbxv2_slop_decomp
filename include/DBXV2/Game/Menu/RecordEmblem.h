@@ -74,6 +74,7 @@ public:
     void sub_1405b4990();  // closes it
     void sub_1405b49a0();  // opens it
     void vf09(float elapsed) override;
+    void vf11(Eva::EmDrawContext* ctx) override { OggyBase::vf11(ctx); }
     void vf14(const OggyEventPrefix* event) override;
     void vf15(const OggyEventPrefix* event) override;
     void vf17(const OggyEventPrefix* event) override;
