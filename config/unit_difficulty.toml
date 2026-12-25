@@ -8158,6 +8158,22 @@ discoveries = ["#2581: FindCharaSound calls the row getter that is folded into 0
 
 [[unit]]
 module = "DBXV2"
+name = "Game/TtlFigureLookup"
+band = 2
+reason = "nine table lookups of 41 to 92 bytes without calls (claim #2587)"
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1408a6b30", "0x1408a6b90", "0x1408a6be0", "0x1408a6c30", "0x1408a6c60", "0x1408a6cc0", "0x1408a6d80", "0x1408a6dd0", "0x1408a6e30"]
+scope_notes = "0x1408a6b30-0x1408a6e30. Which file a function searches comes from the TtlTdbData getter its callers use. 0x1408a6a70, 0x1408a6ad0 and 0x1408a6d20 (dialog of received items, item table) are left out."
+class_recovery = "partial"
+recovery_notes = "Strides and compared fields are observed; all names are guesses. The rest of the records is unknown."
+behavior = "Finds the rows of skills, enemies, figures, poses and master levels of the figure battle in its .tdb files."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["#2587: a .tdb file has one or two lists; their counts and offsets are at 0x08/0x0c and 0x10/0x14, and offsets below 0x20 mean that the list is missing."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/TtlEnergyCharge"
 band = 2
 reason = "Ten functions of one small class, the largest 251 bytes. Claim #2324."

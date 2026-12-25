@@ -2771,6 +2771,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/TtlFigureLookup"
+complete = true
+functions = [
+  "0x1408a6b30", "0x1408a6b90", "0x1408a6be0", "0x1408a6c30",
+  "0x1408a6c60", "0x1408a6cc0", "0x1408a6d80", "0x1408a6dd0",
+  "0x1408a6e30",
+]
+
+[[unit]]
 name = "Game/TtlMessageData"
 inline_level = 2
 functions = [
