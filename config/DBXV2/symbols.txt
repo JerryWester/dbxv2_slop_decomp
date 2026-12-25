@@ -16269,7 +16269,7 @@
 0x140343c10 0x4b sub_140343c10 kind=func
 0x140343c60 0x65 sub_140343c60 kind=func
 0x140343cd0 0xf5 ?AddObject@MapWorld@XG@@QEAAPEAVMapObject@2@PEAV32@PEBD@Z kind=func  # guess
-0x140343dd0 0x24c sub_140343dd0 kind=func
+0x140343dd0 0x24c ?Create@MapWorld@XG@@SAPEAV12@PEBUMapData@2@PEBDHPEAVMapFile@2@@Z kind=func  # guess
 0x140344020 0x28c ?AddMaterials@MapWorld@XG@@QEAAXXZ kind=func  # guess
 0x1403442b0 0x26e ?AddMotionProperties@MapWorld@XG@@QEAAXXZ kind=func  # guess
 0x140344520 0x69b ?AttachPhysics@MapWorld@XG@@QEAAXPEAUMapPhysicsWorld@2@HHIH@Z kind=func  # guess

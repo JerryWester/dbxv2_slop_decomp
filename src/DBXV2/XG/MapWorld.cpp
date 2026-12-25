@@ -31,6 +31,18 @@ extern template void basic_string<char>::reserve(size_t);  // 0x1402aec60
 }
 
 namespace XG {
+class MapWorld;
+
+namespace Game {
+// The stage files that the lobbies share, as in Lobby/CResource. Only declared.
+struct StageFiles {
+    void sub_1403c4720(MapWorld* world);  // 0x1403c4720, called before the map is deleted
+};
+extern StageFiles* g_141582828;
+}
+}
+
+namespace XG {
 
 using Eva::EmMathConst;
 using Eva::EmMatrix;
@@ -611,6 +623,32 @@ void MapWorld::Destroy(int index, int deferred) {
             }
         }
     }
+}
+
+MapWorld* MapWorld::Create(const MapData* data, const char* directory, int index, MapFile* file) {
+    int count = static_cast<int>(g_141587a58.size());
+    if (index == -1) {
+        for (int i = 0; i < count; ++i) {
+            if (g_141587a58[i] == nullptr) {
+                return XG_NEW MapWorld(i, data, directory, file);
+            }
+        }
+        g_141587a58.push_back(nullptr);
+        return XG_NEW MapWorld(count, data, directory, file);
+    }
+    if (index >= count) {
+        for (int i = 0; i <= index - count; ++i) {
+            g_141587a58.push_back(nullptr);
+        }
+        return XG_NEW MapWorld(index, data, directory, file);
+    }
+    if (g_141587a58[index] != nullptr) {
+        if (Game::g_141582828 != nullptr) {
+            Game::g_141582828->sub_1403c4720(g_141587a58[index]);
+        }
+        delete g_141587a58[index];
+    }
+    return XG_NEW MapWorld(index, data, directory, file);
 }
 
 // Takes the map out of the Havok world, at once or before its next step.

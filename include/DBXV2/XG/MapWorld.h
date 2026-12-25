@@ -112,6 +112,8 @@ public:
     MapWorld(int index, const MapData* data, const char* directory, MapFile* file);  // 0x140342150
     ~MapWorld();  // 0x1403426d0
 
+    // Makes a map at a place of the list; -1: the first free place.
+    static MapWorld* Create(const MapData* data, const char* directory, int index, MapFile* file);  // 0x140343dd0
     static void Initialize(int count);           // 0x140346390
     static void DestroyAll(int deferred);        // 0x1403482f0
     static void Destroy(int index, int deferred);  // 0x140348520
