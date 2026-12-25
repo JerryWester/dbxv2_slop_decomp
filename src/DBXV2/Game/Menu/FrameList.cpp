@@ -4,12 +4,13 @@
 #include "Drv/Drv.h"
 #include "Game/Menu/CSZenyWindow.h"
 #include "Game/Menu/StpDialog.h"
+#include "Game/PhotoData.h"
 
 // Drv.h pulls in <objbase.h>, which defines this as struct.
 #undef interface
 
 namespace XG { namespace Game { namespace Menu {
-// GUESS: names. Photo data singleton and its frame tables.
+// GUESS: names. The frame tables of PhotoData.
 struct PhotoFrameRecord {
     int id;  // the rest is not used here
 };
@@ -17,12 +18,7 @@ struct PhotoFrameTable {
     unsigned char unknown00[8];
     unsigned int count;
 };
-class PhotoData {
-public:
-    PhotoFrameTable* GetFrames();                 // 0x1407b20b0
-    PhotoFrameRecord* GetFrameRecord(int index);  // 0x1407b3220
-};
-extern PhotoData* g_141580fd0;
+PhotoFrameRecord* sub_1407b3220(PhotoData* data, int index);  // by address: it belongs to the unlock state
 
 namespace {
 const char* s_action_map = "FrameList";
@@ -52,7 +48,7 @@ int FrameList::IsDialogOpen() {
 }
 
 int FrameList::GetSelectedId() {
-    const PhotoFrameRecord* record = g_141580fd0->GetFrameRecord(GetIndex());
+    const PhotoFrameRecord* record = sub_1407b3220(PhotoData::GetInstancePtr(), GetIndex());
     return record != nullptr ? record->id : -1;
 }
 
@@ -82,7 +78,7 @@ inline int FrameList::GetLastScroll() const {
 
 void FrameList::Select(int index) {
     if (m_count2ac == 0) {
-        const PhotoFrameTable* table = g_141580fd0->GetFrames();
+        const PhotoFrameTable* table = static_cast<const PhotoFrameTable*>(PhotoData::GetInstancePtr()->GetFrames());
         if (table != nullptr) {
             m_count2ac = table->count;
         }
