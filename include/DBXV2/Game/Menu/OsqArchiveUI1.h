@@ -11,6 +11,16 @@ class OsqArchiveUI1 : public OggyBaseSe {
 public:
     OsqArchiveUI1();                         // 0x1406357f0
     ~OsqArchiveUI1() override;               // 0x140635850
+    void vf09(float elapsed) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf09(elapsed);
+        }
+    }
+    void vf11(Eva::EmDrawContext* ctx) override {
+        if (m_ui40 != nullptr) {
+            OggyBase::vf11(ctx);
+        }
+    }
 
     void ArrowEnd(int flag);              // 0x140635930
     void ArrowPush(int a);                   // 0x140635950
