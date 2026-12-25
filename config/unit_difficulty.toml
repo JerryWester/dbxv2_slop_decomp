@@ -20063,6 +20063,22 @@ discoveries = ["Claim #665: the TitleCmn (#661) patterns transferred directly: a
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlFigureCustomLimitAnim"
+band = 3
+reason = "Claim #2531, from the member survey of 2026-12-25. 14 functions of 47 to 439 bytes: eight states, three calls into the movie and three virtual functions."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All members but the constructor 0x1408aeee0 (save data, not read). The layout comes from the members; what only the constructor sets is open."
+scope_functions = ["0x1408af2a0", "0x1408af3b0", "0x1408af410", "0x1408af480", "0x1408af580", "0x1408af5c0", "0x1408af600", "0x1408af650", "0x1408af790", "0x1408af7e0", "0x1408af8a0", "0x1408afa60", "0x1408afc20", "0x1408afc50"]
+class_recovery = "partial"
+recovery_notes = "RTTI names the class and its parent; the names of the movie functions come from the table at 0x1414c4098, all others are guesses. The order of the states comes from the call list of the constructor and fits every transition. Open: +0x228, +0x258 and what TtlFigureCustomLimit (0x1408adf20, 0x1408adf80) returns."
+behavior = "Loads the movie GENKAI.iggy, waits for the selected figure, loads its picture, plays the change with the pictures before and after, or the variant for mixed figures, and runs the tutorial at the end."
+iterations = 8
+deferred_reason = "The deleting destructor (0xef against 0x3c bytes) calls the destructor instead of expanding it: the constructor is not in this file, so an inline destructor would not be emitted at all. At inline_level 2 it is exact, but then StateLoad loses its call to SetFigureBeforeImage. Next: write the constructor if it is ever released, then make the destructor inline."
+discoveries = ["Claim #2531: a call with either the text or a null pointer is written as two calls in an if/else that cl merges; the conditional operator keeps the zero of the next string in a register."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlFigureCustomStatus"
 band = 2
 reason = "Issue #670: class expansion of the generated deleting-destructor-only group Game/Menu/TtlFigureCustomStatus (exploration, band 2, low confidence; DBXV2 prospective/extension queues exhausted). RTTI/vtable/caller review found a 0x240-byte Menu::OggyBaseSe subclass with 7 functions; 7/7 (884/884 bytes) match exact with MSVC v141."

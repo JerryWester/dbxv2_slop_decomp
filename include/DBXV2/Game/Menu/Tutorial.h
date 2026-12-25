@@ -35,7 +35,7 @@ public:
     ~Tutorial() override;                                // ??_G 0x1406112e0
     void vf11(Eva::EmDrawContext* ctx) override;         // 0x140611520
     void vf17(const OggyEventPrefix* event) override;    // 0x140611430, not read
-    virtual void vf18();                                 // 0x140613e00, not read, open signature
+    virtual void vf18(float elapsed, int unk1);          // 0x140613e00, not read; as TtlFigureCustomLimitAnim calls it
 
     static void SetTableFile(Battle::CharacterFileTable* files, unsigned int kind);  // 0x1406115a0
 
