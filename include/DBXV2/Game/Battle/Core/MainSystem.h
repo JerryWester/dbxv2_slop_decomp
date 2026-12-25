@@ -227,7 +227,8 @@ struct MainSystemPlayer {
 
     int m_chara00;             // -1: nobody
     int m_costume04;
-    unsigned char m_pad08[0x08];
+    int m_value08;
+    int m_value0c;
     int m_partSet10;           // -1: none
     int m_control14;           // who controls it: 1 this machine, 3 another one (GUESS)
     int m_side18;

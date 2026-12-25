@@ -9292,6 +9292,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/BattleSpecManager"
+complete = false
+inline_level = 2
+functions = [
+  "0x140655e90", "0x140655fb0", "0x140655ff0", "0x140656000",
+  "0x140656020", "0x140656060", "0x1406560e0",
+]
+
+[[unit]]
 name = "Game/Menu/BulletinBoardUI"
 complete = true
 inline_level = 2

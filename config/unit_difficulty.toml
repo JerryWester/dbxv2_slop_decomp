@@ -12715,6 +12715,23 @@ discoveries = ["#1726: std::string path(literal, 16) inlines the whole construct
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/BattleSpecManager"
+band = 2
+reason = "Issue #2494: new unit from the exploration queue; a small singleton over the battle settings, seven functions of at most 0x1e4 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: BattleSpecManager : Singleton<BattleSpecManager>, instance 0x1415828c0, vtable 0x1410de7e8. All functions between 0x140655e90 and 0x1406562c4. Only callees: 0x140092370 and 0x140092410, which clear the battle settings (declared only). No save data, account or network."
+scope_functions = ["0x140655e90", "0x140655fb0", "0x140655ff0", "0x140656000", "0x140656020", "0x140656060", "0x1406560e0"]
+deferred_reason = "5/7. The constructor (35.59 %, same size) and SetCharas (11.76 %) differ only in the loops over the local table of 14 characters: retail counts up with one 64-bit index for the table and closes with a signed compare, ours walks pointers and counts down. Next: evidence for the type of that table from another caller that has the same loop."
+class_recovery = "partial"
+recovery_notes = "The members are a word of flags and a MainSystemSession at +0xc: the player stride 0x1f0, the count 14 and the cleared fields agree with Battle/Core/MainSystem.h. The constructor's call for the settings from +0x50 on is written with a cast, because the type of that part is not known. The meaning of the flags, the names of the methods and the total size are not established."
+behavior = "Keeps the settings of the chosen battle for the phases that play it: flags, one player with character, costume, control and side, all players cleared, and seven ways to split the 14 players into two sides. A new manager has no characters, alternating sides, kind 3 and 180 seconds."
+elapsed_hours = 0.3
+iterations = 7
+discoveries = ["Claim #2494: SetSides is exact as a switch inside the loop with i < N ? 1 : 2; cl moves the switch out of the loop.", "Forms tried for SetCharas: an int counter with two zeroed ints, elements with a zeroing constructor, a 64-bit counter and a table with its own constructor are all unrolled completely and lose the table; a compare with sizeof keeps the table but unrolls by 14; an unsigned char counter keeps one element per step and gives the constructor its size, and is the form that was kept."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/BulletinBoardUI"
 band = 2
 reason = "#1825, #2237: 17 functions, the largest with 291 bytes. 17/17 exact."
