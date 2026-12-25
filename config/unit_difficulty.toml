@@ -10961,7 +10961,7 @@ class_recovery = "partial"
 recovery_notes = "Every name but those that the other modules use is a guess. The members at 0x660, 0x7c8, 0x8a0 and 0x930 are not typed. The constructor and the functions that fill the handler tables are not read."
 behavior = "Keeps the display modes and the display settings, limits the settings to what is allowed and asks for a reset when they need one, registers user commands, carries out or drops recorded commands, waits for the frame time and drops frames when they are late."
 iterations = 9
-discoveries = ["The handler tables have 0x4f entries: the first carries commands out, the second only gives back the resources that a command holds.", "A handler holds the engine and a pointer to a member function; it is 8 bytes only when the class is complete at the declaration.", "vf19 is only exact with std::find, the clamps of vf17 only as width <= max ? width : max.", "The header of a command must be read into a local once per round for both loops to be exact."]
+discoveries = ["The handler tables have 0x4f entries: the first carries commands out, the second only gives back the resources that a command holds.", "A handler holds the engine and a pointer to a member function; it is 8 bytes only when the class is complete at the declaration.", "vf19 is only exact with std::find, the clamps of vf17 only as width <= max ? width : max.", "The header of a command must be read into a local once per round for both loops to be exact.", "Claim #2821 (read, nothing compiled): countOutputs differs by the direct call through the import, a store of rcx in its home slot and the addressing that follows from it. The program that links decides the first; no form of the source was left to try."]
 
 [[unit]]
 module = "xgcore"
