@@ -45,17 +45,18 @@ public:
     virtual bool vf08();  // +0x40
 };
 
-// The masks of LobbyCommandPad.
+// The masks of KeyInput.
 struct LobbyPadMasks {
     unsigned int m_masks[15];
 };
 
-// GUESS: name. The pad a Command samples (+0x4d8). The std::function in it is
-// bound to a method of XG::Game::Lobby::KeyInput, so that is its real name.
-struct LobbyCommandPad {
+// The buttons and sticks a Command samples (+0x4d8). No vtable; the class name
+// comes from the std::bind type of its std::function.
+class KeyInput {
+public:
     enum { BUTTON_COUNT = 20 };
 
-    ~LobbyCommandPad();  // 0x1403c1ac0
+    ~KeyInput();  // 0x1403c1ac0
 
     void Init();         // 0x1403c2530
     void ClearSticks();  // 0x1403c2440
@@ -100,7 +101,7 @@ struct LobbyCommandPad {
     std::function<void()> m_update;           // +0x160
 };
 
-static_assert(sizeof(LobbyCommandPad) == 0x1a0, "LobbyCommandPad size");
+static_assert(sizeof(KeyInput) == 0x1a0, "KeyInput size");
 
 class CommandLayoutFixer {
 public:
@@ -128,7 +129,7 @@ public:
         virtual int TestBits(unsigned int current, unsigned int previous, unsigned int mask);  // 0x1401f9ae0 (folded)
     };
 
-    explicit Command(LobbyCommandPad* pad);         // 0x1403bff80
+    explicit Command(KeyInput* pad);         // 0x1403bff80
     virtual void Reset();                           // 0x1403c0ae0 slot 1
     virtual void PreUpdate();                       // 0x1403c09d0 slot 2
     virtual void SamplePad();                       // 0x1403c0da0 slot 3
@@ -183,7 +184,7 @@ private:
     Eva::EmVector m_prev_move_stick;      // +0x4c0
     float m_stick_tilt;                   // +0x4d0
     float m_prev_stick_tilt;              // +0x4d4
-    LobbyCommandPad* m_pad;               // +0x4d8
+    KeyInput* m_pad;               // +0x4d8
     LobbyInputFrame m_locked;             // +0x4e0 held since before the command was enabled
     int m_unk500;                         // +0x500 the motion sensors move the stick
     Eva::EmMatrix m_motion_rest[2];       // +0x510 GUESS: how each half of the pad is held at rest

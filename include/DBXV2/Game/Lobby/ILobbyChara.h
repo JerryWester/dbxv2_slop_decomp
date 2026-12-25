@@ -33,7 +33,7 @@ class CharaRide;
 class Command;
 class ICharaState;
 class ILobbyChara;
-struct LobbyCommandPad;
+class KeyInput;
 struct LobbyMoveStep;
 
 // GUESS: object returned by ILobbyChara::GetData(); only the name string is known.
@@ -538,7 +538,7 @@ public:
     Eva::EmVector GetUp() const;                              // 0x140488160
     int sub_140488220() const;                                // 0x140488220 (+0xb18)
     float GetHeightAboveGround();                             // 0x140488250
-    LobbyCommandPad* sub_1404882f0() const;                          // 0x1404882f0 (+0x620)
+    KeyInput* sub_1404882f0() const;                          // 0x1404882f0 (+0x620)
     float sub_140488310();                                    // 0x140488310 GUESS: length of the body, kept in +0xbd8
     float GetWaterHeight();                                   // 0x140488450
     int sub_140488bc0();                                      // 0x140488bc0
@@ -695,7 +695,7 @@ public:
     CharaAi* m_follow608;              // +0x608 GUESS: an AI follows with it, others have none
     CharaRide* m_ride610;              // +0x610
     LobbyCharaUnk618* m_unk618;        // +0x618
-    LobbyCommandPad* m_unk620;         // +0x620
+    KeyInput* m_unk620;         // +0x620
     Command* m_command628;             // +0x628
     LobbyCharaAction m_action630;      // +0x630
     int m_state_id720;                 // +0x720 current LobbyCharaStateId

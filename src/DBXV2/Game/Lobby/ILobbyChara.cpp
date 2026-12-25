@@ -973,7 +973,7 @@ float ILobbyChara::GetGroundHeight() {
     return m_ground5b0 != nullptr ? m_ground5b0->m_height : 0.0f;
 }
 
-LobbyCommandPad* ILobbyChara::sub_1404882f0() const { return m_unk620; }
+KeyInput* ILobbyChara::sub_1404882f0() const { return m_unk620; }
 
 const Eva::EmVector& ILobbyChara::GetVelocity() { return m_unk850; }
 
@@ -1400,7 +1400,7 @@ void ILobbyChara::sub_140489ad0(int kind, const Eva::EmVector* move, const Eva::
     }
     int type = kind & 0xf;
     Command* command = m_command628;
-    LobbyCommandPad* pad = m_unk620;
+    KeyInput* pad = m_unk620;
     Eva::EmVector stick = Eva::EmMathConst::vZero;
     if (command != nullptr && (kind & MOVE_BY_STICK) != 0) {
         stick = Eva::EmVector(command->GetMoveStick().x, command->GetMoveStick().y, 0.0f, 1.0f);

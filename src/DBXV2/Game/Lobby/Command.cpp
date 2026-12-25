@@ -113,7 +113,7 @@ inline void Command::ClearScript() {
     m_unk5a0 = 0;
 }
 
-Command::Command(LobbyCommandPad* pad)
+Command::Command(KeyInput* pad)
     : m_chara(nullptr), m_enabled(0), m_mode(0), m_pad(pad) {
     ClearScript();
     ClearRing();
@@ -428,7 +428,7 @@ void Command::SetStickTilt(float tilt) {
 }
 
 void Command::SamplePad() {
-    LobbyCommandPad* pad = m_pad;
+    KeyInput* pad = m_pad;
     if (ao::System::GetInstance()->IsSystemUiActive()) {
         if (m_enabled == 0 && pad != nullptr) {
             m_locked.m_buttons = 0;
@@ -500,7 +500,7 @@ void Command::SamplePad() {
     m_move_stick = pad->m_move_stick;
     frame.m_stick = pad->m_move_stick;
     m_stick_tilt = LengthSquared(pad->m_move_stick);
-    for (int i = 0; i < LobbyCommandPad::BUTTON_COUNT; ++i) {
+    for (int i = 0; i < KeyInput::BUTTON_COUNT; ++i) {
         if (pad->m_buttons[i] == nullptr) {
             return;
         }

@@ -56,7 +56,7 @@ public:
     void sub_1404b0630();      // 0x1404b0630 the camera, for this character
     int sub_1404b08a0();       // 0x1404b08a0 bit 18 of the flags at +0x3c8
 
-    // Questions to the pad, one method of LobbyCommandPad each.
+    // Questions to the pad, one method of KeyInput each.
     int sub_1404b08b0();  // 0x1404b08b0
     int sub_1404b08d0();  // 0x1404b08d0
     int sub_1404b08f0();  // 0x1404b08f0

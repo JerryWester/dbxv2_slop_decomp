@@ -944,7 +944,7 @@ functions = [
 ]
 
 [[unit]]
-name = "Game/Lobby/LobbyCommandPad"
+name = "Game/Lobby/KeyInput"
 functions = [
     "0x1403c1ac0",
     "0x1403c2110",

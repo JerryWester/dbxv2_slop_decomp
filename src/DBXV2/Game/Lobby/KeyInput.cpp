@@ -22,7 +22,7 @@ enum Key {  // DirectInput codes
 
 }  // namespace
 
-inline void LobbyCommandPad::Release() {
+inline void KeyInput::Release() {
     if (m_action_map[0] != 0) {
         Drv::DeleteActionMap(m_action_map);
         memset(m_action_map, 0, sizeof(m_action_map));
@@ -33,59 +33,59 @@ inline void LobbyCommandPad::Release() {
     m_index = -1;
 }
 
-LobbyCommandPad::~LobbyCommandPad() {
+KeyInput::~KeyInput() {
     Release();
 }
 
-int LobbyCommandPad::sub_1403c2110() {
+int KeyInput::sub_1403c2110() {
     return m_buttons[8]->vf05();
 }
 
-int LobbyCommandPad::sub_1403c2120() {
+int KeyInput::sub_1403c2120() {
     return m_buttons[16] != nullptr ? m_buttons[16]->vf06() : 0;
 }
 
-int LobbyCommandPad::sub_1403c2140() {
+int KeyInput::sub_1403c2140() {
     if (Common::Pad::GetInput().pressed & 0x100000u) {
         return 1;
     }
     return m_buttons[14] != nullptr ? m_buttons[14]->vf06() : 0;
 }
 
-int LobbyCommandPad::sub_1403c2180() {
+int KeyInput::sub_1403c2180() {
     if (Common::Pad::GetInput().pressed & 0x400000u) {
         return 1;
     }
     return m_buttons[15] != nullptr ? m_buttons[15]->vf06() : 0;
 }
 
-int LobbyCommandPad::sub_1403c21c0() {
+int KeyInput::sub_1403c21c0() {
     if (Common::Pad::GetInput().pressed & 0x200000u) {
         return 1;
     }
     return m_buttons[13] != nullptr ? m_buttons[13]->vf06() : 0;
 }
 
-int LobbyCommandPad::sub_1403c2200() {
+int KeyInput::sub_1403c2200() {
     if (Common::Pad::GetInput().buttons & 0x8000000u) {
         return 1;
     }
     return m_buttons[12] != nullptr ? m_buttons[12]->vf05() : 0;
 }
 
-int LobbyCommandPad::sub_1403c2240() {
+int KeyInput::sub_1403c2240() {
     return Common::Keyboard::IsPressed(DIK_LEFT) || (Common::Pad::GetInput().pressed & 4) != 0;
 }
 
-int LobbyCommandPad::sub_1403c2270() {
+int KeyInput::sub_1403c2270() {
     return Common::Keyboard::IsPressed(DIK_RIGHT) || (Common::Pad::GetInput().pressed & 8) != 0;
 }
 
-int LobbyCommandPad::sub_1403c22a0() {
+int KeyInput::sub_1403c22a0() {
     return (Common::Pad::GetInput().pressed & 0x800000u) != 0 || Common::Keyboard::IsPressed(DIK_ESCAPE);
 }
 
-int LobbyCommandPad::sub_1403c22d0() {
+int KeyInput::sub_1403c22d0() {
     if (Common::Pad::IsPressed(2)) {
         return 1;
     }
@@ -95,31 +95,31 @@ int LobbyCommandPad::sub_1403c22d0() {
     return m_buttons[17]->vf06();
 }
 
-int LobbyCommandPad::sub_1403c2320() {
+int KeyInput::sub_1403c2320() {
     return Common::Pad::IsPressed(1) || (m_buttons[19] != nullptr && m_buttons[19]->vf06());
 }
 
-int LobbyCommandPad::sub_1403c2370() {
+int KeyInput::sub_1403c2370() {
     if (Common::Pad::GetInput().buttons & 0x8000000u) {
         return 1;
     }
     return m_buttons[18] != nullptr ? m_buttons[18]->vf05() : 0;
 }
 
-int LobbyCommandPad::sub_1403c23c0() {
+int KeyInput::sub_1403c23c0() {
     if (Common::Pad::GetInput().repeated & 0x8000000u) {
         return 1;
     }
     return m_buttons[18] != nullptr ? m_buttons[18]->vf08() : 0;
 }
 
-void LobbyCommandPad::KeepStick() {
+void KeyInput::KeepStick() {
     m_kept_stick = m_move_stick;
     m_paused = 0;
     m_unk154 = m_unk150;
 }
 
-void LobbyCommandPad::ClearSticks() {
+void KeyInput::ClearSticks() {
     m_move_stick = Eva::EmMathConst::vZero;
     m_camera_stick = Eva::EmMathConst::vZero;
     m_paused = 0;
@@ -128,7 +128,7 @@ void LobbyCommandPad::ClearSticks() {
     m_unk154 = 0;
 }
 
-void LobbyCommandPad::sub_1403c24a0(unsigned int kind, int arg2) {
+void KeyInput::sub_1403c24a0(unsigned int kind, int arg2) {
     if (kind > 0 || m_index < 0) {
         return;
     }
@@ -136,13 +136,13 @@ void LobbyCommandPad::sub_1403c24a0(unsigned int kind, int arg2) {
     sub_1403c1b50(m_index, arg2, 0, nullptr);
 }
 
-void LobbyCommandPad::Update() {
+void KeyInput::Update() {
     if (m_paused == 0 && m_update) {
         m_update();
     }
 }
 
-void LobbyCommandPad::Init() {
+void KeyInput::Init() {
     Release();
     for (int i = 0; i < BUTTON_COUNT; ++i) {
         m_buttons[i] = nullptr;
@@ -157,7 +157,7 @@ void LobbyCommandPad::Init() {
     m_kept_stick = Eva::EmMathConst::vZero;
     m_unk150 = 0;
     m_unk154 = 0;
-    m_update = std::bind(&LobbyCommandPad::sub_1403c2760, this);
+    m_update = std::bind(&KeyInput::sub_1403c2760, this);
 }
 
 }  // namespace Lobby
