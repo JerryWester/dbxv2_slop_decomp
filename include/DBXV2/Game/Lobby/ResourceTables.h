@@ -16,19 +16,21 @@ struct ResourceIds88 {
     short m_ids[17];
 };
 struct ResourceChara {
-    unsigned char m_unk00[0x8a];
+    short m_unk00[5];
+    char m_names[4][0x20];  // +0x0a
 };
 struct ResourcePlace {
-    unsigned char m_unk00[0x20];
-    float m_unk20;  // GUESS: type; the row has an alignment of 4
+    short m_unk00[14];
+    float m_unk1c;
+    float m_unk20;
 };
 struct ResourceRow18 {
-    unsigned char m_unk00[0x14];
-    int m_unk14;  // GUESS: type; the row has an alignment of 4
+    short m_ids[10];
+    int m_count;  // +0x14, how many of the ids are not negative
 };
 struct ResourceRow0c {
-    unsigned char m_unk00[0x8];
-    int m_unk08;  // GUESS: type; the row has an alignment of 4
+    short m_ids[4];
+    int m_count;  // +0x08, how many of the ids are not negative
 };
 
 // GUESS: name. Table data parsed from the resource files, a member of both
@@ -36,9 +38,9 @@ struct ResourceRow0c {
 struct ResourceTables {
     ResourceTables();   // 0x140417c50
     ~ResourceTables();  // 0x140417dc0
-    void Setup();       // 0x140417ef0, not written
+    void Setup();       // 0x140417ef0 parses the first file and frees the files
     void Clear();       // 0x1404187b0
-    int IsReady();      // 0x140418c20, not written
+    int IsReady();      // 0x140418c20
     void Request();     // 0x140418c70, not written
 
     ResourceRow0c* sub_140418830(short id);             // 0x140418830, or nullptr
