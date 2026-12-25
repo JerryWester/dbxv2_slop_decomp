@@ -420,6 +420,7 @@ functions = ["0x180026260", "0x18002a3e0", "0x18002f8c0", "0x18002f950", "0x1800
 
 [[unit]]
 name = "Eva/IEmFileSystem"
+inline_level = 1
 complete = false
 functions = [
     "0x1800261a0", "0x1800261f0", "0x180026210", "0x180026220", "0x180026230",

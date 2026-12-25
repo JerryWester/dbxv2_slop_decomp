@@ -75,7 +75,8 @@ void IEmFileSystem::GetBaseFileName(const char* path, char* out, unsigned int si
     }
 }
 
-IEmFileSystem::~IEmFileSystem() {}
+// On its own at 0x1800281e0 and expanded in ~EmFileSystemImpl.
+inline IEmFileSystem::~IEmFileSystem() {}
 
 IEmFile* IEmFileSystem::Load(const char* name, unsigned int flags, void* buffer, __int64 size,
                              EmFileCallback callback) {
@@ -198,8 +199,8 @@ int EmFileSystemImpl::Release(EmFileRequest* request) {
     request->SetCallback(nullptr);
     order->m_type = EmFileOrder::ORDER_RELEASE;
     order->m_request = request;
-    order->m_previous = nullptr;
     order->m_next = nullptr;
+    order->m_previous = nullptr;
     PushOrder(order);
     return 1;
 }
