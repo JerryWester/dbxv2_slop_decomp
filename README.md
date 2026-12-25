@@ -21,8 +21,8 @@ CRT are not counted). Regenerate with `python tools/progress.py --write` after
 | Module | Functions matched | % functions | % code bytes |
 |---|---:|---:|---:|
 | `DBXV2` | 13509 / 33801 | 39.97% | 23.62% |
-| `render_pass_x64` | 1647 / 2201 | 74.83% | 63.06% |
-| `xgcore` | 3326 / 5491 | 60.57% | 31.44% |
+| `render_pass_x64` | 1648 / 2201 | 74.88% | 63.25% |
+| `xgcore` | 3364 / 5496 | 61.21% | 31.91% |
 <!-- progress:end -->
 
 The functions still to match in `DBXV2`, by size (in bytes, including chained

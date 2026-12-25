@@ -20,7 +20,7 @@ void EmFileArchiveList::Add(const char* path, const char* directory) {
     {
         std::string text(path);
         name = text;
-        ToBackslashes(&*text.begin(), &*text.begin() + text.size(), &*name.begin());
+        ToBackslashes(&*text.begin(), &*text.end(), &*name.begin());
     }
     m_cs.Enter();
     for (EmFileArchive* it = m_first; it; it = it->m_next) {
@@ -56,7 +56,7 @@ void EmFileArchiveList::Remove(const char* path) {
     {
         std::string text(path);
         name = text;
-        ToBackslashes(&*text.begin(), &*text.begin() + text.size(), &*name.begin());
+        ToBackslashes(&*text.begin(), &*text.end(), &*name.begin());
     }
     m_cs.Enter();
     for (EmFileArchive* it = m_first; it; it = it->m_next) {
@@ -209,7 +209,7 @@ int EmFileArchive::Open(const char* path, const char* directory) {
         {
             std::string text(name);
             path_name = text;
-            ToBackslashes(&*text.begin(), &*text.begin() + text.size(), &*path_name.begin());
+            ToBackslashes(&*text.begin(), &*text.end(), &*path_name.begin());
         }
         EmFileArchiveEntry entry;
         strncpy(entry.name, path_name.c_str(), sizeof(entry.name));
