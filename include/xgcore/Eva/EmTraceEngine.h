@@ -43,7 +43,7 @@ struct EmTraceResource {
     EmMaterialContainer* materials;  // 0x00
     short type;                      // 0x08
     EmTraceSamplersList* samplers;   // 0x10 one per emitter, in order
-    int references;                  // 0x18
+    unsigned int references;         // 0x18
 };
 
 typedef std::pair<const EMT_HEADER*, EmMaterialContainer*> EmTraceResourceKey;
