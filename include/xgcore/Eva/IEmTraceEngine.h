@@ -74,7 +74,7 @@ public:
     virtual void GetCapacities(TraceCounts* counts) const = 0;                                 // [15] +0x78
     virtual unsigned int GetDebugDrawFlags() const = 0;                                        // [16] +0x80
     virtual void DebugDrawTrace(TraceObject* trace, EmDrawContext* context, int a, int b) = 0; // [17] +0x88
-    virtual void vf18() = 0;                                                                   // [18] +0x90
+    virtual void Uninstantiate() {}                                                            // [18] +0x90
 
     static IEmTraceEngine* GetInstance();
     static IEmTraceEngine* Instantiate(const char* name, int line, const char* file);

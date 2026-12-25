@@ -102,7 +102,6 @@ public:
     void GetCapacities(TraceCounts* counts) const override;
     unsigned int GetDebugDrawFlags() const override;
     void DebugDrawTrace(TraceObject* trace, EmDrawContext* context, int a, int b) override;
-    void vf18() override;
 
 private:
     typedef void (EmTraceEngine::*ElementFunction)(EmTraceNode* node, const EmTraceContext* context);
