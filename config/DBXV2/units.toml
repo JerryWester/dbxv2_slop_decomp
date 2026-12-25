@@ -6779,6 +6779,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/LobbyPhotoArt"
+complete = false
+functions = [
+  "0x14040d0a0", "0x14040d1d0", "0x14040d280", "0x14040da20",
+  "0x14040da40", "0x14040da60", "0x14040da80", "0x14040daa0",
+  "0x14040dcf0", "0x14040dd40", "0x14040dd50", "0x14040ebe0",
+]
+
+[[unit]]
 name = "Game/Lobby/LobbyTVManager"
 complete = true
 functions = [

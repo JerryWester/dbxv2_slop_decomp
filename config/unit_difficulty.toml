@@ -16689,6 +16689,21 @@ discoveries = ["Claim #2538: sub_1404a4bc0 and DirToAngles have the bodies of Ba
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/LobbyPhotoArt"
+band = 2
+reason = "Claim #2553, from the member survey of 2026-12-25. Twelve members of 4 to 286 bytes: the constructor, the drawing of the menus and small questions about the step."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Only the members that reach neither the stored photos, the account, the session nor the save data. Not read: 0x14040d210, 0x14040d390, 0x14040d9e0, 0x14040d9f0, 0x14040dae0, 0x14040dd70, 0x14040e450, 0x14040ec50, 0x14040ed80, 0x14040f100, 0x14040f440, 0x14040f620, 0x14040fa00."
+scope_functions = ["0x14040d0a0", "0x14040d1d0", "0x14040d280", "0x14040da20", "0x14040da40", "0x14040da60", "0x14040da80", "0x14040daa0", "0x14040dcf0", "0x14040dd40", "0x14040dd50", "0x14040ebe0"]
+class_recovery = "partial"
+recovery_notes = "RTTI names the class and its parents CSingleton and Job::Helper (+0x08). All member and method names are guesses. Open: most pointers, +0xb0 to +0x120, the part at +0x120 and the thirteen members that are not read."
+behavior = "Keeps the state of the photo mode of the lobby: draws the pause menu, the dialog and the decoration menu over the picture, tells which step is reached and closes the pause menu."
+iterations = 6
+deferred_reason = "ShowCharas has the size of the game's function (0x68) and differs in registers only: the game keeps the manager in rdi and the table in rbx. Ruled out: a pointer or a reference to the manager, its base class, locals for the id and the character, the count in the loop's head. Next: see whether other loops over CLobbyCharaManager show the form."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/LobbyTVManager"
 band = 3
 reason = "Issue #2154: the television of the lobby: its job, its button guide and the box in front of it. 13/13 exact."
