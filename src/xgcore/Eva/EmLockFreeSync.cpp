@@ -9,7 +9,8 @@ EmLockFreeSync::EmLockFreeSync(int yield)
     : m_count(0), m_thread_id(0), m_yield(yield) {}
 
 void EmLockFreeSync::Lock() {
-    while (_InterlockedCompareExchange(reinterpret_cast<volatile long*>(&m_count), 1, 0) != 0) {
+    long previous;
+    while ((previous = _InterlockedCompareExchange(reinterpret_cast<volatile long*>(&m_count), 1, 0)) != 0) {
         if (GetCurrentThreadId() == m_thread_id) {
             _InterlockedIncrement(reinterpret_cast<volatile long*>(&m_count));
             break;
