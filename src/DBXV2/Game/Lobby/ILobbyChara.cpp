@@ -6,6 +6,7 @@
 #include "Eva/Skeleton.h"
 #include "Game/Common/Chara.h"
 #include "Game/Lobby/CConfig.h"
+#include "Game/Lobby/CLobbyCharaManager.h"
 #include "Game/Lobby/CMapAdaptor.h"
 #include "Game/Lobby/CameraManager.h"
 #include "Game/Lobby/CharaRide.h"
@@ -80,36 +81,6 @@ public:
     void sub_140964ea0(const void* place, int arg2, int arg3);  // 0x140964ea0
     void sub_140963930(void* owner, unsigned int mask, int arg3);  // 0x140963930 stops the effects of an owner
     void sub_140965080(const void* place, int arg2, int arg3, int arg4, int arg5, int arg6);  // 0x140965080 plays an effect
-};
-
-// Only the calls below are known. The instance getter and the first two
-// accessors are folded with other classes.
-class CLobbyCharaManager {
-public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual int vf02();                           // GUESS: whether models may be created
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual int vf06(int arg);                    // 0x140498cc0 an id
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf10();
-    virtual ILobbyChara* vf11(int id);            // 0x140498bf0
-    virtual void vf12();
-    virtual void vf13(int id);                    // 0x140499720 removes a character
-
-    static CLobbyCharaManager* GetInstance();     // 0x1403bc240
-    int sub_1401088d0();                          // 0x1401088d0 an id
-    int sub_1401088e0();                          // 0x1401088e0 an id
-    int sub_140498be0();                          // 0x140498be0 an id
-    int sub_140499360(const ILobbyCharaData* data);  // 0x140499360
-    int sub_140499410();                          // 0x140499410 (folded)
-    int sub_1404993b0(const int& id);             // 0x1404993b0
-    int sub_1404993e0(const ILobbyCharaData* data);  // 0x1404993e0
-    int sub_140499490(const ILobbyCharaData* data);  // 0x140499490
 };
 
 int sub_1404a58e0(int id);  // 0x1404a58e0
@@ -916,7 +887,7 @@ void ILobbyChara::vf19() {
         }
     }
     if (m_unk3a4 != -1) {
-        CLobbyCharaManager::GetInstance()->vf13(m_unk3a4);
+        CLobbyCharaManager::GetInstance()->Remove(m_unk3a4);
         m_unk3a4 = -1;
     }
     m_unka50 = nullptr;
@@ -2054,8 +2025,8 @@ void ILobbyChara::sub_14048c4c0(const float& elapsed, const int& arg) {
         m_unk9d0.Restore(m_unka10);
         m_unka10.m_unk30 = 0;
     }
-    int id = CLobbyCharaManager::GetInstance()->vf06(1);
-    ILobbyChara* target = CLobbyCharaManager::GetInstance()->vf11(id);
+    int id = CLobbyCharaManager::GetInstance()->FindIdByUnk18(1);
+    ILobbyChara* target = CLobbyCharaManager::GetInstance()->GetChara(id);
     if (target == nullptr) {
         return;
     }
@@ -2404,7 +2375,7 @@ void ILobbyChara::sub_14048fbd0(float value) {
 
 void ILobbyChara::sub_14048fbf0() {
     CResourceAdaptor::GetInstance();
-    if (m_unk518 != nullptr && m_unk5a8 == nullptr && sub_140488e30() != 0 && CLobbyCharaManager::GetInstance()->vf02() != 0) {
+    if (m_unk518 != nullptr && m_unk5a8 == nullptr && sub_140488e30() != 0 && CLobbyCharaManager::GetInstance()->IsValid() != 0) {
         sub_140486300();
         m_unk3b0 = 2;
         vf20();

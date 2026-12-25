@@ -6,6 +6,7 @@
 #include "Game/Common/FrameTiming.h"
 #include "Game/Common/GameRenderPass.h"
 #include "Game/Common/Scene.h"
+#include "Game/Lobby/CLobbyCharaManager.h"
 #include "Game/Lobby/ILobbyChara.h"
 #include "Game/Lobby/LobbyCharaEntry.h"
 #include "XG/Heap.h"
@@ -234,18 +235,6 @@ struct PhotoLobbyChara {
 };
 static inline PhotoLobbyChara* PhotoView(Lobby::ILobbyChara* chara) { return reinterpret_cast<PhotoLobbyChara*>(chara); }
 
-struct PhotoCharaManager {
-    static PhotoCharaManager* GetInstance();  // 0x1403bc240
-    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03(); virtual void v04();
-    virtual unsigned int GetCount();       // slot 5
-    virtual void v06();
-    virtual unsigned int GetId(unsigned int index); // slot 7
-    virtual void v08();
-    virtual int IsValid(unsigned int id);           // slot 9
-    virtual void v10();
-    virtual Lobby::ILobbyChara* Get(unsigned int id);  // slot 11
-};
-
 template <class T>
 struct PhotoSingleton {
     static T* s_instance;
@@ -418,7 +407,7 @@ static __forceinline int HasLargeParts(const PhotoLargeTable* table, const Photo
 
 // Collects the characters of the lobby that are large.
 void CameraPhoto::FindLargeLobbyCharas() {
-    PhotoCharaManager* manager = PhotoCharaManager::GetInstance();
+    Lobby::CLobbyCharaManager* manager = Lobby::CLobbyCharaManager::GetInstance();
     const unsigned int count = manager->GetCount();
     m_largeCharas5e0.clear();
     m_largeCharaIds5f8.clear();
@@ -426,7 +415,7 @@ void CameraPhoto::FindLargeLobbyCharas() {
     m_largeCharaIds5f8.reserve(count);
     PhotoLargeTable* table = reinterpret_cast<PhotoDataManager*>(g_141568308)->GetLargeTable();
     for (unsigned int i = 0; i < count; i++) {
-        Lobby::ILobbyChara* chara = manager->Get(manager->GetId(i));
+        Lobby::ILobbyChara* chara = manager->GetChara(manager->GetId(i));
         const unsigned int id = manager->GetId(i);
         PhotoLobbyChara* view = PhotoView(chara);
         if (IsMasterChara(view->m_charaId380)) {
@@ -448,10 +437,10 @@ void CameraPhoto::FindLargeLobbyCharas() {
 }
 
 void CameraPhoto::ShowLobbyCharas() {
-    PhotoCharaManager* manager = PhotoCharaManager::GetInstance();
+    Lobby::CLobbyCharaManager* manager = Lobby::CLobbyCharaManager::GetInstance();
     const unsigned int count = manager->GetCount();
     for (unsigned int i = 0; i < count; i++) {
-        PhotoLobbyChara* chara = PhotoView(manager->Get(manager->GetId(i)));
+        PhotoLobbyChara* chara = PhotoView(manager->GetChara(manager->GetId(i)));
         chara->m_flags3c4 &= ~1;
         chara->m_ride610->GetModel()->ShowAll();
     }
@@ -855,11 +844,11 @@ void CameraPhoto::HideNearLobbyCharas() {
     if (!map) return;
     PhotoWorld* world = map->m_world70;
     if (!world) return;
-    PhotoCharaManager* manager = PhotoCharaManager::GetInstance();
+    Lobby::CLobbyCharaManager* manager = Lobby::CLobbyCharaManager::GetInstance();
     const unsigned int count = manager->GetCount();
     const float nearClip = MaxRef(m_camera008->GetNearClip(), 0.01f);
     for (unsigned int i = 0; i < count; i++) {
-        PhotoLobbyChara* chara = PhotoView(manager->Get(manager->GetId(i)));
+        PhotoLobbyChara* chara = PhotoView(manager->GetChara(manager->GetId(i)));
         chara->m_flags3c4 &= ~1;
         const int size = chara->GetSizeKind();
         if (chara->IsState3() || (chara->m_flags3b4 & 0x20000)) {
@@ -899,11 +888,11 @@ void CameraPhoto::HideNearLobbyCharas() {
         }
     }
     for (int i = 0; i < m_largeCharas5e0.size(); i++) {
-        if (!manager->IsValid(m_largeCharaIds5f8[i])) {
+        if (!manager->IsExist(m_largeCharaIds5f8[i])) {
             m_largeCharaIds5f8[i] = 0xffffffff;
             continue;
         }
-        Lobby::ILobbyChara* found = manager->Get(m_largeCharaIds5f8[i]);
+        Lobby::ILobbyChara* found = manager->GetChara(m_largeCharaIds5f8[i]);
         if (m_largeCharas5e0[i] != found) {
             m_largeCharaIds5f8[i] = 0xffffffff;
             continue;

@@ -77,15 +77,20 @@ public:
         return nullptr;
     }
 
-    // The id of the new object, -1 without room.
-    int Add(T* item) {
-        unsigned int id = -1;
+    int FindEmpty() const {
+        int id = -1;
         for (unsigned int i = 0; i < m_capacity; ++i) {
             if (m_items[i] == nullptr) {
                 id = i;
                 break;
             }
         }
+        return id;
+    }
+
+    // The id of the new object, -1 without room.
+    int Add(T* item) {
+        unsigned int id = FindEmpty();
         if (id < m_capacity) {
             m_items[id] = item;
             m_ids[m_count] = id;
