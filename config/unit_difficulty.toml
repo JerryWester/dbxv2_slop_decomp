@@ -7770,6 +7770,19 @@ discoveries = ["The bits are written by QuestHighLevelCategory::UpdateTarget, se
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestUtil"
+band = 2
+reason = "Ten free helper functions of the quest code. 10 of 10 exact. Claim #2491."
+scope_reviewed = true
+layout_known = true
+scope_notes = "No class: found by symbols and callers (script, cast members, quest dialogues, quest file requests). The unit name is a guess. Not in the unit and unread, because of what they serve: 0x140814870 (called from the battle results), 0x140814f90 (called from the drops) and 0x1408154a0 (called from the battle results and from code with the save data)."
+scope_functions = ["0x1408141c0", "0x1408141f0", "0x1408145c0", "0x140814850", "0x140814970", "0x140814da0", "0x140814ee0", "0x140814fd0", "0x1408150d0", "0x140815300"]
+class_recovery = "partial"
+recovery_notes = "Free functions without a layout. All names are guesses; the numbers come from the code."
+behavior = "Conversion between the numbers of a fighter's form in the quest files, the talk files and the character table, the remark lines of a situation, the folders of the quest types and two small helpers for random picks."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestVoice"
 band = 3
 reason = "Claim #1094: QuestVoice (vtable 0x141113e38, deleting destructor only) and its nine unnamed methods, the next Quest-system unit per Jerry's priority. 10/11 exact with MSVC v141, 11/11 with #2386."

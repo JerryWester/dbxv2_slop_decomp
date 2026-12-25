@@ -2492,6 +2492,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QuestUtil"
+complete = true
+functions = [
+  "0x1408141c0", "0x1408141f0", "0x1408145c0", "0x140814850", "0x140814970", "0x140814da0",
+  "0x140814ee0", "0x140814fd0", "0x1408150d0", "0x140815300",
+]
+
+[[unit]]
 name = "Game/Quest/QuestVoice"
 complete = true
 functions = [
