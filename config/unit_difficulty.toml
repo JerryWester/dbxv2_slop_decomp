@@ -13185,6 +13185,23 @@ deferred_reason = "22 functions remain. The allocation and release functions wai
 discoveries = ["Claim #392 matched 3/4 functions (30/153 bytes) on attempt 1 with v140: Instantiate (5), ~IEmSpriteSystem (11), copy ctor (14). Relabeled derived deleting-dtor 0x180081df0 to sub_180081df0 and fixed 0x18007f0f0 symbol to ??_E (protected). Elapsed is claim-to-verification wall time, not active labor.", "#1576: 25/47 exact. Render state helpers that take the device in a local reference before the command and write the shadow state after it give the exact reload order (End, DebugEnd). An index in a local before the virtual call makes SetDefaultTechniqueByName exact.", "#1576: GetScreen fills a record of the caller; the earlier by-value declaration had the same call shape in EmSpriteTransform3D."]
 
 [[unit]]
+module = "xgcore"
+name = "Eva/SkeletonCore"
+band = 4
+reason = "Two constructors of 0x488 and 0x6f3 bytes that fill a map of names. Claims #142 and #2597."
+deferred_reason = "Five functions differ: both constructors, the destructor, sub_1800b1c20 and FindNodeIndex. All of them have parts of std::unordered_map and std::string expanded in the DLL that are calls here, or the other way round. The placement loops of the constructors have not been compared with the DLL since #142."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The resource object of a skeleton: its size, its construction from an ESK file or from a part of another skeleton, its destruction and the search for a node by name."
+scope_functions = ["0x1800b0a40", "0x1800b0f30", "0x1800b1630", "0x1800b1690", "0x1800b1870", "0x1800b19f0", "0x1800b1c20", "0x1800b1d20"]
+class_recovery = "partial"
+recovery_notes = "The accessors of the class are in Eva/Skeleton. The meaning of m_flags is a guess."
+behavior = "Calculates the size of the object with everything it holds behind it: nodes, names, bind transforms, offset matrices, solvers and mirror records, each aligned to its type."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["#2597: both size calculations are exact in the first form. The game tests the offsets with > 0, asks for the name of each node by its index with a bounds check, does not test the solver entry for null, and tests the nodes of a solver one after the other instead of in a loop. An empty skeleton gives the rounded size, a missing one the size without rounding."]
+
+[[unit]]
 module = "DBXV2"
 name = "Game/SharedArchives"
 band = 2

@@ -70,23 +70,26 @@ const ESK_SKELETON* GetSkeleton(const ESK_HEADER* header) {
     return header ? AtOffset<ESK_SKELETON>(header, header->skeleton_offset) : nullptr;
 }
 
-struct SolverCounts {
-    unsigned int ik;
-    unsigned int merge;
-};
+const char* GetNodeName(const ESK_SKELETON* data, unsigned int index) {
+    if (index >= data->node_count)
+        return nullptr;
+    const auto* table = AtOffset<unsigned int>(data, data->names_offset);
+    return table ? AtOffset<char>(data, table[index]) : nullptr;
+}
 
-SolverCounts CountSolvers(const ESK_SOLVER_LIST* list) {
-    SolverCounts counts{};
-    if (list) {
-        const auto* entry = &list->first;
-        for (unsigned int i = 0; i < list->count && entry; ++i, entry = AtOffset<ESK_SOLVER_HEADER>(entry, entry->next)) {
-            if (entry->kind == 0)
-                ++counts.ik;
-            else if (entry->kind == 1)
-                ++counts.merge;
+void CountSolvers(const ESK_SOLVER_LIST* list, unsigned int& ik, unsigned int& merge) {
+    const auto* entry = &list->first;
+    for (unsigned int i = 0; i < list->count; ++i) {
+        switch (entry->kind) {
+        case 0:
+            ++ik;
+            break;
+        case 1:
+            ++merge;
+            break;
         }
+        entry = AtOffset<ESK_SOLVER_HEADER>(entry, entry->next);
     }
-    return counts;
 }
 
 template<class Solver>
@@ -99,14 +102,21 @@ bool RemapSolver(Solver& solver, const short* old_to_new) {
     return true;
 }
 
+// Whether all nodes of a solver are in the part of the skeleton.
+bool HasNodes(const ESK_SOLVER_IK& solver, const short* old_to_new) {
+    return old_to_new[solver.nodes[0]] >= 0 && old_to_new[solver.nodes[1]] >= 0 && old_to_new[solver.nodes[2]] >= 0 &&
+           old_to_new[solver.nodes[3]] >= 0 && old_to_new[solver.nodes[4]] >= 0;
+}
+
+bool HasNodes(const ESK_SOLVER_MERGE& solver, const short* old_to_new) {
+    return old_to_new[solver.nodes[0]] >= 0 && old_to_new[solver.nodes[1]] >= 0 && old_to_new[solver.nodes[2]] >= 0;
+}
+
 template<class Solver>
 unsigned int CountRemappedSolvers(const Solver* solvers, unsigned int count, const short* old_to_new) {
     unsigned int retained = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        bool keep = true;
-        for (short node : solvers[i].nodes)
-            keep = keep && old_to_new[node] >= 0;
-        if (keep)
+        if (HasNodes(solvers[i], old_to_new))
             ++retained;
     }
     return retained;
@@ -145,30 +155,36 @@ static_assert(sizeof(SkeletonCore) == 0xa0, "Skeleton resource size");
 __declspec(noinline) unsigned long long sub_1800b1870(const ESK_HEADER* header) {
     std::uintptr_t size = sizeof(SkeletonCore);
     const auto* data = GetSkeleton(header);
-    if (!data || !data->node_count)
+    if (!data)
         return size;
 
     const unsigned int count = data->node_count;
-    if (data->nodes_offset)
-        Reserve<Node>(size, count);
-    if (const auto* table = AtOffset<unsigned int>(data, data->names_offset)) {
-        Reserve<const char*>(size, count);
-        for (unsigned int i = 0; i < count; ++i) {
-            if (const auto* name = AtOffset<char>(data, table[i]))
-                size += std::strlen(name) + 1;
+    if (count) {
+        if (data->nodes_offset > 0)
+            Reserve<Node>(size, count);
+        if (data->names_offset > 0) {
+            Reserve<const char*>(size, count);
+            for (unsigned int i = 0; i < count; ++i) {
+                if (const char* name = GetNodeName(data, i))
+                    size += std::strlen(name) + 1;
+            }
         }
+        if (data->bind_offset > 0)
+            Reserve<Transform>(size, count + 1);
+        if (data->matrices_offset > 0)
+            Reserve<EmMatrix>(size, count);
+        if (const auto* list = AtOffset<ESK_SOLVER_LIST>(data, data->solvers_offset)) {
+            unsigned int ik = 0;
+            unsigned int merge = 0;
+            CountSolvers(list, ik, merge);
+            if (ik)
+                Reserve<ESK_SOLVER_IK>(size, ik);
+            if (merge)
+                Reserve<ESK_SOLVER_MERGE>(size, merge);
+        }
+        if (data->mirror_offset > 0)
+            Reserve<ESK_MIRROR>(size, count);
     }
-    if (data->bind_offset)
-        Reserve<Transform>(size, count + 1);
-    if (data->matrices_offset)
-        Reserve<EmMatrix>(size, count);
-    const auto solvers = CountSolvers(AtOffset<ESK_SOLVER_LIST>(data, data->solvers_offset));
-    if (solvers.ik)
-        Reserve<ESK_SOLVER_IK>(size, solvers.ik);
-    if (solvers.merge)
-        Reserve<ESK_SOLVER_MERGE>(size, solvers.merge);
-    if (data->mirror_offset)
-        Reserve<ESK_MIRROR>(size, count);
     return (size + 15) & ~15ULL;
 }
 
@@ -207,9 +223,7 @@ SkeletonCore::SkeletonCore(const ESK_HEADER* header, unsigned int key)
         std::memcpy(m_offset_matrices, matrices, sizeof(EmMatrix) * m_node_count);
     }
     if (const auto* list = AtOffset<ESK_SOLVER_LIST>(data, data->solvers_offset)) {
-        const auto solvers = CountSolvers(list);
-        m_ik_count = solvers.ik;
-        m_merge_count = solvers.merge;
+        CountSolvers(list, m_ik_count, m_merge_count);
         if (m_ik_count)
             m_ik = Reserve<ESK_SOLVER_IK>(cursor, m_ik_count);
         if (m_merge_count)
@@ -232,30 +246,33 @@ SkeletonCore::SkeletonCore(const ESK_HEADER* header, unsigned int key)
 
 unsigned long long sub_1800b19f0(const SkeletonCore* core, const SkeletonNodeMap& map) {
     std::uintptr_t size = sizeof(SkeletonCore);
-    const auto count = map.m_count;
-    if (!core || !count)
+    if (!core)
         return size;
-    if (core->m_nodes)
-        Reserve<Node>(size, count);
-    if (core->m_node_names) {
-        Reserve<const char*>(size, count);
-        for (unsigned int i = 0; i < count; ++i) {
-            if (const auto* name = core->m_node_names[map.m_new_to_old[i]])
-                size += std::strlen(name) + 1;
+
+    const unsigned int count = map.m_count;
+    if (count) {
+        const short* old_to_new = map.m_old_to_new;
+        if (core->m_nodes)
+            Reserve<Node>(size, count);
+        if (core->m_node_names) {
+            const short* new_to_old = map.m_new_to_old;
+            Reserve<const char*>(size, count);
+            for (unsigned int i = 0; i < count; ++i) {
+                if (const char* name = core->m_node_names[new_to_old[i]])
+                    size += std::strlen(name) + 1;
+            }
         }
+        if (core->m_bind_transforms)
+            Reserve<Transform>(size, count + 1);
+        if (core->m_offset_matrices)
+            Reserve<EmMatrix>(size, count);
+        if (unsigned int ik = CountRemappedSolvers(core->m_ik, core->m_ik_count, old_to_new))
+            Reserve<ESK_SOLVER_IK>(size, ik);
+        if (unsigned int merge = CountRemappedSolvers(core->m_merges, core->m_merge_count, old_to_new))
+            Reserve<ESK_SOLVER_MERGE>(size, merge);
+        if (core->m_mirror)
+            Reserve<ESK_MIRROR>(size, count);
     }
-    if (core->m_bind_transforms)
-        Reserve<Transform>(size, count + 1);
-    if (core->m_offset_matrices)
-        Reserve<EmMatrix>(size, count);
-    const auto ik = CountRemappedSolvers(core->m_ik, core->m_ik_count, map.m_old_to_new);
-    const auto merge = CountRemappedSolvers(core->m_merges, core->m_merge_count, map.m_old_to_new);
-    if (ik)
-        Reserve<ESK_SOLVER_IK>(size, ik);
-    if (merge)
-        Reserve<ESK_SOLVER_MERGE>(size, merge);
-    if (core->m_mirror)
-        Reserve<ESK_MIRROR>(size, count);
     return (size + 15) & ~15ULL;
 }
 
