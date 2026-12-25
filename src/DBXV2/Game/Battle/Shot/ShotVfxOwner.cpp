@@ -411,7 +411,7 @@ void BsaRunner::ResetHits() {
         int more = 0;
         if (m_actorBackPtrF0->GetOwner()->GetSkillType() == 1) {
             const char* code = m_actorBackPtrF0->GetOwner()->GetSkillCode();
-            if (code != nullptr && strncmp(code, "SFA", 3) == 0 && m_actorBackPtrF0->vf32() == 1) more = 2;
+            if (code != nullptr && strncmp(code, "FSA", 3) == 0 && m_actorBackPtrF0->vf32() == 1) more = 2;
         }
         for (unsigned int i = 0; i < section->m_itemCount06; i++) {
             const BsaHitItem* item = section->GetItem<BsaHitItem>(i);
