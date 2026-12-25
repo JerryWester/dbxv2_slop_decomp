@@ -9817,6 +9817,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/Infomation"
+complete = false
+inline_level = 2
+functions = [
+  "0x14053a4c0", "0x14053a9a0", "0x14053aa70", "0x14053ab60",
+  "0x14053ac10", "0x14053af40", "0x14053b0f0", "0x14053b160",
+]
+
+[[unit]]
 name = "Game/Menu/ItemExplain"
 complete = false
 functions = ["0x14053b5d0", "0x14053b6b0", "0x14053b710", "0x14053b750", "0x14053b760", "0x14053b780", "0x14053b790"]

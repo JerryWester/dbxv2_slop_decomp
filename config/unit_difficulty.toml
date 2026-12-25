@@ -18672,6 +18672,22 @@ discoveries = ["#1730: the constructor matches with std::string file = pointer a
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/Infomation"
+band = 3
+reason = "Claim #2409: RTTI class Infomation, the panel for the messages of a quest, for a request of Jerry (messages in the middle of a mission). 7/8 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14053a4c0 to 0x14053b5c8, vtable 0x1410b7d48, size 0x4c0. Laid out like Battle::HudOverLimit; IsActive 0x1401db8a0 and UpdateTexts 0x1401dbac0 are folded with it and only declared, as its other equal functions would be. 0x14053af60 of the same class stays unread: its calls lead to data of the player's own characters."
+scope_functions = ["0x14053a4c0", "0x14053a9a0", "0x14053aa70", "0x14053ab60", "0x14053ac10", "0x14053af40", "0x14053b0f0", "0x14053b160"]
+class_recovery = "partial"
+recovery_notes = "7/8 exact. All members are typed; names are guesses. Partial: vf09 47.85% (0x469 against 0x464 bytes), which differs only in the padding of its loops, as in Battle::HudOverLimit."
+behavior = "Shows one message: opens to frame 50, stays for three seconds, closes from frame 100 to 149. Two sets of sprite nodes, with and without the name of the speaker. The sprite advances once for every node in use, so four times per update with a speaker and three times without."
+iterations = 6
+discoveries = ["vf09 calls Close where the state is known, so its test of the state disappears there; that form made Close exact and gives the expanded code in vf09.", "vf09, no gain: the two last loops as inline functions, one or two of them, and nested conditions instead of continue. Retail pads the start of the first of the two loops and not the second, ours the other way round."]
+deferred_reason = "vf09 needs an idea for the padding of its loops; the same difference is open in Battle::HudOverLimit::vf09."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ItemExplain"
 band = 2
 blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original inline or out-of-line these basic_string members (e.g. a matched function showing the retail form); see deferred_reason."]
