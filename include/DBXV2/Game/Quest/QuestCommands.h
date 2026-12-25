@@ -44,26 +44,28 @@ enum QuestCondition {
     kCondEnemiesOut = 14,      // (count): at least so many casts of side 2 are out
     kCondOtherEventRan = 15,   // no arguments: see EventTable::IsOtherEventRun
     kCondOwnLife = 16,         // (below, float percent): the cast of the player
-    kCondTeamLife = 17,        // (below, team, float percent): 1 leaving casts, 2 side 1, 3 side 2; else all
+    kCondTeamLife = 17,        // (below, team, float percent): 1 the players, 2 side 1, 3 side 2; else all
     kCondCastDefeats = 18,     // (cast, count): GUESS, the first number of the statistics of the player
     kCondDialogClosed = 19,    // no arguments: the dialog that an action opened is closed; players may move again
     kCondFlag = 20,            // (flag 0-63, on): one of the flags of the quest
-    kCondLocalRaceSex = 21,    // (race, 6 any; sex, 2 any): the local player. GUESS
-    kCondOnlineCount = 22,     // (below, count): 0x140805db0 of the flow. GUESS: players in the room
+    kCondLocalRaceSex = 21,    // (race, 6 any; sex, 2 any): the fighter of the local player
+    kCondOnlineCount = 22,     // (below, count): GUESS, players in the room; 0x140805db0 not read (session)
     kCondStageCount = 23,      // (stage, side or 0, count): exactly so many casts are on the stage and not out
     kCondCastSkillRunning = 24,  // (cast, type 0-3 and index; type 4 is a transformation)
-    kCondCastSkillUsed = 25,   // (cast, type, index): GUESS, then forgets it
-    kCondCastUseSkill = 26,    // (cast, type, index): makes the cast use the skill and waits for the end. GUESS
+    kCondCastHitBySkill = 25,  // (cast, type, index): the last skill that hit the cast is this one, then forgets it.
+                               // Only battles with crystals keep it
+    kCondCastBeatenBySkill = 26,  // (cast, type, index): the cast can only be beaten with this skill: its life stays
+                               // above a minimum until a hit with it. Holds when the cast is out
     kCondTalkFinished = 27,    // (conversation): a conversation is over
     kCondTeamDefeats = 28,     // (count; 0 all, 1 own side, 2 enemies; stage or -1): the casts of the side that are on
                                // the stage now were defeated at least so often together
     kCondAlways29 = 29,
-    kCondPlayerTargets = 30,   // (cast): a player character is aiming at the cast. GUESS
+    kCondPlayerTargets = 30,   // (cast): a player is aiming at the cast
     kCondAlways31 = 31,
     kCondCastPresent = 32,     // (cast): not out
     kCondCastDown = 33,        // (cast): knocked out
     kCondNoticeClosed = 34,    // no arguments: waits for the battle and hides the message of an action. GUESS
-    kCondCastTargetsPlayer = 35,  // (cast): the target of the cast leaves with it. GUESS
+    kCondCastTargetsPlayer = 35,  // (cast): the target of the cast is a player who is still in the game
     kCondResultCount = 36,     // (type, id, count): an entry in one of two lists of the results; -1, -1 counts all
     kCondCastHasBall = 37,     // (cast): one of the seven dragon balls is with the team of the cast
     kCondObjectCount = 38,     // (count): at least so many objects (quest system +0x918)
@@ -71,7 +73,7 @@ enum QuestCondition {
     kCondFilesReady = 40,      // no arguments: the characters of the battle are loaded
     kCondTalkChoice = 41,      // (conversation): the choice of a conversation was made
     kCondTimer = 42,           // (three numbers for 0x14080eec0)
-    kCondNearNpc = 43,         // (id for 0x140813f80): only for the leader. GUESS
+    kCondPlayerPresent = 43,   // (number of a player): the fighter of this player is in the battle. Only the leader asks
     // 44 and 45 are left out: save data
     kCondDemoFrame = 46,       // (frame): the cutscene has reached this frame
     kCondBallHolder = 47,      // (side): a player holds a dragon ball: 0 anyone, 1 or 2 same side, 3 other side
@@ -132,8 +134,8 @@ enum CastQuestion {
 // that is said.
 enum QuestAction {
     kActSetB0 = 1,          // no arguments: sets a number of the quest (+0xb0) to 1. GUESS: the mission has started
-    kActFadeIn = 2,         // (float seconds; 0 white, else black; 0 hides the HUD, else shows it; int for vf29 of the
-                            // casts of the players, 1 hidden. GUESS): the picture comes back
+    kActFadeIn = 2,         // (float seconds; 0 white, else black; 0 hides the HUD, else shows it; 1 lets the players
+                            // act, 0 holds them): the picture comes back
     kActFadeOut = 3,        // the same arguments: the picture goes. Does not wait for its
                             // end, see condition 7
     kActPlayBgm = 4,        // (0 music of the quest, 1 bank 2; cue; int milliseconds to fade in); waits for the fade.
@@ -143,8 +145,8 @@ enum QuestAction {
                             // cutscene "name/name" with the actors of 7; "TITLE_00" has no loading screen
     kActAddDemoActor = 7,   // (cast): the next actor of the cutscene, up to seven
     kActStartDemo = 8,      // no arguments: starts the cutscene that 6 has loaded; nothing while 116 plays
-    kActEndDemo = 9,        // (not used; hidden; short show, short value): ends the cutscene and puts the battle
-                            // back. hidden: goes to vf29 of all casts of the players; show 1: the HUD again.
+    kActEndDemo = 9,        // (not used; let act; short show, short value): ends the cutscene and puts the battle
+                            // back. let act: 1 lets the players act, 0 holds them; show 1: the HUD again.
                             // The last number goes to the setup of the stage
     kActResetCast = 10,     // (cast, not used): back to state 1 and to standing. GUESS
     kActSetFace = 11,       // (cast, face)
@@ -161,7 +163,7 @@ enum QuestAction {
     kActLockGates = 19,     // no arguments: locks all open gates of the quest
     kActHideStart = 20,     // no arguments: a remark of any speaker, hides a message, clears flag 0x20000. GUESS
     kActAction21 = 21,      // no arguments: clears flag 4, sets flag 0x100 of the quest, resets the HUD
-    kActHidePlayers = 22,   // (1 on, else off): vf29 of all casts of the players. GUESS
+    kActLetPlayersAct = 22, // (1 on, else off): lets the players act or holds them
     kActChangeState = 23,   // (state): the script goes to another state; 69 is the same
     kActSetGate = 25,       // (stage, target stage, open, demo): opens (above 0) or closes a warp gate; with demo not 0
                             // a cutscene shows it. The result of the gate says when the action has ended
@@ -178,15 +180,17 @@ enum QuestAction {
     kActSetSkin = 31,       // (cast, skin)
     kActSetValue3e8 = 32,   // (number): GUESS, stored with flag 2
     kActShowTitle = 33,     // (0-3): a title text, 1.6 seconds; 3 sets only a flag
-    kActWaitPlayers = 35,   // no arguments: waits for the other players, then the start text. GUESS
+    kActWaitPlayers = 35,   // no arguments: GUESS, waits for the other players, then the start text; what it waits for
+                            // is not read (network)
     kActSetClock = 36,      // (0 back by, 1 forward by, 2 set to; float seconds): the clock of the battle
-    kActSetInvincible = 37,  // (1 on, else off; cast; float): vf30 of the cast. GUESS: no damage below this life
+    kActSetLeastLife = 37,  // (1 on, else off; cast; float percent, at least 0.1): life does not go below this
     kActStopTalk = 38,      // no arguments: stops all dialogue
     kActSetStat = 39,       // sets a stat of a cast; helper 0x1407f3040 not read (save data behind it)
     kActSetBit16 = 40,      // (cast, 1 on, else off): bit 16 of the flags of the cast
     kActSetGoal = 41,       // (cast; 0-6 kind; 1 for good): what the AI of the cast is after
     kActSetTarget = 42,     // (cast; target cast; 1 only this one): whom the AI of the cast fights
-    kActSetActive = 43,     // (cast; 1 on, else off; 1 also resets its motion): lets the cast act. GUESS
+    kActSetActive = 43,     // (cast; 1 on, else off; 1 also resets its motion): puts the cast into the battle
+                            // or takes it out
     kActTrespassTwo = 44,   // (2 casts, point, conversation, stage, 1 no title): like 27, scene 14
     kActTrespassThree = 45, // (3 casts, point, conversation, stage, 1 no title): like 27, scene 15
     kActExitWithDemo = 46,  // (cast; flags; line; cutscene; 1 leaves the battle as in 12, else goes to a stage;
@@ -195,7 +199,8 @@ enum QuestAction {
     kActHelper48 = 48,      // (int, int, int, float): helper 0x1407f58e0 not read (save data behind it)
     kActPowerUp = 49,       // (cast; line, -2 a remark; cutscene): "PowerUpDemo", a cutscene; fills up a value of the
                             // cast first
-    kActSetMember = 50,     // (id, 1 on, else off): 0x14080bb20 or 0x1408138c0. GUESS
+    kActMarkStage = 50,     // (stage; 1 on, else off): the gates to this stage get the mark in the HUD that they have
+                            // while an opponent is there
     kActSendEvent6 = 51,    // (cast, number): sends event 6 to attachment 2 of the cast
     kActSwapCast = 52,      // (char[24] name, cast): another character file for the cast; the local player
                             // loses the target
@@ -215,7 +220,8 @@ enum QuestAction {
     kActAllowSkill = 62,    // (cast; 0-3 super 1-4, 4-5 ultimate 1-2, 6 evasive; 0 forbids, else allows): one skill
                             // of a cast
     kActSetValue404 = 63,   // (cast, float number): GUESS, stored as int
-    kActAddPair = 64,       // (number, number): adds a pair to the state of the battle. GUESS: files to load
+    kActAddPair = 64,       // (number, number): adds a pair to the state of the battle, cleared at the end of a
+                            // cutscene. GUESS: files to load; the likely reader 0x1401886a0 is not read (network)
     kActPlaceBall = 65,     // (place, below 0 random; ball 0-6, below 0 a random unused one; first place; end of
                             // places): puts down a Dragon Ball
     kActSetMobFlag4 = 66,   // (cast; 1 clears, else sets): flag 4 of the fighter
@@ -225,7 +231,7 @@ enum QuestAction {
     kActSkipTalkGroup = 70, // (kind 0-2 or 3 for all kinds; three casts): marks the exchange between the casts as
                             // done, so that it does not come; only if all are there
     kActOpenTutorial = 71,  // (page): opens the tutorial window, stops the battle until it is closed
-    kActGiveObject = 72,    // (cast, id): hands an object to a fighter; waits for flag 4 (see 66). GUESS
+    kActGiveBall = 72,      // (cast, dragon ball): gives a dragon ball to a fighter; waits for flag 4 (see 66)
     kActHelper73 = 73,      // (cast): function 0x1407efdb0 with 0
     kActSlot28 = 74,        // (cast): vf28 of the cast
     kActSetFlag4 = 75,      // (1 "PLAY" clears, else "STOP" sets): flag 4 of the quest; the log calls only 0 "STOP"
@@ -234,23 +240,25 @@ enum QuestAction {
     kActHelper81 = 81,      // (cast; 1 on, else off): function 0x1407efdb0
     kActTalkCast = 82,      // (conversation, priority, stage or -1, not used, cast): like 26 with the looks of the cast
     kActChangeModel83 = 83, // the same arguments; the new one speaks
-    kActSendEvent0 = 84,    // (number): sends event 0 to attachment 3 of the own cast. GUESS
+    kActSetMasterStage = 84,  // (stage): the stage where a master may come to help the player
     kActAddTime = 85,       // (0, float seconds): more time, shown by the HUD; other kinds do nothing
-    kActShowPart9 = 86,     // (0 hide, else show; number): the score part of the HUD. GUESS
+    kActShowCount = 86,     // (0 hide, else show; number to compare with): a counter of the HUD
     kActShowParts11 = 87,   // (0 hide, else show): two parts of the HUD
-    kActSetSkillLock = 88,  // (cast; 1 on, else off; mask): vf55 of the cast. Bit 0 all, bits 1-9 one slot each,
-                            // bits 30 and 31 also tell the HUD. GUESS
+    kActUseSecondSkills = 88,  // (cast; 1 on, else off; mask): loads skill slots from the second set of the setup
+                            // of the fighter. Bit 0 all, bits 1-9 one slot each, bits 30 and 31 also tell the HUD.
+                            // GUESS: what the slots 7 and 8 do
     kActSetBit11 = 89,      // (cast; 1 clears, else sets): bit 11 of the flags of the cast
     kActShowCombo = 90,     // (1 to be done, else to be shown; combo or -1 to hide; cast): the combo list of the HUD
     kActShowPart35 = 91,    // (1 0x1401b2c70, else 0x1401b28c0): a part of the HUD
-    kActHideCast = 92,      // (1 on, else off; cast): vf29, for one cast what 22 does for the players
+    kActLetCastAct = 92,    // (1 on, else off; cast): for one cast what 22 does for the players
     kActHelper93 = 93,      // starts what 102 waits for; helper 0x1407f2df0 not read (save data behind it)
     kActToggleBit30 = 94,   // no arguments: turns bit 30 of the quest over
     kActShowText27 = 96,    // (char[20] text, 1 show, else hide): a text of the HUD
     kActStyleCommand = 97,  // (4 numbers): a command for the quest styles 4 and 5; waits for its end
     kActSetInput = 99,      // (number): 0x1401014d0 of the input of the battle
     kActStockLine = 100,    // (line): a stock line, "CAT_<character>_<number>"
-    kActSetBreak = 101,     // (1 on, else off): flag 14 of the battle, with a message when on. GUESS
+    kActSetBreak = 101,     // (1 on, else off): GUESS, flag 14 of the battle, with a message when on. Without the flag
+                            // the HUD gets four amounts from 0x1408564f0, not read (items)
     kActWaitObject18 = 102, // no arguments: waits for the end of what 93 has started and deletes it
     kActClear414 = 103,     // (cast): clears two numbers of the cast (+0x414)
     kActResetCamera = 104,  // no arguments: puts the camera back
@@ -301,7 +309,8 @@ enum QuestAction {
     kActStopVfx = 141,      // (kind, id, effect): ends it
     kActShowErodeGauge = 143, // (1 or 2 for a change, else none; not 0: also set up for the mode of 129): the HUD
     kActText144 = 144,      // (char[] text): 0x14082c650, not read (save data)
-    kActEndEvent = 145,     // no arguments: waits for the end of all dialogue, then tells the other players. GUESS
+    kActEndEvent = 145,     // no arguments: waits for the end of all dialogue. GUESS: then tells the other players;
+                            // 0x140806f80 is not read (network)
     kActChooseBuffs = 146,  // (number; short[4] effects; int percent; short[4] effects): All-Star battle, shows one
                             // or, with this chance, two sets of effects to choose
     kActSlot56 = 147,       // (cast; 1 on, else off): vf56 of a cast from the list of the quest

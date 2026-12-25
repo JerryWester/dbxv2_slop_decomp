@@ -174,12 +174,12 @@ int ChangeStage(QuestScript* script, EventContext* context) {
     return 0;
 }
 
-// Action 9 (not used, hidden, show, value): takes the cutscene away and puts
+// Action 9 (not used, let act, show, value): takes the cutscene away and puts
 // the battle back as it was.
 int EndDemo(QuestScript* script, EventContext* context) {
     struct Args {
         int m_unused00;
-        int m_hidden04;
+        int m_canAct04;
         short m_show08;
         short m_stageKind0a;
     };
@@ -232,7 +232,7 @@ int EndDemo(QuestScript* script, EventContext* context) {
     for (int i = 0; i < GetPlayerCount(); i++) {
         EventCast* cast = FindTeamCast(battle->GetPlayer(i));
         if (cast != nullptr) {
-            cast->vf29(args->m_hidden04);
+            cast->vf29(args->m_canAct04);
         }
     }
     Battle::HudCockpit* hud = battle->m_hud4a58;
@@ -452,14 +452,14 @@ int StartDemo(QuestScript* script, EventContext* context) {
     return 1;
 }
 
-// Actions 2 (is_in 1) and 3 (is_in 0), (seconds, colour, HUD, hidden): the
+// Actions 2 (is_in 1) and 3 (is_in 0), (seconds, colour, HUD, let act): the
 // picture comes back or goes.
 int FadePicture(QuestScript* script, EventContext* context, int is_in) {
     struct Args {
         float m_seconds00;
         int m_isBlack04;
         int m_showHud08;
-        int m_hidden0c;
+        int m_canAct0c;
     };
     if (!CloseLoadingScreen()) {
         return 0;
@@ -498,7 +498,7 @@ int FadePicture(QuestScript* script, EventContext* context, int is_in) {
     for (int i = 0; i < GetPlayerCount(); i++) {
         EventCast* cast = FindTeamCast(battle->GetPlayer(i));
         if (cast != nullptr) {
-            cast->vf29(args->m_hidden0c);
+            cast->vf29(args->m_canAct0c);
         }
     }
     return 1;

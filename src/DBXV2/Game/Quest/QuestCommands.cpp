@@ -439,7 +439,7 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kCondCastSkillUsed: {
+    case kCondCastHitBySkill: {
         const QuestArg* args = GetArgs(script, context);
         EventCast* cast = g_1415681b8->GetCast(args[0].i);
         if (cast != nullptr) {
@@ -455,7 +455,7 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kCondCastUseSkill: {
+    case kCondCastBeatenBySkill: {
         const QuestArg* args = GetArgs(script, context);
         EventCast* cast = QmlIdToEventCast(args[0].i);
         if (cast != nullptr) {
@@ -640,11 +640,11 @@ int TestQuestCondition(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kCondNearNpc: {
+    case kCondPlayerPresent: {
         const QuestArg* args = GetArgs(script, context);
         CommandQuest* quest = g_1415681b8;
         if (quest->IsLeader()) {
-            result = quest->FindNear(args[0].i) != nullptr;
+            result = quest->GetFighter(args[0].i) != nullptr;
         }
         break;
     }
@@ -1224,13 +1224,13 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHidePlayers: {
-        int hidden = GetArgs(script, context)[0].i == 1;
+    case kActLetPlayersAct: {
+        int can_act = GetArgs(script, context)[0].i == 1;
         CommandBattle* battle = g_1415681c0;
         for (int i = 0; i < GetPlayerCount(); i++) {
             EventCast* cast = FindTeamCast(battle->GetPlayer(i));
             if (cast != nullptr) {
-                cast->vf29(hidden);
+                cast->vf29(can_act);
             }
         }
         break;
@@ -1441,7 +1441,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActSetInvincible: {
+    case kActSetLeastLife: {
         const QuestArg* args = GetArgs(script, context);
         EventCast* cast = g_1415681b8->GetCast(args[1].i);
         if (cast != nullptr) {
@@ -1608,7 +1608,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActSetMember: {
+    case kActMarkStage: {
         const QuestArg* args = GetArgs(script, context);
         if (args[1].i == 1) {
             g_1415681b8->sub_14080bb20(args[0].i);
@@ -1894,7 +1894,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         result = OpenTutorial(script, context);
         break;
 
-    case kActGiveObject: {
+    case kActGiveBall: {
         const QuestArg* args = GetArgs(script, context);
         int id = args[1].i;
         CommandObjects* objects = g_1415681b8->m_objects918;
@@ -1992,7 +1992,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         result = ChangeModelWithDemo(script, context, 0);
         break;
 
-    case kActSendEvent0: {
+    case kActSetMasterStage: {
         const QuestArg* args = GetArgs(script, context);
         if (g_1415681b8->m_casts960 == nullptr) {
             break;
@@ -2031,7 +2031,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActShowPart9: {
+    case kActShowCount: {
         const QuestArg* args = GetArgs(script, context);
         Battle::HudCockpit* hud = g_1415681c0->m_hud4a58;
         if (hud == nullptr) {
@@ -2071,7 +2071,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActSetSkillLock: {
+    case kActUseSecondSkills: {
         const QuestArg* args = GetArgs(script, context);
         EventCast* cast = QmlIdToEventCast(args[0].i);
         if (cast == nullptr) {
@@ -2158,7 +2158,7 @@ int RunQuestAction(QuestScript* script, EventContext* context) {
         break;
     }
 
-    case kActHideCast: {
+    case kActLetCastAct: {
         const QuestArg* args = GetArgs(script, context);
         EventCast* cast = QmlIdToEventCast(args[1].i);
         if (cast != nullptr) {

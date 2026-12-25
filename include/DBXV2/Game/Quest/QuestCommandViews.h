@@ -479,7 +479,7 @@ struct CommandQuest {
     int SetGate(int stage, int target, int open, int demo, int message);  // 0x140810c10
     void sub_140812670(int value);
     void sub_1408124c0(const char* name, int a, int kind, int b);  // reaches the save data: not read
-    void* FindNear(int id);                               // 0x140813f80
+    void* GetFighter(int player);                         // 0x140813f80
     int IsDemoRunning();                                  // 0x140155da0
     int GetStyleStage();                                  // 0x14080dfb0
 
