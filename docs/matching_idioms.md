@@ -909,6 +909,19 @@ Five functions became exact (#2062) when the source was written plainly:
   ... table[id <= LAST ? id : 0]` gives `mov`, `cmp`, `cmovbe` into a second register without
   a sign extension (`Lobby/CharaRide::UpdateGroundEffect`, #2615, exact). It goes by place:
   the same form in the shared getter of that unit broke 17 exact functions.
+- **Retail has no security cookie, ours has one (xgcore, v140).** The local is not an array. A class
+  of named members with a constructor (`struct EmCorners { EmCorners() {} EmVector upper_left, ...; }`)
+  that is handed on by the address of its first member gets no cookie; a plain array does, and so does
+  a class with an array inside, even with a constructor. Seven `SetVertices` of `Eva/EmParticleDraw`
+  are exact with it (#2823). If retail has the cookie and the layout differs, one of two arrays may be
+  such a class: arrays lie next to the cookie.
+- **One vtable load in front of a branch, two in retail (xgcore, v140).** When both arms of a test make a
+  virtual call on the same object, cl loads the vtable once before the branch. If retail loads it in
+  each arm, one arm belongs to an inline helper that returns null on failure, and the caller tests its
+  result (`Eva/IEmSpriteAction::Instantiate`, #2833, exact).
+- **A nop behind the call in the constructor of a guard (xgcore, v140).** If retail has none, the guard
+  only unlocks, and the lock is a statement after it (`EmTexture::Release`,
+  `EmTextureContainer::Release`, #2826, exact).
 - **An unused home slot next to an interlocked operation (xgcore, v140).** When retail saves
   `rbx` or `rsi` 8 bytes higher than ours and the rest is the same, keep the result in a named
   local: `long count = _InterlockedDecrement(&ref); if (count == 0) ...`. cl reserves a home slot
