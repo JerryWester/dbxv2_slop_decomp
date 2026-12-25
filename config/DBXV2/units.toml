@@ -547,6 +547,19 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/CharaRoster"
+complete = false
+inline_level = 2
+functions = [
+  "0x1404c0390", "0x1404c03b0", "0x1404c03d0", "0x1404c03f0",
+  "0x1404c0410", "0x1404c0530", "0x1404c0560", "0x1404c0d00",
+  "0x1404c0dd0", "0x1404c0e10", "0x1404c1370", "0x1404c13a0",
+  "0x1404c14b0", "0x1404c14e0", "0x1404c1500", "0x1404c1600",
+  "0x1404c1690", "0x1404c1720", "0x1404c1760", "0x1404c1780",
+  "0x1404c17a0", "0x1404c1840",
+]
+
+[[unit]]
 name = "Game/Common/AreaChampionInfomation"
 complete = false
 inline_level = 2
