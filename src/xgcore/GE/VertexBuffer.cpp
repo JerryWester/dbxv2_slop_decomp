@@ -29,7 +29,7 @@ struct D3D11Unknown {
 };
 }  // namespace
 
-extern "C" ErrorCode sub_1800f3600(const VertexBufferCreationDesc* desc, ID3D11Buffer** out_buffer);
+ErrorCode CreatePlatformVertexBuffer(const VertexBufferCreationDesc& desc, ID3D11Buffer** out);  // GE/PlatformBuffer
 
 // NON_MATCHING: retail LTCG omits the unused g_heap receiver load in rcx (#267).
 VertexBuffer::VertexBuffer() : Resource(5) {
@@ -44,7 +44,7 @@ VertexBuffer::~VertexBuffer() {
 
 ErrorCode VertexBuffer::Create(const VertexBufferCreationDesc& desc) {
     VertexBufferImpl* impl = reinterpret_cast<VertexBufferImpl*>(m_desc);
-    ErrorCode err = sub_1800f3600(&desc, &impl->buffer);
+    ErrorCode err = CreatePlatformVertexBuffer(desc, &impl->buffer);
     if (err != 0) {
         return err;
     }
