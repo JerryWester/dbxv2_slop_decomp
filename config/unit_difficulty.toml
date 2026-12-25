@@ -9536,7 +9536,7 @@ behavior = "Render-target / depth-stencil surface resource: constructor allocate
 elapsed_hours = 0.08
 iterations = 3
 deferred_reason = "Land 2/7 exact (54/1469 bytes) plus 95.71% Create(desc) and release #349. Remaining functions depend on #267 and D3D11 resource-view helpers. #2084: the rest waits for #267 and the inlining across files."
-discoveries = ["Claim #349 matched 2/7 functions (54/1469 bytes) across 3 attempts with v140: GetResource (9) and ReleaseResource (45), plus Create(const SurfaceCreationDesc&) at 95.71% (0x110 vs 0x110 bytes, identical through 0xf5). Elapsed is claim-to-verification wall time, not active labor.", "#2084: the platform surface is a render target view, a depth stencil view and a texture, each held by a ComPtr, in the layout of RawSurface (CaptureUtil.h). Slot +0x60 of GE::Engine is GetDisplayDesc (GUESS, already declared in Device.h) and gives an Afx::DisplayDesc: its first window size and multisample settings are what Create(desc) reads. The local Engine and DeviceConfig placeholders are gone."]
+discoveries = ["Claim #349 matched 2/7 functions (54/1469 bytes) across 3 attempts with v140: GetResource (9) and ReleaseResource (45), plus Create(const SurfaceCreationDesc&) at 95.71% (0x110 vs 0x110 bytes, identical through 0xf5). Elapsed is claim-to-verification wall time, not active labor.", "#2084: the platform surface is a render target view, a depth stencil view and a texture, each held by a ComPtr, in the layout of RawSurface (CaptureUtil.h). Slot +0x60 of GE::Engine is GetDisplayDesc (GUESS, already declared in Device.h) and gives an Afx::DisplayDesc: its first window size and multisample settings are what Create(desc) reads. The local Engine and DeviceConfig placeholders are gone.", "#2724: Create(desc) loads the last word of the copied description before it stores the rest. An early return on failure is worse (85.92%, 0x112 bytes). No change kept."]
 
 [[unit]]
 module = "DBXV2"
@@ -9588,7 +9588,7 @@ behavior = "Pimpl wrapper implementing CmdUnit by forwarding all 5 operations (R
 elapsed_hours = 0.05
 iterations = 2
 deferred_reason = "Land 7/11 exact (151/613 bytes) and release #354. Create and deleting destructors depend on #267; default ctor differs only on 2-instruction store scheduling."
-discoveries = ["#2649: NewSegment expands CmdPool::AllocCmdSegment, so that body is inline in GE/CmdPoolImpl.h. The end of a segment is kept 16 bytes before the real one, which leaves room for a jump to the next segment.", "Claim #354 matched 7/11 functions (151/613 bytes) on attempt 1 with v140: ~SharedCmdUnit (54), Release (42), Reset (11), GetStats (11), AddNewTag (11), ReserveCommand (11), and ReserveBuffer (11). Elapsed is claim-to-verification wall time, not active labor."]
+discoveries = ["#2649: NewSegment expands CmdPool::AllocCmdSegment, so that body is inline in GE/CmdPoolImpl.h. The end of a segment is kept 16 bytes before the real one, which leaves room for a jump to the next segment.", "Claim #354 matched 7/11 functions (151/613 bytes) on attempt 1 with v140: ~SharedCmdUnit (54), Release (42), Reset (11), GetStats (11), AddNewTag (11), ReserveCommand (11), and ReserveBuffer (11). Elapsed is claim-to-verification wall time, not active labor.", "#2727: the default constructor stores the null pointer after it copied the object address to rax. An initializer list gives the same code as the assignment (40%, 0x16 bytes). No change kept."]
 
 [[unit]]
 module = "xgcore"
