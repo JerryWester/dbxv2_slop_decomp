@@ -5188,7 +5188,6 @@ functions = [
 
 [[unit]]
 name = "XG/MapMotion"
-inline_level = 2
 complete = false
 functions = [
   "0x140327160", "0x1403271e0", "0x140327600",

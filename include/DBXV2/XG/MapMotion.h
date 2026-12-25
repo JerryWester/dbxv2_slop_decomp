@@ -104,6 +104,10 @@ public:
     int ApplyMaterial(Eva::Skeleton* skeleton) const;  // 0x1403276d0
 
 private:
+    // Inline, in the source file.
+    void Reset();
+    int CountMotions() const;
+
     int CalcMatrix(const MapMotionData::Track* track, float frame, Eva::EmMatrix& matrix) const;  // 0x140328f10
     float CalcValue(const MapMotionData::Curve* curve, float frame) const;                        // 0x140329390
     // These set one node and carry its children along.

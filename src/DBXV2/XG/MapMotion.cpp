@@ -88,7 +88,9 @@ static inline const char* SkipPrefix(const char* name) {
 
 MapMotion::MapMotion() : m_motion(nullptr), m_last_motion(nullptr), m_data(nullptr), m_id(0), m_frame(0.0f), m_weight(0.0f) {}
 
-void MapMotion::Clear() {
+// The bodies of Clear and GetNum. The game calls those from other files and has them in
+// place in the functions of this one.
+inline void MapMotion::Reset() {
     if (m_motion) m_motion->Uninstantiate();
     if (m_last_motion) m_last_motion->Uninstantiate();
     m_motion = nullptr;
@@ -96,7 +98,15 @@ void MapMotion::Clear() {
     m_data = nullptr;
 }
 
-MapMotion::~MapMotion() { Clear(); }
+inline int MapMotion::CountMotions() const {
+    if (m_motion) return m_motion->GetIdCount();
+    if (m_data) return m_data->m_motion_num;
+    return 0;
+}
+
+void MapMotion::Clear() { Reset(); }
+
+MapMotion::~MapMotion() { Reset(); }
 
 int MapMotion::ApplyMaterial(EmObject* object) const {
     if (m_motion && GetMotionKind(m_motion) == 3) {
@@ -299,14 +309,10 @@ int MapMotion::CalcMatrix(const MapMotionData::Track* track, float frame, EmMatr
     return 1;
 }
 
-int MapMotion::GetNum() const {
-    if (m_motion) return m_motion->GetIdCount();
-    if (m_data) return m_data->m_motion_num;
-    return 0;
-}
+int MapMotion::GetNum() const { return CountMotions(); }
 
 float MapMotion::GetFrameCount(int id) const {
-    if (id >= 0 && id < GetNum()) {
+    if (id >= 0 && id < CountMotions()) {
         if (m_motion) {
             float count;
             if (id != m_motion->GetId()) {
@@ -326,7 +332,28 @@ float MapMotion::GetFrameCount(int id) const {
     return 0.0f;
 }
 
-float MapMotion::GetFrameCount() const { return GetFrameCount(m_id); }
+// GetFrameCount of the current motion, in place.
+float MapMotion::GetFrameCount() const {
+    int id = m_id;
+    if (id >= 0 && id < CountMotions()) {
+        if (m_motion) {
+            float count;
+            if (id != m_motion->GetId()) {
+                int old_id = m_motion->GetId();
+                unsigned int old_frame = m_motion->GetFixFrame();
+                m_motion->SetId(id);
+                count = m_motion->GetFltFrameCount();
+                m_motion->SetId(old_id);
+                m_motion->SetFixFrame(old_frame);
+            } else {
+                count = m_motion->GetFltFrameCount();
+            }
+            return count;
+        }
+        if (m_data) return m_data->GetMotions()[id].m_frame_num;
+    }
+    return 0.0f;
+}
 
 int MapMotion::GetKind() const {
     if (m_motion) return GetMotionKind(m_motion);
@@ -415,12 +442,12 @@ void MapMotion::MoveNodes(Skeleton* skeleton, const EmMatrix& matrix, int node) 
 }
 
 void MapMotion::SetMotion(EmMotion* motion) {
-    Clear();
+    Reset();
     m_motion = motion;
 }
 
 void MapMotion::SetData(const MapMotionData* data) {
-    Clear();
+    Reset();
     m_data = data;
 }
 
