@@ -23,7 +23,7 @@ namespace {
 // GUESS: the battle system (dat_1415681c0); +0x4a80 holds the battle state
 // that plays event demos.
 struct DemoBattleState {
-    void PlayDemo(int demo, int id, int flags, int m0, int m1, int m2, int m3, int m4, int m5,
+    void PlayDemo(int demo, int id, int point, int m0, int m1, int m2, int m3, int m4, int m5,
                   int m6, float speed, const char* name);  // sub_140184510
 };
 
@@ -37,7 +37,7 @@ struct DemoBattleSystem {
 extern DemoBattleSystem* g_1415681c0;
 
 EventDemoScene::EventDemoScene()
-    : m_demo110(-1), m_value114(-1), m_motion118(-1), m_flags11c(0), m_speed120(0.0f) {
+    : m_demo110(-1), m_value114(-1), m_motion118(-1), m_point11c(0), m_speed120(0.0f) {
     Reset();
 }
 
@@ -59,7 +59,7 @@ int EventDemoScene::Play() {
     if (battle) {
         DemoBattleState* state = battle->m_state4a80;
         if (state) {
-            state->PlayDemo(m_demo110, m_value114, m_flags11c, m_actors08[0].GetMotion(),
+            state->PlayDemo(m_demo110, m_value114, m_point11c, m_actors08[0].GetMotion(),
                             m_actors08[1].GetMotion(), m_actors08[2].GetMotion(),
                             m_actors08[3].GetMotion(), m_actors08[4].GetMotion(),
                             m_actors08[5].GetMotion(), m_actors08[6].GetMotion(), m_speed120,
@@ -75,12 +75,12 @@ void EventDemoScene::SetActorMotion(int actor, int cast) {
     }
 }
 
-void EventDemoScene::Setup(int demo, int id, int motion, int flags, float speed,
+void EventDemoScene::Setup(int demo, int id, int motion, int point, float speed,
                            const char* name) {
     if (id < 0) {
         return;
     }
-    m_flags11c = flags;
+    m_point11c = point;
     m_speed120 = speed;
     m_demo110 = demo;
     m_value114 = id;
@@ -106,7 +106,7 @@ void EventDemoScene::Reset() {
     m_talke8.Reset();
     m_demo110 = -1;
     m_value114 = -1;
-    m_flags11c = 0;
+    m_point11c = 0;
     m_speed120 = 0.0f;
     m_motion118 = -1;
     m_name128.clear();
