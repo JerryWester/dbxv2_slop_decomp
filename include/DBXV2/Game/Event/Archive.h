@@ -5,6 +5,7 @@
 #include "Game/Menu/OggyBase.h"
 #include "Game/Menu/OnlineScenario.h"
 #include "Game/Menu/OsqArchiveBack.h"
+#include "Game/Menu/OsqArchiveMenu.h"
 #include "Game/Menu/OsqSound.h"
 #include "Job/Functor.h"
 
@@ -13,30 +14,6 @@ namespace Eva {
 class EmDrawContext;
 }
 namespace Game {
-namespace Menu {
-
-// The menu of one scenario with its demos. GUESS: all method names.
-class OsqArchiveMenu {
-public:
-    OsqArchiveMenu();   // 0x140633830
-    ~OsqArchiveMenu();  // 0x140633a50
-
-    void Draw(Eva::EmDrawContext* context);  // 0x140633dc0
-    void Request();                          // 0x140633e20
-    void Release();                          // 0x140633e80
-    const void* GetDemo();                   // 0x140633fd0
-    void Open();                             // 0x140635620
-    void Update(float delta);                // 0x140635790
-    int IsLoaded();                          // folded: 0x140092950
-    int IsFinished();                        // folded: 0x1400b9190
-    int IsDecided();                         // folded: 0x1402df4a0
-    int GetDemoSetting();                    // folded: 0x1402b3150
-
-    void* m_unk000[0x44];
-};
-
-}  // namespace Menu
-
 namespace Common {
 
 // Runs one demo scene for a menu; owns the CmnDemoPlayer. GUESS: all names.
