@@ -3,6 +3,7 @@
 #include <vector>
 #include "Game/Battle/CharacterFileTable.h"
 #include "Game/Common/SceneResourceManager.h"
+#include "Game/Menu/MenuDraw.h"
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
 #include "XG/Singleton.h"
@@ -86,31 +87,6 @@ public:
     virtual ~MenuSceneObj() {}
 };
 
-// GUESS: names. Twenty words at Main+0xe0, cleared by a loop in their
-// constructor (retail: an 8x-unrolled loop of two iterations plus four).
-struct MenuSlotTable {
-    MenuSlotTable() {
-        for (int i = 0; i < 20; ++i) m_ptrs[i] = nullptr;
-    }
-    void* m_ptrs[20];
-};
-
-// What the parts of the scene's drawing (g_14158ced8) use. GUESS: all names.
-struct MenuDrawParam {
-    MenuDrawParam()
-        : m_unk00(0), m_unk04(0), m_unk08(0), m_unk0c(0), m_unk10(0), m_unk14(0), m_unk18(0), m_unk1c(0),
-          m_unk20(0), m_unk24(0), m_unk28(0), m_unk2c(0), m_unk30(0), m_unk34(0), m_unk38(0), m_unk3c(0),
-          m_unk40(60.0f), m_unk44(0), m_unk48(0), m_unk4c(0), m_unk50(0) {}
-
-    int m_unk00, m_unk04, m_unk08, m_unk0c;
-    int m_unk10, m_unk14, m_unk18, m_unk1c;
-    int m_unk20, m_unk24, m_unk28, m_unk2c;
-    int m_unk30, m_unk34, m_unk38, m_unk3c;
-    float m_unk40;
-    int m_unk44, m_unk48, m_unk4c, m_unk50;
-    int m_unk54, m_unk58, m_unk5c, m_unk60;  // not set by the constructor; the size is a guess
-};
-
 class Main : public MenuListenerList, public XG::Singleton<Main> {
 public:
     Main();
@@ -182,7 +158,7 @@ private:
     int m_bg_fill60;                             // +0x060
     const Eva::EmCamera* m_prev_camera68;        // +0x068
     const Eva::EmCamera* m_camera70;             // +0x070
-    MenuDrawParam m_draw_param78;                // +0x078
+    Common::GameRenderPassState m_draw_param78;  // +0x078 what the drawing used
     MenuSlotTable m_slotse0;                     // +0x0e0
     SingletonObjList* m_singletons180;          // +0x180
     Battle::CharacterFileTable m_chara_files188; // +0x188 (0x20B)

@@ -49,17 +49,6 @@ public:
 };
 extern MainCamera* g_141587e10;
 
-// 0x14158ced8: the functions that draw the parts of the scene.
-class MenuDraw {
-public:
-    void Finalize();                               // 0x14067f710
-    void GetParam(MenuDrawParam& param) const;     // 0x14067f770
-    void Initialize(const void* param);            // 0x14067f7e0
-    void SetParam(const MenuDrawParam& param);     // 0x14067fa10
-    void SetProcedures(const MenuSlotTable& procedures);  // 0x14067fa30
-};
-extern MenuDraw* g_14158ced8;
-
 extern std::vector<MapWorld*> g_141587a58;  // the loaded stages
 extern Common::MapShadowManager* g_141568248;
 extern Common::SceneShaderParam* g_14157f5b8;
@@ -530,11 +519,11 @@ void Main::StartScene() {
         shader->ClearBank(1);
         shader->ApplyToAll(0, -1, 0);
     }
-    MenuDrawParam param;
+    Common::GameRenderPassState param;
     g_14158ced8->GetParam(param);
-    param.m_unk14 = 0;
-    param.m_unk18 = 0;
-    param.m_unk28 = 0;
+    param.unk14 = 0;
+    param.unk18 = 0;
+    param.unk28 = 0;
     g_14158ced8->SetParam(param);
     g_141587e10->Start();
     AddJob(reinterpret_cast<Job::QueuePrefix*>(Common::JobManager::GetInstancePtr()->GetSection(0x14)), this, &Main::UpdateScene, nullptr);

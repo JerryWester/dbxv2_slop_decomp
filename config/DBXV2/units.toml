@@ -6326,6 +6326,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/MenuDraw"
+functions = [
+  "0x14067f710", "0x14067f770", "0x14067f790", "0x14067f7e0",
+  "0x14067f960", "0x14067fa10", "0x14067fa30", "0x14067fa80",
+  "0x14067fb00",
+]
+
+[[unit]]
 name = "Game/Menu/MenuFesFriendshipGaugeUI"
 complete = true
 functions = ["0x14050fae0", "0x14050fc80", "0x14050fd20", "0x14050fdb0", "0x14050fdf0"]

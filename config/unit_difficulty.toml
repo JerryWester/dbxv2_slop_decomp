@@ -12114,6 +12114,21 @@ deferred_reason = "#2537: the deleting destructor has the body of Release in pla
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/MenuDraw"
+band = 2
+reason = "Issue #2579: 8/9 exact; the largest function has 0x17d bytes and only calls the render pass and the table of draw functions."
+scope_reviewed = false
+layout_known = false
+scope_notes = "Called by Menu::Main only. No function reads the object, so its size is unknown. The caller 0x140668e00 of GetProcedures and ResetProcedures is closed and was not read."
+scope_functions = ["0x14067f710", "0x14067f770", "0x14067f790", "0x14067f7e0", "0x14067f960", "0x14067fa10", "0x14067fa30", "0x14067fa80", "0x14067fb00"]
+class_recovery = "partial"
+recovery_notes = "The class name and all method names are guesses; there is no RTTI. The state that Main keeps at +0x78 is a GameRenderPassState."
+behavior = "Prepares the render pass for the scene of the menus and gives it back, saves and restores the state and the 20 draw functions of a scene that belongs to somebody else, and draws the characters and their shadows."
+discoveries = ["Claim #2579: an inline member that holds the table and calls a second inline member with a loop was not expanded; with the table in the callers the loop is.", "Claim #2579, 6 compiles for ResetProcedures: a setter of the table that takes the function by const reference changes nothing."]
+deferred_reason = "ResetProcedures 0x14067f960 (95.45%, same size): retail saves rsi one home slot higher, all other instructions agree. A dead local with its address taken is the likely cause. The addresses of the calls in 0x140668e00 leave room for one register move between the calls, so another parameter is unlikely."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/MenuFesFriendshipGaugeUI"
 band = 3
 reason = "Issue #887: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with a constructor, two own virtuals and one small member. All match exactly with MSVC v141."
