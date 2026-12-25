@@ -882,3 +882,10 @@ Five functions became exact (#2062) when the source was written plainly:
   ... table[id <= LAST ? id : 0]` gives `mov`, `cmp`, `cmovbe` into a second register without
   a sign extension (`Lobby/CharaRide::UpdateGroundEffect`, #2615, exact). It goes by place:
   the same form in the shared getter of that unit broke 17 exact functions.
+- **An unused home slot next to an interlocked operation (xgcore, v140).** When retail saves
+  `rbx` or `rsi` 8 bytes higher than ours and the rest is the same, keep the result in a named
+  local: `long count = _InterlockedDecrement(&ref); if (count == 0) ...`. cl reserves a home slot
+  for it and still writes `lock xadd` and `cmp eax, 1`. `_InterlockedExchangeAdd(&ref, -1) == 1`
+  or the decrement without a local give the same instructions without the slot. The same goes for
+  `_InterlockedCompareExchange` (`EmLockFreeSync::Lock`, exact; also 20 functions of
+  `GE/CommandsDX11` and `GE/ShaderCommandsDX11`). Not tested with v141.
