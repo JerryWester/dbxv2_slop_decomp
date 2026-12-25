@@ -36448,7 +36448,7 @@
 0x1407c4a80 0x2b ??0QuestGambitCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=leaf  # QuestGambitCategory; #1088
 0x1407c4ab0 0x13 ?GetBoss@QuestGambitCategory@Cate@Quest@Game@XG@@UEAAHH@Z kind=leaf  # QuestGambitCategory; #1088
 0x1407c4ad0 0xb0 ?IsBossOfTeam@QuestGambitCategory@Cate@Quest@Game@XG@@UEAAHH@Z kind=func  # QuestGambitCategory; #1088
-0x1407c4b80 0x37 ?Unlock@QuestGambitCategory@Cate@Quest@Game@XG@@IEAAXH@Z kind=func  # QuestGambitCategory; #1088
+0x1407c4b80 0x37 ?ShowOnce@QuestGambitCategory@Cate@Quest@Game@XG@@IEAAXH@Z kind=func  # QuestGambitCategory; #1088
 0x1407c4bc0 0x3d ?vf03@QuestGambitCategory@Cate@Quest@Game@XG@@UEAAXPEAXPEAUQuestCast@345@@Z kind=func  # QuestGambitCategory; #1088
 0x1407c4c00 0x23 ?vf14@QuestGambitCategory@Cate@Quest@Game@XG@@UEAAXXZ kind=leaf  # QuestGambitCategory (shared slot 14); #1088
 0x1407c4c30 0x26a ?vf06@QuestGambitCategory@Cate@Quest@Game@XG@@UEAAXM@Z kind=func  # QuestGambitCategory; #1088
@@ -38175,9 +38175,9 @@
 0x140817950 0x3f ?IsGateOpen@Quest@Game@XG@@YAHHH@Z kind=func
 0x140817990 0x57 sub_140817990 kind=func
 0x1408179f0 0x63 sub_1408179f0 kind=leaf
-0x140817a60 0x6f ?IsBossDown@Quest@Game@XG@@YAHXZ kind=leaf
+0x140817a60 0x6f ?IsBossShotOut@Quest@Game@XG@@YAHXZ kind=leaf
 0x140817ad0 0x8f sub_140817ad0 kind=leaf
-0x140817b60 0x73 ?IsBossTransformed@Quest@Game@XG@@YAHXZ kind=leaf
+0x140817b60 0x73 ?IsBossHitByShot@Quest@Game@XG@@YAHXZ kind=leaf
 0x140817be0 0x77 ?IsBossShotUnbroken@Quest@Game@XG@@YAHXZ kind=leaf
 0x140817c60 0x97 ?IsBossShotUnbrokenChanged@Quest@Game@XG@@YAHH@Z kind=leaf
 0x140817d00 0x8f sub_140817d00 kind=leaf

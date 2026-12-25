@@ -1,4 +1,5 @@
 #include "Game/Quest/Cate/QuestGambitCategory.h"
+#include "Game/Quest/QuestInfomation.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -103,11 +104,10 @@ struct GambitBattleSystem {
 };
 extern GambitBattleSystem* g_1415681c0;
 
-void UnlockQuestGoal(int goal, int a, int b);  // sub_1408198e0
 
 namespace Cate {
 
-QuestGambitCategory::QuestGambitCategory(int type) : QuestCateInterface(type), m_unlocked24(0) {
+QuestGambitCategory::QuestGambitCategory(int type) : QuestCateInterface(type), m_shown24(0) {
     m_bosses18[0] = -1;
     m_bosses18[1] = -1;
     m_bosses18[2] = -1;
@@ -132,11 +132,11 @@ int QuestGambitCategory::IsBossOfTeam(int team) {
     return 0;
 }
 
-void QuestGambitCategory::Unlock(int goal) {
-    unsigned int bit = 1 << goal;
-    if (!(m_unlocked24 & bit)) {
-        UnlockQuestGoal(goal, -1, 0);
-        m_unlocked24 |= bit;
+void QuestGambitCategory::ShowOnce(int message) {
+    unsigned int bit = 1 << message;
+    if (!(m_shown24 & bit)) {
+        AddInfomation(message, -1, 0);
+        m_shown24 |= bit;
     }
 }
 
@@ -169,19 +169,19 @@ void QuestGambitCategory::vf06(float delta) {
         if (goals != nullptr) {
             score -= ranking->GetPenalty(team);
             if (score <= goals->m_score04) {
-                Unlock(1);
+                ShowOnce(1);
             }
             if (score <= goals->m_score08) {
-                Unlock(2);
+                ShowOnce(2);
             }
             GambitTimer* timer = battle->GetTimer();
             if (timer != nullptr) {
                 float elapsed = timer->GetLimit() - timer->GetElapsed();
                 if (elapsed <= static_cast<float>(goals->m_time10)) {
-                    Unlock(5);
+                    ShowOnce(5);
                 }
                 if (elapsed <= static_cast<float>(goals->m_time0c)) {
-                    Unlock(4);
+                    ShowOnce(4);
                 }
             }
         }

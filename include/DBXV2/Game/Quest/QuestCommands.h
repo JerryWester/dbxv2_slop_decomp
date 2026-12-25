@@ -118,9 +118,9 @@ enum CastQuestion {
     kCastHypnoStarts = 1,      // style 3: it is being hypnotized (state 0x30)
     kCastHypnoEnds = 2,        // style 3: it recovers from the hypnosis (state 0x32)
     kCastHypnotized = 3,       // style 3
-    kCastBossDown = 4,         // boss quest: the boss is down; the cast does not matter
+    kCastBossShotOut = 4,      // boss quest: the large shot of the boss is out; the cast does not matter
     kCastReceives = 5,         // boss quest: its fighter is in the state 0x18 (MOB_STATE_RECEIVE)
-    kCastBossTransformed = 6,  // boss quest: the boss has transformed; the cast does not matter
+    kCastBossHitByShot = 6,    // boss quest: a large shot has hit the boss, it falls; the cast does not matter
     kCastGuardActive = 7,      // styles 4 and 5: the guard of its stage is still in the battle (see StyleRisanBattle).
                                // GUESS: with one, slot 67 of the cast decides for both forms
     kCastWayOpen = 8,          // styles 4 and 5, begun: the guard of its stage is beaten and the gate from there to the

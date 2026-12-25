@@ -43,7 +43,7 @@ protected:
     // the battle keeps for the fighter (+0xd140). GUESS: names.
     struct BossState {
         unsigned int m_isShotOut : 1;     // the shot is or was active in this skill
-        unsigned int m_isHitByShot : 1;   // the boss falls with the action 0x126
+        unsigned int m_isHitByShot : 1;   // a large shot has hit the boss, it falls (action 0x126)
         unsigned int m_isShotOver : 1;    // the shot is no longer active
         unsigned int m_isShotUnbroken : 1;  // and its HP are not below 0
     };

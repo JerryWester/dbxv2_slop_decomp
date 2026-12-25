@@ -440,16 +440,17 @@ struct CommandLists {
     std::vector<CommandPair> m_first08;
     std::vector<CommandPair> m_second20;
 };
-// The category of a quest (QuestCateInterface): bits that say how the boss is.
+// The category of a quest (QuestCateInterface): bits that say what became of the
+// large shot of the boss, see QuestCateInterface::BossState.
 struct CommandCate {
     void* m_vtable00;
-    unsigned int m_isDown08 : 1;        // the boss is down
-    unsigned int m_isTransformed08 : 1;
-    unsigned int m_wasDown08 : 1;
-    unsigned int m_hasHealth08 : 1;
+    unsigned int m_isShotOut08 : 1;       // the shot is or was active in this skill
+    unsigned int m_isHitByShot08 : 1;     // a large shot has hit the boss, it falls
+    unsigned int m_isShotOver08 : 1;      // the shot is no longer active
+    unsigned int m_isShotUnbroken08 : 1;  // and its HP are not below 0
     int : 0;
-    unsigned int m_unknown0c : 3;       // the same bits before
-    unsigned int m_hadHealth0c : 1;
+    unsigned int m_unknown0c : 3;         // the same bits before
+    unsigned int m_wasShotUnbroken0c : 1;
 };
 // The same place in the style (QuestStyleInterface). Seen in StyleRisanBattle,
 // styles 4 and 5. GUESS: what the bits mean.
@@ -567,6 +568,34 @@ struct CommandQuest {
     CommandShenron* m_shenrona18;
 };
 extern CommandQuest* g_1415681b8;
+
+// The kinds of quests with a boss for many players: HLQ, RBQ, PRB, PRD, RBD and GBB.
+inline int IsBossKind(int kind) {
+    switch (kind) {
+    case 4:
+    case 5:
+    case 12:
+    case 13:
+    case 14:
+    case 16:
+        return 1;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 15:
+    case 17:
+    case 18:
+        return 0;
+    }
+    return 0;
+}
 
 struct CommandStatsEntry {
     int m_value00;    // how often it was defeated, see 0x1407fa5d0

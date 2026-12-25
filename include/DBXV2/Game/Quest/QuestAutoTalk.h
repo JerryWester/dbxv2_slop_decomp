@@ -12,9 +12,9 @@ namespace Cast { class EventCast; }
 class QuestAutoTalk {
 public:
     enum Action {
-        kActionGoalOn,   // hands the talk to the goals of the quest with 1
-        kActionGoalOff,  // the same with 0
-        kActionTalk,     // asks QuestTalkManager for the line
+        kActionInfomationAlone,  // shows the talk as a message of the quest, without the speaker
+        kActionInfomation,       // the same with the speaker
+        kActionTalk,             // asks QuestTalkManager for the line
     };
     enum Group {
         kGroupOne,     // the member with the number in the condition
@@ -33,14 +33,14 @@ public:
         kFlag14,        // bits 12 to 17: of the second word. Bit 14: stamina break
         kFlag19,        // it is hypnotized
         kFlag12,        // it is being hypnotized; became false: bit 13, it recovers from that
-        kQuest5,        // the boss is down, see IsBossDown
+        kBossShotOut,   // 5, 7 and 10: the large shot of a raid boss. It is out
         kOnStage,       // the member is on the stage of the condition
-        kQuest7,        // the boss has transformed
+        kBossHitByShot,
         kFlag16,
         kNotFlag19,
-        kQuest10,       // asked of the quest
-        kQuestStage,    // 11 and 12: styles 4 and 5, no guards left; members on a stage or on others
-        kQuestOtherStage,
+        kBossShotUnbroken,  // the shot is over and was not broken
+        kBossStage,     // styles 4 and 5, no guards left: the member is on the stage of the boss
+        kOtherStage,    // the same, but it is on another stage
         kStageState,    // styles 4 and 5: the guard of the stage of the member is in the battle
         kFlag17,
         kConditionNum,

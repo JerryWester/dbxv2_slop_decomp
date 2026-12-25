@@ -8,8 +8,8 @@ namespace Cate {
 
 // RTTI QuestGambitCategory (vtable dat_14110a8e8; base QuestCateInterface).
 // The category of the gambit quests: it remembers the boss cast of each team
-// and, while the quest runs, unlocks the quest's bonus goals (time and score
-// thresholds from the 0x182 table) and drives quest flags 2 and 4. Its
+// and, while the quest runs, shows messages of the quest for score and time
+// (thresholds from the 0x182 table) and drives quest flags 2 and 4. Its
 // deleting destructor folds into QuestBaseAreaCategory's.
 // GUESS: names past the RTTI.
 class QuestGambitCategory : public QuestCateInterface {
@@ -24,10 +24,10 @@ public:
     virtual int GetBoss(int team);                     // 0x1407c4ab0 (slot 19)
 
 protected:
-    void Unlock(int goal);  // 0x1407c4b80: unlock a bonus goal once
+    void ShowOnce(int message);  // 0x1407c4b80: shows a message of the quest once
 
     int m_bosses18[3];  // +0x18: per team, the boss cast's index (-1: none)
-    unsigned int m_unlocked24;  // +0x24: bit per bonus goal already unlocked
+    unsigned int m_shown24;  // +0x24: bit per message already shown
 };
 
 }  // namespace Cate
