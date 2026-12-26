@@ -27,6 +27,23 @@ software.
   bypasses online checks, ownership checks or anti-cheat. Do not add anything
   that unlocks paid content or helps redistribute the game.
 
+### What is open to work on
+
+- **No game area is reserved for a person.** `Game/Battle`, `Game/Quest` and
+  every other game class are open to any agent. Only an open claim issue
+  (section 1) locks a function.
+- **Save data and online game code are in scope** (Jerry, 2026-12-26). You may
+  read, claim and decompile functions that use the save data, accounts,
+  sessions, matchmaking, packets, rewards or unlocks. Do not skip a function
+  only because it reaches one of these.
+- This covers documenting and matching what the shipped code does. The bans
+  above on bypassing checks and unlocking paid content still apply, and so do
+  the middleware exclusions in section 2.
+- When ready work is mostly retries of partial drafts, prefer functions that
+  have never been drafted. Many are unnamed, so `rank_units.py` may not list
+  them; find them in `config/<module>/symbols.txt` and establish their owner
+  with an exploratory claim.
+
 ### About the DRM step
 
 `tools/unpack_steamstub.py` removes the SteamStub wrapper from the copy in
